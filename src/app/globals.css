@@ -35,6 +35,7 @@
   --color-viz-loss: var(--viz-loss);
   --color-viz-neutral: var(--viz-neutral);
   --color-viz-warning: var(--viz-warning);
+  --color-viz-breakeven: var(--viz-breakeven);
   --color-viz-reference: var(--viz-reference);
   --color-viz-grid: var(--viz-grid);
   --color-viz-axis: var(--viz-axis);
@@ -210,6 +211,9 @@
   --viz-loss: var(--danger);
   --viz-neutral: #9aa8b6;
   --viz-warning: var(--warning);
+  /* Breakeven day fill (Journal / Dashboard calendars): pale yellow, a
+     surface wash rather than a mark — text on it stays foreground-legible. */
+  --viz-breakeven: oklch(0.95 0.075 100);
   /* Benchmarks / expected / targets / limits — always drawn dashed. */
   --viz-reference: var(--tdm-grey);
   /* Solid hairlines, one step off the surface (never dashed). */
@@ -300,6 +304,7 @@
   --viz-loss: var(--danger);
   --viz-neutral: #5b6878;
   --viz-warning: var(--warning);
+  --viz-breakeven: oklch(0.4 0.065 98);
   --viz-reference: #7d8c9c;
   --viz-grid: oklch(0.9 0.02 240 / 6%);
   --viz-axis: oklch(0.9 0.02 240 / 14%);

@@ -15,6 +15,7 @@ import { loadJournalDay } from "@/server/services/journal-day-view.service";
 import { getBacktestAnalytics } from "@/server/services/backtest-analytics.service";
 import { getCanonicalAnalyticsDataset } from "@/server/services/analytics-canonical.service";
 import { summarizePeriod } from "@/domain/journal/period-summary";
+import { classifyDays } from "@/domain/performance/day-performance";
 import { runLive, runUnscoped } from "@/server/workspace/scope";
 import type { TradeInput } from "@/lib/validation/trades";
 
@@ -101,6 +102,19 @@ describe("Backtesting Journal", () => {
     expect(byKey(a)).toEqual({ "2024-05-13": [2, 1, 0], "2024-05-14": [-1, 1, 1], "2024-05-20": [1.5, 1, 0] });
     expect(byKey(b)).toEqual({ "2024-05-14": [-1, 1, 0] });
     expect(byKey(live)).toEqual({ "2024-05-14": [2, 1, 1] });
+  });
+
+  it("classifies run days on settled R (no money in a backtest) and LIVE days on P&L — Phase 6 day colours", async () => {
+    const a = await runInBacktestRun(userId, runA, () => listDailyPerformanceSummaries(userId));
+    const day = (k: string) => a.find((d) => d.dateKey === k)!;
+    expect(day("2024-05-13")).toMatchObject({ settledCount: 1, settledPnl: null, settledR: 2 });
+    const classes = classifyDays(a);
+    expect(classes.get("2024-05-13")?.performance).toEqual({ class: "PROFIT", value: 2, basis: "R" });
+    expect(classes.get("2024-05-14")?.performance).toMatchObject({ class: "LOSS", basis: "R" });
+    const live = await runLive(() => listDailyPerformanceSummaries(userId));
+    // LIVE settles through the Performance Account, so the day is classified on P&L.
+    expect(live).toEqual([expect.objectContaining({ dateKey: "2024-05-14", settledCount: 1, settledPnl: 2000, settledR: 2 })]);
+    expect(classifyDays(live).get("2024-05-14")?.performance).toEqual({ class: "PROFIT", value: 2000, basis: "PNL" });
   });
 
   it("weekly, monthly and run totals are exact and scoped to the run", async () => {

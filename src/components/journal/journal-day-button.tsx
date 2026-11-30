@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { localDateToKey } from "@/lib/date";
-import { deriveDayResultState } from "@/domain/trades/day-result-state";
-import { formatRR } from "@/components/journal/workspace/workspace-ui";
-import { dayTint } from "@/components/viz/tokens";
+import type { ClassifiedDay } from "@/domain/performance/day-performance";
+import { formatRR, formatSignedCurrency } from "@/components/journal/workspace/workspace-ui";
+import { DAY_LABEL, DAY_TEXT, dayFill } from "@/components/viz/day-performance-style";
 
 interface DailyPerformance {
   executedTradeCount: number;
@@ -24,6 +24,8 @@ export function JournalDayButton({
   className,
   noteDates,
   dailyPerformance,
+  classifiedDays,
+  showPnl = true,
   hrefBase = "/journal",
   isInRange,
   closedDates,
@@ -32,6 +34,10 @@ export function JournalDayButton({
 }: ComponentProps<typeof DayButton> & {
   noteDates: Set<string>;
   dailyPerformance: Map<string, DailyPerformance>;
+  /** Shared day classification + intensity (`classifyDays`). */
+  classifiedDays: Map<string, ClassifiedDay>;
+  /** Live Journal shows money; the Backtesting Journal is R-first. */
+  showPnl?: boolean;
   /** Backtesting Journal (Stage 5) — the run's journal base path. */
   hrefBase?: string;
   /** Backtesting Journal — dates outside the run (or its weekdays) are inert. */
@@ -47,7 +53,19 @@ export function JournalDayButton({
   const missed = showMissed ? (dailyPerformance.get(dateKey)?.missedCount ?? 0) : 0;
   const hasNote = noteDates.has(dateKey);
   const entry = dailyPerformance.get(dateKey);
-  const state = entry ? deriveDayResultState(entry.executedTradeCount, entry.totalRealizedR) : "NONE";
+  const classified = classifiedDays.get(dateKey);
+  const cls = classified?.performance.class ?? "NONE";
+  const value = classified?.performance.value;
+  const valueLabel =
+    cls === "PENDING"
+      ? "Open"
+      : cls === "BREAKEVEN"
+        ? "Breakeven"
+        : value == null
+        ? null
+        : classified?.performance.basis === "PNL" && showPnl
+          ? formatSignedCurrency(value)
+          : formatRR(value);
 
   return (
     <Button
@@ -60,38 +78,36 @@ export function JournalDayButton({
         !inRange && "pointer-events-none border-transparent text-muted-foreground/40",
         className,
       )}
-      // Intensity follows |R| (full at ±3R, capped so the text stays readable) —
-      // the same diverging scale as the Analytics daily heatmap.
-      style={{ backgroundColor: state === "WIN" || state === "LOSS" ? dayTint(entry?.totalRealizedR, 3) : undefined, ...props.style }}
       onClick={() => router.push(`${hrefBase}/${dateKey}`)}
       {...props}
+      // After the spread: react-day-picker passes its own `style` (often
+      // undefined), which would otherwise wipe the fill. Green / red intensity is
+      // normalised against the trader's own history (90th-percentile |net
+      // result|); breakeven is pale yellow.
+      style={{ ...props.style, backgroundColor: dayFill(classified) }}
+      // Extends react-day-picker's own date label with the day's result.
+      aria-label={`${props["aria-label"] ?? day.date.getDate()}${cls === "NONE" ? "" : `, ${DAY_LABEL[cls]}${valueLabel && cls !== "PENDING" && cls !== "BREAKEVEN" ? ` ${valueLabel}` : ""}`}`}
       disabled={!inRange || props.disabled}
     >
       <span className="text-sm tabular-nums">{day.date.getDate()}</span>
       {entry && entry.executedTradeCount > 0 && (
         <>
-          <span
-            className={cn(
-              "text-[10px] font-semibold leading-none tabular-nums",
-              state === "WIN" && "text-success",
-              state === "LOSS" && "text-danger",
-              state === "BREAKEVEN" && "text-muted-foreground",
-            )}
-          >
-            {formatRR(entry.totalRealizedR)}
+          {/* Below `sm` the cell is too narrow for amounts — the fill carries the result. */}
+          <span className={cn("hidden max-w-full truncate px-0.5 text-[10px] font-semibold leading-none tabular-nums sm:block", DAY_TEXT[cls])}>
+            {valueLabel}
           </span>
-          <span className="text-[9px] leading-none text-muted-foreground">
+          <span className="hidden text-[9px] leading-none text-muted-foreground sm:block">
             {entry.executedTradeCount} trade{entry.executedTradeCount === 1 ? "" : "s"}
           </span>
         </>
       )}
       {entry && entry.cancelledCount > 0 && (
-        <span className="text-[8px] leading-none text-muted-foreground/60">
+        <span className="hidden text-[8px] leading-none text-muted-foreground/60 sm:block">
           {entry.cancelledCount} cancelled
         </span>
       )}
       {missed > 0 && (
-        <span className="text-[8px] leading-none text-warning/80">{missed} missed</span>
+        <span className="hidden text-[8px] leading-none text-warning/80 sm:block">{missed} missed</span>
       )}
       {hasNote && <span className="absolute top-1.5 right-1.5 size-1 rounded-full bg-primary" />}
       {closed && (

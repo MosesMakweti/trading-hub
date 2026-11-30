@@ -125,7 +125,7 @@ export default async function DashboardPage({
             than one dwarfing the other. */}
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <MiniJournalCalendar dailyPnl={data.dailyPnl} />
+            <MiniJournalCalendar days={data.dailyPerformance} />
           </div>
           <div className="space-y-4 lg:col-span-8">
             <PerformanceAccountCard

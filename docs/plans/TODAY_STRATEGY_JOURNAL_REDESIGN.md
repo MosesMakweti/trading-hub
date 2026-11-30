@@ -1,6 +1,6 @@
 # Journal · Today · Strategy Lab — Phase 1 impact assessment
 
-Status: **Phase 1 complete · Phase 2 complete** (see §6) (inspection, 30 Nov 2026, base `71ea5e4`). This document reconciles the
+Status: **Phases 1, 2 and 6 complete** (see §6–7) (inspection, 30 Nov 2026, base `71ea5e4`). This document reconciles the
 redesign brief with the actual codebase before any change. It is the reference for Phases 2–7.
 
 ## 1. What already exists (and must be extended, not duplicated)
@@ -109,3 +109,21 @@ V2 (`TODAY_V3=off`, Backtesting/Replay) is not removed: the rollback period is n
 | 5 | Raw error messages | **Fixed** for Today actions (today-v3, trade-review(-v3), close-day, behaviour-labels, daily-asset-analysis) via `server/action-errors.ts#safeActionMessage`; Strategy Lab now shares its Prisma check. Other modules keep their own helpers (out of scope). |
 | 6 | V2-only payload | **Fixed.** `shell: "V3"` omits `stepStatuses` / `dailyAnalytics` and skips `getDailyAnalytics`. `linkableTrades` stays — V3's Trade phase uses it. V2 untouched. |
 | 7 | Large components | **Deferred to Phase 5**, which rewrites the Trade Idea and Review surfaces (`idea-form`, `review-stage`); `close-phase` / `todays-rules` reviewed with Phase 4/7. |
+
+## 7. Phase 6 outcome
+
+**Complete.** `domain/performance/day-performance.ts` (`classifyDay`, `classifyDays`,
+percentile `intensityScale` / `intensityStep`) is the one rule for both calendars.
+`listDailyPerformanceSummaries` gained additive `settledCount`, `settledPnl` (null when a
+settled trade has no Performance P&L — Backtesting) and `settledR`; existing fields are unchanged.
+Dashboard mini calendar now reads that summary (flat colours + legend) instead of
+`listDailyPnl` %, which still feeds the hero/period totals. Journal month and year views use
+intensity steps; new token `--viz-breakeven` (light/dark). `calendarColorForPercent` removed
+(no callers). Also fixed: the day-cell fill was being overwritten by react-day-picker's `style`
+prop (pre-existing), and amounts no longer overflow the month grid at 390px (hidden below `sm`).
+
+Deviation from §4.4: classification falls back to settled **R** when P&L is unavailable, because
+Backtesting settles from prices and has no money. The week column keeps its R-total gradient.
+Tests: `day-performance.test.ts` (classification, ε edges, mixed days, percentile, outliers) and
+`backtest-journal-analytics.test.ts` (real DB: R basis in a run, P&L basis LIVE). Verified in
+browser on seeded local data: dark + light, 1440 + 390, no console errors.

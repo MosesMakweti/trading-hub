@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildEquityCurve,
-  calendarColorForPercent,
   dailyPercentFromTrades,
   dailyPercentsFromBalanceHistory,
   tradeContributionPercent,
@@ -32,24 +31,6 @@ describe("dailyPercentFromTrades", () => {
 
   it("returns 0 for an empty day", () => {
     expect(dailyPercentFromTrades([])).toBe(0);
-  });
-});
-
-describe("calendarColorForPercent", () => {
-  it("is gray when there are no trades, regardless of percent", () => {
-    expect(calendarColorForPercent(0, 0)).toBe("gray");
-  });
-
-  it("is gray for a breakeven day with trades", () => {
-    expect(calendarColorForPercent(0, 2)).toBe("gray");
-  });
-
-  it("is green for a profitable day", () => {
-    expect(calendarColorForPercent(3.2, 3)).toBe("green");
-  });
-
-  it("is red for a losing day", () => {
-    expect(calendarColorForPercent(-1.4, 1)).toBe("red");
   });
 });
 

@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { localDateToKey, formatDateKeyShort } from "@/lib/date";
 import { formatRR, formatSignedCurrency } from "@/components/journal/workspace/workspace-ui";
-import { deriveDayResultState } from "@/domain/trades/day-result-state";
+import type { ClassifiedDay, DayPerformanceClass } from "@/domain/performance/day-performance";
+import { DAY_LABEL, DAY_LEGEND, DAY_TEXT, dayFill } from "@/components/viz/day-performance-style";
 
 interface DailyPerformance {
   executedTradeCount: number;
@@ -19,12 +20,13 @@ interface DailyPerformance {
   losses: number;
 }
 
-type DayState = "win" | "loss" | "breakeven" | "none" | "future";
+type DayState = DayPerformanceClass | "FUTURE";
 
 interface DayCell {
   day: number;
   dateKey: string;
   state: DayState;
+  classified: ClassifiedDay | undefined;
   isToday: boolean;
   entry: DailyPerformance | undefined;
 }
@@ -61,6 +63,7 @@ function pad(n: number) {
 function buildMonths(
   year: number,
   dailyPerformance: Map<string, DailyPerformance>,
+  classifiedDays: Map<string, ClassifiedDay>,
   isAvailable: (dateKey: string) => boolean,
   todayKey: string | null,
 ): MonthData[] {
@@ -74,59 +77,34 @@ function buildMonths(
       const dateKey = `${year}-${pad(index + 1)}-${pad(day)}`;
       const entry = dailyPerformance.get(dateKey);
       const isFuture = !isAvailable(dateKey);
-      const resultState = deriveDayResultState(entry?.executedTradeCount ?? 0, entry?.totalRealizedR ?? 0);
-      const state: DayState = isFuture
-        ? "future"
-        : resultState === "NONE"
-          ? "none"
-          : resultState === "WIN"
-            ? "win"
-            : resultState === "LOSS"
-              ? "loss"
-              : "breakeven";
+      const classified = classifiedDays.get(dateKey);
+      const state: DayState = isFuture ? "FUTURE" : (classified?.performance.class ?? "NONE");
       if (entry) totalR += entry.totalRealizedR;
-      cells.push({ day, dateKey, state, isToday: todayKey != null && dateKey === todayKey, entry });
+      cells.push({ day, dateKey, state, classified, isToday: todayKey != null && dateKey === todayKey, entry });
     }
 
     return { index, name, totalR, leadingBlanks, cells };
   });
 }
 
-// Translucent tints — the number is the primary signal now, color is a wash
-// behind it rather than a solid block.
-const STATE_BG: Record<DayState, string> = {
-  win: "bg-success/20 hover:bg-success/30",
-  loss: "bg-danger/20 hover:bg-danger/30",
-  breakeven: "bg-muted-foreground/20 hover:bg-muted-foreground/30",
-  none: "bg-foreground/[0.05] hover:bg-foreground/[0.09]",
-  future: "bg-foreground/[0.02]",
+// Fills come from the shared day-performance style (intensity-normalised
+// green/red, pale-yellow breakeven); empty and future days get a faint wash.
+const EMPTY_BG: Partial<Record<DayState, string>> = {
+  NONE: "bg-foreground/[0.05]",
+  PENDING: "bg-foreground/[0.05]",
+  FUTURE: "bg-foreground/[0.02]",
 };
-const STATE_TEXT: Record<DayState, string> = {
-  win: "text-success",
-  loss: "text-danger",
-  breakeven: "text-muted-foreground",
-  none: "text-muted-foreground/50",
-  future: "text-muted-foreground/25",
-};
-// Legend swatches stay a touch bolder than the actual (translucent) cells so
-// the color key itself is easy to read.
-const LEGEND_DOT: Record<DayState, string> = {
-  win: "bg-success/60",
-  loss: "bg-danger/60",
-  breakeven: "bg-muted-foreground/50",
-  none: "bg-foreground/10",
-  future: "bg-foreground/5",
-};
+const FUTURE_TEXT = "text-muted-foreground/25";
 
 function YearDayCell({ cell, onSelectDay, showPnl }: { cell: DayCell; onSelectDay: (dateKey: string) => void; showPnl: boolean }) {
   const base = cn(
-    "flex aspect-square items-center justify-center rounded-sm text-[9px] leading-none tabular-nums transition-colors",
-    STATE_BG[cell.state],
-    STATE_TEXT[cell.state],
+    "flex aspect-square items-center justify-center rounded-sm text-[9px] leading-none tabular-nums transition-[box-shadow] hover:ring-1 hover:ring-inset hover:ring-foreground/25",
+    EMPTY_BG[cell.state],
+    cell.state === "FUTURE" ? FUTURE_TEXT : cell.state === "NONE" || cell.state === "PENDING" ? "text-muted-foreground/50" : DAY_TEXT[cell.state],
     cell.isToday && "ring-1 ring-inset ring-primary/60",
   );
 
-  if (cell.state === "future") {
+  if (cell.state === "FUTURE") {
     return (
       <div aria-hidden className={base}>
         {cell.day}
@@ -141,9 +119,10 @@ function YearDayCell({ cell, onSelectDay, showPnl }: { cell: DayCell; onSelectDa
     <Tooltip>
       <TooltipTrigger
         type="button"
+        style={{ backgroundColor: dayFill(cell.classified) }}
         onClick={() => onSelectDay(cell.dateKey)}
         className={cn(base, "cursor-pointer font-medium")}
-        aria-label={`${formatDateKeyShort(cell.dateKey)}${hasTrades ? `, ${formatRR(entry.totalRealizedR)}` : ", no trades"}`}
+        aria-label={`${formatDateKeyShort(cell.dateKey)}, ${DAY_LABEL[cell.state]}${hasTrades ? `, ${formatRR(entry.totalRealizedR)}` : ""}`}
       >
         {cell.day}
       </TooltipTrigger>
@@ -163,16 +142,10 @@ function YearDayCell({ cell, onSelectDay, showPnl }: { cell: DayCell; onSelectDa
   );
 }
 
-const LEGEND_BASE: { state: DayState; label: string }[] = [
-  { state: "win", label: "Win" },
-  { state: "loss", label: "Loss" },
-  { state: "breakeven", label: "Breakeven" },
-  { state: "none", label: "No trades" },
-];
-
 export function YearView({
   year,
   dailyPerformance,
+  classifiedDays,
   onSelectMonth,
   onSelectDay,
   onChangeYear,
@@ -183,6 +156,8 @@ export function YearView({
 }: {
   year: number;
   dailyPerformance: Map<string, DailyPerformance>;
+  /** Shared day classification + intensity (`classifyDays`). */
+  classifiedDays: Map<string, ClassifiedDay>;
   onSelectMonth: (monthIndex: number) => void;
   onSelectDay: (dateKey: string) => void;
   onChangeYear: (year: number) => void;
@@ -196,10 +171,9 @@ export function YearView({
 }) {
   const todayKey = useMemo(() => (isDayAvailable ? null : (liveTodayKey ?? localDateToKey(new Date()))), [isDayAvailable, liveTodayKey]);
   const months = useMemo(
-    () => buildMonths(year, dailyPerformance, isDayAvailable ?? ((key) => key <= (todayKey ?? localDateToKey(new Date()))), todayKey),
-    [year, dailyPerformance, isDayAvailable, todayKey],
+    () => buildMonths(year, dailyPerformance, classifiedDays, isDayAvailable ?? ((key) => key <= (todayKey ?? localDateToKey(new Date()))), todayKey),
+    [year, dailyPerformance, classifiedDays, isDayAvailable, todayKey],
   );
-  const legend = [...LEGEND_BASE, { state: "future" as DayState, label: unavailableLabel }];
 
   return (
     <div className="glass space-y-5 rounded-2xl p-4">
@@ -265,12 +239,17 @@ export function YearView({
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-foreground/10 pt-3">
-        {legend.map(({ state, label }) => (
-          <div key={state} className="flex items-center gap-1.5">
-            <span className={cn("size-2.5 rounded-sm", LEGEND_DOT[state])} />
-            <span className="text-[11px] text-muted-foreground">{label}</span>
+        {DAY_LEGEND.map(({ cls, fill }) => (
+          <div key={cls} className="flex items-center gap-1.5">
+            <span className={cn("size-2.5 rounded-sm", !fill && "bg-foreground/10")} style={{ backgroundColor: fill }} />
+            <span className="text-[11px] text-muted-foreground">{DAY_LABEL[cls]}</span>
           </div>
         ))}
+        <div className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-sm bg-foreground/5" />
+          <span className="text-[11px] text-muted-foreground">{unavailableLabel}</span>
+        </div>
+        <span className="text-[11px] text-muted-foreground/70">Deeper colour = bigger day for you</span>
       </div>
     </div>
   );

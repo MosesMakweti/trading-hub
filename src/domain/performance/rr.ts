@@ -8,8 +8,6 @@
  * `buildEquityCurve` pipeline either way.
  */
 
-export type CalendarColor = "green" | "red" | "gray";
-
 /** Open trades (`actualRR` not yet set) contribute 0 and are excluded from closed-trade stats. */
 export function tradeContributionPercent(actualRR: number | null): number {
   return actualRR ?? 0;
@@ -17,18 +15,6 @@ export function tradeContributionPercent(actualRR: number | null): number {
 
 export function dailyPercentFromTrades(trades: { actualRR: number | null }[]): number {
   return trades.reduce((sum, t) => sum + tradeContributionPercent(t.actualRR), 0);
-}
-
-/**
- * Order-independent and history-independent by design: a calendar cell
- * represents "what happened that day," full stop — it shouldn't shift if
- * past data changes or if intraday trade order is ambiguous.
- */
-export function calendarColorForPercent(percent: number, tradeCount: number): CalendarColor {
-  if (tradeCount === 0) return "gray";
-  if (percent > 0) return "green";
-  if (percent < 0) return "red";
-  return "gray";
 }
 
 export interface EquityCurvePoint {

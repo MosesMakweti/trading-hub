@@ -1,6 +1,7 @@
 import { prisma } from "@/server/db";
 import { getDailyNote } from "@/server/services/journal.service";
 import { listDailyPnl, listRecentTrades, listTradesForDay } from "@/server/services/trades.service";
+import { listDailyPerformanceSummaries } from "@/server/services/close-day.service";
 import { getAnalyticsData, getAnalyticsFilterOptions, type AnalyticsFilters } from "@/server/services/analytics.service";
 import { getCanonicalAnalyticsDataset, summarizeCanonicalAnalytics } from "@/server/services/analytics-canonical.service";
 import { cumulativeWinRateSeries } from "@/domain/analytics/canonical-aggregations";
@@ -195,6 +196,7 @@ export async function getDashboardData(
     previousAnalytics,
     propFirmHealth,
     dailyPnl,
+    dailyPerformance,
     canonicalRows,
     previousCanonicalRows,
   ] = await Promise.all([
@@ -209,6 +211,9 @@ export async function getDashboardData(
     getAnalyticsData(userId, prevRange.from, prevRange.to, filters),
     getPropFirmHealthSummaries(userId),
     listDailyPnl(userId),
+    // Mini calendar — the Journal's own per-day summary, so both surfaces
+    // classify days identically (domain/performance/day-performance.ts).
+    listDailyPerformanceSummaries(userId),
     // Analytics V2 §21 — Dashboard/Analytics must never show a
     // differently-calculated value under the same metric name. Win Rate/
     // Profit Factor/Expectancy are trade-performance (R) metrics, so they're
@@ -284,5 +289,6 @@ export async function getDashboardData(
     analytics: dashboardAnalytics,
     previousAnalytics: dashboardPreviousAnalytics,
     dailyPnl,
+    dailyPerformance,
   };
 }

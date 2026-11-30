@@ -10,26 +10,30 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { localDateToKey } from "@/lib/date";
-import { calendarColorForPercent } from "@/domain/performance/rr";
-import { dayTint } from "@/components/viz/tokens";
+import { classifyDays, type ClassifiedDay } from "@/domain/performance/day-performance";
+import { DAY_LABEL, DAY_LEGEND, dayFill } from "@/components/viz/day-performance-style";
+import { formatRR, formatSignedCurrency } from "@/components/journal/workspace/workspace-ui";
+import type { DailyPerformanceSummaryDTO } from "@/server/services/close-day.service";
 
-interface DailyPnl {
-  dateKey: string;
-  percent: number;
-  tradeCount: number;
+function describe(day: ClassifiedDay | undefined, executed: number): string | undefined {
+  if (!day || day.performance.class === "NONE") return undefined;
+  const { class: cls, value, basis } = day.performance;
+  const amount = value == null ? "" : ` ${basis === "PNL" ? formatSignedCurrency(value) : formatRR(value)}`;
+  return `${DAY_LABEL[cls]}${cls === "PENDING" ? "" : amount} · ${executed} trade${executed === 1 ? "" : "s"}`;
 }
 
 function MiniDayButton({
   day,
   modifiers,
   className,
-  dailyPnl,
+  classified,
+  executed,
   ...props
-}: ComponentProps<typeof DayButton> & { dailyPnl: Map<string, DailyPnl> }) {
+}: ComponentProps<typeof DayButton> & { classified: Map<string, ClassifiedDay>; executed: Map<string, number> }) {
   const router = useRouter();
   const dateKey = localDateToKey(day.date);
-  const pnl = dailyPnl.get(dateKey);
-  const color = pnl ? calendarColorForPercent(pnl.percent, pnl.tradeCount) : "gray";
+  const entry = classified.get(dateKey);
+  const label = describe(entry, executed.get(dateKey) ?? 0);
 
   return (
     <Button
@@ -41,11 +45,14 @@ function MiniDayButton({
         modifiers.outside && "text-muted-foreground opacity-30",
         className,
       )}
-      // Intensity follows the day's % return (full at ±3%), capped for legibility.
-      style={{ backgroundColor: pnl && pnl.tradeCount > 0 && color !== "gray" ? dayTint(pnl.percent, 3) : undefined, ...props.style }}
-      title={pnl && pnl.tradeCount > 0 ? `${pnl.percent >= 0 ? "+" : "\u2212"}${Math.abs(pnl.percent).toFixed(2)}% · ${pnl.tradeCount} trade${pnl.tradeCount === 1 ? "" : "s"}` : undefined}
+      // Same classification as the Journal (net settled P&L); flat colour here —
+      // intensity is the full Journal's job.
+      title={label}
       onClick={() => router.push(`/journal/${dateKey}`)}
       {...props}
+      // After the spread so react-day-picker's own `style` can't wipe the fill.
+      style={{ ...props.style, backgroundColor: dayFill(entry, { flat: true }) }}
+      aria-label={`${props["aria-label"] ?? day.date.getDate()}${label ? `, ${label}` : ""}`}
     >
       {day.date.getDate()}
     </Button>
@@ -53,16 +60,15 @@ function MiniDayButton({
 }
 
 /**
- * A glanceable month view for the Dashboard — same day-coloring convention as
- * the full Journal calendar (`journal-calendar.tsx`, `calendarColorForPercent`)
- * at a much smaller cell size, with the per-day %/trade-count/note-dot detail
- * dropped (that stays exclusive to the full page — this is a summary widget,
- * not a duplicate of the Journal module).
+ * A glanceable month view for the Dashboard — the same day classification as
+ * the full Journal (`classifyDays`: green profit, red loss, pale-yellow
+ * breakeven, neutral no trades / still open) at a much smaller cell size.
  */
-export function MiniJournalCalendar({ dailyPnl }: { dailyPnl: DailyPnl[] }) {
+export function MiniJournalCalendar({ days }: { days: DailyPerformanceSummaryDTO[] }) {
   const router = useRouter();
   const [month, setMonth] = useState<Date>(new Date());
-  const dailyPnlMap = useMemo(() => new Map(dailyPnl.map((d) => [d.dateKey, d])), [dailyPnl]);
+  const classified = useMemo(() => classifyDays(days), [days]);
+  const executed = useMemo(() => new Map(days.map((d) => [d.dateKey, d.executedTradeCount])), [days]);
 
   return (
     <div className="glass space-y-2 rounded-xl p-3">
@@ -79,9 +85,17 @@ export function MiniJournalCalendar({ dailyPnl }: { dailyPnl: DailyPnl[] }) {
         className="w-full max-w-none p-0 [--cell-size:2rem]"
         classNames={{ months: "w-full", month: "w-full", month_grid: "w-full" }}
         components={{
-          DayButton: (props) => <MiniDayButton {...props} dailyPnl={dailyPnlMap} />,
+          DayButton: (props) => <MiniDayButton {...props} classified={classified} executed={executed} />,
         }}
       />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+        {DAY_LEGEND.map(({ cls, fill }) => (
+          <span key={cls} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+            <span className={cn("size-2 rounded-sm", !fill && "bg-foreground/10")} style={{ backgroundColor: fill }} />
+            {DAY_LABEL[cls]}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
