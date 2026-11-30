@@ -5,9 +5,10 @@ import { requireUser } from "@/server/guards";
 import { prisma } from "@/server/db";
 import { listSimAccountSummaries } from "@/server/services/simulation/sim-state.service";
 import { FadeIn } from "@/components/shared/motion";
-import { SimulationBadge } from "@/components/backtesting/simulation-badge";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { SimAccountCard } from "@/components/simulation/account-card";
+import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
+import { ArtStrip } from "@/components/brand/art-strip";
 
 /**
  * Backtesting home — the entry to the simulation environment, independent of
@@ -27,17 +28,25 @@ export default async function BacktestingHomePage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-8">
-      <div className="space-y-2">
-        <SimulationBadge />
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Backtesting</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Trade historical markets minute by minute with simulated accounts. Nothing here reaches your live accounts or journal.
-        </p>
-      </div>
+      <ModuleHero
+        scene="replay"
+        eyebrow="Market replay environment · simulation"
+        icon={History}
+        title="Backtesting"
+        description="Trade historical markets minute by minute with simulated accounts. Nothing here reaches your live accounts or journal."
+      >
+        <HeroStatGrid>
+          <HeroStat label="In progress" value={inProgress.length} size="lg" tone={inProgress.length > 0 ? "highlight" : "default"} />
+          <HeroStat label="Strategy backtests" value={lab.length} tone="muted" caption={`${lab.filter((a) => a.status === "ACTIVE").length} active`} />
+          <HeroStat label="Prop challenges" value={prop.length} tone="muted" caption={`${prop.filter((a) => a.kind === "FUNDED" && a.status === "ACTIVE").length} funded`} />
+          <HeroStat label="Datasets ready" value={datasets} tone="muted" />
+        </HeroStatGrid>
+      </ModuleHero>
       <SimulationNav />
 
       <section aria-label="Products" className="grid gap-4 md:grid-cols-2">
-        <Link href="/backtesting/lab" className="group rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-foreground/20">
+        <Link href="/backtesting/lab" className="group lift relative isolate overflow-hidden rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/40">
+          <ArtStrip scene="research" />
           <div className="flex items-center gap-2">
             <FlaskConical className="size-4 text-primary" aria-hidden />
             <h2 className="font-semibold">Strategy Lab</h2>
@@ -48,7 +57,8 @@ export default async function BacktestingHomePage() {
             {lab.length} backtest{lab.length === 1 ? "" : "s"} · {lab.filter((a) => a.status === "ACTIVE").length} active
           </p>
         </Link>
-        <Link href="/backtesting/prop" className="group rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-foreground/20">
+        <Link href="/backtesting/prop" className="group lift relative isolate overflow-hidden rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/40">
+          <ArtStrip scene="floor" />
           <div className="flex items-center gap-2">
             <Landmark className="size-4 text-primary" aria-hidden />
             <h2 className="font-semibold">Prop Firm Simulator</h2>

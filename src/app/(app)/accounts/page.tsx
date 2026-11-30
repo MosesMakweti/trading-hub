@@ -13,6 +13,7 @@ import { ArrowRight } from "lucide-react";
 import { PerformanceAccountSection } from "@/components/accounts/performance-account-section";
 import { AccountsView } from "@/components/accounts/accounts-view";
 import { FadeIn } from "@/components/shared/motion";
+import { AccountsHero } from "@/components/accounts/accounts-hero";
 import type { AccountTrackRecordEntryDTO, PerformanceAccountDTO, TradingAccountDTO } from "@/types/accounts";
 
 function toNumber(value: { toNumber(): number } | null): number | null {
@@ -89,9 +90,13 @@ export default async function AccountsPage() {
   const brokerageAccounts = accounts.filter((a) => a.kind === "PERSONAL_BROKERAGE");
 
   return (
-    <FadeIn className="mx-auto max-w-6xl space-y-10">
+    <FadeIn className="mx-auto max-w-6xl space-y-8">
       <div className="space-y-3">
-        <h1 className="text-2xl font-semibold tracking-tight">My Accounts</h1>
+        <AccountsHero
+          performance={performanceAccountDTO}
+          brokerage={brokerageAccounts.map((a) => ({ id: a.id, name: a.name, currentBalance: a.currentBalance }))}
+          propAccountCount={propFirmAccounts.length}
+        />
         <Link
           href="/prop-firms"
           className="glass flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm transition-colors hover:bg-accent"

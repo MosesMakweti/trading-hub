@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ChevronRight, Database, ListChecks, Plug, Trash2, type LucideIcon } from "lucide-react";
 
 import { FadeIn } from "@/components/shared/motion";
+import { ModuleHero } from "@/components/brand/module-hero";
+import { SlidersHorizontal } from "lucide-react";
 import { TraderTimezoneCard } from "@/components/settings/trader-timezone-card";
 import { PsychologyResetCard } from "@/components/settings/psychology-reset-card";
 import { CelebrationsCard } from "@/components/settings/celebrations-card";
@@ -47,12 +49,7 @@ export default async function PreferencesPage() {
   ]);
   return (
     <FadeIn className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Trading Preferences</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Customize how you prepare, plan, and log your trading.
-        </p>
-      </div>
+      <ModuleHero scene="system" eyebrow="Preferences" icon={SlidersHorizontal} title="Trading Preferences" description="Customize how you prepare, plan, and log your trading." size="sm" />
 
       <TraderTimezoneCard initial={timezone} />
 

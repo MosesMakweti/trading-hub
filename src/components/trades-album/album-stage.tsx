@@ -17,6 +17,7 @@ import { formatDateKeyShort } from "@/lib/date";
 import { tradeTimeDisplay } from "@/domain/trades/display-facts";
 import { formatRR, formatPerformancePnl } from "@/components/journal/workspace/workspace-ui";
 import type { AlbumImageDTO, AlbumTradeDTO } from "@/types/trades-album";
+import { InstrumentGlyph } from "@/components/brand/instrument-glyph";
 
 export interface AlbumSlide {
   trade: AlbumTradeDTO;
@@ -132,7 +133,12 @@ export function AlbumStage({
 
       {/* Minimal trade context — below the image, never over it. */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border px-4 py-3">
-        <Stat label="Asset">{trade.assetSymbol}</Stat>
+        <Stat label="Asset">
+          <span className="inline-flex items-center gap-2">
+            <InstrumentGlyph symbol={trade.assetSymbol} size="sm" />
+            {trade.assetSymbol}
+          </span>
+        </Stat>
         <Stat label="Direction">
           <Badge variant={trade.direction === "LONG" ? "success" : "danger"}>
             {trade.direction === "LONG" ? "Long" : "Short"}

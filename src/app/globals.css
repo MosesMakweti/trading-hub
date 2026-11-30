@@ -662,3 +662,100 @@
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+
+/* ── Traditorium motion language ────────────────────────────────────────────
+   Purposeful, short, and always switched off for reduced motion.
+   - hero-art: a very slow settle of the module art (depth, not movement)
+   - hero-rise: hero copy/figures rise in once on mount
+   - page-enter: route content fades up (app/(app)/template.tsx)
+   - draw-line: SVG strokes draw themselves (diagrams, sparklines)
+   - live-dot: the "market open" pulse                                        */
+@keyframes hero-settle {
+  from { transform: scale(1.06) translate3d(1.2%, 0, 0); opacity: 0.4; }
+  to { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: var(--draw-len, 1200); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--tdm-lime) 70%, transparent); }
+  70% { box-shadow: 0 0 0 7px color-mix(in oklch, var(--tdm-lime) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.hero-art {
+  animation: hero-settle 1.6s var(--ease-out-expo) both;
+  transform-origin: 70% 50%;
+}
+.hero-rise {
+  animation: rise-in 0.7s var(--ease-out-expo) both;
+}
+.page-enter {
+  animation: rise-in 0.45s var(--ease-out-expo) both;
+}
+.draw-line {
+  stroke-dasharray: var(--draw-len, 1200);
+  animation: draw-line 1.4s var(--ease-out-expo) both;
+}
+.live-dot {
+  animation: live-pulse 2s ease-out infinite;
+}
+/* Lift-on-hover for visual cards (transform + shadow only). */
+.lift {
+  transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s var(--ease-out-expo);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.1),
+    0 18px 40px -18px hsl(var(--shadow-color) / 0.35);
+}
+/* Faint candlestick-grid texture for analytical surfaces (decorative). */
+.surface-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--primary) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--primary) 7%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-art,
+  .hero-rise,
+  .page-enter,
+  .draw-line,
+  .live-dot {
+    animation: none !important;
+  }
+  .draw-line { stroke-dasharray: none; }
+  .lift:hover { transform: none; }
+}
+
+/* Skeleton sheen: a cobalt-tinted light sweep over muted placeholders. */
+@keyframes sheen {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.skeleton-sheen {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklch, var(--primary) 10%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: sheen 1.6s ease-in-out infinite;
+}
+@keyframes candle-rise {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+.candle-loader > span {
+  transform-origin: bottom;
+  animation: candle-rise 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-sheen, .candle-loader > span { animation: none !important; }
+}

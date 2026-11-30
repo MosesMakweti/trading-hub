@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Building2 } from "lucide-react";
 
+import { PropFirmsHero } from "@/components/prop-firms/prop-firms-hero";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StaggerList, StaggerItem } from "@/components/shared/motion";
 import { AddPropFirmDialog } from "@/components/prop-firms/add-prop-firm-dialog";
@@ -100,19 +101,17 @@ export function PropFirmsView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Prop Firms</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {marketFirms.length} firm{marketFirms.length === 1 ? "" : "s"} · {totalAccountsInMarket} account
-            {totalAccountsInMarket === 1 ? "" : "s"} in {market === "CFD" ? "CFDs" : "Futures"}.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <MarketSwitch market={market} onChange={setMarket} />
-          <AddPropFirmDialog directory={directory} defaultMarket={market} />
-        </div>
-      </div>
+      <PropFirmsHero
+        metrics={metrics}
+        passRatePercent={passRate}
+        subtitle={`${marketFirms.length} firm${marketFirms.length === 1 ? "" : "s"} · ${totalAccountsInMarket} account${totalAccountsInMarket === 1 ? "" : "s"} in ${market === "CFD" ? "CFDs" : "Futures"} — challenges, funding, drawdown and payouts in one place.`}
+        actions={
+          <div className="flex items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
+            <MarketSwitch market={market} onChange={setMarket} />
+            <AddPropFirmDialog directory={directory} defaultMarket={market} />
+          </div>
+        }
+      />
 
       {firms.length === 0 ? (
         <EmptyState

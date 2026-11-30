@@ -1,13 +1,11 @@
+import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function StrategyLabLoading() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex items-end justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-8 w-52" />
-          <Skeleton className="h-4 w-80" />
-        </div>
+        <HeroSkeleton size="md" />
         <Skeleton className="h-9 w-36" />
       </div>
       <div className="flex items-center justify-between gap-3">

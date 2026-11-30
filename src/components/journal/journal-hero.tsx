@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { BarChart3, BookOpenText, Images, PlaySquare } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
+
+interface DaySummary {
+  dateKey: string;
+  executedTradeCount: number;
+  totalRealizedR: number;
+  wins: number;
+  losses: number;
+}
+
+function addDays(dateKey: string, n: number) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/**
+ * Journal hero — the performance archive's entrance. Totals and the activity
+ * grid are computed from the same per-day summaries the calendar below uses
+ * (executed trades only; cancelled ideas never count), so nothing here can
+ * disagree with the calendar.
+ */
+export function JournalHero({ days, noteDayCount, todayKey }: { days: DaySummary[]; noteDayCount: number; todayKey: string }) {
+  const traded = days.filter((d) => d.executedTradeCount > 0);
+  const trades = traded.reduce((s, d) => s + d.executedTradeCount, 0);
+  const totalR = traded.reduce((s, d) => s + d.totalRealizedR, 0);
+  const wins = traded.reduce((s, d) => s + d.wins, 0);
+  const losses = traded.reduce((s, d) => s + d.losses, 0);
+  const winRate = wins + losses > 0 ? (wins / (wins + losses)) * 100 : null;
+  const linkBtn = "border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white dark:border-white/20 dark:bg-white/10 dark:hover:bg-white/20";
+
+  return (
+    <ModuleHero
+      scene="archive"
+      eyebrow="Performance archive"
+      icon={BookOpenText}
+      title="Journal"
+      description="Every trading day you have recorded — open any day to inspect its trades, notes and review."
+      size="md"
+      aside={<ActivityGrid days={days} todayKey={todayKey} />}
+      actions={
+        <>
+          <Button size="sm" variant="outline" className={linkBtn} nativeButton={false} render={<Link href="/analytics" />}>
+            <BarChart3 /> Analytics
+          </Button>
+          <Button size="sm" variant="outline" className={linkBtn} nativeButton={false} render={<Link href="/journal/gallery" />}>
+            <Images /> Trade gallery
+          </Button>
+          <Button size="sm" variant="outline" className={linkBtn} nativeButton={false} render={<Link href="/trades-album" />}>
+            <PlaySquare /> Trades Album
+          </Button>
+        </>
+      }
+    >
+      <HeroStatGrid>
+        <HeroStat label="Trading days" value={traded.length} caption={`${noteDayCount} with notes`} />
+        <HeroStat label="Trades" value={trades} tone="muted" />
+        <HeroStat
+          label="Realised"
+          value={`${totalR > 0 ? "+" : totalR < 0 ? "−" : ""}${Math.abs(totalR).toFixed(2)}R`}
+          tone={totalR > 0 ? "highlight" : totalR < 0 ? "loss" : "muted"}
+        />
+        <HeroStat label="Win rate" value={winRate == null ? "—" : `${winRate.toFixed(0)}%`} caption={`${wins}W · ${losses}L`} tone="muted" />
+      </HeroStatGrid>
+    </ModuleHero>
+  );
+}
+
+/** 12 weeks × 7 days of realised R (Monday-first), like a contribution grid. */
+function ActivityGrid({ days, todayKey }: { days: DaySummary[]; todayKey: string }) {
+  const byDay = new Map(days.map((d) => [d.dateKey, d]));
+  const weeks = 12;
+  const [y, m, d] = todayKey.split("-").map(Number);
+  const dow = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; // Monday = 0
+  const start = addDays(todayKey, -(dow + (weeks - 1) * 7));
+  const maxR = Math.max(1, ...days.map((x) => Math.abs(x.totalRealizedR)));
+  const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
+  return (
+    <figure className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+      <figcaption className="mb-2 text-[11px] tracking-[0.12em] text-white/70 uppercase">Activity · 12 weeks</figcaption>
+      <div className="grid grid-flow-col grid-rows-7 gap-[3px]" role="img" aria-label="Realised R per day over the last 12 weeks">
+        {cells.map((k) => {
+          const s = byDay.get(k);
+          const future = k > todayKey;
+          const r = s?.executedTradeCount ? s.totalRealizedR : null;
+          const a = r == null ? 0 : 0.25 + (Math.abs(r) / maxR) * 0.75;
+          return (
+            <Link
+              key={k}
+              href={future ? "#" : `/journal/${k}`}
+              aria-disabled={future}
+              title={r == null ? k : `${k}: ${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(2)}R · ${s?.executedTradeCount} trades`}
+              className={future ? "pointer-events-none size-3.5 rounded-[3px] bg-white/5" : "size-3.5 rounded-[3px] ring-white/80 transition-transform hover:scale-125 hover:ring-1"}
+              style={
+                future
+                  ? undefined
+                  : { background: r == null ? "rgb(255 255 255 / 0.12)" : r > 0 ? `color-mix(in oklch, var(--tdm-lime) ${Math.round(a * 100)}%, transparent)` : r < 0 ? `rgb(255 154 148 / ${a})` : "rgb(255 255 255 / 0.45)" }
+              }
+            />
+          );
+        })}
+      </div>
+      <div className="mt-2 flex items-center gap-3 text-[10px] text-white/60">
+        <span className="flex items-center gap-1"><span className="size-2 rounded-[2px] bg-brand-lime" /> +R</span>
+        <span className="flex items-center gap-1"><span className="size-2 rounded-[2px] bg-[#ff9a94]" /> −R</span>
+        <span className="flex items-center gap-1"><span className="size-2 rounded-[2px] bg-white/15" /> no trades</span>
+      </div>
+    </figure>
+  );
+}

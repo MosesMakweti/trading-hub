@@ -26,6 +26,7 @@ import { MilestonesTab } from "./tabs/milestones-tab";
 import { DocumentsTab } from "./tabs/documents-tab";
 import { SettingsTab } from "./tabs/settings-tab";
 import { LedgerTab } from "./tabs/ledger-tab";
+import { ArtStrip } from "@/components/brand/art-strip";
 
 export interface FirmSummary {
   id: string;
@@ -74,7 +75,10 @@ export function AccountWorkspace({
         {firm.companyName}
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="group relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-elevated">
+        {/* Firm identity panel: the firm's own accent as the edge, the trading-floor scene behind. */}
+        <ArtStrip scene="floor" />
+        <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: firm.accentColor ?? "var(--primary)" }} />
         <div className="flex items-center gap-3">
           <PropFirmLogo name={firm.companyName} logoUrl={firm.logoUrl} accentColor={firm.accentColor} className="size-12" />
           <div>

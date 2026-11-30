@@ -22,6 +22,7 @@ import { PayoutsTab } from "./tabs/payouts-tab";
 import { CostsTab } from "./tabs/costs-tab";
 import { PerformanceTab } from "./tabs/performance-tab";
 import { MilestonesTab } from "./tabs/milestones-tab";
+import { ArtStrip } from "@/components/brand/art-strip";
 
 export function CompanyWorkspace({
   firm,
@@ -57,7 +58,10 @@ export function CompanyWorkspace({
         Prop Firms
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="group relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-elevated">
+        {/* Firm identity panel: the firm's own accent as the edge, the trading-floor scene behind. */}
+        <ArtStrip scene="floor" />
+        <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: firm.accentColor ?? "var(--primary)" }} />
         <div className="flex items-center gap-3">
           <PropFirmLogo name={firm.companyName} logoUrl={firm.logoUrl} accentColor={firm.accentColor} className="size-12" />
           <div>

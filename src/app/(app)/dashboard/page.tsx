@@ -22,6 +22,16 @@ import { LIVE_WORKSPACE, WorkspaceProvider } from "@/components/workspace/worksp
 import { EmptyState } from "@/components/shared/empty-state";
 import { FadeIn } from "@/components/shared/motion";
 import { ProgressRow } from "@/components/dashboard/progress-row";
+import { CommandHero } from "@/components/dashboard/command-hero";
+
+const RANGE_LABEL: Record<Exclude<DateRangePreset, "custom">, string> = {
+  week: "last 7 days",
+  month: "last 30 days",
+  "3months": "last 90 days",
+  year: "last 12 months",
+  ytd: "year to date",
+  all: "all time",
+};
 
 const VALID_PRESETS: Exclude<DateRangePreset, "custom">[] = ["week", "month", "3months", "year"];
 
@@ -64,15 +74,16 @@ export default async function DashboardPage({
   return (
     <PrivacyModeProvider>
       <FadeIn className="mx-auto max-w-[1600px] space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Welcome back
-              {user.name ? <>, {user.name}</> : null}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{formatDateKeyLong(today)}</p>
-          </div>
-        </div>
+        <CommandHero
+          name={user.name ?? null}
+          dateLabel={formatDateKeyLong(today)}
+          todayKey={today}
+          balance={data.analytics.trading.currentBalance}
+          rangeNetPnl={data.analytics.trading.netPnl}
+          rangeLabel={RANGE_LABEL[preset]}
+          dailyPnl={data.dailyPnl}
+          accountCount={data.accounts.length}
+        />
 
         <CommandBar
           sessions={data.sessions}

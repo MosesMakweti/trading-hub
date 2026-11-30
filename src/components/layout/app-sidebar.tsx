@@ -9,6 +9,7 @@ import {
   Flag,
   FlaskConical,
   History,
+  Landmark,
   LayoutDashboard,
   PlaySquare,
   Settings,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { TraditoriumMark } from "@/components/brand/traditorium-mark";
+import { MarketStatusCompact } from "@/components/brand/market-sessions";
 import {
   Sidebar,
   SidebarContent,
@@ -33,20 +35,48 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/today", label: "Today", icon: Sun },
-  { href: "/discipline", label: "Discipline", icon: Target },
-  { href: "/goals", label: "Goals", icon: Flag },
-  { href: "/achievements", label: "Achievements", icon: Award },
-  { href: "/journal", label: "Journal", icon: BookOpenText },
-  { href: "/trades-album", label: "Trades Album", icon: PlaySquare },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/backtesting", label: "Backtesting", icon: History },
-  { href: "/edge", label: "Edge Review", icon: TrendingUp },
-  { href: "/mindset", label: "Mindset", icon: Sprout },
-  { href: "/prop-firms", label: "Prop Firms", icon: Wallet },
-  { href: "/strategy-lab", label: "Strategy Lab", icon: FlaskConical },
+// Navigation is grouped by what the trader is doing, not alphabetically:
+// run the day → read performance → research → manage capital → grow.
+const navGroups = [
+  {
+    label: "Command",
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/today", label: "Today", icon: Sun },
+    ],
+  },
+  {
+    label: "Performance",
+    items: [
+      { href: "/journal", label: "Journal", icon: BookOpenText },
+      { href: "/trades-album", label: "Trades Album", icon: PlaySquare },
+      { href: "/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/edge", label: "Edge Review", icon: TrendingUp },
+    ],
+  },
+  {
+    label: "Research",
+    items: [
+      { href: "/strategy-lab", label: "Strategy Lab", icon: FlaskConical },
+      { href: "/backtesting", label: "Backtesting", icon: History },
+    ],
+  },
+  {
+    label: "Capital",
+    items: [
+      { href: "/accounts", label: "Accounts", icon: Landmark },
+      { href: "/prop-firms", label: "Prop Firms", icon: Wallet },
+    ],
+  },
+  {
+    label: "Growth",
+    items: [
+      { href: "/discipline", label: "Discipline", icon: Target },
+      { href: "/goals", label: "Goals", icon: Flag },
+      { href: "/achievements", label: "Achievements", icon: Award },
+      { href: "/mindset", label: "Mindset", icon: Sprout },
+    ],
+  },
 ];
 
 export function AppSidebar() {
@@ -68,27 +98,30 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={pathname.startsWith(item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {navGroups.map((group) => (
+          <SidebarGroup key={group.label} className="py-1">
+            <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.16em] uppercase">{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      render={<Link href={item.href} />}
+                      isActive={pathname.startsWith(item.href)}
+                      tooltip={item.label}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter>
+        <MarketStatusCompact className="group-data-[collapsible=icon]:hidden" />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

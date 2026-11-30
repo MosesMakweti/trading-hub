@@ -3,12 +3,12 @@ import Link from "next/link";
 import { requireUser } from "@/server/guards";
 import { listStudies } from "@/server/services/simulation/sim-study.service";
 import { FadeIn } from "@/components/shared/motion";
-import { SimulationBadge } from "@/components/backtesting/simulation-badge";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { CreateStudyDialog } from "@/components/simulation/studies/create-study-dialog";
 import { SampleBadge } from "@/components/simulation/stats-table";
 import { fmtR, pnlTone } from "@/components/simulation/format";
 import { cn } from "@/lib/utils";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 /** The study library: every concept being studied, with its headline evidence. */
 export default async function StudiesPage() {
@@ -19,14 +19,13 @@ export default async function StudiesPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-2">
-          <SimulationBadge />
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Studies</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">Study one setup at a time. Record each occurrence while you replay, traded or not, and compare its variations as the evidence grows.</p>
-        </div>
-        <CreateStudyDialog />
-      </div>
+      <ModuleHero scene="research" eyebrow="Research · simulation" title="Studies" description="Study one setup at a time. Record each occurrence while you replay, traded or not, and compare its variations as the evidence grows." size="sm"
+        actions={
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
+            <CreateStudyDialog />
+          </div>
+        }
+      />
       <SimulationNav />
       {visible.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">

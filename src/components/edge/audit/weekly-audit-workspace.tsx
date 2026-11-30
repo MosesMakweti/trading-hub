@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Images, ListChecks, Lock } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Images, ListChecks, Lock, TrendingUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AssetTagInput } from "@/components/strategy-lab/asset-tag-input";
@@ -131,6 +132,21 @@ export function WeeklyAuditWorkspace({
   return (
     <AuditProvider value={{ scope: { weekStart: week.weekStart, strategyId: scope.strategyId, assetSymbols: scope.assetSymbols }, locked, uploadsEnabled: workspace.uploadsEnabled, strategies }}>
       <div className="space-y-4">
+        <ModuleHero
+          scene="globe"
+          eyebrow="Edge review · weekly audit"
+          icon={TrendingUp}
+          title="Edge Review"
+          description={`Week of ${start.short} ${start.date} – ${end.short} ${end.date} ${week.weekEnd.slice(0, 4)} · ${status.toLowerCase()}. Audit every trade against your rules, then decide what changes next week.`}
+          size="md"
+        >
+          <HeroStatGrid>
+            <HeroStat label="Net R · week" value={fmtR(t.netR)} size="lg" tone={t.netR > 0 ? "highlight" : t.netR < 0 ? "loss" : "default"} caption={`${t.executed} trades · ${t.wins}W ${t.losses}L`} />
+            <HeroStat label="Rule violations" value={summary.ruleViolations} tone={summary.ruleViolations > 0 ? "loss" : "muted"} />
+            <HeroStat label="Missed setups" value={summary.missed.total} tone="muted" />
+            <HeroStat label="Days reviewed" value={`${summary.days.completed}/${summary.days.total}`} tone="muted" />
+          </HeroStatGrid>
+        </ModuleHero>
         <div className="glass space-y-3 rounded-2xl p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -138,7 +154,7 @@ export function WeeklyAuditWorkspace({
                 <ClipboardList className="size-4" />
               </span>
               <div>
-                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Edge Review — Weekly Trade Audit</h1>
+                <h2 className="text-lg font-semibold tracking-tight">Weekly Trade Audit</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {start.short} {start.date} – {end.short} {end.date} {week.weekEnd.slice(0, 4)}
                 </p>

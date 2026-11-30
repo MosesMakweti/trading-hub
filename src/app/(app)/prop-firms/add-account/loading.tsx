@@ -1,13 +1,11 @@
+import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AddAccountLoading() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="glass space-y-4 rounded-2xl p-6">
-        <div className="space-y-2">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="h-4 w-32" />
-        </div>
+        <HeroSkeleton size="md" />
         <div className="flex gap-1">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-1 flex-1 rounded-full" />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { BookOpenText, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 import { requireUser } from "@/server/guards";
 import { getOrCreateDailyNote } from "@/server/services/journal.service";
@@ -8,13 +8,13 @@ import { loadJournalDay } from "@/server/services/journal-day-view.service";
 import { ImageAttachments } from "@/components/media/image-attachments";
 import { addDaysToKey, formatDateKeyLong, isValidDateKey } from "@/lib/date";
 import { getTraderTodayKey } from "@/server/services/trader-time.service";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DailyNoteEditor } from "@/components/journal/daily-note-editor";
 import { TodayLiveCallout } from "@/components/journal/today-live-callout";
 import { ReadOnlyDayBanner } from "@/components/journal/read-only-day-banner";
 import { JournalDayActivity, JournalDayRecord } from "@/components/journal/day/journal-day-history";
 import { FadeIn } from "@/components/shared/motion";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 /**
  * Journal Day view (Stage 9) — the historical record of a Trading Day: an
@@ -51,44 +51,27 @@ export default async function JournalDayPage({
 
   return (
     <FadeIn className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Previous day"
-            nativeButton={false}
-            render={<Link href={`/journal/${prevKey}`} />}
-          >
-            <ChevronLeft />
-          </Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight">
-                {formatDateKeyLong(dateKey)}
-              </h1>
-              {recap && (
-                <Badge variant={recap.status === "ARCHIVED" ? "secondary" : "success"}>
-                  {recap.status === "ARCHIVED" ? "Archived" : "Active"}
-                </Badge>
-              )}
-            </div>
-            {isToday && <p className="text-xs text-primary">Today</p>}
-          </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Next day"
-            nativeButton={false}
-            render={<Link href={`/journal/${nextKey}`} />}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-        <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/journal" />}>
-          Back to calendar
-        </Button>
-      </div>
+      <ModuleHero
+        scene="archive"
+        eyebrow={isToday ? "Journal · today" : recap ? `Journal · ${recap.status === "ARCHIVED" ? "archived day" : "active day"}` : "Journal"}
+        icon={BookOpenText}
+        title={formatDateKeyLong(dateKey)}
+        description={`${data.trades.length} trade${data.trades.length === 1 ? "" : "s"} recorded on this day.`}
+        size="sm"
+        actions={
+          <>
+            <Button variant="outline" size="icon-sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" aria-label="Previous day" nativeButton={false} render={<Link href={`/journal/${prevKey}`} />}>
+              <ChevronLeft />
+            </Button>
+            <Button variant="outline" size="icon-sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" aria-label="Next day" nativeButton={false} render={<Link href={`/journal/${nextKey}`} />}>
+              <ChevronRight />
+            </Button>
+            <Button variant="outline" size="sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" nativeButton={false} render={<Link href="/journal" />}>
+              Back to calendar
+            </Button>
+          </>
+        }
+      />
 
       {!editable && <ReadOnlyDayBanner dateKey={dateKey} />}
 
