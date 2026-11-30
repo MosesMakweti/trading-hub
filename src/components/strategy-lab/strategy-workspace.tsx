@@ -21,6 +21,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlaybookHero, PlaybookMap, PLAYBOOK_ICONS } from "@/components/strategy-lab/playbook-overview";
 import { StrategyStatusBadge } from "@/components/strategy-lab/strategy-status-badge";
 import {
   StrategySettingsForm,
@@ -100,6 +101,7 @@ export function StrategyWorkspace({
   execution: StrategyChecklistItemDTO[];
   setupTypes: StrategySetupTypeDTO[];
 }) {
+  const [tab, setTab] = useState<string>("settings");
   const [settings, setSettings] = useState<StrategySettingsState>({
     name: strategy.name,
     description: strategy.description ?? "",
@@ -127,29 +129,41 @@ export function StrategyWorkspace({
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PlaybookHero
+        name={settings.name}
+        description={settings.description}
+        assets={settings.applicableAssets}
+        performance={performance}
+        benchmarkAvgRr={tradeManagement.expectedAvgRr}
+        status={<StrategyStatusBadge status={settings.status} />}
+        backAction={
           <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Back to Strategy Lab"
+            variant="outline"
+            size="sm"
+            className="gap-1 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
             nativeButton={false}
             render={<Link href="/strategy-lab" />}
           >
-            <ChevronLeft />
+            <ChevronLeft /> Strategy Lab
           </Button>
-          <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold tracking-tight">
-              {settings.name || "Untitled strategy"}
-            </h1>
-            <p className="text-xs text-muted-foreground">Strategy workspace</p>
-          </div>
-        </div>
-        <StrategyStatusBadge status={settings.status} />
-      </div>
+        }
+      />
 
-      <Tabs defaultValue="settings">
+      <PlaybookMap
+        active={tab}
+        onOpen={setTab}
+        stages={[
+          { tab: "arsenal", label: "Arsenal", icon: PLAYBOOK_ICONS.Boxes, count: arsenalConcepts.length, detail: arsenalConcepts.slice(0, 3).map((c) => c.name).join(" · ") },
+          { tab: "timeframes", label: "Timeframes", icon: PLAYBOOK_ICONS.Clock, count: timeframes.length, detail: timeframes.map((t) => t.name).join(" → ") },
+          { tab: "framework", label: "Framework", icon: PLAYBOOK_ICONS.ListOrdered, count: frameworkSteps.length, detail: frameworkSteps[0]?.title },
+          { tab: "entry-models", label: "Entry models", icon: PLAYBOOK_ICONS.Crosshair, count: entryModels.length, detail: entryModels.map((e) => e.name).join(" · ") },
+          { tab: "execution", label: "Execution", icon: PLAYBOOK_ICONS.ClipboardCheck, count: execution.length, detail: `${confluences.length} confluences` },
+          { tab: "trade-management", label: "Management", icon: PLAYBOOK_ICONS.SlidersHorizontal, count: tradeManagement.maxRiskPercent != null ? 1 : 0, detail: tradeManagement.maxRiskPercent != null ? `max risk ${tradeManagement.maxRiskPercent}%` : undefined },
+        ]}
+      />
+
+      <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
         <div className="overflow-x-auto">
           <TabsList className="w-max">
             <TabsTrigger value="settings" className="gap-1.5">

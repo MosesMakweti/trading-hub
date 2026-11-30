@@ -8,6 +8,7 @@ import { toPreparationSettingsDTO } from "@/server/services/preparation.mapper";
 import { PreparationScheduleCard } from "@/components/settings/preparation-schedule-card";
 import { FadeIn } from "@/components/shared/motion";
 import { RoutineEditor, type RoutineSectionDTO } from "@/components/routine/routine-editor";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 // Dedicated Settings area for the Pre-Session Routine template. Seeds a sensible
 // default the first time. The trader customizes sections + items here; Today
@@ -34,18 +35,7 @@ export default async function RoutineSettingsPage() {
 
   return (
     <FadeIn className="mx-auto max-w-3xl space-y-6 pb-16">
-      <div className="flex items-start gap-3">
-        <span className="bg-brand-gradient inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-glow">
-          <ListChecks className="size-5" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Pre-Session Routine</h1>
-          <p className="text-sm text-muted-foreground">
-            Your pre-market ritual. Build it into sections and items — you&apos;ll run through it
-            each day in Today before you trade.
-          </p>
-        </div>
-      </div>
+      <ModuleHero icon={ListChecks} scene="system" eyebrow="Settings" title="Pre-Session Routine" description="Your pre-market ritual. Build it into sections and items — you’ll run through it each day in Today before you trade." size="sm" />
 
       <PreparationScheduleCard initial={toPreparationSettingsDTO(overview, timezone)} />
 

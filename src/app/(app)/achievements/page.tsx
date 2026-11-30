@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireUser } from "@/server/guards";
 import { getProgressSummary } from "@/server/services/goals.service";
 import { FadeIn } from "@/components/shared/motion";
+import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
+import { Award } from "lucide-react";
 import { AchievementBadge } from "@/components/achievements/achievement-badge";
 import { AchievementCabinet } from "@/components/achievements/achievement-cabinet";
 import { formatDateKeyLong } from "@/lib/date";
@@ -18,15 +20,19 @@ export default async function AchievementsPage() {
 
   return (
     <FadeIn className="mx-auto max-w-[1600px] space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Achievements</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Recognition for consistency and discipline — never for profit.</p>
-        </div>
-        <Link href="/goals" className="text-xs font-medium text-primary hover:underline">
-          Your goal →
-        </Link>
-      </div>
+      <ModuleHero
+        scene="summit"
+        eyebrow="Recognition"
+        icon={Award}
+        title="Achievements"
+        description="Recognition for consistency and discipline — never for profit."
+        size="md"
+        actions={<Link href="/goals" className="text-xs font-medium text-white underline-offset-4 hover:underline">Your goal →</Link>}
+      >
+        <HeroStatGrid>
+          <HeroStat label="Unlocked" value={`${o.unlocked}/${o.total}`} size="lg" tone={o.unlocked > 0 ? "highlight" : "default"} caption={`${o.percent}% of the cabinet`} />
+        </HeroStatGrid>
+      </ModuleHero>
 
       <section aria-label="Summary" className="glass grid gap-5 rounded-2xl p-5 md:grid-cols-[1fr_auto] md:items-center">
         <div>

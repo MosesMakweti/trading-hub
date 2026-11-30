@@ -1,13 +1,11 @@
+import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardLoading() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-4 w-40" />
-        </div>
+        <HeroSkeleton size="md" />
         <div className="flex gap-2">
           <Skeleton className="h-9 w-36" />
           <Skeleton className="h-9 w-32" />

@@ -6,11 +6,11 @@ import { listStrategies } from "@/server/services/strategies.service";
 import { listExperiments } from "@/server/services/strategy-experiments.service";
 import { listSimAccountSummaries } from "@/server/services/simulation/sim-state.service";
 import { FadeIn } from "@/components/shared/motion";
-import { SimulationBadge } from "@/components/backtesting/simulation-badge";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { SimAccountCard } from "@/components/simulation/account-card";
 import { CreateLabAccountDialog } from "@/components/simulation/create-lab-account-dialog";
 import { ButtonLink } from "@/components/backtesting/button-link";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 /** Strategy Lab — the trader's backtest accounts. */
 export default async function StrategyLabPage() {
@@ -32,17 +32,16 @@ export default async function StrategyLabPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-2">
-          <SimulationBadge />
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Strategy Lab</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">Backtest a strategy bar by bar with a simulated account: real order types, stops and targets, commissions and swaps, all on historical MT5 data.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <ButtonLink href="/backtesting/sessions" variant="outline" size="sm">Manage sessions</ButtonLink>
-          <CreateLabAccountDialog datasets={datasetOptions} strategies={strategyOptions} experiments={experimentOptions} />
-        </div>
-      </div>
+      <ModuleHero scene="research" eyebrow="Research · simulation" title="Strategy Lab" description="Backtest a strategy bar by bar with a simulated account: real order types, stops and targets, commissions and swaps, all on historical MT5 data." size="sm"
+        actions={
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
+            <div className="flex items-center gap-2">
+            <ButtonLink href="/backtesting/sessions" variant="outline" size="sm">Manage sessions</ButtonLink>
+            <CreateLabAccountDialog datasets={datasetOptions} strategies={strategyOptions} experiments={experimentOptions} />
+            </div>
+          </div>
+        }
+      />
       <SimulationNav />
       {experiments.length > 0 && (
         <section aria-label="Strategy experiments" className="space-y-3">

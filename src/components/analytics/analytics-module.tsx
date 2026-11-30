@@ -2,6 +2,7 @@ import { CandlestickChart, Activity, TrendingUp, Wallet, Layers, Brain, Calendar
 
 import { cn } from "@/lib/utils";
 import { fmtR, fmtUsd, tone as rTone } from "@/lib/analytics-format";
+import { AnalyticsHero } from "@/components/analytics/analytics-hero";
 import { DateRangeFilter } from "@/components/analytics/date-range-filter";
 import { AnalyticsFilterBar } from "@/components/analytics/analytics-filter-bar";
 import { KpiCard } from "@/components/analytics/kpi-card";
@@ -130,14 +131,13 @@ export function AnalyticsModule({
 
   return (
     <div className="space-y-8">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Analytics</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Your trading performance intelligence center — how, why, and when you perform.
-            </p>
-          </div>
+      <AnalyticsHero overview={c.overview} rangeLabel={`${from} → ${to}`} />
+
+      {/* Control deck: range + filters sit together, directly under the hero,
+          so every comparison is driven from one place. */}
+      <div className="glass sticky top-16 z-[5] space-y-3 rounded-xl p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">Analysis controls</div>
           <DateRangeFilter preset={preset} from={from} to={to} />
         </div>
         <AnalyticsFilterBar options={filterOptions} canonicalOptions={canonicalFilterOptions} />

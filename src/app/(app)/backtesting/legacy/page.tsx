@@ -5,8 +5,8 @@ import { FadeIn } from "@/components/shared/motion";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { BacktestingOverview } from "@/components/backtesting/backtesting-overview";
 import { CreateBacktestRunDialog } from "@/components/backtesting/create-backtest-run-dialog";
-import { SimulationBadge } from "@/components/backtesting/simulation-badge";
 import type { BacktestStrategyOptionDTO } from "@/types/backtesting";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 export default async function LegacyBacktestingPage() {
   const user = await requireUser();
@@ -19,14 +19,9 @@ export default async function LegacyBacktestingPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-2">
-          <SimulationBadge />
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Legacy backtest runs</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">Runs journaled with the Today workflow, before Strategy Lab. They stay fully readable here. New backtests use Strategy Lab, with simulated accounts, orders and money.</p>
-        </div>
-        {runs.length > 0 && <CreateBacktestRunDialog strategies={strategies} />}
-      </div>
+      <ModuleHero scene="replay" eyebrow="Market replay · simulation" title="Legacy backtest runs" description="Runs journaled with the Today workflow, before Strategy Lab. They stay fully readable here. New backtests use Strategy Lab, with simulated accounts, orders and money." size="sm"
+        actions={runs.length > 0 ? <div className="rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90"><CreateBacktestRunDialog strategies={strategies} /></div> : undefined}
+      />
       <SimulationNav />
       <BacktestingOverview runs={runs} strategies={strategies} />
     </FadeIn>

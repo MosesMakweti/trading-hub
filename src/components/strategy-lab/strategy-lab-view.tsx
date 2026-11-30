@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/shared/empty-state";
+import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
+import { EntryModelDiagram } from "@/components/brand/diagrams";
+import { ConceptLibrary } from "@/components/strategy-lab/concept-library";
 import { StaggerList, StaggerItem } from "@/components/shared/motion";
 import { CreateStrategyDialog } from "@/components/strategy-lab/create-strategy-dialog";
 import { StrategyCard } from "@/components/strategy-lab/strategy-card";
@@ -47,26 +50,40 @@ export function StrategyLabView({ strategies }: { strategies: StrategyDTO[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Strategy Lab</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Design, document, and refine your trading strategies — your personal methodology base.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="gap-1.5"
-            nativeButton={false}
-            render={<Link href="/strategy-lab/patterns" />}
-          >
-            <Library className="size-4" />
-            Pattern library
-          </Button>
-          <CreateStrategyDialog />
-        </div>
-      </div>
+      <ModuleHero
+        scene="research"
+        eyebrow="Market research environment"
+        icon={FlaskConical}
+        title="Strategy Lab"
+        description="Design, document and refine your strategies as complete visual playbooks — structure, entries, risk and rules."
+        aside={
+          <div className="dark surface-midnight w-[22rem] rounded-xl p-3">
+            <div className="px-1 pb-1 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Entry model · illustration</div>
+            <EntryModelDiagram />
+          </div>
+        }
+        actions={
+          <>
+            <CreateStrategyDialog />
+            <Button
+              variant="outline"
+              className="gap-1.5 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              nativeButton={false}
+              render={<Link href="/strategy-lab/patterns" />}
+            >
+              <Library className="size-4" />
+              Pattern library
+            </Button>
+          </>
+        }
+      >
+        <HeroStatGrid>
+          <HeroStat label="Strategies" value={counts.ALL} size="lg" />
+          <HeroStat label="Live" value={counts.LIVE} tone={counts.LIVE > 0 ? "highlight" : "muted"} />
+          <HeroStat label="Testing" value={counts.TESTING} tone="muted" />
+          <HeroStat label="Drafts" value={counts.DRAFT} tone="muted" />
+        </HeroStatGrid>
+      </ModuleHero>
 
       {strategies.length === 0 ? (
         <EmptyState
@@ -125,6 +142,7 @@ export function StrategyLabView({ strategies }: { strategies: StrategyDTO[] }) {
           )}
         </>
       )}
+      <ConceptLibrary />
     </div>
   );
 }

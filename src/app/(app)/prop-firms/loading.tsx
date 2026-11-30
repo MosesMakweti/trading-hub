@@ -1,13 +1,11 @@
+import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PropFirmsLoading() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-4 w-64" />
-        </div>
+        <HeroSkeleton size="md" />
         <div className="flex items-center gap-2">
           <Skeleton className="h-9 w-32 rounded-lg" />
           <Skeleton className="h-9 w-36 rounded-lg" />

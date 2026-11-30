@@ -8,6 +8,7 @@ import { GRADE_VARIANT } from "@/lib/grade-variant";
 import { minutesToTimeString, utcDateToKey } from "@/lib/date";
 import { parseSymbol, formatTargetPrice } from "@/domain/trade-plan/instrument-catalog";
 import type { TradeWithWorkspaceRelations } from "@/server/services/trades.service";
+import { InstrumentGlyph } from "@/components/brand/instrument-glyph";
 
 function signedR(n: number) {
   return `${n >= 0 ? "+" : ""}${n.toFixed(2)}R`;
@@ -45,6 +46,7 @@ export function RecentTradesTable({ trades }: { trades: TradeWithWorkspaceRelati
               <tr key={t.id} className="border-b border-border/50 last:border-0 hover:bg-accent/40">
                 <td className="py-2.5 pr-3">
                   <Link href={`/journal/${dateKey}/trades/${t.id}`} className="flex items-center gap-2">
+                    <InstrumentGlyph symbol={t.assetSymbol} size="sm" />
                     <span className="font-medium">{t.assetSymbol}</span>
                     <Badge variant={t.direction === "LONG" ? "success" : "danger"}>
                       {t.direction === "LONG" ? "Long" : "Short"}

@@ -11,6 +11,7 @@ import { StaggerList, StaggerItem } from "@/components/shared/motion";
 import { StrategyStatusBadge } from "@/components/strategy-lab/strategy-status-badge";
 import { filterPatterns } from "@/domain/strategies/patterns";
 import type { PatternDTO } from "@/types/strategies";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 function PatternCard({ pattern }: { pattern: PatternDTO }) {
   const preview = pattern.conditionsPreview || pattern.descriptionPreview;
@@ -57,12 +58,15 @@ export function PatternLibraryView({ patterns }: { patterns: PatternDTO[] }) {
         >
           <ChevronLeft />
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pattern Library</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Every entry model across your strategies — your whole library of setups in one place.
-          </p>
-        </div>
+        <ModuleHero
+          scene="research"
+          eyebrow="Strategy Lab"
+          icon={Crosshair}
+          title="Pattern Library"
+          size="sm"
+          className="flex-1"
+          description="Every entry model across your strategies — your whole library of setups in one place."
+        />
       </div>
 
       {patterns.length === 0 ? (

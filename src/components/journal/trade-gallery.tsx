@@ -11,6 +11,7 @@ import { TradeGalleryCard } from "@/components/journal/trade-gallery-card";
 import { TradeFilterBar } from "@/components/journal/trade-filter-bar";
 import { EMPTY_TRADE_FILTERS, filterTrades, type TradeFilters } from "@/domain/trades/filter";
 import type { TradeWorkspaceDTO } from "@/types/trades";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 /** The Trade Gallery: every trade as a card, newest first, with live filters (P8/P9). */
 export function TradeGallery({ trades }: { trades: TradeWorkspaceDTO[] }) {
@@ -40,14 +41,19 @@ export function TradeGallery({ trades }: { trades: TradeWorkspaceDTO[] }) {
           >
             <ChevronLeft />
           </Button>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Trade Gallery</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {filtered.length === trades.length
+          <ModuleHero
+            scene="archive"
+            eyebrow="Journal"
+            icon={Images}
+            title="Trade Gallery"
+            size="sm"
+            className="flex-1"
+            description={
+              filtered.length === trades.length
                 ? `Every trade at a glance — ${trades.length} trade${trades.length === 1 ? "" : "s"}.`
-                : `${filtered.length} of ${trades.length} trades.`}
-            </p>
-          </div>
+                : `${filtered.length} of ${trades.length} trades.`
+            }
+          />
         </div>
       </div>
 

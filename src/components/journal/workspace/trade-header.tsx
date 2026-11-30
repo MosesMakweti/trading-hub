@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { InstrumentGlyph, RMeter } from "@/components/brand/instrument-glyph";
 import { Tag, colorForName } from "@/components/ui/tag";
 import { formatDateKeyLong } from "@/lib/date";
 import { tradeTimeDisplay } from "@/domain/trades/display-facts";
@@ -21,9 +22,11 @@ export function TradeHeader({ trade }: { trade: TradeWorkspaceDTO }) {
     trade.actualRR == null ? "muted" : trade.actualRR >= 0 ? "success" : "danger";
 
   return (
-    <div className="glass space-y-4 rounded-2xl p-5">
+    <div className="glass surface-grid relative space-y-4 overflow-hidden rounded-2xl p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="flex items-start gap-3">
+          <InstrumentGlyph symbol={trade.assetSymbol} size="lg" />
+          <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
               Trade <span className="font-mono tabular-nums text-primary">#{trade.tradeNumber}</span>
@@ -31,10 +34,11 @@ export function TradeHeader({ trade }: { trade: TradeWorkspaceDTO }) {
             <TradeStatusBadge status={trade.status} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {formatDateKeyLong(trade.dateKey)} · {time.executed ? time.time : `${time.label} ${time.time}`}
+            <span className="font-medium text-foreground">{trade.assetSymbol}</span> · {formatDateKeyLong(trade.dateKey)} · {time.executed ? time.time : `${time.label} ${time.time}`}
           </p>
+          </div>
         </div>
-        <div className="text-right">
+        <div className="min-w-[13rem] text-right">
           <div className="text-xs text-muted-foreground">Result</div>
           <div
             className={
@@ -53,6 +57,7 @@ export function TradeHeader({ trade }: { trade: TradeWorkspaceDTO }) {
               {formatPerformancePnl(trade.performancePnlNet)}
             </div>
           )}
+          <RMeter r={trade.actualRR} className="mt-2" />
         </div>
       </div>
 

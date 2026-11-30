@@ -21,6 +21,7 @@ import {
 import { ExtensionInstallCard } from "@/components/settings/extension-install-card";
 import { createApiTokenAction, listApiTokensAction, revokeApiTokenAction } from "@/actions/api-tokens.actions";
 import type { ApiTokenSummary } from "@/server/services/api-tokens.service";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 /**
  * TradingView Extension — Step 9, Part 10. The trader's own token
@@ -88,12 +89,13 @@ export function IntegrationsView({ initialTokens }: { initialTokens: ApiTokenSum
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Extension &amp; API Tokens</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Connect the TradingView Companion extension, or any other tool that speaks Traditorium&apos;s API, with a personal access token.
-        </p>
-      </div>
+      <ModuleHero
+        scene="system"
+        eyebrow="Integrations"
+        title="Extension & API Tokens"
+        size="sm"
+        description="Connect the TradingView Companion extension, or any other tool that speaks Traditorium’s API, with a personal access token."
+      />
 
       <ExtensionInstallCard />
 

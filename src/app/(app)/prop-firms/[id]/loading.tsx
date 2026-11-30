@@ -1,3 +1,4 @@
+import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CompanyWorkspaceLoading() {
@@ -6,10 +7,7 @@ export default function CompanyWorkspaceLoading() {
       <Skeleton className="h-4 w-24" />
       <div className="flex items-center gap-3">
         <Skeleton className="size-12 rounded-lg" />
-        <div className="space-y-2">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-56" />
-        </div>
+        <HeroSkeleton size="md" />
       </div>
       <div className="flex gap-2">
         {Array.from({ length: 6 }).map((_, i) => (

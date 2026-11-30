@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { FlagOff, Loader2 } from "lucide-react";
+import { ArrowRight, FlagOff, Loader2, Sun } from "lucide-react";
 
 import { formatDateKeyLong } from "@/lib/date";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { reopenDay } from "@/actions/today.actions";
 import { acknowledgePreparationNoticeAction } from "@/actions/preparation.actions";
@@ -25,6 +24,9 @@ import {
 import { DayStatusStrip } from "@/components/today-v3/day-status-strip";
 import { CarryForwardStrip } from "@/components/today-v3/carry-forward-strip";
 import { PhaseRail } from "@/components/today-v3/phase-rail";
+import { WorkflowStages } from "@/components/today-v3/workflow-stages";
+import { ModuleHero } from "@/components/brand/module-hero";
+import { MarketSessionsTimeline } from "@/components/brand/market-sessions";
 import { PlanPhase } from "@/components/today-v3/plan-phase";
 import { TradePhase } from "@/components/today-v3/trade-phase";
 import { ClosePhase } from "@/components/today-v3/close-phase";
@@ -212,6 +214,17 @@ export function TodayV3Workspace(data: TradingWorkspaceData) {
   const phase = deriveDayPhase(facts);
   const rail = derivePhaseRail({ ...facts, tradesNeedingAttention: reviewPendingCount + carriedTrades.length });
 
+  // The one thing to do next — named in the hero so it is never hunted for.
+  const nextAction: { phase: PhaseKey; label: string } | null = archived
+    ? null
+    : !ready
+      ? { phase: "prepare", label: mandatoryRemaining > 0 ? `Finish preparation · ${mandatoryRemaining} left` : "Confirm readiness" }
+      : !todaysPlan.planComplete && trades.length === 0
+        ? { phase: "plan", label: "Set today's plan" }
+        : reviewPendingCount > 0
+          ? { phase: "trade", label: `Review ${reviewPendingCount} trade${reviewPendingCount === 1 ? "" : "s"}` }
+          : { phase: "trade", label: trades.length ? "Manage trades" : "Log a trade idea" };
+
   const [reopening, startReopen] = useTransition();
   function reopen() {
     startReopen(async () => {
@@ -227,21 +240,32 @@ export function TodayV3Workspace(data: TradingWorkspaceData) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Today</h1>
-          <p className="font-mono text-xs text-muted-foreground">{formatDateKeyLong(day.dateKey)}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={archived ? "secondary" : "success"}>{archived ? "Archived" : "Active"}</Badge>
-          {archived && (
-            <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={reopen} disabled={reopening}>
-              {reopening ? <Loader2 className="size-3.5 animate-spin" /> : <FlagOff className="size-3.5" />}
-              Reopen day
-            </Button>
-          )}
-        </div>
-      </header>
+      <ModuleHero
+        scene="dawn"
+        eyebrow={archived ? "Day closed" : "Trader command centre"}
+        icon={Sun}
+        title="Today"
+        description={formatDateKeyLong(day.dateKey)}
+        size="md"
+        aside={<MarketSessionsTimeline variant="hero" className="w-[26rem]" />}
+        actions={
+          <>
+            {nextAction && (
+              <Button type="button" onClick={() => setActive(nextAction.phase)} className="bg-white text-[#0e3f94] hover:bg-white/90 dark:bg-white dark:text-brand-midnight">
+                <ArrowRight /> {nextAction.label}
+              </Button>
+            )}
+            {archived && (
+              <Button type="button" variant="outline" size="sm" className="gap-1.5 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={reopen} disabled={reopening}>
+                {reopening ? <Loader2 className="size-3.5 animate-spin" /> : <FlagOff className="size-3.5" />}
+                Reopen day
+              </Button>
+            )}
+          </>
+        }
+      >
+        <WorkflowStages rail={rail} active={active} onSelect={setActive} />
+      </ModuleHero>
 
       <DayStatusStrip
         phase={phase}

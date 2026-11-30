@@ -5,6 +5,7 @@ import { requireUser } from "@/server/guards";
 import { getProgressSummary } from "@/server/services/goals.service";
 import { formatDateKeyLong } from "@/lib/date";
 import { FadeIn } from "@/components/shared/motion";
+import { ModuleHero } from "@/components/brand/module-hero";
 import { ActiveGoalPanel } from "@/components/goals/active-goal-panel";
 import { GoalHistory } from "@/components/goals/goal-history";
 import { NewGoalButton } from "@/components/goals/new-goal-button";
@@ -21,17 +22,19 @@ export default async function GoalsPage() {
 
   return (
     <FadeIn className="mx-auto max-w-[1600px] space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Goals</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            One commitment at a time, kept on consecutive trading days · {formatDateKeyLong(goals.todayKey)}
-          </p>
-        </div>
-        <Link href="/achievements" className="text-xs font-medium text-primary hover:underline">
-          Achievements · {achievements.unlocked}/{achievements.total} →
-        </Link>
-      </div>
+      <ModuleHero
+        scene="summit"
+        eyebrow="One commitment at a time"
+        icon={Flag}
+        title="Goals"
+        description={`Kept on consecutive trading days · ${formatDateKeyLong(goals.todayKey)}`}
+        size="md"
+        actions={
+          <Link href="/achievements" className="text-xs font-medium text-white underline-offset-4 hover:underline">
+            Achievements · {achievements.unlocked}/{achievements.total} →
+          </Link>
+        }
+      />
 
       {goals.active ? (
         <ActiveGoalPanel goal={goals.active} todayKey={goals.todayKey} />

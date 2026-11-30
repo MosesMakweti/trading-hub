@@ -9,6 +9,7 @@ import { AlbumStage, type AlbumSlide } from "@/components/trades-album/album-sta
 import { EMPTY_TRADE_FILTERS, filterTrades, type TradeFilters } from "@/domain/trades/filter";
 import { sortAlbumTrades, type AlbumSort } from "@/domain/trades/album-sort";
 import type { AlbumTradeDTO } from "@/types/trades-album";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 const AUTOPLAY_INTERVAL_MS = 4500;
 
@@ -112,14 +113,18 @@ export function TradesAlbum({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Trades Album</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {filtered.length === trades.length
+      <ModuleHero
+        scene="archive"
+        eyebrow="Visual trade history"
+        icon={Images}
+        title="Trades Album"
+        size="md"
+        description={
+          filtered.length === trades.length
             ? `Every trade, screenshot-first — ${trades.length} trade${trades.length === 1 ? "" : "s"}.`
-            : `${filtered.length} of ${trades.length} trades.`}
-        </p>
-      </div>
+            : `${filtered.length} of ${trades.length} trades.`
+        }
+      />
 
       {trades.length === 0 ? (
         <EmptyState

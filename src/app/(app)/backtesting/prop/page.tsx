@@ -4,12 +4,12 @@ import { Plus } from "lucide-react";
 import { requireUser } from "@/server/guards";
 import { getPropOverview } from "@/server/services/simulation/sim-prop.service";
 import { FadeIn } from "@/components/shared/motion";
-import { SimulationBadge } from "@/components/backtesting/simulation-badge";
 import { ButtonLink } from "@/components/backtesting/button-link";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { ChallengeCard } from "@/components/simulation/prop/challenge-card";
 import { fmtMoney, pnlTone } from "@/components/simulation/format";
 import { cn } from "@/lib/utils";
+import { ModuleHero } from "@/components/brand/module-hero";
 
 const RULE_LABEL: Record<string, string> = { DAILY_LOSS: "Daily loss", MAX_LOSS: "Maximum loss", OVERNIGHT_HOLDING: "Overnight holding", WEEKEND_HOLDING: "Weekend holding" };
 const pct = (v: number | null) => (v == null ? "—" : `${v.toFixed(0)}%`);
@@ -37,14 +37,13 @@ export default async function PropFirmPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-2">
-          <SimulationBadge />
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Prop Firm Simulator</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">Buy a simulated challenge, pass its phases under the firm&apos;s rules, trade the funded account and take payouts — on historical data, with simulated money only.</p>
-        </div>
-        <ButtonLink href="/backtesting/prop/new" className="gap-1.5"><Plus className="size-4" /> New challenge</ButtonLink>
-      </div>
+      <ModuleHero scene="floor" eyebrow="Capital management · simulation" title="Prop Firm Simulator" description="Buy a simulated challenge, pass its phases under the firm’s rules, trade the funded account and take payouts — on historical data, with simulated money only." size="sm"
+        actions={
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
+            <ButtonLink href="/backtesting/prop/new" className="gap-1.5"><Plus className="size-4" /> New challenge</ButtonLink>
+          </div>
+        }
+      />
       <SimulationNav />
 
       {o.challenges.length === 0 ? (

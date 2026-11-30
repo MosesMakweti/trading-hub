@@ -1,12 +1,10 @@
+import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DisciplineLoading() {
   return (
     <div className="mx-auto max-w-[1600px] space-y-4">
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-4 w-80" />
-      </div>
+      <HeroSkeleton size="md" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Skeleton className="h-44 rounded-xl" />
         <Skeleton className="h-44 rounded-xl" />
