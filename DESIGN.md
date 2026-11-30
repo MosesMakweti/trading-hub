@@ -22,21 +22,28 @@ colors:
   ink-dark: "#EEF3F8"
 typography:
   display:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "2.6rem"
+    fontFamily: "Space Grotesk, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3.1rem"
     fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Space Grotesk, Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.875rem"
     fontWeight: 600
     lineHeight: 1.15
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.125rem"
+    fontFamily: "Space Grotesk, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.25rem"
     fontWeight: 600
     lineHeight: 1.3
+    letterSpacing: "-0.02em"
+  card-title:
+    fontFamily: "Space Grotesk, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.35
   body:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
@@ -44,19 +51,21 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.6875rem"
-    fontWeight: 600
-    letterSpacing: "0.14em"
-  figure:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "3rem"
-    fontWeight: 600
-    lineHeight: 1
-    fontFeature: "tnum"
-  mono:
-    fontFamily: "Geist Mono, ui-monospace, monospace"
     fontSize: "0.75rem"
     fontWeight: 500
+    letterSpacing: "0"
+  figure:
+    fontFamily: "Space Grotesk, Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
+    fontFeature: "lnum, tnum"
+  data:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    fontFeature: "tnum, zero"
 rounded:
   sm: "4.4px"
   md: "6.4px"
@@ -176,17 +185,28 @@ profit stays green, so tables and charts are never flooded with lime.
 
 ## Typography
 
-**Families:** Geist Sans for everything; Geist Mono for the wordmark suffix ("orium"), symbols, prices
-in dense tables, timestamps and code. No third family.
+**Families (three, each with one job):**
+- **Space Grotesk** — display headings (h1–h3 via base styles), hero figures, KPI and chart headline
+  numbers (`.figure`). A technical grotesk with some character: it gives page titles and money the
+  presence of a terminal readout without looking like code.
+- **Geist Sans** — all interface and reading text, labels, buttons, forms. Neutral and highly legible
+  at small sizes.
+- **JetBrains Mono** — only prices, times, symbols and identifiers (`.data` or `font-mono`), where a
+  slashed zero and tabular digits matter. Never for labels, headings or sentences.
+
+Why not one family: Geist alone made headings and figures indistinguishable from body text ("text
+placed on a page"). Why not Inter/Manrope/Jakarta: closer to Geist, so the display role would not
+read as a separate voice. Space Grotesk's quirks are kept to large sizes where they help.
 
 ### Hierarchy
-- **Figure** (600, 2.25–3rem, line-height 1, tabular-nums): hero financial figures (balance, P&L,
-  realised R). The largest type on a screen is usually a number, not a heading.
-- **Display** (600, 2–2.6rem, 1.05, tracking -0.02em): module hero titles only.
-- **Headline** (600, 1.5–1.875rem, 1.15): page titles inside working pages.
-- **Title** (600, 1–1.125rem, 1.3): section and card titles.
-- **Body** (400, 14px, 1.5): interface copy; long reading copy capped near 65–75ch.
-- **Label** (600, 11px, letter-spacing 0.12–0.16em, uppercase): eyebrows, KPI labels, table headers.
+- **Figure** (`.figure`, Space Grotesk 600, 1.4–3rem, lining tabular digits): financial numbers. The
+  largest type on a screen is usually a number.
+- **Display** (Space Grotesk 600, 2.1–3.1rem, tracking −0.035em): module hero titles.
+- **Headline / Title** (Space Grotesk 600, 1.25–1.875rem): page and section titles.
+- **Card title** (Space Grotesk 600, 15px, foreground): card and chart titles — never muted grey.
+- **Body** (Geist 400, 14px, 1.5): interface copy; long copy capped near 62ch (`.lede`).
+- **Label** (`.label`, Geist 500, 12px, sentence case, muted): names of values and groups. **No
+  tracked ALL-CAPS labels** — they read as console output (removed product-wide, Nov 2026).
 
 ### Named Rules
 **The Tabular Figures Rule.** Every number that can change or be compared uses tabular numerals, a true
