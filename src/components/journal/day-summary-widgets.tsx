@@ -24,10 +24,10 @@ function Stat({
 }) {
   return (
     <div className="space-y-0.5">
-      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="label">{label}</div>
       <div
         className={cn(
-          "text-sm font-semibold tabular-nums",
+          "figure text-base",
           tone === "success" && "text-success",
           tone === "danger" && "text-danger",
           tone === "muted" && "text-muted-foreground",
@@ -41,51 +41,87 @@ function Stat({
 
 /** `showPnl=false` in a backtest — simulated days are R-only (no Performance Account money). */
 export function DaySummaryGrid({ summary, showPnl = true }: { summary: DayCloseSummaryDTO; showPnl?: boolean }) {
+  const r = summary.totalRealizedRSoFar;
+  const rTone = r > 0 ? "text-success" : r < 0 ? "text-danger" : "text-foreground";
+  // Process facts: only the ones that need attention stand out; a clean day
+  // says so once instead of showing a row of zeros.
+  const attention = [
+    { label: "Overrides", value: summary.overrideCount },
+    { label: "Missed valid setups", value: summary.missedValidOpportunityCount },
+    { label: "Process breaches", value: summary.processBreachCount },
+  ];
+  const flagged = attention.filter((a) => a.value > 0);
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-background/40 p-3">
-      {summary.tradeCount > 0 && (
-        <CompositionBar
-          height={8}
-          parts={[
-            { key: "s", label: "Settled", value: summary.settledCount, color: "var(--viz-1)" },
-            { key: "p", label: "Pending", value: summary.pendingCount, color: tint("var(--viz-1)", 40), detail: "outcome not yet calculable" },
-            { key: "c", label: "Cancelled", value: summary.cancelledCount, color: VIZ.neutral },
-          ]}
+    <div className="space-y-4 rounded-xl border border-border bg-background/40 p-4">
+      {/* The day's result leads — realised R, then money, then the W/L/BE split. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+          <div>
+            <div className="label">{summary.pendingCount > 0 ? "Realised R so far" : "Realised R"}</div>
+            <div className={cn("figure mt-1 text-[2rem]", summary.tradeCount === 0 ? "text-muted-foreground" : rTone)}>
+              {summary.tradeCount === 0 ? "—" : formatRR(r)}
+            </div>
+          </div>
+          {showPnl && summary.tradeCount > 0 && (
+            <div>
+              <div className="label">Performance P&amp;L</div>
+              <div className={cn("figure mt-1 text-xl", summary.totalPnl > 0 ? "text-success" : summary.totalPnl < 0 ? "text-danger" : "text-foreground")}>
+                {formatSignedCurrency(summary.totalPnl)}
+              </div>
+            </div>
+          )}
+          <div>
+            <div className="label">Wins · losses · breakeven</div>
+            <div className="figure mt-1 text-xl">
+              <span className="text-success">{summary.wins}</span>
+              <span className="mx-1.5 text-muted-foreground/50">/</span>
+              <span className="text-danger">{summary.losses}</span>
+              <span className="mx-1.5 text-muted-foreground/50">/</span>
+              <span className="text-muted-foreground">{summary.breakevens}</span>
+            </div>
+          </div>
+        </div>
+        <div className="min-w-[14rem] flex-1 space-y-1.5 sm:max-w-sm">
+          <div className="label">
+            {summary.tradeCount} trade{summary.tradeCount === 1 ? "" : "s"} recorded
+          </div>
+          {summary.tradeCount > 0 ? (
+            <CompositionBar
+              height={8}
+              parts={[
+                { key: "s", label: "Settled", value: summary.settledCount, color: "var(--viz-1)" },
+                // "Pending" always means outcome-not-yet-calculable, never a fake $0.
+                { key: "p", label: "Pending", value: summary.pendingCount, color: tint("var(--viz-1)", 40), detail: "outcome not yet calculable" },
+                { key: "c", label: "Cancelled", value: summary.cancelledCount, color: VIZ.neutral },
+              ]}
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">No trades on this day.</p>
+          )}
+        </div>
+      </div>
+
+      {/* Process — quieter, below the result. */}
+      <div className="grid grid-cols-2 gap-3 border-t border-border/60 pt-3 sm:grid-cols-4">
+        {flagged.length === 0 ? (
+          <div className="col-span-2 flex items-center gap-2 text-sm">
+            <span className="size-1.5 rounded-full bg-success" aria-hidden />
+            <span>Clean process</span>
+            <span className="text-muted-foreground">no overrides, missed valid setups or breaches</span>
+          </div>
+        ) : (
+          flagged.map((a) => <Stat key={a.label} label={a.label} value={String(a.value)} tone="danger" />)
+        )}
+        <Stat
+          label="Avg. strategy adherence"
+          value={summary.averageTradeQualityPercent == null ? "—" : `${summary.averageTradeQualityPercent.toFixed(0)}%`}
+          tone={summary.averageTradeQualityPercent == null ? "muted" : undefined}
         />
-      )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Stat label="Trades recorded" value={String(summary.tradeCount)} />
-      <Stat label="Settled" value={String(summary.settledCount)} />
-      {/* Today V2 Final Phase §11 — "Pending" always means outcome-not-yet-
-          calculable, never a fake $0; distinct from Settled. */}
-      <Stat label="Pending" value={String(summary.pendingCount)} tone={summary.pendingCount > 0 ? "muted" : undefined} />
-      <Stat label="Cancelled" value={String(summary.cancelledCount)} />
-      <Stat
-        label="Realized R (so far)"
-        value={formatRR(summary.totalRealizedRSoFar)}
-        tone={summary.totalRealizedRSoFar >= 0 ? "success" : "danger"}
-      />
-      {showPnl && <Stat label="Performance PnL" value={formatSignedCurrency(summary.totalPnl)} tone={summary.totalPnl >= 0 ? "success" : "danger"} />}
-      <Stat label="W / L / BE" value={`${summary.wins} / ${summary.losses} / ${summary.breakevens}`} />
-      <Stat label="Overrides" value={String(summary.overrideCount)} tone={summary.overrideCount > 0 ? "danger" : "muted"} />
-      <Stat
-        label="Missed valid setups"
-        value={String(summary.missedValidOpportunityCount)}
-        tone={summary.missedValidOpportunityCount > 0 ? "danger" : "muted"}
-      />
-      <Stat
-        label="Process breaches"
-        value={String(summary.processBreachCount)}
-        tone={summary.processBreachCount > 0 ? "danger" : "muted"}
-      />
-      <Stat
-        label="Avg. strategy adherence"
-        value={summary.averageTradeQualityPercent == null ? "—" : `${summary.averageTradeQualityPercent.toFixed(0)}%`}
-      />
-      <Stat
-        label="Avg. psychology"
-        value={summary.averagePsychologyPercent == null ? "—" : `${summary.averagePsychologyPercent.toFixed(0)}%`}
-      />
+        <Stat
+          label="Avg. psychology"
+          value={summary.averagePsychologyPercent == null ? "—" : `${summary.averagePsychologyPercent.toFixed(0)}%`}
+          tone={summary.averagePsychologyPercent == null ? "muted" : undefined}
+        />
       </div>
     </div>
   );

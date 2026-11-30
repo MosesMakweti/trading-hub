@@ -15,13 +15,31 @@ export function EmptyState({
   description,
   action,
   className,
+  size = "default",
 }: {
   icon: LucideIcon;
   title: string;
   description: string;
   action?: ReactNode;
   className?: string;
+  /** "compact": one row (icon, text, action) for sub-sections, so several
+   *  empty sections on one page don't each take a full-height panel. */
+  size?: "default" | "compact";
 }) {
+  if (size === "compact") {
+    return (
+      <div className={cn("flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border px-4 py-3.5", className)}>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Icon className="size-4.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">{title}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        {action}
+      </div>
+    );
+  }
   return (
     <div className={cn("glass relative isolate flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl px-6 py-14 text-center", className)}>
       <EmptyMotif />

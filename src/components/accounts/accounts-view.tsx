@@ -8,6 +8,7 @@ import { BrokerageAccountDialog } from "@/components/accounts/brokerage-account-
 import { EmptyState } from "@/components/shared/empty-state";
 import { StaggerList, StaggerItem } from "@/components/shared/motion";
 import type { TradingAccountDTO } from "@/types/accounts";
+import { DataSourceChip } from "@/components/accounts/data-source-chip";
 
 export function AccountsView({
   propFirmAccounts,
@@ -21,7 +22,10 @@ export function AccountsView({
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Prop Firm Accounts</h2>
+            <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+              Prop firm accounts
+              <DataSourceChip kind="real" />
+            </h2>
             <p className="text-sm text-muted-foreground">
               Funded and challenge accounts, with automatic ROI.
             </p>
@@ -31,6 +35,7 @@ export function AccountsView({
         {propFirmAccounts.length === 0 ? (
           <EmptyState
             icon={Landmark}
+            size="compact"
             title="No prop firm accounts yet"
             description="Add your first challenge or funded account to start tracking ROI."
           />
@@ -48,7 +53,10 @@ export function AccountsView({
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Personal Brokerage Accounts</h2>
+            <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+              Personal brokerage accounts
+              <DataSourceChip kind="real" />
+            </h2>
             <p className="text-sm text-muted-foreground">
               Your own live/demo accounts, with net profit and return.
             </p>
@@ -58,6 +66,7 @@ export function AccountsView({
         {brokerageAccounts.length === 0 ? (
           <EmptyState
             icon={Wallet}
+            size="compact"
             title="No brokerage accounts yet"
             description="Add a personal account to start tracking profit and return."
           />

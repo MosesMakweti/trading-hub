@@ -12,9 +12,9 @@ export function DayOverviewPanel({ summary, showPnl = true }: { summary: DayClos
   return (
     <div className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-sm font-medium">
-          <CalendarDays className="size-4 text-muted-foreground" />
-          Day Overview
+        <h3 className="flex items-center gap-1.5 text-[15px] font-semibold">
+          <CalendarDays className="size-4 text-primary" />
+          Day overview
         </h3>
         <Badge variant={summary.dayStatus === "ARCHIVED" ? "secondary" : "success"}>
           {summary.dayStatus === "ARCHIVED" ? "Archived" : "Active"}

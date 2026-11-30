@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import type { EquityCurvePoint } from "@/domain/performance/rr";
 import type { PerformanceAccountDTO } from "@/types/accounts";
+import { DataSourceChip } from "@/components/accounts/data-source-chip";
 
 function currency(n: number) {
   return n.toLocaleString(undefined, {
@@ -58,7 +59,10 @@ export function PerformanceAccountSection({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">{account.name}</h2>
+          <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+            {account.name}
+            <DataSourceChip kind="virtual" />
+          </h2>
           <p className="text-sm text-muted-foreground">
             The application&apos;s master ledger — every dashboard number is derived from this
             account.
