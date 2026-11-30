@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/guards";
 import type { WorkspaceDayRef } from "@/lib/validation/workspace";
 import { runInDayScope, runInRecordScope } from "@/server/workspace/action-scope";
-import { dayEditableGuard, tradeExecutionEditableGuard } from "@/actions/day-guard";
+import { dayEditableGuard, tradeExecutionEditableGuard, tradeDayGuard } from "@/actions/day-guard";
 import { tradeSchema, tradeWorkspaceSectionSchema } from "@/lib/validation/trades";
 import * as tradesService from "@/server/services/trades.service";
 import { getStrategyReference } from "@/server/services/strategies.service";
@@ -64,6 +64,8 @@ export async function updateTrade(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await dayEditableGuard(user.id, dateKey);
     if (blocked) return blocked;
 
@@ -93,6 +95,8 @@ export async function updateTradeSection(
 ): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await tradeExecutionEditableGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
 
@@ -128,6 +132,8 @@ export async function loadStrategyReference(
 export async function archiveTrade(dateKey: string, tradeId: string): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await dayEditableGuard(user.id, dateKey);
     if (blocked) return blocked;
 

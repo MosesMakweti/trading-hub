@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { showDisciplineFeedback } from "@/components/discipline/discipline-feedback";
 import { AlertTriangle, ArrowRight, CircleCheck, FlagOff, Loader2, Lock } from "lucide-react";
@@ -66,7 +65,6 @@ export function ClosePhase({
 }) {
   const archived = data.status === "ARCHIVED";
   const dayRef = useDayRef(data.dateKey);
-  const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [closing, startClosing] = useTransition();
   // What the trader typed here, per field — sent with the close as a safety
@@ -91,7 +89,6 @@ export function ClosePhase({
       }
       setConfirming(false);
       showDisciplineFeedback(r.discipline, "Day closed — it's in your Journal.");
-      router.refresh();
     });
   }
 

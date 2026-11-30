@@ -12,11 +12,12 @@ import type { DayCloseSummaryDTO } from "@/server/services/close-day.service";
 import * as closeDayV3Service from "@/server/services/close-day-v3.service";
 import { routineFeedback } from "@/server/services/discipline-streaks.service";
 import type { DisciplineFeedbackDTO } from "@/types/discipline";
+import { safeActionMessage } from "@/server/action-errors";
 
 type SimpleResult = { success: true } | { success: false; error: string };
 
 function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+  return safeActionMessage(error, fallback, "close-day");
 }
 
 export async function loadDayCloseSummaryAction(

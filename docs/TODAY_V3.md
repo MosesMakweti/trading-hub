@@ -11,6 +11,27 @@ this page is the map and the invariants.
 never the server's or the browser's calendar. A timezone change governs from
 the next local date, so a TradingDay is never re-dated. See `DISCIPLINE.md`.
 
+Record-scoped actions (`(dateKey, tradeId, …)` in `today-v3`, `trade-plan`,
+`trade-review(-v3)` and `trades` actions) check the supplied date against the
+stored trade's own day first (`tradeDayGuard`, `actions/day-guard.ts`) and
+refuse a mismatch before any archive / readiness / limit guard or write runs.
+Journal trade URLs with the wrong date redirect to the trade's own day.
+
+## Loader and rendering
+
+`loadTradingWorkspace(userId, dateKey, target, shell)` ensures the day
+(archive rollover → TradingDay → routine), then reads in two parallel groups:
+everything keyed by user/date/day, then what depends on it (trade ids,
+commitments, active strategies, Preparation). `shell: "V3"` skips the
+V2-only `stepStatuses` / `dailyAnalytics` (and their query); Backtesting,
+Replay and `TODAY_V3=off` use the default `"V2"`.
+
+Every Today mutation revalidates `/today` in its action, which re-renders the
+route in the same round trip — components never add `router.refresh()` after
+such an action (the only refresh left is the time-based Preparation cutoff).
+Actions return service-authored messages; database / scope / unknown errors
+are logged and replaced by the action's fallback (`server/action-errors.ts`).
+
 ## Lifecycles
 
 **Day:** PREPARE → PLAN → TRADE → CLOSE (`components/today-v3/*`, loader

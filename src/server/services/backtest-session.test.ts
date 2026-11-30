@@ -163,8 +163,12 @@ describe("record-tied actions — the record decides the environment", () => {
     expect(await prisma.trade.count({ where: { userId } })).toBe(0); // nothing live
 
     await actAs("record-intruder");
-    // Existing live behaviour for an unknown trade: the service throws "Trade not found."
-    await expect(updateTradeSection("2024-05-14", tradeId, { executionNotes: "hijack" })).rejects.toThrow("Trade not found.");
+    // The trade-day guard resolves the trade within the caller's own records
+    // first, so another user's trade is refused cleanly before any write.
+    expect(await updateTradeSection("2024-05-14", tradeId, { executionNotes: "hijack" })).toEqual({
+      success: false,
+      error: "Trade not found.",
+    });
     const after = await runInBacktestRun(userId, run.id, () => prisma.trade.findFirst({ where: { id: tradeId } }));
     expect(after?.executionNotes).toBe("from the replay");
   });

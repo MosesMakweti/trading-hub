@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/guards";
 import type { WorkspaceDayRef } from "@/lib/validation/workspace";
 import { runInDayScope, runInRecordScope } from "@/server/workspace/action-scope";
-import { dayEditableGuard, tradeExecutionEditableGuard } from "@/actions/day-guard";
+import { dayEditableGuard, tradeExecutionEditableGuard, tradeDayGuard } from "@/actions/day-guard";
 import {
   entryTimeSchema,
   executionConfirmationsSchema,
@@ -20,6 +20,7 @@ import { getTrade } from "@/server/services/trades.service";
 import { tradeToFormValues } from "@/server/services/trade-input.mapper";
 import type { LimitOverrideKind } from "@/domain/today/limit-state";
 import { QuantityLedgerEntryError, type LedgerEntryErrorCode } from "@/server/services/position-ledger.service";
+import { safeActionMessage } from "@/server/action-errors";
 
 type Failure = {
   success: false;
@@ -42,7 +43,7 @@ function fail(error: unknown, fallback: string): Failure {
   if (error instanceof QuantityLedgerEntryError) {
     return { success: false, error: error.message, ledger: { code: error.code, details: error.details } };
   }
-  return { success: false, error: error instanceof Error ? error.message : fallback };
+  return { success: false, error: safeActionMessage(error, fallback, "today") };
 }
 
 function revalidateToday(dateKey: string, tradeId?: string) {
@@ -74,6 +75,8 @@ export async function createQuickIdeaAction(day: WorkspaceDayRef, input: unknown
 export async function updateIdeaAction(dateKey: string, tradeId: string, input: unknown): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await dayEditableGuard(user.id, dateKey);
     if (blocked) return blocked;
     const parsed = ideaUpdateSchema.safeParse(input);
@@ -92,6 +95,8 @@ export async function updateIdeaAction(dateKey: string, tradeId: string, input: 
 export async function recordEntryAction(dateKey: string, tradeId: string, input: unknown): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await dayEditableGuard(user.id, dateKey);
     if (blocked) return blocked;
     const parsed = recordEntrySchema.safeParse(input);
@@ -111,6 +116,8 @@ export async function recordEntryAction(dateKey: string, tradeId: string, input:
 export async function updateEntryTimeAction(dateKey: string, tradeId: string, input: unknown): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await tradeExecutionEditableGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
     const parsed = entryTimeSchema.safeParse(input);
@@ -129,6 +136,8 @@ export async function updateEntryTimeAction(dateKey: string, tradeId: string, in
 export async function updateExecutionConfirmationsAction(dateKey: string, tradeId: string, input: unknown): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await tradeExecutionEditableGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
     const parsed = executionConfirmationsSchema.safeParse(input);
@@ -147,6 +156,8 @@ export async function updateExecutionConfirmationsAction(dateKey: string, tradeI
 export async function attachAssetChartToPlanAction(dateKey: string, tradeId: string, mediaAttachmentId: string): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await dayEditableGuard(user.id, dateKey);
     if (blocked) return blocked;
     try {

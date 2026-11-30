@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Ban, Check, ExternalLink, Lock } from "lucide-react";
 
@@ -106,7 +105,6 @@ export function TradeLifecycleWorkspace({
   executions: ExecutionDTO[];
 }) {
   const editable = useWorkspaceEditable();
-  const router = useRouter();
   const requested = initialStage && lifecycle.stages[initialStage].available ? initialStage : lifecycle.primaryStage;
   const [open, setOpen] = useState<TradeStageKey>(requested);
   const active = lifecycle.stages[open].available ? open : lifecycle.primaryStage;
@@ -126,7 +124,6 @@ export function TradeLifecycleWorkspace({
       }
       toast.success("Idea cancelled — it stays in your record.");
       setCancelling(false);
-      router.refresh();
     });
   }
 
