@@ -4,6 +4,18 @@ Review follows **DERIVE → SHOW EVIDENCE → ASK FOR JUDGEMENT → REFLECT**. E
 answer is stored in an existing canonical column/row; there are no V3-only
 review records and no schema change in this phase.
 
+## Layout (Redesign Phase 5)
+
+The Review stage is four groups: **Outcome** (derived only — result,
+plan vs actual, overrides, after-trade charts), **Execution quality**
+(process adherence, behaviour labels), **Decision quality** (motive,
+"would I take it again?") and **Lessons** (well / improve / key lesson).
+Nothing was removed: every question still writes its existing column
+(Analytics, discipline adherence, Edge Review and the AI analyst read
+them), and completeness rules are unchanged (`domain/trades/review-state.ts`).
+Display blocks live in `review/review-outcome.tsx`, shared UI in
+`review/review-ui.tsx`.
+
 ## Where things live
 
 | Concern | Code |

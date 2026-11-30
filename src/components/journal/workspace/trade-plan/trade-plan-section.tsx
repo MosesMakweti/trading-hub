@@ -26,7 +26,6 @@ import {
   runRecognitionAction,
   upsertPlanAnnotationAction,
 } from "@/actions/trade-plan.actions";
-import { attachAssetChartToPlanAction } from "@/actions/today-v3.actions";
 import { loadMediaAction } from "@/actions/media.actions";
 import type { MediaItemDTO } from "@/server/services/media.service";
 import type { PlanVersionDTO, PlanWorkspaceDTO } from "@/types/trade-plan";
@@ -77,7 +76,6 @@ export function TradePlanSection({
   tradeUpdatedAt,
   directionMode = "select",
   suggestedTargets,
-  assetCharts,
   timeframeSuggestions,
   screenshotMode = "annotated",
 }: {
@@ -91,8 +89,6 @@ export function TradePlanSection({
   /** Today V3: Strategy Lab partial TPs as suggested target rows for a NEW
    *  plan (prices blank). Never applied over an existing plan. */
   suggestedTargets?: { label: string; plannedClosePercent: number | null; managementInstruction: string | null }[];
-  /** Today V3: today's asset-analysis charts, attachable as the plan screenshot. */
-  assetCharts?: { id: string; label: string }[];
   /** Today V3: the strategy's timeframes, offered as timeframe suggestions. */
   timeframeSuggestions?: string[];
   /** "none" (Today V3, Redesign Phase 5): the plan is levels only — no
@@ -137,7 +133,6 @@ export function TradePlanSection({
       : [emptyTarget(1)],
   );
   const [usingSuggestions, setUsingSuggestions] = useState((suggestedTargets?.length ?? 0) > 0);
-  const [attachingChart, setAttachingChart] = useState(false);
 
   const [editReason, setEditReason] = useState("");
 
@@ -406,30 +401,6 @@ export function TradePlanSection({
       {screenshotMode === "annotated" && !screenshot && editable && !hasConfirmedPlan && (
         <>
           <PlanScreenshotDropzone dateKey={dateKey} tradeId={tradeId} existingBeforeImages={beforeImages} onAttached={refresh} />
-          {assetCharts && assetCharts.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Or use today&apos;s asset chart:</span>
-              {assetCharts.map((c) => (
-                <Button
-                  key={c.id}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs"
-                  disabled={attachingChart}
-                  onClick={async () => {
-                    setAttachingChart(true);
-                    const r = await attachAssetChartToPlanAction(dateKey, tradeId, c.id);
-                    setAttachingChart(false);
-                    if (!r.success) toast.error(r.error);
-                    else await refresh();
-                  }}
-                >
-                  {c.label}
-                </Button>
-              ))}
-            </div>
-          )}
           <div className="text-center">
             <Button type="button" variant="ghost" size="sm" onClick={() => setForceEdit(true)}>
               Skip — plan without a screenshot

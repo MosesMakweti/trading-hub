@@ -50,12 +50,40 @@ state (`domain/trades/trade-lifecycle.ts`) and one for review state
 | --- | --- |
 | Strategy Lab | assets, sessions, setup types, entry models, confluences, execution confirmations, management / partial-TP rules, risk & max-trade suggestions — *referenced* live, *snapshotted* onto trades |
 | TradingDay | routine snapshot + readiness, confirmed daily risk / max trades, day context, reflection (`dayWentWell`, `dayToImprove`, `dayMainLesson`), Focus for Tomorrow (`dayCarryForward`), `analyzedAt`, `ARCHIVED`/`archivedAt` |
-| DailyAssetAnalysis | per-asset HTF / session / fundamental reads, Final Bias, evidence, active strategy |
+| DailyAssetAnalysis | per-asset HTF / session / fundamental reads, Final Bias, evidence, active strategy, `timeframeAnalysis` (the frozen strategy board: per strategy timeframe the checkpoint ticks + written analysis) |
 | Trade | idea selections + frozen strategy snapshot, `dailyBiasSnapshot`, motive (`tradeIntent`), `reasonForTrade`, execution facts, limit override (reason + frozen context), review answers, `reviewedAt` (latest explicit completion) |
 | TradePlanVersion | append-only plans; the version confirmed at first entry is locked |
 | PerformanceRiskSnapshot | frozen initial stop / risk % at first entry; settled R / PnL |
 | TradeOpportunity | spotted setups → EXECUTED (via `Trade.opportunityId`) / MISSED / INVALIDATED / EXPIRED; `originTradeId` = provenance from a cancelled idea only |
 | Journal / Analytics / Edge Review / AI | readers of the above — no V3 copies |
+
+## Plan · strategy analysis board
+
+For each analysed asset with an active strategy, Plan shows the strategy board
+(`components/today-v3/plan/strategy-board.tsx`, `strategy-board.service.ts`):
+a **refresher** read from Strategy Lab (framework, entry models, management,
+and the strategy's **best trades** — settled LIVE winners with a chart,
+ranked by realised R, top 5; derived, never curated) and one **workspace per
+strategy timeframe**, top-down by category: full-width chart screenshots
+(`MediaAttachment(DAILY_ASSET_ANALYSIS, CHART)` with `timeframe` = the
+timeframe's name), the timeframe's checkpoints as a checklist and written
+analysis. The first answer freezes the strategy's structure into
+`DailyAssetAnalysis.timeframeAnalysis` (`domain/today/timeframe-analysis.ts`),
+so editing the strategy never rewrites a saved day; "Update to current
+strategy" resyncs explicitly and keeps answers that still apply. Saves are
+row-locked (a tick and a notes autosave can't overwrite each other) and
+check the analysis's own trading day. Fundamentals and the daily outlook
+stay the existing manual fields (per-asset fundamental bias / notes, Final
+Bias; day-level news notes) — there is no economic-calendar feed.
+
+## Trade · plan and images
+
+Today's Plan stage uses `TradePlanSection` in **levels-only** mode
+(`screenshotMode="none"`): no TradingView screenshot dropzone, recognition or
+line annotation. An existing plan screenshot (history, extension) is shown
+read-only. The Journal keeps the annotated workflow; `TradePlanScreenshot`,
+annotations, recognition, `/api/v1/media/*/recognize-trade-plan` and the
+TradingView extension are unchanged. Before/after charts render full width.
 
 ## System knows / suggests / trader confirms
 

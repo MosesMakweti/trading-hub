@@ -158,6 +158,16 @@ abstract prematurely.
 
 ## ✅ Phase 4 — Section 3: TIMEFRAME WORKSPACE (DONE)
 
+> **Redesign Phase 3 (30 Nov 2026) — analysis categories.** `StrategyTimeframe.role`
+> (`HTF` | `MTF` | `LTF` | `CUSTOM`, null = uncategorised) + `roleLabel` (the trader's
+> label for CUSTOM), migration `20261130210000_strategy_timeframe_role`, additive and
+> nullable. Set from the picker on each `TimeframeCard` (`setTimeframeRole` action /
+> `timeframeRoleSchema`, which keeps a label only for CUSTOM). Carried through version
+> snapshots, restore and duplicate (`strategy-tree.ts`). Helpers:
+> `domain/strategies/timeframe-role.ts` (labels, top-down `roleRank`). Today's Plan
+> orders its analysis workspaces HTF → MTF → LTF → custom → uncategorised from it.
+> Checkpoints are unchanged (CRUD + reorder already existed) and are what Today ticks.
+
 The first two-level nested section: unlimited **timeframes**, each holding unlimited
 **checkpoints**. Live in the Timeframes tab.
 

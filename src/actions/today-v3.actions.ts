@@ -14,7 +14,6 @@ import {
   recordEntrySchema,
 } from "@/lib/validation/today-v3";
 import * as todayTrade from "@/server/services/today-trade.service";
-import { attachPlanScreenshotFromAssetChart } from "@/server/services/trade-plan.service";
 import { getPlanningReference } from "@/server/services/today-rules.service";
 import { getTrade } from "@/server/services/trades.service";
 import { tradeToFormValues } from "@/server/services/trade-input.mapper";
@@ -148,24 +147,6 @@ export async function updateExecutionConfirmationsAction(dateKey: string, tradeI
       return { success: true };
     } catch (error) {
       return fail(error, "Failed to save execution confirmations.");
-    }
-  });
-}
-
-/** "Use asset chart" as the plan screenshot (same MediaAsset, no copy). */
-export async function attachAssetChartToPlanAction(dateKey: string, tradeId: string, mediaAttachmentId: string): Promise<SimpleResult> {
-  const user = await requireUser();
-  return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
-    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
-    if (wrongDay) return wrongDay;
-    const blocked = await dayEditableGuard(user.id, dateKey);
-    if (blocked) return blocked;
-    try {
-      await attachPlanScreenshotFromAssetChart(user.id, tradeId, mediaAttachmentId);
-      revalidateToday(dateKey, tradeId);
-      return { success: true };
-    } catch (error) {
-      return fail(error, "Failed to use the chart.");
     }
   });
 }
