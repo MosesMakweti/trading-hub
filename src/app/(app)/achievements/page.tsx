@@ -35,7 +35,7 @@ export default async function AchievementsPage() {
             <span className="text-sm text-muted-foreground tabular-nums">of {o.total} unlocked · {o.percent}%</span>
           </div>
           <div className="mt-2 h-2 max-w-md overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Achievements unlocked" aria-valuemin={0} aria-valuemax={o.total} aria-valuenow={o.unlocked}>
-            <div className="h-full rounded-full bg-foreground/80" style={{ width: `${o.percent}%` }} />
+            <div className="h-full rounded-full bg-progress" style={{ width: `${o.percent}%` }} />
           </div>
           <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
             {o.categories.map((c) => (

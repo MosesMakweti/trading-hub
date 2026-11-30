@@ -80,7 +80,7 @@ export function StrategyChecklist({
             ))}
           </select>
         )}
-        {value.setupTypeName && !candidates.scenario && <p className="text-amber-500">This setup type has no {direction === "LONG" ? "long" : "short"} scenario.</p>}
+        {value.setupTypeName && !candidates.scenario && <p className="text-warning">This setup type has no {direction === "LONG" ? "long" : "short"} scenario.</p>}
         {items.length === 0 ? (
           <p className="text-muted-foreground">No conditions to confirm for a {direction === "LONG" ? "long" : "short"} trade.</p>
         ) : (
@@ -90,14 +90,14 @@ export function StrategyChecklist({
                 <label className="flex cursor-pointer items-center gap-2">
                   <input type="checkbox" className="size-3.5" checked={value.checked.includes(c.name)} onChange={() => toggle(c.name)} />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                  {c.mandatory && <span className="text-[10px] text-amber-500">required</span>}
+                  {c.mandatory && <span className="text-[10px] text-warning">required</span>}
                   {c.weight != null && <span className="tabular-nums text-muted-foreground">w{c.weight}</span>}
                 </label>
               </li>
             ))}
           </ul>
         )}
-        {preview.missingMandatory.length > 0 && <p className="text-amber-500">Missing required: {preview.missingMandatory.join(", ")}</p>}
+        {preview.missingMandatory.length > 0 && <p className="text-warning">Missing required: {preview.missingMandatory.join(", ")}</p>}
         <p className="text-[11px] text-muted-foreground">
           Session, trades-per-day and risk limits are checked by the server at the replay time when you place the order. Nothing here blocks the order —
           it records whether you followed the strategy.

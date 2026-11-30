@@ -530,7 +530,7 @@ export function ReplayMarketPanel({
       lines.push({
         id: "entry",
         price: assetTrade.plannedEntry,
-        color: "#0ea5e9",
+        color: "#3570e8",
         title: assetTrade.simulatedEntry != null ? "Entry (filled)" : "Entry (planned)",
       });
     }
@@ -551,7 +551,7 @@ export function ReplayMarketPanel({
     for (const a of annotations) {
       if (a.type !== "HORIZONTAL_LINE") continue;
       const price = readPrice(a.geometry);
-      if (price != null) lines.push({ id: a.id, price, color: a.id === selectedAnnotationId ? "#3b82f6" : "#a78bfa", title: a.text ?? "", lineStyle: 2 });
+      if (price != null) lines.push({ id: a.id, price, color: a.id === selectedAnnotationId ? "#3570e8" : "#8ec5ee", title: a.text ?? "", lineStyle: 2 });
     }
     return lines;
   }, [annotations, selectedAnnotationId]);
@@ -581,7 +581,7 @@ export function ReplayMarketPanel({
     if (assetTrade.filledAt) {
       out.push({
         time: new Date(assetTrade.filledAt).getTime(),
-        color: "#0ea5e9",
+        color: "#3570e8",
         shape: assetTrade.direction === "SHORT" ? "arrowDown" : "arrowUp",
         text: "Fill",
         position: assetTrade.direction === "SHORT" ? "aboveBar" : "belowBar",

@@ -95,7 +95,7 @@ export function SelectionToolbar({
       )}
       {calc && pos && (
         <>
-          <span className={cn("px-1 tabular-nums", calc.valid ? "text-muted-foreground" : "text-red-400")}>
+          <span className={cn("px-1 tabular-nums", calc.valid ? "text-muted-foreground" : "text-danger")}>
             {calc.valid ? `Risk ${calc.risk.toFixed(priceScale)} · ${calc.targets.map((t, i) => `TP${i + 1} ${t.rr}R`).join(" · ")}` : calc.issues[0]}
           </span>
           <Button type="button" size="xs" variant="ghost" disabled={disabled || pos.targets.length >= MAX_TARGETS} onClick={() => onChange((d) => {

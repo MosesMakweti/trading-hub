@@ -36,9 +36,9 @@ const OUTCOME_CLASS: Record<GalleryOutcome, string> = {
   WIN: "bg-success/15 text-success",
   LOSS: "bg-danger/15 text-danger",
   BREAKEVEN: "bg-muted text-muted-foreground",
-  PENDING: "bg-warning/15 text-warning-foreground dark:text-warning",
+  PENDING: "bg-warning/15 text-warning-foreground",
   CANCELLED: "bg-muted text-muted-foreground",
-  NOT_TAKEN: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  NOT_TAKEN: "bg-warning/15 text-warning",
 };
 
 const TONE_CLASS = { good: "bg-success/15 text-success", bad: "bg-danger/15 text-danger", neutral: "bg-muted text-muted-foreground" } as const;
@@ -337,8 +337,8 @@ function ComparisonPane({
   const images = side === "actual" ? (c.actual?.images ?? []) : c.expectedImages;
   const i = Math.min(position, Math.max(0, images.length - 1));
   const image: GalleryImage | undefined = images[i];
-  const accent = side === "actual" ? "text-sky-700 dark:text-sky-300" : "text-amber-700 dark:text-amber-300";
-  const bar = side === "actual" ? "bg-sky-500/70" : "bg-amber-500/70";
+  const accent = side === "actual" ? "text-primary" : "text-warning";
+  const bar = side === "actual" ? "bg-primary/70" : "bg-warning/70";
 
   return (
     <section className="flex min-h-0 flex-col overflow-hidden rounded-xl bg-muted/20" aria-label={side === "actual" ? "Actual" : "Expected"}>
@@ -462,7 +462,7 @@ function EmptyImage({ side, c }: { side: "actual" | "expected"; c: GalleryCompar
     hint = c.kind === "TRADE" ? "Upload a review screenshot for this trade in Audit View." : "Add chart evidence to this missed setup in Audit View.";
   }
   return (
-    <div className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-1.5 bg-neutral-950/5 p-6 text-center dark:bg-neutral-950/60">
+    <div className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-1.5 bg-brand-midnight/5 p-6 text-center dark:bg-brand-midnight/60">
       <ImageOff className="size-7 text-muted-foreground/60" />
       <p className="text-sm font-medium">{title}</p>
       <p className="max-w-xs text-xs text-muted-foreground">{hint}</p>

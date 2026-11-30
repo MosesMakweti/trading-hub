@@ -8,12 +8,12 @@ import { fmtMoney, fmtWallClock, pnlTone } from "./format";
 
 const STATUS_LABEL: Record<SimAccountSummaryDTO["status"], { label: string; tone: string }> = {
   CREATED: { label: "Not started", tone: "border-border text-muted-foreground" },
-  ACTIVE: { label: "Active", tone: "border-emerald-500/40 text-emerald-500" },
-  PASSED: { label: "Passed", tone: "border-sky-400/50 text-sky-400" },
-  FAILED: { label: "Failed", tone: "border-red-400/50 text-red-400" },
-  BREACHED: { label: "Breached", tone: "border-red-400/50 text-red-400" },
-  COMPLETED: { label: "Completed", tone: "border-sky-400/50 text-sky-400" },
-  SUSPENDED: { label: "Suspended", tone: "border-amber-400/50 text-amber-500" },
+  ACTIVE: { label: "Active", tone: "border-success/40 text-success" },
+  PASSED: { label: "Passed", tone: "border-primary/50 text-primary" },
+  FAILED: { label: "Failed", tone: "border-danger/50 text-danger" },
+  BREACHED: { label: "Breached", tone: "border-danger/50 text-danger" },
+  COMPLETED: { label: "Completed", tone: "border-primary/50 text-primary" },
+  SUSPENDED: { label: "Suspended", tone: "border-warning/50 text-warning" },
   ARCHIVED: { label: "Archived", tone: "border-border text-muted-foreground" },
 };
 
@@ -58,7 +58,7 @@ export function SimAccountCard({ account }: { account: SimAccountSummaryDTO }) {
       </dl>
       <div className="mt-4 space-y-1">
         <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Replay progress through the period" aria-valuenow={Math.round(account.progressPercent)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-primary/70" style={{ width: `${account.progressPercent}%` }} />
+          <div className="h-full rounded-full bg-progress" style={{ width: `${account.progressPercent}%` }} />
         </div>
         <p className="font-mono text-[11px] text-muted-foreground tabular-nums">{account.clockTime ? `At ${fmtWallClock(account.clockTime)}` : "Replay not started"}</p>
       </div>

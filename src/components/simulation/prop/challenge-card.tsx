@@ -8,9 +8,9 @@ import { DeleteSessionButton } from "../delete-session-button";
 
 const CHALLENGE_TONE: Record<ChallengeSummaryDTO["status"], string> = {
   IN_EVALUATION: "border-border text-muted-foreground",
-  FUNDED: "border-emerald-500/40 text-emerald-500",
-  FAILED: "border-red-400/50 text-red-400",
-  BREACHED: "border-red-400/50 text-red-400",
+  FUNDED: "border-success/40 text-success",
+  FAILED: "border-danger/50 text-danger",
+  BREACHED: "border-danger/50 text-danger",
   ARCHIVED: "border-border text-muted-foreground",
 };
 
@@ -31,7 +31,7 @@ export function ChallengeCard({ challenge: c }: { challenge: ChallengeSummaryDTO
       <ol className="mt-4 flex gap-1.5" aria-label="Stages">
         {Array.from({ length: c.totalStages }, (_, i) => {
           const s = c.stages[i];
-          const tone = !s ? "bg-muted" : s.status === "PASSED" ? "bg-emerald-500" : s.status === "BREACHED" || s.status === "FAILED" ? "bg-red-400" : "bg-primary/70";
+          const tone = !s ? "bg-muted" : s.status === "PASSED" ? "bg-success" : s.status === "BREACHED" || s.status === "FAILED" ? "bg-danger" : "bg-primary/70";
           return <li key={i} className={cn("h-1.5 flex-1 rounded-full", tone)} title={s ? `${s.name}: ${s.status.toLowerCase()}` : "Not reached"} />;
         })}
       </ol>
@@ -43,7 +43,7 @@ export function ChallengeCard({ challenge: c }: { challenge: ChallengeSummaryDTO
           <span className={cn("font-mono tabular-nums", pnlTone(result))}>{fmtMoney(result, c.currency, { sign: true })}</span>
         </div>
       )}
-      {c.breach && <p className="mt-2 text-xs text-red-400">{c.breach.detail}</p>}
+      {c.breach && <p className="mt-2 text-xs text-danger">{c.breach.detail}</p>}
       {c.payouts.count > 0 && <p className="mt-2 text-xs text-muted-foreground">{c.payouts.count} payout{c.payouts.count === 1 ? "" : "s"} · {fmtMoney(c.payouts.trader, c.currency)} to you</p>}
     </Link>
     {c.stages[0] && <DeleteSessionButton kind="PROP" id={c.stages[0].accountId} name={`${c.modelName} · ${c.firmName}`} label="Delete challenge" className="absolute bottom-2 right-2 h-7 px-2 text-xs" />}

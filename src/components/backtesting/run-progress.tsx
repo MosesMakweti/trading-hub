@@ -22,7 +22,7 @@ export function RunProgressBar({ progress, className }: { progress: RunProgress;
         aria-valuenow={progress.completedTradingDays}
         aria-label="Trading days completed"
       >
-        <div className="h-full rounded-full bg-foreground/70 transition-[width]" style={{ width: `${Math.min(100, pct)}%` }} />
+        <div className="h-full rounded-full bg-progress transition-[width]" style={{ width: `${Math.min(100, pct)}%` }} />
       </div>
     </div>
   );

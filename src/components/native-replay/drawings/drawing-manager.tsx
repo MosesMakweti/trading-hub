@@ -50,7 +50,7 @@ export function DrawingManager({
                   <span className="truncate">{d.type === "TEXT" ? d.data.text || "Note" : TOOLS[d.type].label}</span>
                   {(() => {
                     const b = badgeFor?.(d);
-                    return b ? <span className={cn("shrink-0 rounded px-1 text-[10px]", b.tone === "good" ? "bg-emerald-500/15 text-emerald-400" : b.tone === "info" ? "bg-sky-500/15 text-sky-300" : "bg-muted text-muted-foreground")}>{b.label}</span> : null;
+                    return b ? <span className={cn("shrink-0 rounded px-1 text-[10px]", b.tone === "good" ? "bg-success/15 text-success" : b.tone === "info" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}>{b.label}</span> : null;
                   })()}
                 </button>
                 <button type="button" disabled={readOnly} onClick={() => onToggleHidden(d.id)} aria-label={d.hidden ? "Show drawing" : "Hide drawing"} className="text-muted-foreground hover:text-foreground disabled:opacity-40">
@@ -59,7 +59,7 @@ export function DrawingManager({
                 <button type="button" disabled={readOnly} onClick={() => onToggleLock(d.id)} aria-label={d.locked ? "Unlock drawing" : "Lock drawing"} className="text-muted-foreground hover:text-foreground disabled:opacity-40">
                   {d.locked ? <Lock className="size-3.5" /> : <LockOpen className="size-3.5" />}
                 </button>
-                <button type="button" disabled={readOnly || d.locked} onClick={() => onDelete(d.id)} aria-label="Delete drawing" className="text-muted-foreground hover:text-red-400 disabled:opacity-40">
+                <button type="button" disabled={readOnly || d.locked} onClick={() => onDelete(d.id)} aria-label="Delete drawing" className="text-muted-foreground hover:text-danger disabled:opacity-40">
                   <Trash2 className="size-3.5" />
                 </button>
               </li>

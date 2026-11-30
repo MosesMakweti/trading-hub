@@ -17,8 +17,8 @@ export function fmtR(value: string | number | null | undefined): string {
 
 export function pnlTone(value: string | number | null | undefined): string {
   const n = Number(value ?? 0);
-  if (n > 0) return "text-emerald-500";
-  if (n < 0) return "text-red-400";
+  if (n > 0) return "text-success";
+  if (n < 0) return "text-danger";
   return "text-muted-foreground";
 }
 

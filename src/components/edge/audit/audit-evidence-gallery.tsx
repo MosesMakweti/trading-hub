@@ -41,7 +41,7 @@ export function ProvenanceBadge({ provenance, annotated }: { provenance: ImagePr
         {p.label}
       </span>
       {annotated && (
-        <span title="Markers drawn during this review — not part of the original screenshot." className="rounded border border-violet-500/40 bg-violet-500/10 px-1.5 py-px text-[10px] font-medium leading-tight text-violet-600 dark:text-violet-300">
+        <span title="Markers drawn during this review — not part of the original screenshot." className="rounded border border-primary/40 bg-primary/10 px-1.5 py-px text-[10px] font-medium leading-tight text-primary">
           Annotated in review
         </span>
       )}

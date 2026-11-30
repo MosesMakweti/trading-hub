@@ -16,6 +16,12 @@ import { CountUp, type CountUpConfig } from "@/components/analytics/count-up";
  *  - `sparkBars`  — independent per-period values (daily %/R) → diverging bars;
  *  - `meter`      — a 0–100 ratio (win rate, adherence) → a track with an
  *                   optional reference tick (e.g. 50%).
+ *
+ * `variant="featured"` renders the tile as the brand's premium midnight card
+ * (identical in both themes) — the ONE anchor metric of a view. It is the only
+ * KPI surface where a positive headline turns acid lime; use it once per grid.
+ * The `dark` class scopes the dark-theme tokens onto the tile, so every nested
+ * token (deltas, sparks, meters) stays legible on midnight in light mode too.
  */
 export function KpiCard({
   label,
@@ -31,6 +37,7 @@ export function KpiCard({
   meter,
   icon: Icon,
   size = "default",
+  variant = "default",
   className,
 }: {
   label: string;
@@ -44,19 +51,23 @@ export function KpiCard({
   /** What the delta is measured against, e.g. "vs prev. period". */
   deltaCaption?: string;
   spark?: number[];
-  sparkTone?: "auto" | "success" | "danger" | "brand" | "muted";
+  sparkTone?: "auto" | "success" | "danger" | "brand" | "highlight" | "muted";
   sparkBars?: number[];
   meter?: { value: number | null; tone?: "brand" | "success" | "danger" | "warning"; reference?: number };
   icon?: LucideIcon;
   /** "lg" bumps the headline value up a size — for the one anchor metric in a
    *  dense grid (e.g. Net P&L), not for routine use. */
   size?: "default" | "lg";
+  /** "featured" = the midnight anchor tile (see header). */
+  variant?: "default" | "featured";
   className?: string;
 }) {
+  const featured = variant === "featured";
   return (
     <div
       className={cn(
-        "glass group relative flex flex-col overflow-hidden rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated",
+        "group relative flex flex-col overflow-hidden rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated",
+        featured ? "dark surface-midnight shadow-elevated" : "glass",
         className,
       )}
     >
@@ -70,7 +81,7 @@ export function KpiCard({
           className={cn(
             "font-semibold tracking-tight",
             size === "lg" ? "text-3xl" : "text-2xl",
-            tone === "success" && "text-success",
+            tone === "success" && (featured ? "text-highlight-ink" : "text-success"),
             tone === "danger" && "text-danger",
           )}
         >

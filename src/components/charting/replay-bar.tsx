@@ -55,8 +55,8 @@ export interface ReplayBarProps {
 // High-contrast tokens for both themes: primary icons near-white on the dark
 // toolbar (near-black on the light one), secondary a step softer, accent sky.
 const ICON_BTN =
-  "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-700 transition-colors hover:bg-zinc-900/10 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:text-zinc-400 disabled:hover:bg-transparent dark:text-zinc-100 dark:hover:bg-white/15 dark:hover:text-white dark:disabled:text-zinc-500";
-const DIVIDER = "mx-0.5 h-5 w-px shrink-0 bg-zinc-300 dark:bg-white/15";
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-slate-900/10 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent dark:text-slate-100 dark:hover:bg-white/15 dark:hover:text-white dark:disabled:text-slate-500";
+const DIVIDER = "mx-0.5 h-5 w-px shrink-0 bg-slate-300 dark:bg-white/15";
 
 /**
  * The floating replay toolbar. Two independent playback controls:
@@ -122,7 +122,7 @@ export function ReplayBar(p: ReplayBarProps) {
 
   if (!bar.visible) {
     return (
-      <button type="button" onClick={() => onBar({ visible: true })} className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full border border-zinc-300 bg-white/95 px-3 py-1 text-xs font-medium text-zinc-800 shadow-lg hover:bg-white dark:border-white/15 dark:bg-[#262a31]/95 dark:text-zinc-100">
+      <button type="button" onClick={() => onBar({ visible: true })} className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full border border-slate-300 bg-white/95 px-3 py-1 text-xs font-medium text-slate-800 shadow-lg hover:bg-white dark:border-white/15 dark:bg-popover/95 dark:text-slate-100">
         Show replay controls
       </button>
     );
@@ -136,7 +136,7 @@ export function ReplayBar(p: ReplayBarProps) {
       data-replay-bar
       onPointerDown={(e) => e.stopPropagation()}
       style={pos ? { left: pos.left, top: pos.top } : { left: "50%", bottom: 12, transform: "translateX(-50%)" }}
-      className="absolute z-30 flex max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-lg border border-zinc-300/90 bg-white/95 p-1 text-zinc-900 shadow-xl backdrop-blur-sm [scrollbar-width:none] dark:border-white/15 dark:bg-[#262a31]/95 dark:text-zinc-50"
+      className="absolute z-30 flex max-w-[calc(100%-1rem)] items-center gap-0.5 overflow-x-auto rounded-lg border border-slate-300/90 bg-white/95 p-1 text-slate-900 shadow-xl backdrop-blur-sm [scrollbar-width:none] dark:border-white/15 dark:bg-popover/95 dark:text-slate-50"
     >
       <button
         type="button"
@@ -145,7 +145,7 @@ export function ReplayBar(p: ReplayBarProps) {
         onPointerDown={onHandleDown}
         onPointerMove={onHandleMove}
         onPointerUp={onHandleUp}
-        className={cn(ICON_BTN, "w-5 touch-none text-zinc-500 dark:text-zinc-400", !bar.pinned && bar.mode === "floating" ? "cursor-grab active:cursor-grabbing" : "cursor-default")}
+        className={cn(ICON_BTN, "w-5 touch-none text-slate-500 dark:text-slate-400", !bar.pinned && bar.mode === "floating" ? "cursor-grab active:cursor-grabbing" : "cursor-default")}
       >
         <GripVertical className="size-4" />
       </button>
@@ -183,11 +183,11 @@ export function ReplayBar(p: ReplayBarProps) {
           <JumpTo {...p} />
           {view != null && <TimeLabel minute={view} live={p.liveMinute} reviewing={reviewing} />}
           {reviewing && (
-            <button type="button" onClick={p.onLive} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-sky-600 px-2 text-[11px] font-semibold text-white hover:bg-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" title="Back to the live replay position">
+            <button type="button" onClick={p.onLive} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-primary px-2 text-[11px] font-semibold text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" title="Back to the live replay position">
               <Radio className="size-3" /> Live
             </button>
           )}
-          {p.busy && <Loader2 className="size-3.5 shrink-0 animate-spin text-zinc-600 dark:text-zinc-300" aria-label="Working" />}
+          {p.busy && <Loader2 className="size-3.5 shrink-0 animate-spin text-slate-600 dark:text-slate-300" aria-label="Working" />}
 
           <MoreMenu {...p} />
           <button type="button" className={ICON_BTN} onClick={() => onBar({ pinned: !bar.pinned })} aria-pressed={bar.pinned} aria-label={bar.pinned ? "Unpin toolbar" : "Pin toolbar"} title={bar.pinned ? "Unpin (allow moving)" : "Pin in place"}>
@@ -211,7 +211,7 @@ function PlayPause(p: ReplayBarProps) {
       aria-pressed={p.playing}
       aria-label={p.playing ? "Pause" : "Play"}
       title="Play / pause (Space)"
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500 dark:disabled:bg-zinc-600 dark:disabled:text-zinc-300"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-white shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-600 dark:disabled:text-slate-300"
     >
       {p.playing ? <Pause className="size-4" fill="currentColor" /> : <Play className="size-4" fill="currentColor" />}
     </button>
@@ -231,7 +231,7 @@ function SpeedSlider({ ms, onChange }: { ms: number; onChange: (ms: number) => v
   const fill = (sliderValue / max) * 100;
   return (
     <div className="mx-1 flex shrink-0 items-center gap-1.5" title="Playback speed: real time between steps (← slower · faster →). It never changes where the replay is.">
-      <Gauge className="size-3.5 shrink-0 text-zinc-600 dark:text-zinc-300" aria-hidden />
+      <Gauge className="size-3.5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden />
       <input
         type="range"
         min={0}
@@ -255,20 +255,20 @@ function SpeedValue({ ms, onChange, compact = false }: { ms: number; onChange: (
   return (
     <Popover>
       <PopoverTrigger
-        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-zinc-300 bg-zinc-100 px-1.5 font-mono text-[11px] font-medium tabular-nums text-zinc-900 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-white/15 dark:bg-white/10 dark:text-zinc-50 dark:hover:bg-white/20"
+        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-slate-100 px-1.5 font-mono text-[11px] font-medium tabular-nums text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/15 dark:bg-white/10 dark:text-slate-50 dark:hover:bg-white/20"
         aria-label={`Playback speed: ${formatSpeed(ms)} per bar. Change`}
         title="Playback speed (time between steps) — presets and custom"
       >
         {compact && <Gauge className="size-3" aria-hidden />}
         {formatSpeed(ms)}
-        <span className="font-sans text-[10px] font-normal text-zinc-600 dark:text-zinc-300">/bar</span>
+        <span className="font-sans text-[10px] font-normal text-slate-600 dark:text-slate-300">/bar</span>
       </PopoverTrigger>
       <PopoverContent side="top" align="center" className="w-56 p-2">
         <p className="pb-1 text-xs font-semibold">Playback speed: {formatSpeed(ms)}/bar</p>
         <p className="pb-2 text-[11px] text-muted-foreground">Real time between steps. How much market time a step reveals is set by Step. Steps appear one at a time, so the fastest settings run at one step per screen refresh (about 16 ms on a 60 Hz display).</p>
         <div className="grid grid-cols-3 gap-1">
           {PLAYBACK_SPEEDS_MS.map((s) => (
-            <button key={s} type="button" onClick={() => onChange(s)} aria-pressed={ms === s} className={cn("rounded px-1 py-1 font-mono text-xs", ms === s ? "bg-sky-600 text-white" : "hover:bg-muted")}>
+            <button key={s} type="button" onClick={() => onChange(s)} aria-pressed={ms === s} className={cn("rounded px-1 py-1 font-mono text-xs", ms === s ? "bg-primary text-white" : "hover:bg-muted")}>
               {formatSpeed(s)}
             </button>
           ))}
@@ -293,7 +293,7 @@ function SpeedValue({ ms, onChange, compact = false }: { ms: number; onChange: (
 /** Playback interval: how much market time each step reveals. Independent of the chart timeframe. */
 function StepSelect({ value, onChange }: { value: PlaybackTimeframe; onChange: (tf: PlaybackTimeframe) => void }) {
   return (
-    <label className="ml-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-sky-600/50 bg-sky-500/10 pl-1.5 text-sky-800 focus-within:ring-2 focus-within:ring-sky-500 dark:border-sky-400/50 dark:text-sky-200" title="Step: market time revealed per playback step (independent of the chart timeframe)">
+    <label className="ml-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-primary/50 bg-primary/10 pl-1.5 text-primary focus-within:ring-2 focus-within:ring-ring" title="Step: market time revealed per playback step (independent of the chart timeframe)">
       <Footprints className="size-3.5" aria-hidden />
       <span className="text-[10px] font-semibold uppercase tracking-wide">Step</span>
       <select
@@ -305,7 +305,7 @@ function StepSelect({ value, onChange }: { value: PlaybackTimeframe; onChange: (
         {PLAYBACK_INTERVALS.map((i) => {
           const ok = intervalAvailable(i, DATA_RESOLUTION_SECONDS);
           return (
-            <option key={i.id} value={i.timeframe ?? i.id} disabled={!ok} className="bg-white text-zinc-900 dark:bg-[#262a31] dark:text-zinc-100">
+            <option key={i.id} value={i.timeframe ?? i.id} disabled={!ok} className="bg-white text-slate-900 dark:bg-popover dark:text-slate-100">
               {i.label}
               {ok ? "" : " (no second data)"}
             </option>
@@ -323,7 +323,7 @@ function TimeLabel({ minute: settled, live, reviewing }: { minute: number; live?
   const playing = useSyncExternalStore(store.subscribe, store.get, () => null);
   const minute = playing ?? settled;
   return (
-    <span className={cn("hidden shrink-0 whitespace-nowrap px-1 font-mono text-[11px] font-medium tabular-nums md:inline", reviewing ? "text-sky-700 dark:text-sky-300" : "text-zinc-800 dark:text-zinc-100")} aria-live="polite" title={reviewing ? "Reviewing (the live replay is further on)" : "Replay time (broker server clock)"}>
+    <span className={cn("hidden shrink-0 whitespace-nowrap px-1 font-mono text-[11px] font-medium tabular-nums md:inline", reviewing ? "text-primary" : "text-slate-800 dark:text-slate-100")} aria-live="polite" title={reviewing ? "Reviewing (the live replay is further on)" : "Replay time (broker server clock)"}>
       {formatReplayTime(minute)}
     </span>
   );
@@ -357,7 +357,7 @@ function JumpTo(p: ReplayBarProps) {
           <p className="text-xs font-semibold">Jump to (server time)</p>
           <input type="datetime-local" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label="Jump to (server time)" className="h-8 w-full rounded-md border border-border bg-background px-1.5 text-xs tabular-nums" />
           <p className="text-[11px] text-muted-foreground">Earlier than now: review what&apos;s already revealed. Later: the replay moves forward to the first bar at that time.</p>
-          <button type="submit" className="w-full rounded-md bg-sky-600 py-1 text-xs font-medium text-white hover:bg-sky-500">Go</button>
+          <button type="submit" className="w-full rounded-md bg-primary py-1 text-xs font-medium text-white hover:bg-primary/90">Go</button>
         </form>
       </PopoverContent>
     </Popover>

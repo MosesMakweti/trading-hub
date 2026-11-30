@@ -62,7 +62,7 @@ function handle(ctx: CanvasRenderingContext2D, p: Pt, color: string, dark: boole
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(p.x, p.y, HANDLE_R, 0, Math.PI * 2);
-  ctx.fillStyle = dark ? "#16171a" : "#ffffff";
+  ctx.fillStyle = dark ? "#0b0e14" : "#ffffff";
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = color;

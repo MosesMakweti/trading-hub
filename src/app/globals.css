@@ -65,6 +65,22 @@
   --color-brand: var(--brand);
   --color-brand-from: var(--brand-from);
   --color-brand-to: var(--brand-to);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-progress: var(--progress);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-viz-highlight: var(--viz-highlight);
+  --color-viz-secondary: var(--viz-secondary);
+  /* Theme-independent brand primitives (logo chip, midnight hero cards). */
+  --color-brand-midnight: var(--tdm-midnight);
+  --color-brand-cobalt: var(--tdm-cobalt);
+  --color-brand-lime: var(--tdm-lime);
+  --color-brand-sky: var(--tdm-sky);
+  --color-brand-sky-2: var(--tdm-sky-2);
+  --color-brand-pale: var(--tdm-pale);
+  --color-brand-deep: var(--tdm-deep-blue);
+  --color-brand-grey: var(--tdm-grey);
   /* Sharper, institutional radius scale (base --radius = 8px):
      inputs 6 · buttons 8 · inner tiles 9 · cards 10 — no soft pills on surfaces. */
   --radius-sm: calc(var(--radius) * 0.55);
@@ -76,131 +92,170 @@
   --radius-4xl: calc(var(--radius) * 2);
 }
 
+/* ================================================================== *
+ * TRADITORIUM BRAND PRIMITIVES — theme-independent raw palette.        *
+ * Components never use these directly for surfaces/ink; they consume   *
+ * the semantic tokens below (which map onto these per theme). They are *
+ * exposed as `brand-*` utilities only for the few places that must be  *
+ * the same in both themes (the logo chip, midnight hero surfaces).     *
+ * See docs/design-system.md §3.                                        *
+ * ================================================================== */
+:root {
+  /* Core identity */
+  --tdm-midnight: #030407; /* Midnight Black — dark foundation */
+  --tdm-cobalt: #1558c9; /* Electric Cobalt Blue — interaction + brand accent */
+  --tdm-cobalt-bright: #3570e8; /* cobalt lifted for ink on midnight (≥4.5:1 both ways) */
+  --tdm-cobalt-deep: #0e3f94; /* cobalt pressed / gradient end */
+  --tdm-lime: #d4ff24; /* Acid Lime — signature highlight (dark grounds only) */
+  --tdm-lime-ink: #5e7a00; /* lime's ink on light grounds (4.9:1 on white) */
+  /* Supporting soft-blue fintech palette */
+  --tdm-sky: #d9eefc; /* Soft Sky Blue — light identity */
+  --tdm-sky-2: #b9ddf7; /* Secondary Sky Blue — gradients, secondary surfaces */
+  --tdm-pale: #eaf5fd; /* Pale Blue — light backgrounds */
+  --tdm-white: #ffffff;
+  --tdm-deep-blue: #183b56; /* Deep Blue — secondary type + accents */
+  --tdm-grey: #657789; /* Muted Grey — supporting text */
+  --tdm-border: #dfe8ef; /* Subtle Border — light hairlines */
+  /* Elevated charcoal steps above midnight (dark surfaces) */
+  --tdm-charcoal-1: #0b0e14;
+  --tdm-charcoal-2: #10141b;
+  --tdm-charcoal-3: #171c26;
+}
+
 /* ------------------------------------------------------------------ *
- * LIGHT THEME (default :root) — clean, cool-white, premium SaaS look. *
+ * LIGHT THEME (default :root) — calm, spacious soft-blue fintech.      *
+ * Pale-blue canvas, white cards, charcoal ink, cobalt interaction.     *
  * ------------------------------------------------------------------ */
 :root {
   /* Premium entrance easing (Expo.out) — fast in, long elegant settle. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Soft neutral-gray canvas (hue 255, near-zero chroma). The canvas is a layered
-     gray so the frosted white/light glass panels and cards visibly lift off it —
-     the reference's depth comes from surface-vs-canvas contrast, not from borders. */
-  --background: oklch(0.80 0.004 255);
-  --foreground: oklch(0.17 0.008 255);
-  --card: oklch(0.995 0 0);
-  --card-foreground: oklch(0.17 0.008 255);
-  --popover: oklch(0.995 0 0);
-  --popover-foreground: oklch(0.17 0.008 255);
-  /* Monochrome accent — near-black ink. The interface is black/white/gray; the
-     primary CTA is an inverting ink↔white pair (dark button + white text here). */
-  --primary: oklch(0.22 0.006 255);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.004 255);
-  --secondary-foreground: oklch(0.26 0.01 255);
-  --muted: oklch(0.955 0.004 255);
-  --muted-foreground: oklch(0.42 0.012 255);
-  --accent: oklch(0.935 0.005 255);
-  --accent-foreground: oklch(0.26 0.01 255);
+  --background: var(--tdm-pale);
+  --foreground: #0f1a24; /* charcoal with a blue undertone */
+  --card: var(--tdm-white);
+  --card-foreground: #0f1a24;
+  --popover: var(--tdm-white);
+  --popover-foreground: #0f1a24;
+  /* Cobalt is THE interaction colour: buttons, active nav, selected tabs, links, focus. */
+  --primary: var(--tdm-cobalt);
+  --primary-foreground: var(--tdm-white);
+  /* Sky surfaces carry the secondary/hero identity; deep blue is their ink. */
+  --secondary: var(--tdm-sky);
+  --secondary-foreground: var(--tdm-deep-blue);
+  --muted: #f2f8fd;
+  --muted-foreground: #5d6f81; /* Muted Grey, nudged to hold 4.5:1 on muted tiles */
+  --accent: #e4f1fb;
+  --accent-foreground: var(--tdm-deep-blue);
   --destructive: oklch(0.55 0.2 25);
-  --border: oklch(0.17 0.02 255 / 8%);
-  --input: oklch(0.17 0.02 255 / 12%);
-  --ring: oklch(0.22 0.01 255 / 35%);
+  --border: var(--tdm-border);
+  --input: #d3dfe9;
+  --ring: color-mix(in oklch, var(--tdm-cobalt) 55%, transparent);
 
-  /* Semantic P&L / grade colors — reserved, restrained; numbers only */
+  /* Semantic P&L / state — green/red/amber stay the financial language.
+     Lime is NOT "profit": it is a selective highlight (see --highlight). */
   --success: oklch(0.52 0.12 158);
   --success-foreground: oklch(0.99 0.01 158);
   --danger: oklch(0.55 0.2 25);
   --danger-foreground: oklch(0.99 0.01 25);
-  --warning: oklch(0.62 0.12 75);
+  --warning: oklch(0.58 0.12 70);
   --warning-foreground: oklch(0.99 0.01 75);
 
-  /* Brand = neutral graphite (decorative chips/nodes only; white text stays legible
-     on it in both themes). Not an accent hue — the interface is monochrome. */
-  --brand: oklch(0.30 0.006 255);
-  --brand-from: oklch(0.34 0.006 255);
-  --brand-to: oklch(0.24 0.006 255);
+  /* Acid-lime highlight. `highlight` is a FILL (always paired with midnight
+     ink via `highlight-foreground`); `highlight-ink` is lime-as-text, which on
+     light grounds must be the deep olive step to stay legible. */
+  --highlight: var(--tdm-lime);
+  --highlight-foreground: var(--tdm-midnight);
+  --highlight-ink: var(--tdm-lime-ink);
+  /* Progress fills: cobalt on light (lime would vanish on white), lime on dark. */
+  --progress: var(--tdm-cobalt);
 
-  /* `.glass`/`.glass-strong` are now plain opaque surfaces (glassmorphism removed
-     app-wide) — these tokens just mirror the card/border tokens so every existing
-     `.glass` usage renders as a normal solid card with no further changes needed. */
+  /* Brand = cobalt (chips, step nodes, `bg-brand-gradient` CTAs; white text). */
+  --brand: var(--tdm-cobalt);
+  --brand-from: #1f66dc;
+  --brand-to: var(--tdm-cobalt-deep);
+
+  /* Hero / overview surfaces — the soft-sky gradient of the reference. */
+  --hero-from: var(--tdm-sky);
+  --hero-to: var(--tdm-sky-2);
+  --hero-foreground: var(--tdm-deep-blue);
+
+  /* `.glass`/`.glass-strong` are plain opaque surfaces mirroring card/border. */
   --glass: var(--card);
   --glass-border: var(--border);
-  --shadow-color: 240 8% 38%;
+  --shadow-color: 207 45% 40%;
 
-  /* Charts: graphite ink primary + monochrome grays + semantic P&L (no rainbow).
-     chart-1 is the neutral primary series; success/danger carry win/loss. */
-  --chart-1: oklch(0.34 0.008 255);
-  --chart-2: oklch(0.62 0.012 255);
-  --chart-3: oklch(0.44 0.01 255);
+  /* Legacy chart-1…5 (prefer viz-*): cobalt primary, soft blue, grey, loss, profit. */
+  --chart-1: var(--tdm-cobalt);
+  --chart-2: #3a8bd0;
+  --chart-3: #8a9aab;
   --chart-4: oklch(0.55 0.2 25);
   --chart-5: oklch(0.52 0.12 158);
-  /* Data-visualization roles — chart MARKS only (lines, bars, fills, swatches),
-     never text or UI accents; the chrome stays monochrome. Categorical slots are
-     the validated set in docs/ANALYTICS_VISUALIZATION.md §2 (checked against the
-     card surface with the dataviz validator — re-run it, don't tweak by eye).
-     Hues avoid the reserved profit/loss/warning families. */
-  --viz-1: #0256a9; /* blue */
-  --viz-2: #009cba; /* cyan */
-  --viz-3: #643f9f; /* violet */
-  --viz-4: #00948e; /* teal */
-  --viz-5: #933800; /* orange */
-  --viz-6: #b94f87; /* magenta */
+  /* Analytics colour language — chart MARKS only (lines, bars, fills, swatches),
+     never text or UI chrome. Categorical order (validated with the dataviz
+     validator, both modes — see docs/ANALYTICS_VISUALIZATION.md §2):
+       1 cobalt (primary series) · 2 lime · 3 soft blue (secondary)
+       4 magenta · 5 orange · 6 teal
+     Cobalt and soft blue are never adjacent (too close for normal vision).
+     Role tokens: --viz-highlight (acid lime: the ONE selected/featured mark),
+     --viz-secondary (soft blue), --viz-neutral (grey: comparison / history). */
+  --viz-1: var(--tdm-cobalt);
+  --viz-2: #7a9a00; /* lime, deepened to hold 3:1 as a mark on white */
+  --viz-3: #3a8bd0;
+  --viz-4: #b94f87;
+  --viz-5: #933800;
+  --viz-6: #00948e;
+  --viz-highlight: #7a9a00;
+  --viz-secondary: #3a8bd0;
   --viz-profit: var(--success);
   --viz-loss: var(--danger);
-  --viz-neutral: oklch(0.62 0.012 255);
+  --viz-neutral: #9aa8b6;
   --viz-warning: var(--warning);
   /* Benchmarks / expected / targets / limits — always drawn dashed. */
-  --viz-reference: oklch(0.5 0.012 255);
+  --viz-reference: var(--tdm-grey);
   /* Solid hairlines, one step off the surface (never dashed). */
-  --viz-grid: oklch(0.17 0.02 255 / 7%);
-  --viz-axis: oklch(0.17 0.02 255 / 18%);
-  --viz-crosshair: oklch(0.17 0.02 255 / 28%);
-  /* Sharp, institutional rounding — deliberately restrained (cards land ~10px at 2xl). */
+  --viz-grid: color-mix(in oklch, var(--tdm-deep-blue) 8%, transparent);
+  --viz-axis: color-mix(in oklch, var(--tdm-deep-blue) 20%, transparent);
+  --viz-crosshair: color-mix(in oklch, var(--tdm-deep-blue) 32%, transparent);
+  /* Sharp, institutional rounding (cards land ~10px at 2xl). */
   --radius: 0.5rem;
-  /* Matte canvas: no colored wash on light (kept flat + neutral). */
-  --app-canvas-glow: transparent;
-  /* Sidebar is a frosted panel lighter than the canvas; the active item is a raised
-     white pill (bg-card + soft shadow, in the sidebar primitive) that lifts off it. */
-  --sidebar: oklch(0.93 0.003 255);
-  --sidebar-foreground: oklch(0.17 0.008 255);
-  --sidebar-primary: oklch(0.22 0.006 255);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.90 0.005 255);
-  --sidebar-accent-foreground: oklch(0.2 0.01 255);
-  --sidebar-border: oklch(0.17 0.02 255 / 7%);
-  --sidebar-ring: oklch(0.22 0.01 255 / 35%);
+  --app-canvas-glow: color-mix(in oklch, var(--tdm-sky-2) 70%, transparent);
+  /* Sidebar: a clean white rail on the pale canvas; active item = solid cobalt. */
+  --sidebar: var(--tdm-white);
+  --sidebar-foreground: #23384b;
+  --sidebar-primary: var(--tdm-cobalt);
+  --sidebar-primary-foreground: var(--tdm-white);
+  --sidebar-accent: #eaf4fc;
+  --sidebar-accent-foreground: var(--tdm-deep-blue);
+  --sidebar-border: var(--tdm-border);
+  --sidebar-ring: color-mix(in oklch, var(--tdm-cobalt) 55%, transparent);
 }
 
 /* ------------------------------------------------------------------ *
- * DARK THEME — matte graphite trading terminal (institutional).        *
- * Layered neutral blacks (#0B0B0D → #1C1E24); blue reserved for         *
- * interaction/data only. Near-zero chroma = true graphite, not blue.   *
+ * DARK THEME — bold, premium midnight terminal.                        *
+ * #030407 foundation, slightly elevated charcoal surfaces, cobalt      *
+ * interaction, selective acid-lime highlights.                         *
  * ------------------------------------------------------------------ */
 .dark {
-  /* Matte near-black ground — neutral graphite (chroma ≈ 0), not blue-black */
-  --background: oklch(0.15 0.003 265);
-  --foreground: oklch(0.965 0.003 265);
-  --card: oklch(0.196 0.004 265);
-  --card-foreground: oklch(0.965 0.003 265);
-  --popover: oklch(0.205 0.004 265);
-  --popover-foreground: oklch(0.965 0.003 265);
-  /* Monochrome accent — off-white. The inverting CTA pair flips here: a near-white
-     button with near-black text. No blue; the interface stays graphite/white/gray. */
-  --primary: oklch(0.93 0.003 265);
-  --primary-foreground: oklch(0.2 0.004 265);
-  --secondary: oklch(0.235 0.005 265);
-  --secondary-foreground: oklch(0.965 0.003 265);
-  --muted: oklch(0.225 0.004 265);
-  --muted-foreground: oklch(0.705 0.006 265);
-  --accent: oklch(0.265 0.006 265);
-  --accent-foreground: oklch(0.965 0.003 265);
+  --background: var(--tdm-midnight);
+  --foreground: #eef3f8;
+  --card: var(--tdm-charcoal-1);
+  --card-foreground: #eef3f8;
+  --popover: var(--tdm-charcoal-2);
+  --popover-foreground: #eef3f8;
+  /* Cobalt lifted just enough to read as ink on midnight AND carry white text. */
+  --primary: var(--tdm-cobalt-bright);
+  --primary-foreground: var(--tdm-white);
+  --secondary: #121826;
+  --secondary-foreground: #eef3f8;
+  --muted: #11151d;
+  --muted-foreground: #8fa3b5;
+  --accent: var(--tdm-charcoal-3);
+  --accent-foreground: #eef3f8;
   --destructive: oklch(0.64 0.19 25);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 11%);
-  --ring: oklch(0.8 0.004 265 / 40%);
+  --border: oklch(0.9 0.02 240 / 9%);
+  --input: oklch(0.9 0.02 240 / 13%);
+  --ring: color-mix(in oklch, var(--tdm-cobalt-bright) 60%, transparent);
 
-  /* Semantic P&L / grade colors — reserved, restrained; numbers only */
   --success: oklch(0.72 0.13 158);
   --success-foreground: oklch(0.15 0.03 158);
   --danger: oklch(0.66 0.19 25);
@@ -208,51 +263,59 @@
   --warning: oklch(0.78 0.13 80);
   --warning-foreground: oklch(0.2 0.03 80);
 
-  /* Brand = neutral graphite (decorative chips/nodes only; white text stays legible). */
-  --brand: oklch(0.34 0.006 265);
-  --brand-from: oklch(0.38 0.006 265);
-  --brand-to: oklch(0.30 0.006 265);
+  --highlight: var(--tdm-lime);
+  --highlight-foreground: var(--tdm-midnight);
+  --highlight-ink: var(--tdm-lime);
+  --progress: var(--tdm-lime);
 
-  /* `.glass`/`.glass-strong` are now plain opaque surfaces (glassmorphism removed
-     app-wide) — these tokens just mirror the card/border tokens so every existing
-     `.glass` usage renders as a normal solid card with no further changes needed. */
+  --brand: var(--tdm-cobalt);
+  --brand-from: var(--tdm-cobalt-bright);
+  --brand-to: var(--tdm-cobalt);
+
+  /* Hero surfaces: a midnight-to-cobalt night sky. */
+  --hero-from: #0a1630;
+  --hero-to: var(--tdm-midnight);
+  --hero-foreground: #eef3f8;
+
   --glass: var(--card);
   --glass-border: var(--border);
-  --shadow-color: 260 18% 1%;
+  --shadow-color: 225 60% 1%;
 
-  /* Charts: light graphite primary series + neutral grays + semantic P&L (no rainbow) */
-  --chart-1: oklch(0.80 0.008 265);
-  --chart-2: oklch(0.7 0.008 265);
-  --chart-3: oklch(0.5 0.008 265);
+  --chart-1: #3d7bea;
+  --chart-2: #8ec5ee;
+  --chart-3: #6b7a8a;
   --chart-4: oklch(0.66 0.19 25);
   --chart-5: oklch(0.72 0.13 158);
-  /* Data-visualization roles — the same six hues stepped for the dark card
-     surface (validated separately; see the light block). */
-  --viz-1: #2769b7;
-  --viz-2: #009eba;
-  --viz-3: #7453ae;
-  --viz-4: #00a39c;
+  /* Same order, stepped for the charcoal card (band ceiling L 0.70, so the
+     categorical lime/sky are deeper; pure acid lime is --viz-highlight). */
+  --viz-1: #3d7bea;
+  --viz-2: #88a800;
+  --viz-3: #4d9de0;
+  --viz-4: #c66295;
   --viz-5: #be6517;
-  --viz-6: #c66295;
+  --viz-6: #00a39c;
+  --viz-highlight: var(--tdm-lime);
+  --viz-secondary: #8ec5ee;
   --viz-profit: var(--success);
   --viz-loss: var(--danger);
-  --viz-neutral: oklch(0.55 0.008 265);
+  --viz-neutral: #5b6878;
   --viz-warning: var(--warning);
-  --viz-reference: oklch(0.66 0.008 265);
-  --viz-grid: oklch(1 0 0 / 6%);
-  --viz-axis: oklch(1 0 0 / 14%);
-  --viz-crosshair: oklch(1 0 0 / 24%);
-  --sidebar: oklch(0.125 0.003 265);
-  --sidebar-foreground: oklch(0.965 0.003 265);
-  --sidebar-primary: oklch(0.93 0.003 265);
-  --sidebar-primary-foreground: oklch(0.2 0.004 265);
-  --sidebar-accent: oklch(0.215 0.005 265);
-  --sidebar-accent-foreground: oklch(0.965 0.003 265);
-  --sidebar-border: oklch(1 0 0 / 7%);
-  --sidebar-ring: oklch(0.8 0.004 265 / 40%);
+  --viz-reference: #7d8c9c;
+  --viz-grid: oklch(0.9 0.02 240 / 6%);
+  --viz-axis: oklch(0.9 0.02 240 / 14%);
+  --viz-crosshair: oklch(0.9 0.02 240 / 24%);
+  /* Navigation is pure midnight; active item = solid cobalt pill. */
+  --sidebar: var(--tdm-midnight);
+  --sidebar-foreground: #c9d4df;
+  --sidebar-primary: var(--tdm-cobalt);
+  --sidebar-primary-foreground: var(--tdm-white);
+  --sidebar-accent: #0f1420;
+  --sidebar-accent-foreground: #eef3f8;
+  --sidebar-border: oklch(0.9 0.02 240 / 8%);
+  --sidebar-ring: color-mix(in oklch, var(--tdm-cobalt-bright) 60%, transparent);
 
-  /* Matte canvas: a barely-there top light for depth — neutral, not colored. */
-  --app-canvas-glow: oklch(1 0 0 / 2.5%);
+  /* A faint cobalt top light for depth on the midnight canvas. */
+  --app-canvas-glow: color-mix(in oklch, var(--tdm-cobalt) 14%, transparent);
 }
 
 @layer base {
@@ -261,7 +324,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Matte canvas: a neutral top light for subtle depth (dark only) — no color wash. */
+    /* Canvas light: a soft sky wash (light) / faint cobalt top light (dark). */
     background-image: radial-gradient(
       ellipse 100% 56% at 50% -16%,
       var(--app-canvas-glow),
@@ -345,7 +408,50 @@
     filter: none;
   }
 
-  /* Brand gradient fill for CTAs and accents */
+  /* -------------------------------------------------------------- *
+   * Traditorium identity surfaces (docs/design-system.md §3.3).      *
+   * -------------------------------------------------------------- */
+
+  /* Hero / financial-overview surface: the soft-sky gradient in light,
+   * a midnight→cobalt night sky in dark. Pair with `text-hero-foreground`. */
+  .bg-hero {
+    background-color: var(--hero-to);
+    background-image:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 60%),
+      linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
+    border: 1px solid color-mix(in oklch, var(--primary) 22%, transparent);
+    color: var(--hero-foreground);
+    /* Secondary ink re-derived from the hero ink so it holds 4.5:1 on sky. */
+    --muted-foreground: color-mix(in oklch, var(--hero-foreground) 78%, transparent);
+  }
+
+  /* Premium midnight card — identical in BOTH themes. This is acid lime's home:
+   * the one surface where lime figures/highlights are always legible. Use for a
+   * page's single most important metric block, never as a default card.
+   * ALWAYS pair with the `dark` class (`className="dark surface-midnight"`):
+   * that scopes every dark-theme token onto the card, so nested text, deltas,
+   * sparks and meters resolve to their midnight-legible values in light mode. */
+  .surface-midnight {
+    background-color: var(--tdm-midnight);
+    background-image: radial-gradient(
+      100% 80% at 100% 0%,
+      color-mix(in oklch, var(--tdm-cobalt) 24%, transparent),
+      transparent 65%
+    );
+    color: var(--foreground);
+    border: 1px solid color-mix(in oklch, var(--tdm-cobalt) 45%, transparent);
+  }
+
+  /* Logo chip: lime mark on midnight, same in both themes. */
+  .brand-chip {
+    background-color: var(--tdm-midnight);
+    color: var(--tdm-lime);
+    box-shadow:
+      0 0 0 1px oklch(0.9 0.02 240 / 12%),
+      0 6px 18px -8px color-mix(in oklch, var(--tdm-cobalt) 60%, transparent);
+  }
+
+  /* Brand gradient fill for CTAs and accents (cobalt; white text) */
   .bg-brand-gradient {
     background-image: linear-gradient(
       135deg,
@@ -363,12 +469,12 @@
       0 4px 12px -6px hsl(var(--shadow-color) / 0.12);
   }
 
-  /* Restrained neutral elevation for the primary CTA / active node — a soft ring +
-     depth, NOT a colored glow (the interface is monochrome; glow is retired). */
+  /* Restrained cobalt elevation for the primary CTA / active node — a soft ring
+     plus a low cobalt bloom. Not neon: the bloom stays under 40% opacity. */
   .shadow-glow {
     box-shadow:
-      0 0 0 1px var(--glass-border),
-      0 8px 24px -10px hsl(var(--shadow-color) / 0.35);
+      0 0 0 1px color-mix(in oklch, var(--brand) 30%, transparent),
+      0 8px 22px -10px color-mix(in oklch, var(--brand) 55%, transparent);
   }
 
   /* Subtle animated gradient border wrapper */
@@ -517,8 +623,8 @@
 
 /* Replay toolbar: playback SPEED slider (not a timeline). --fill = filled part. */
 .speed-slider {
-  --track: #d4d4d8;
-  --accent: #0284c7;
+  --track: var(--tdm-sky-2);
+  --accent: var(--tdm-cobalt);
   --thumb: #ffffff;
   appearance: none;
   height: 6px;
@@ -526,8 +632,8 @@
   background: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--track) var(--fill, 50%));
 }
 .dark .speed-slider {
-  --track: rgba(255, 255, 255, 0.22);
-  --accent: #38bdf8;
+  --track: rgba(255, 255, 255, 0.18);
+  --accent: var(--tdm-cobalt-bright);
   --thumb: #ffffff;
 }
 .speed-slider::-webkit-slider-thumb {

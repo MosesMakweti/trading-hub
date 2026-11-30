@@ -227,7 +227,7 @@ export function WeeklyAuditWorkspace({
             <Stat label="Net R" value={fmtR(t.netR)} className={toneOf(t.netR)} />
             <Stat label="Net P&L" value={fmtPnl(t.netPnl)} className={toneOf(t.netPnl)} hint="Settled trades only" />
             <Stat label="Rule violations" value={summary.ruleViolations} className={summary.ruleViolations > 0 ? "text-danger" : undefined} hint="Trades you judged should not have been taken" />
-            <Stat label="Missed setups" value={summary.missed.total} className={summary.missed.total > 0 ? "text-amber-600 dark:text-amber-300" : undefined} />
+            <Stat label="Missed setups" value={summary.missed.total} className={summary.missed.total > 0 ? "text-warning" : undefined} />
             <Stat label="Days reviewed" value={`${summary.days.completed}/${summary.days.total}`} />
             <Stat label="Review" value={status} className="text-sm" />
           </div>

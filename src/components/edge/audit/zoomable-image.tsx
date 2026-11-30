@@ -95,7 +95,7 @@ export function ZoomableImage({
       : null;
 
   return (
-    <div className={cn("group/zoom relative h-full w-full overflow-hidden bg-neutral-950", className)}>
+    <div className={cn("group/zoom relative h-full w-full overflow-hidden bg-brand-midnight", className)}>
       <div
         ref={boxRef}
         className={cn("absolute inset-0 flex items-center justify-center select-none", scale > 1 ? "cursor-grab active:cursor-grabbing" : onExpand && "cursor-zoom-in")}

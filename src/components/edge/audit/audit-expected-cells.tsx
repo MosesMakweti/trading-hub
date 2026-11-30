@@ -76,7 +76,7 @@ export function LiveMissedCell({ opportunity }: { opportunity: LiveMissedOpportu
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-medium text-amber-700 dark:text-amber-300">Missed valid setup</span>
+        <span className="text-xs font-medium text-warning">Missed valid setup</span>
         <span className="inline-flex items-center gap-1 rounded border border-success/30 bg-success/10 px-1.5 py-px text-[10px] font-medium text-success">
           <Radio className="size-2.5" /> Recorded during session
         </span>
@@ -120,7 +120,7 @@ export function ExpectedTradeCell({ expected, dayTrades }: { expected: ExpectedT
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-medium text-amber-700 dark:text-amber-300">Should have taken</span>
+        <span className="text-xs font-medium text-warning">Should have taken</span>
         <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-px text-[10px] font-medium text-primary">Recorded in review</span>
         {!locked && (
           <Button type="button" variant="ghost" size="icon-xs" className="ml-auto" aria-label="Delete missed trade" onClick={() => setConfirmDelete(true)}>
@@ -306,7 +306,7 @@ export function AddExpectedTradeForm({ dateKey, defaultAsset, onDone }: { dateKe
 
   return (
     <form
-      className="space-y-2.5 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3"
+      className="space-y-2.5 rounded-lg border border-warning/40 bg-warning/5 p-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (canSubmit) submit();

@@ -65,7 +65,7 @@ export function ResetFlowView({
           aria-valuenow={Math.min(step, total)}
           className="h-1 overflow-hidden rounded-full bg-muted"
         >
-          <div className="h-full rounded-full bg-primary/70 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(Math.min(step, total) / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-progress transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(Math.min(step, total) / total) * 100}%` }} />
         </div>
         {contextLine && step === 0 && session.status !== "COMPLETED" && (
           <p className="text-xs text-muted-foreground">

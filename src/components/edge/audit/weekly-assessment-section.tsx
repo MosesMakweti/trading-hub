@@ -36,7 +36,7 @@ const RATING_FOR_DIMENSION: Record<WeeklyAuditSummary["dimensions"][number]["key
 };
 
 function MatrixCell({ title, hint, cell, tone }: { title: string; hint: string; cell: { count: number; r: number }; tone: "good" | "ok" | "warn" | "bad" }) {
-  const toneClass = { good: "border-success/40 bg-success/5", ok: "border-sky-500/40 bg-sky-500/5", warn: "border-warning/50 bg-warning/10", bad: "border-danger/40 bg-danger/5" }[tone];
+  const toneClass = { good: "border-success/40 bg-success/5", ok: "border-primary/40 bg-primary/5", warn: "border-warning/50 bg-warning/10", bad: "border-danger/40 bg-danger/5" }[tone];
   return (
     <div className={cn("rounded-lg border p-2.5", toneClass)}>
       <p className="text-xs font-medium">{title}</p>
@@ -348,7 +348,7 @@ export function WeeklyAssessmentSection({
               {pending ? <Loader2 className="size-4 animate-spin" /> : <ClipboardCheck className="size-4" />} Finalize week
             </Button>
             {unacknowledgedChanges > 0 && (
-              <p className="w-full text-right text-xs text-warning-foreground dark:text-warning">
+              <p className="w-full text-right text-xs text-warning-foreground">
                 {unacknowledgedChanges} trade{unacknowledgedChanges === 1 ? " was" : "s were"} edited after you assessed {unacknowledgedChanges === 1 ? "it" : "them"} — re-check before finalizing.
               </p>
             )}

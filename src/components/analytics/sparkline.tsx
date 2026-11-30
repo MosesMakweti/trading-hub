@@ -2,13 +2,15 @@ import { useId } from "react";
 
 import { cn } from "@/lib/utils";
 
-type SparkTone = "auto" | "success" | "danger" | "brand" | "muted";
+type SparkTone = "auto" | "success" | "danger" | "brand" | "highlight" | "muted";
 
 function resolveColor(tone: SparkTone, values: number[]): string {
   if (tone === "success") return "var(--success)";
   if (tone === "danger") return "var(--danger)";
   // "brand" = the single magnitude data hue (identity slot 1).
   if (tone === "brand") return "var(--viz-1)";
+  // "highlight" = acid lime (deep olive on light grounds) — selected/featured only.
+  if (tone === "highlight") return "var(--viz-highlight)";
   if (tone === "muted") return "var(--muted-foreground)";
   // auto: green when the series ends at or above where it started, red otherwise
   const up = values.length < 2 || values[values.length - 1] >= values[0];

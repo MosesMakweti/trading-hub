@@ -201,7 +201,7 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
                   <div className="hidden w-40 text-xs sm:block">
                     {perf ? (
                       <>
-                        <span className={cn("font-mono font-medium tabular-nums", perf.netResult > 0 ? "text-emerald-500" : perf.netResult < 0 ? "text-red-400" : "text-muted-foreground")}>{money(perf.netResult, perf.currency)}</span>
+                        <span className={cn("font-mono font-medium tabular-nums", perf.netResult > 0 ? "text-success" : perf.netResult < 0 ? "text-danger" : "text-muted-foreground")}>{money(perf.netResult, perf.currency)}</span>
                         <span className="block text-muted-foreground">
                           {perf.closedTrades} trade{perf.closedTrades === 1 ? "" : "s"}
                           {perf.closedTrades > 0 && ` · ${Math.round((perf.wins / perf.closedTrades) * 100)}% win`}
@@ -213,7 +213,7 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
                     )}
                   </div>
                   <span className="hidden w-24 text-xs text-muted-foreground md:block" title={`Last modified ${new Date(s.updatedAt).toLocaleString()}`}>{fmtDate(s.updatedAt)}</span>
-                  <Button variant="ghost" size="icon-sm" onClick={() => void openDelete(s)} disabled={pending} aria-label={`Delete ${s.name}`} title="Delete permanently" className="text-muted-foreground hover:bg-red-500/10 hover:text-red-500">
+                  <Button variant="ghost" size="icon-sm" onClick={() => void openDelete(s)} disabled={pending} aria-label={`Delete ${s.name}`} title="Delete permanently" className="text-muted-foreground hover:bg-danger/10 hover:text-danger">
                     <Trash2 />
                   </Button>
                   <DropdownMenu>
@@ -298,10 +298,10 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
           {!del?.impact ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Checking what it holds…</p>
           ) : !del.impact.allowed ? (
-            <p className="text-sm text-amber-500">{del.impact.note}</p>
+            <p className="text-sm text-warning">{del.impact.note}</p>
           ) : (
             <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3 text-sm">
-              {del.impact.note && <p className="font-medium text-amber-500">{del.impact.note}</p>}
+              {del.impact.note && <p className="font-medium text-warning">{del.impact.note}</p>}
               <p className="font-medium">Deleted with it:</p>
               <ul className="list-inside list-disc text-muted-foreground">
                 <li>{del.impact.trades} {del.s.kind === "LEGACY" ? "journaled trade" : "trade"}{del.impact.trades === 1 ? "" : "s"}{del.s.kind !== "LEGACY" && <>, {del.impact.orders} order{del.impact.orders === 1 ? "" : "s"}, their fills and the account ledger</>}</li>

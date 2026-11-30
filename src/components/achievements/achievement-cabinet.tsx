@@ -75,7 +75,7 @@ function AchievementCard({ a }: { a: AchievementDTO }) {
               aria-valuemax={a.target}
               aria-valuenow={a.progress}
             >
-              <div className="h-full rounded-full bg-foreground/70" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-progress" style={{ width: `${pct}%` }} />
             </div>
             <p className="text-xs tabular-nums text-muted-foreground">
               {a.progress} / {a.target} {a.unit}

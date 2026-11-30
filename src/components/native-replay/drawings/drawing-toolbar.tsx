@@ -176,7 +176,7 @@ export function DrawingToolbar({
         const Icon = TOOL_ICONS[t];
         return (
           <RailButton key={t} active={tool === t} label={tip(t)} disabled={readOnly} onClick={() => onTool(tool === t ? null : t)}>
-            <Icon className={cn("size-4", t === "LONG" ? "text-emerald-500/80" : "text-red-400/80")} />
+            <Icon className={cn("size-4", t === "LONG" ? "text-success/80" : "text-danger/80")} />
           </RailButton>
         );
       })}

@@ -41,7 +41,7 @@ export default async function ExperimentComparisonPage({ params }: { params: Pro
         </Link>
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="gap-1 border-amber-500/50 text-amber-500">
+            <Badge variant="outline" className="gap-1 border-warning/50 text-warning">
               <FlaskConical className="size-3" /> {e.label}
             </Badge>
             <Badge variant="outline">{e.status.replaceAll("_", " ").toLowerCase()}</Badge>
@@ -68,7 +68,7 @@ export default async function ExperimentComparisonPage({ params }: { params: Pro
               key={w.kind + w.message}
               className={cn(
                 "flex items-start gap-2 rounded-lg border px-3 py-2 text-sm",
-                w.kind === "PROFIT_ONLY" ? "border-border text-muted-foreground" : "border-amber-500/40 bg-amber-500/10",
+                w.kind === "PROFIT_ONLY" ? "border-border text-muted-foreground" : "border-warning/40 bg-warning/10",
               )}
             >
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />

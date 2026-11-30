@@ -46,18 +46,14 @@ export function AuthBrandPanel() {
 
   return (
     <div className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
-      {/* Deep monochrome base — the brand panel stays dark in both themes */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-30"
-        style={{ background: "oklch(0.145 0.006 255)" }}
-      />
+      {/* Midnight base — the brand panel stays midnight in both themes */}
+      <div aria-hidden className="absolute inset-0 -z-30 bg-brand-midnight" />
 
-      {/* A single, barely-there blue breath — the only color on the panel */}
+      {/* One electric-cobalt breath, top-right */}
       <div
         aria-hidden
-        className="aurora-orb -top-28 -right-24 size-[26rem] opacity-25"
-        style={{ background: "radial-gradient(circle, var(--primary), transparent 70%)" }}
+        className="aurora-orb -top-28 -right-24 size-[28rem] opacity-40"
+        style={{ background: "radial-gradient(circle, var(--tdm-cobalt), transparent 70%)" }}
       />
 
       {/* Animated equity-curve motif, anchored low — the panel's single authored moment */}
@@ -65,12 +61,12 @@ export function AuthBrandPanel() {
         aria-hidden
         viewBox="0 0 420 120"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 -z-10 h-2/5 w-full text-primary"
+        className="absolute inset-x-0 bottom-0 -z-10 h-2/5 w-full text-brand-lime"
       >
         <defs>
           <linearGradient id="auth-eq-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--tdm-cobalt)" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="var(--tdm-cobalt)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <motion.path
@@ -111,11 +107,11 @@ export function AuthBrandPanel() {
         className="contents"
       >
         <motion.div variants={item} className="flex items-center gap-2.5 text-white">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
+          <div className="brand-chip flex size-9 items-center justify-center rounded-xl">
             <TraditoriumMark className="size-5" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Tradit<span className="font-mono font-medium text-primary">orium</span>
+            Tradit<span className="font-mono font-medium text-brand-lime">orium</span>
           </span>
         </motion.div>
 
@@ -124,7 +120,7 @@ export function AuthBrandPanel() {
             variants={item}
             className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium ring-1 ring-white/20 backdrop-blur"
           >
-            <Sparkles className="size-3.5" />
+            <Sparkles className="size-3.5 text-brand-lime" />
             The operating environment for traders
           </motion.div>
           <motion.h1
@@ -140,7 +136,7 @@ export function AuthBrandPanel() {
           <motion.ul variants={container} className="mt-10 space-y-5">
             {HIGHLIGHTS.map((h) => (
               <motion.li key={h.title} variants={item} className="flex gap-3.5">
-                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20 backdrop-blur">
+                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-cobalt/25 ring-1 ring-brand-cobalt/50">
                   <h.icon className="size-4.5" />
                 </div>
                 <div>

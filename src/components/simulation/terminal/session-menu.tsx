@@ -120,7 +120,7 @@ export function SessionMenu({
           </DialogHeader>
           <p className="text-xs text-muted-foreground">Playback has been paused.</p>
           {unsaved > 0 && (
-            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-500" role="alert">
+            <p className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1.5 text-xs text-warning" role="alert">
               {unsaved} drawing change{unsaved === 1 ? " is" : "s are"} still saving. {dialog === "delete" ? "They belong to this session and will be deleted with it." : "Wait a moment before archiving if you want to keep them."}
             </p>
           )}
@@ -129,7 +129,7 @@ export function SessionMenu({
               <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Checking what it holds…</p>
             ) : (
               <div className="space-y-1 rounded-md border border-border bg-muted/30 p-3 text-sm">
-                {impact.note && <p className="font-medium text-amber-500">{impact.note}</p>}
+                {impact.note && <p className="font-medium text-warning">{impact.note}</p>}
                 <p className="font-medium">Deleted with it:</p>
                 <ul className="list-inside list-disc text-muted-foreground">
                   <li>{impact.trades} trade{impact.trades === 1 ? "" : "s"}, {impact.orders} order{impact.orders === 1 ? "" : "s"}, their fills and the account ledger</li>

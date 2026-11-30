@@ -24,7 +24,7 @@ export function PerformanceAccountCard({
   return (
     <Link
       href="/accounts"
-      className="glass-strong block space-y-2.5 rounded-lg border-primary/30 p-3.5 transition-colors hover:bg-accent/30"
+      className="bg-hero shadow-elevated block space-y-2.5 rounded-lg p-3.5 transition-[filter] hover:brightness-[1.02]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-sm font-medium">
