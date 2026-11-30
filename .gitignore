@@ -58,6 +58,9 @@ next-env.d.ts
 !/.claude/skills/banana/
 !/.claude/skills/ui-ux-pro-max/
 !/.claude/skills/impeccable/
+!/.claude/skills/vercel-react-best-practices/
+!/.claude/skills/web-design-guidelines/
+!/.claude/skills/shadcn/
 /skills-lock.json
 
 # 16-bit 8K backdrop masters (~90MB each) — regenerate with `node scripts/generate-backdrop.mjs --master`
