@@ -21,7 +21,6 @@ import { artSrc, artSrcSet, type ArtScene } from "@/components/brand/module-art"
 export function ModuleHero({
   scene,
   eyebrow,
-  icon: Icon,
   title,
   description,
   actions,
@@ -32,7 +31,11 @@ export function ModuleHero({
   priority = true,
 }: {
   scene: ArtScene;
+  /** The module's category (e.g. "Command centre"). Exposed to assistive tech
+   *  as the hero's label, not rendered as a kicker above the title — the
+   *  sidebar already shows where you are (DESIGN.md: no eyebrows). */
   eyebrow: string;
+  /** Kept for call-site compatibility; the title carries the page. */
   icon?: LucideIcon;
   title: ReactNode;
   description?: ReactNode;
@@ -51,6 +54,7 @@ export function ModuleHero({
   return (
     <section
       data-slot="module-hero"
+      aria-label={eyebrow}
       className={cn(
         "module-hero relative isolate overflow-hidden rounded-2xl border border-white/10 text-white shadow-elevated",
         "bg-[#0e3f94] dark:bg-brand-midnight",
@@ -94,12 +98,6 @@ export function ModuleHero({
         )}
       >
         <div className="hero-rise flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/80">
-              {Icon ? <Icon className="size-3.5 text-brand-lime" aria-hidden /> : <span className="size-1.5 rounded-full bg-brand-lime" aria-hidden />}
-              {eyebrow}
-            </span>
-          </div>
           <div className="max-w-2xl">
             <h1
               className={cn(
@@ -179,11 +177,11 @@ export function HeroStat({
 
 /**
  * SectionHeading — the section introduction used inside module pages: an
- * eyebrow index, a title and a one-line purpose, with an optional right slot.
+ * title and a one-line purpose, with an optional right slot (no eyebrow kicker —
+ * `eyebrow` is accepted for call-site compatibility and not rendered).
  * Gives long pages a deliberate rhythm instead of anonymous card stacks.
  */
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   icon: Icon,
@@ -200,10 +198,7 @@ export function SectionHeading({
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="min-w-0">
-        {eyebrow && (
-          <div className="text-[13px] font-medium text-primary">{eyebrow}</div>
-        )}
-        <h2 className="mt-0.5 flex items-center gap-2 text-xl font-semibold tracking-[-0.02em]">
+        <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.02em]">
           {Icon && <Icon className="size-4.5 text-primary" aria-hidden />}
           {title}
         </h2>

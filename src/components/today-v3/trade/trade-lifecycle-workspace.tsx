@@ -220,7 +220,7 @@ export function TradeLifecycleWorkspace({
       </nav>
 
       <p className="flex items-center gap-2 px-4 pt-3 text-xs">
-        <span className="font-mono tracking-wider text-muted-foreground uppercase">Waiting for</span>
+        <span className="text-muted-foreground">Waiting for</span>
         <span className="font-medium">{lifecycle.waitingFor}</span>
       </p>
 

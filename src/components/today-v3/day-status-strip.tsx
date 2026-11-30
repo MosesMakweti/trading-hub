@@ -104,7 +104,10 @@ export function DayStatusStrip({
   return (
     <div className="rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2 text-[13px] tabular-nums">
-        <span className="font-semibold tracking-wider text-primary uppercase">{PHASE_LABEL[phase]}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+          {PHASE_LABEL[phase]} phase
+        </span>
 
         <span className="flex items-baseline gap-1.5" title="Risk used today (frozen Performance risk of executed trades) / confirmed daily limit">
           <span className="text-muted-foreground">Risk</span>
@@ -113,7 +116,7 @@ export function DayStatusStrip({
             {fmtPercent(usage.riskUsedPercent)}
             {limits.riskLimitPercent != null ? ` / ${fmtPercent(limits.riskLimitPercent)}%` : "%"}
           </span>
-          {limits.riskLimitPercent == null && <span className="text-muted-foreground">· no limit</span>}
+          {limits.riskLimitPercent == null && <span className="text-muted-foreground">no limit set</span>}
         </span>
 
         <span className="flex items-baseline gap-1.5" title="Executed trades today / confirmed max trades">
@@ -122,7 +125,7 @@ export function DayStatusStrip({
             {usage.executedCount}
             {limits.maxTrades != null ? ` / ${limits.maxTrades}` : ""}
           </span>
-          {limits.maxTrades == null && <span className="text-muted-foreground">· no limit</span>}
+          {limits.maxTrades == null && <span className="text-muted-foreground">no limit set</span>}
           {usage.pendingIdeaCount > 0 && (
             <span className="text-muted-foreground">
               +{usage.pendingIdeaCount} idea{usage.pendingIdeaCount === 1 ? "" : "s"}
