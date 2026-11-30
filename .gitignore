@@ -56,6 +56,8 @@ next-env.d.ts
 !/.claude/skills/flux-image-best-practices/
 !/.claude/skills/bfl-api/
 !/.claude/skills/banana/
+!/.claude/skills/ui-ux-pro-max/
+!/.claude/skills/impeccable/
 /skills-lock.json
 
 # 16-bit 8K backdrop masters (~90MB each) — regenerate with `node scripts/generate-backdrop.mjs --master`
