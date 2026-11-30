@@ -39,7 +39,7 @@ import { deriveLifecycleWithReview, type TradeStageKey } from "@/domain/trades/t
 import { ideaDefaults } from "@/domain/today/idea-inheritance";
 import type { DailyAssetAnalysisDTO } from "@/types/today";
 import type { OpportunityListItemDTO } from "@/types/opportunity";
-import type { TradingWorkspaceData } from "@/server/services/trading-workspace.service";
+import type { TradingWorkspaceV3Data } from "@/server/services/trading-workspace.service";
 
 /**
  * Today V3 — the LIVE Today orchestration shell:
@@ -50,7 +50,7 @@ import type { TradingWorkspaceData } from "@/server/services/trading-workspace.s
  *
  * Decision 1: Plan is always open; readiness (routine) gates TRADING only.
  */
-export function TodayV3Workspace(data: TradingWorkspaceData) {
+export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
   const {
     day,
     routine,
@@ -234,7 +234,6 @@ export function TodayV3Workspace(data: TradingWorkspaceData) {
         return;
       }
       toast.success("Day reopened.");
-      router.refresh();
     });
   }
 
@@ -386,7 +385,6 @@ export function TodayV3Workspace(data: TradingWorkspaceData) {
           setActive("trade");
           setSelectedTradeId(tradeId);
           setRequestedStage({ tradeId, stage: next === "plan" ? "plan" : "idea" });
-          router.refresh();
         }}
         dateKey={day.dateKey}
         strategies={data.tradeFormStrategies}

@@ -1,5 +1,7 @@
 import { Prisma } from "@prisma/client";
 
+import { isPrismaError } from "@/server/action-errors";
+
 /** A failure whose message is written for the trader and safe to show as-is. */
 export class StrategyLabError extends Error {
   constructor(
@@ -9,16 +11,6 @@ export class StrategyLabError extends Error {
     super(message);
     this.name = "StrategyLabError";
   }
-}
-
-function isPrismaError(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError ||
-    error instanceof Prisma.PrismaClientUnknownRequestError ||
-    error instanceof Prisma.PrismaClientValidationError ||
-    error instanceof Prisma.PrismaClientRustPanicError ||
-    error instanceof Prisma.PrismaClientInitializationError
-  );
 }
 
 /**

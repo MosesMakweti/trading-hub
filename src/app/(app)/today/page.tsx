@@ -16,12 +16,23 @@ export default async function TodayPage() {
   // LIVE: the effective date is the trader's local date (their configured
   // timezone; UTC until one is confirmed) — never the server's calendar.
   const todayKey = await getTraderTodayKey(user.id);
-  const data = await loadTradingWorkspace(user.id, todayKey, { environment: "LIVE" });
 
+  if (useV3) {
+    const data = await loadTradingWorkspace(user.id, todayKey, { environment: "LIVE" }, "V3");
+    return (
+      <FadeIn className="mx-auto max-w-6xl">
+        <WorkspaceProvider value={LIVE_WORKSPACE}>
+          <TodayV3Workspace {...data} />
+        </WorkspaceProvider>
+      </FadeIn>
+    );
+  }
+
+  const data = await loadTradingWorkspace(user.id, todayKey, { environment: "LIVE" }, "V2");
   return (
-    <FadeIn className={useV3 ? "mx-auto max-w-6xl" : "mx-auto max-w-5xl"}>
+    <FadeIn className="mx-auto max-w-5xl">
       <WorkspaceProvider value={LIVE_WORKSPACE}>
-        {useV3 ? <TodayV3Workspace {...data} /> : <TodayWorkspace {...data} />}
+        <TodayWorkspace {...data} />
       </WorkspaceProvider>
     </FadeIn>
   );

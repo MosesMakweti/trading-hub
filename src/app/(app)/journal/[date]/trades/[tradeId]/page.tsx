@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { requireUser } from "@/server/guards";
 import { getTrade } from "@/server/services/trades.service";
@@ -8,7 +8,7 @@ import { toTradeWorkspaceDTO } from "@/server/services/trade-workspace.mapper";
 import { listActivePropFirmAccountsForSelector } from "@/server/services/prop-firms.service";
 import { listExecutionsForTrade } from "@/server/services/trade-executions.service";
 import { toAccountAllocationSelectorDTO, toExecutionDTO } from "@/server/services/prop-firms.mapper";
-import { isValidDateKey } from "@/lib/date";
+import { isValidDateKey, utcDateToKey } from "@/lib/date";
 import { isDayEditable, isTradeWorkspaceEditable } from "@/domain/today/archive";
 import { FadeIn } from "@/components/shared/motion";
 import { TradeWorkspace } from "@/components/journal/workspace/trade-workspace";
@@ -24,6 +24,10 @@ export default async function TradeWorkspacePage({
   const user = await requireUser();
   const trade = await getTrade(user.id, tradeId);
   if (!trade) notFound();
+  // A trade lives on its own trade date: canonicalise the URL so every save
+  // from this page carries the date the server-side day guard expects.
+  const tradeDayKey = utcDateToKey(trade.tradeDate);
+  if (tradeDayKey !== dateKey) redirect(`/journal/${tradeDayKey}/trades/${tradeId}`);
 
   const [day, propFirmAccountsRaw, executionsRaw, dailyMarketContext] = await Promise.all([
     getTradingDay(user.id, dateKey),

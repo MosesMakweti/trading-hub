@@ -4,19 +4,20 @@ import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/server/guards";
 import { runInRecordScope } from "@/server/workspace/action-scope";
-import { tradeExecutionEditableGuard } from "@/actions/day-guard";
+import { tradeExecutionEditableGuard, tradeDayGuard } from "@/actions/day-guard";
 import { reviewFieldsSchema, reviewIntentSchema, reviewPsychologySchema } from "@/lib/validation/trade-review-v3";
 import * as review from "@/server/services/trade-review-v3.service";
 import type { V3ReviewDTO } from "@/server/services/trade-review-v3.service";
 import { reviewFeedback } from "@/server/services/discipline-streaks.service";
 import { isBacktestScope } from "@/server/workspace/scope";
 import type { DisciplineFeedbackDTO } from "@/types/discipline";
+import { safeActionMessage } from "@/server/action-errors";
 
 type Failure = { success: false; error: string };
 type SimpleResult = { success: true } | Failure;
 
 function fail(error: unknown, fallback: string): Failure {
-  return { success: false, error: error instanceof Error ? error.message : fallback };
+  return { success: false, error: safeActionMessage(error, fallback, "today-review") };
 }
 
 function revalidateReview(dateKey: string, tradeId: string) {
@@ -51,6 +52,8 @@ export async function loadV3ReviewAction(tradeId: string): Promise<{ success: tr
 export async function setReviewIntentAction(dateKey: string, tradeId: string, input: unknown): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await reviewGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
     const parsed = reviewIntentSchema.safeParse(input);
@@ -68,6 +71,8 @@ export async function setReviewIntentAction(dateKey: string, tradeId: string, in
 export async function updateReviewFieldsAction(dateKey: string, tradeId: string, input: unknown): Promise<SimpleResult> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await reviewGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
     const parsed = reviewFieldsSchema.safeParse(input);
@@ -89,6 +94,8 @@ export async function saveReviewPsychologyAction(
 ): Promise<{ success: true; complete: boolean; missing: string[] } | Failure> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await reviewGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
     const parsed = reviewPsychologySchema.safeParse(input);
@@ -109,6 +116,8 @@ export async function completeReviewAction(
 ): Promise<{ success: true; mode: "FINAL" | "INTERIM"; discipline: DisciplineFeedbackDTO | null } | Failure> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const blocked = await reviewGuard(user.id, dateKey, tradeId);
     if (blocked) return blocked;
     try {

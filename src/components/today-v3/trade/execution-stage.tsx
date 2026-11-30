@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronRight, Loader2 } from "lucide-react";
 
@@ -105,7 +104,6 @@ function RecordEntry({
   limits: { riskLimitPercent: number | null; maxTrades: number | null };
 }) {
   const editable = useWorkspaceEditable();
-  const router = useRouter();
   const [entryTime, setEntryTime] = useState(nowHHMM);
   const [entry, setEntry] = useState("");
   const hasPlannedStop = trade.plannedStopLoss != null;
@@ -143,7 +141,6 @@ function RecordEntry({
         return;
       }
       toast.success("Entry recorded — the plan is locked and 1R is frozen.");
-      router.refresh();
     });
   }
 
@@ -292,7 +289,6 @@ function EnteredPosition({ trade }: { trade: TradeWorkspaceDTO }) {
  *  trade's frozen strategy snapshot (the canonical scorer, server-side). */
 function ExecutionConfirmations({ trade, options }: { trade: TradeWorkspaceDTO; options: string[] }) {
   const editable = useWorkspaceEditable();
-  const router = useRouter();
   const [selected, setSelected] = useState<string[]>(trade.executionLabels.map((l) => l.name));
   const [pending, start] = useTransition();
   const all = Array.from(new Set([...options, ...selected]));
@@ -304,7 +300,6 @@ function ExecutionConfirmations({ trade, options }: { trade: TradeWorkspaceDTO; 
     start(async () => {
       const r = await updateExecutionConfirmationsAction(trade.dateKey, trade.id, { selected: next });
       if (!r.success) toast.error(r.error);
-      else router.refresh();
     });
   }
 

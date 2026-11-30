@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { showDisciplineFeedback } from "@/components/discipline/discipline-feedback";
 import { Check, ChevronRight, Loader2, Plus } from "lucide-react";
@@ -65,7 +64,6 @@ const ROW_TONE: Record<ComparisonTone, string> = {
 export function ReviewStage({ tradeId, dateKey }: { tradeId: string; dateKey: string }) {
   const [data, setData] = useState<V3ReviewDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
   const reload = useCallback(async () => {
     const r = await loadV3ReviewAction(tradeId);
@@ -89,8 +87,7 @@ export function ReviewStage({ tradeId, dateKey }: { tradeId: string; dateKey: st
 
   const changed = useCallback(async () => {
     await reload();
-    router.refresh();
-  }, [reload, router]);
+  }, [reload]);
 
   if (error) return <p className="text-sm text-danger">{error}</p>;
   if (!data) return <Loader2 className="size-4 animate-spin text-muted-foreground" />;
@@ -656,7 +653,6 @@ function RecordAsMissed({
   editable: boolean;
   onChanged: () => Promise<void>;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const recorded = data.recordedMissedOpportunity;
   if (recorded) {
@@ -684,7 +680,6 @@ function RecordAsMissed({
           const r = await recordCancelledIdeaAsMissed(data.tradeId, miss);
           if (!r.success) return r;
           await onChanged();
-          router.refresh();
           return { success: true };
         }}
       />

@@ -10,6 +10,7 @@ import { JournalDayButton } from "@/components/journal/journal-day-button";
 import { JournalWeekdaysRow, JournalWeekRow } from "@/components/journal/journal-week-column";
 import { YearView } from "@/components/journal/year-view";
 import { localDateToKey } from "@/lib/date";
+import { classifyDays } from "@/domain/performance/day-performance";
 import type { DailyPerformanceSummaryDTO } from "@/server/services/close-day.service";
 
 export interface JournalCalendarRunContext {
@@ -67,6 +68,8 @@ export function JournalCalendar({
     () => new Map(dailyPerformance.map((d) => [d.dateKey, d])),
     [dailyPerformance],
   );
+  // One classification + intensity scale over the whole history (Phase 6).
+  const classifiedDays = useMemo(() => classifyDays(dailyPerformance), [dailyPerformance]);
   const [view, setView] = useState<"month" | "year">("month");
   const [month, setMonthState] = useState<Date>(run ? keyToLocalDate(run.initialDateKey) : today);
   function setMonth(next: Date) {
@@ -119,6 +122,8 @@ export function JournalCalendar({
                 {...props}
                 noteDates={noteDateSet}
                 dailyPerformance={dailyPerformanceMap}
+                classifiedDays={classifiedDays}
+                showPnl={!run}
                 hrefBase={hrefBase}
                 isInRange={isInRange}
                 closedDates={run ? closedDateSet : undefined}
@@ -133,6 +138,7 @@ export function JournalCalendar({
         <YearView
           year={month.getFullYear()}
           dailyPerformance={dailyPerformanceMap}
+          classifiedDays={classifiedDays}
           onSelectDay={goToDayKey}
           onSelectMonth={(i) => {
             setMonth(new Date(month.getFullYear(), i, 1));

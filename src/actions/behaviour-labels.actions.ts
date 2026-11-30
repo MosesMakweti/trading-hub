@@ -11,12 +11,13 @@ import {
   setTradeBehaviourLabelsSchema,
 } from "@/lib/validation/behaviour-labels";
 import * as svc from "@/server/services/behaviour-labels.service";
+import { safeActionMessage } from "@/server/action-errors";
 
 type Result = { success: true } | { success: false; error: string };
 type CreateResult = { success: true; id: string } | { success: false; error: string };
 
 function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+  return safeActionMessage(error, fallback, "behaviour-labels");
 }
 
 export async function listBehaviourLabelsAction() {
@@ -83,6 +84,7 @@ export async function setTradeBehaviourLabelsAction(
       return { success: false, error: errorMessage(error, "Failed to save behaviour labels.") };
     }
     revalidatePath(`/journal/${dateKey}/trades/${tradeId}`);
+    revalidatePath("/today");
     return { success: true };
   });
 }

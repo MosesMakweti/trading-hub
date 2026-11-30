@@ -444,6 +444,13 @@ export interface DailyPerformanceSummaryDTO {
   wins: number;
   losses: number;
   breakevens: number;
+  /** Executed trades of the day that are settled (Phase 6 day classification). */
+  settledCount: number;
+  /** Σ Performance Account P&L of the settled trades — null when any settled
+   *  trade has none (Backtesting settles from prices and carries no money). */
+  settledPnl: number | null;
+  /** Σ realised R of the settled trades only (open trades excluded). */
+  settledR: number;
   /** Valid setups recorded as MISSED on this day — the same filter Day
    *  Summary uses (`setupValid: { not: false }`, which in SQL excludes NULL,
    *  i.e. only setups scored valid). */
@@ -480,7 +487,20 @@ export async function listDailyPerformanceSummaries(userId: string): Promise<Dai
   const get = (dateKey: string) => {
     let entry = byDay.get(dateKey);
     if (!entry) {
-      entry = { dateKey, executedTradeCount: 0, cancelledCount: 0, totalRealizedR: 0, totalPnl: 0, wins: 0, losses: 0, breakevens: 0, missedCount: 0 };
+      entry = {
+        dateKey,
+        executedTradeCount: 0,
+        cancelledCount: 0,
+        totalRealizedR: 0,
+        totalPnl: 0,
+        wins: 0,
+        losses: 0,
+        breakevens: 0,
+        settledCount: 0,
+        settledPnl: 0,
+        settledR: 0,
+        missedCount: 0,
+      };
       byDay.set(dateKey, entry);
     }
     return entry;
@@ -517,6 +537,11 @@ export async function listDailyPerformanceSummaries(userId: string): Promise<Dai
 
     if (summary.realizedRSoFar != null) entry.totalRealizedR += summary.realizedRSoFar;
     if (summary.pnl != null) entry.totalPnl += summary.pnl;
+    if (summary.settled) {
+      entry.settledCount++;
+      entry.settledR += summary.realizedRSoFar ?? 0;
+      entry.settledPnl = entry.settledPnl != null && summary.pnl != null ? entry.settledPnl + summary.pnl : null;
+    }
 
     const outcome = dayOutcome(trade, summary, basis);
     if (outcome === "WIN") entry.wins++;

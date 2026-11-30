@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
 import { requireUser } from "@/server/guards";
 import { getTrade, getTradeFormOptions } from "@/server/services/trades.service";
-import { isValidDateKey, formatDateKeyLong } from "@/lib/date";
+import { isValidDateKey, formatDateKeyLong, utcDateToKey } from "@/lib/date";
 import { Button } from "@/components/ui/button";
 import { TradeForm } from "@/components/journal/trade-form";
 import type { TradeFormValues } from "@/lib/validation/trades";
@@ -24,6 +24,10 @@ export default async function EditTradePage({
     getTradeFormOptions(user.id),
   ]);
   if (!trade) notFound();
+  // A trade lives on its own trade date: canonicalise the URL so every save
+  // from this page carries the date the server-side day guard expects.
+  const tradeDayKey = utcDateToKey(trade.tradeDate);
+  if (tradeDayKey !== dateKey) redirect(`/journal/${tradeDayKey}/trades/${tradeId}/edit`);
 
   const { accounts, strategies } = options;
 

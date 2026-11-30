@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/server/guards";
+import { tradeDayGuard } from "@/actions/day-guard";
 import { runInWorkspaceScope } from "@/server/workspace/scope";
 import { resolveRecordScope, runInRecordScope } from "@/server/workspace/action-scope";
 import { setReviewLifecycleStatusSchema } from "@/lib/validation/trade-review";
@@ -10,11 +11,12 @@ import { partialExitUpsertSchema } from "@/lib/validation/trade-plan";
 import * as reviewService from "@/server/services/trade-review.service";
 import * as partialExitService from "@/server/services/trade-partial-exit.service";
 import type { TradeReviewDataDTO } from "@/server/services/trade-review.service";
+import { safeActionMessage } from "@/server/action-errors";
 
 type Result = { success: true } | { success: false; error: string };
 
 function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+  return safeActionMessage(error, fallback, "trade-review");
 }
 
 function revalidateTrade(dateKey: string, tradeId: string) {
@@ -51,6 +53,8 @@ export async function setReviewLifecycleStatusAction(
 ): Promise<Result> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const parsed = setReviewLifecycleStatusSchema.safeParse(input);
     if (!parsed.success) {
       return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
@@ -61,6 +65,8 @@ export async function setReviewLifecycleStatusAction(
       return { success: false, error: errorMessage(error, "Failed to save.") };
     }
     revalidateTrade(dateKey, tradeId);
+    // Today V3 cancels ideas through this action too (one render per mutation).
+    revalidatePath("/today");
     return { success: true };
   });
 }
@@ -109,6 +115,8 @@ export async function listPartialExitsAction(tradeId: string): Promise<PartialEx
 export async function upsertPartialExitAction(dateKey: string, tradeId: string, input: unknown): Promise<Result> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     const parsed = partialExitUpsertSchema.safeParse(input);
     if (!parsed.success) {
       return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
@@ -127,6 +135,8 @@ export async function upsertPartialExitAction(dateKey: string, tradeId: string, 
 export async function deletePartialExitAction(dateKey: string, tradeId: string, partialExitId: string): Promise<Result> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
+    const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
+    if (wrongDay) return wrongDay;
     try {
       await partialExitService.deletePartialExit(user.id, tradeId, partialExitId);
     } catch (error) {

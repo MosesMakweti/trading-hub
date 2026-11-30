@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight, CircleCheck, Info, Loader2 } from "lucide-react";
 
@@ -53,7 +52,6 @@ export function PlanPhase({
   onContinue: (phase: PhaseKey) => void;
 }) {
   const dayRef = useDayRef(dateKey);
-  const router = useRouter();
   const [isComplete, setIsComplete] = useState(plan.planComplete);
   const [pending, start] = useTransition();
   const withoutFinalBias = analyses.filter((a) => a.finalBias == null).length;
@@ -69,7 +67,6 @@ export function PlanPhase({
         return;
       }
       setIsComplete(complete);
-      router.refresh();
       if (complete) onContinue(next);
     });
   }

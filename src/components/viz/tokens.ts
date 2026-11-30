@@ -16,6 +16,8 @@ export const VIZ = {
   loss: "var(--viz-loss)",
   neutral: "var(--viz-neutral)",
   warning: "var(--viz-warning)",
+  /** Breakeven day fill (pale yellow) — a surface colour, used as-is. */
+  breakeven: "var(--viz-breakeven)",
   reference: "var(--viz-reference)",
   grid: "var(--viz-grid)",
   axis: "var(--viz-axis)",

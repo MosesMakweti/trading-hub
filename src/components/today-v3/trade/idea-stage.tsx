@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AlertTriangle, Loader2, Pencil } from "lucide-react";
 
@@ -38,7 +37,6 @@ export function IdeaStage({
   limitOverrideReason: string | null;
 }) {
   const editable = useWorkspaceEditable();
-  const router = useRouter();
   const [editing, setEditing] = useState<IdeaFormDefaults | null>(null);
   const [loading, start] = useTransition();
   // Editable only while it's a live idea: not after entry, not once cancelled.
@@ -85,7 +83,6 @@ export function IdeaStage({
         plan={plan}
         onDone={() => {
           setEditing(null);
-          router.refresh();
         }}
         onCancel={() => setEditing(null)}
       />

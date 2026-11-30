@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronDown, ChevronRight, Loader2, Plus } from "lucide-react";
 
@@ -214,7 +213,6 @@ export function TodaysRules({
   readOnly: boolean;
 }) {
   const dayRef = useDayRef(dateKey);
-  const router = useRouter();
   const strategies = rules?.strategies ?? [];
   const limitSources = strategies.map((s) => ({
     strategyId: s.id,
@@ -238,7 +236,6 @@ export function TodaysRules({
       toast.error(r.error);
       return false;
     }
-    router.refresh(); // status strip limit state
     return true;
   }
 
@@ -374,7 +371,6 @@ export function RulesSummary({
   readOnly: boolean;
 }) {
   const dayRef = useDayRef(dateKey);
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const strategies = rules?.strategies ?? [];
@@ -393,7 +389,6 @@ export function RulesSummary({
         toast.error(r.error);
         return;
       }
-      router.refresh();
     });
   }
 

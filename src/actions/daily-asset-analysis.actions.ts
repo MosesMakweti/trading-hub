@@ -16,13 +16,14 @@ import {
 } from "@/lib/validation/daily-asset-analysis";
 import * as dailyAssetAnalysisService from "@/server/services/daily-asset-analysis.service";
 import type { DirectionalEvidenceItemDTO } from "@/types/today";
+import { safeActionMessage } from "@/server/action-errors";
 
 type ActionResult = { success: true } | { success: false; error: string };
 type CreateResult = { success: true; id: string } | { success: false; error: string };
 type CreateEvidenceResult = { success: true; item: DirectionalEvidenceItemDTO } | { success: false; error: string };
 
 function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
+  return safeActionMessage(error, fallback, "daily-asset-analysis");
 }
 
 /** Also the entry point for the watchlist convenience — clicking a watchlist

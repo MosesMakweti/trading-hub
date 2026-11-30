@@ -64,7 +64,7 @@ work can be resumed from any session.
 | **Analytics · Prop Firms** | firm summary | KPI tiles | meters vs rule limits |
 | **Dashboard** | KPI row (prev-period deltas, sparklines), equity (%/R/$/expected vs actual), mini calendar, prop-firm health | partly enriched | shared KPI tile, equity instrument, calendar heat scale, health meters |
 | **Today · daily analytics** | day KPIs | 8 bare KPI tiles | intraday R progression + win/loss composition; tiles with context |
-| **Journal** | day recap, calendar | numbers | calendar P&L heat, day summary composition |
+| **Journal** | day recap, calendar | numbers | calendar P&L heat (shared day classification, percentile intensity), day summary composition |
 | **Strategy Lab · performance** | per-strategy stats | numbers / empty | strategy identity colour, R bars, version comparison |
 | **Backtesting · analytics** | net R, curve with drawdown, group stats (R-only) | KPI tiles, graphite curve, GroupLists | equity instrument (R), diverging group bars |
 | **Edge Review** | edge cumulative R comparison, commitment trend | 2 graphite lines | categorical comparison lines with legend + direct end labels |
@@ -122,6 +122,27 @@ normal-vision floor **15.3**, every slot ≥ 3:1. All checks PASS.
 (cobalt↔soft blue) fail all-pairs. Scatter plots
 colour by outcome (profit/loss) instead. More than 6 identities fold into
 "Other" (neutral) — never a generated 7th hue.
+
+### Daily performance colours (Journal · Dashboard calendars)
+
+One rule, `domain/performance/day-performance.ts`, fed by the Journal's own
+per-day aggregation (`listDailyPerformanceSummaries`) on both surfaces:
+
+| Class | When | Fill |
+|---|---|---|
+| Profit | net settled result > ε | `--viz-profit` tint, 3 intensity steps |
+| Loss | net settled result < −ε | `--viz-loss` tint, 3 intensity steps |
+| Breakeven | settled, \|net\| ≤ ε (incl. wins and losses netting out) | `--viz-breakeven` (pale yellow; ink text, not amber) |
+| Open | executed trades, none settled | neutral — never breakeven |
+| No trades | no executed trade (cancelled / missed don't count) | neutral |
+
+Net result = Performance Account P&L of settled trades when every settled
+trade has one (LIVE; ε = $0.50), else settled realised R (Backtesting;
+ε = 0.005R). Intensity (main Journal month + year views only; the Dashboard
+mini calendar is flat) = |net| against the 90th percentile of the trader's
+own profit/loss days, one scale for both signs, ≤ ⅓ / ⅔ / above → light /
+medium / deep; fewer than 5 such days → medium. The week column keeps its
+own R-total gradient (a period total, not a day).
 
 ---
 
