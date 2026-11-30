@@ -235,7 +235,7 @@ export function TradeLifecycleWorkspace({
             limitOverrideReason={facts?.limitOverrideReason ?? null}
           />
         )}
-        {active === "plan" && <PlanStage trade={trade} analysis={analysisFor(trade.assetSymbol)} />}
+        {active === "plan" && <PlanStage trade={trade} />}
         {active === "execution" && (
           <ExecutionStage
             trade={trade}

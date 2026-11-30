@@ -17,6 +17,7 @@ export function TradeImageBucket({
   label,
   max = 8,
   requireTimeframe = false,
+  layout = "grid",
 }: {
   tradeId: string;
   category: "BEFORE" | "AFTER";
@@ -27,6 +28,8 @@ export function TradeImageBucket({
    *  screenshot shows. Not enforced server-side for TRADE (unlike
    *  DAILY_ASSET_ANALYSIS) — purely an optional label here. */
   requireTimeframe?: boolean;
+  /** "stack": full-width, aspect-preserving charts (Today). Default grid. */
+  layout?: "grid" | "stack";
 }) {
   const editable = useWorkspaceEditable();
   return (
@@ -38,6 +41,7 @@ export function TradeImageBucket({
       max={max}
       disabled={!editable}
       requireTimeframe={requireTimeframe}
+      layout={layout}
     />
   );
 }

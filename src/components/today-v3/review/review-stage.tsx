@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { showDisciplineFeedback } from "@/components/discipline/discipline-feedback";
-import { Check, ChevronRight, Loader2, Plus } from "lucide-react";
+import { ChevronRight, Loader2, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { useDebouncedAutosave, type SaveState } from "@/hooks/use-debounced-auto
 import { useWorkspaceEditable } from "@/components/journal/workspace/editable-context";
 import { BehaviourLabelPicker } from "@/components/journal/workspace/behaviour-label-picker";
 import { TradeImageBucket } from "@/components/journal/workspace/trade-image-bucket";
+import { Block, QuestionRow, ReviewGroup, Saving, YesNo } from "@/components/today-v3/review/review-ui";
+import { OverridesBlock, PlanVsActualBlock, ResultBlock } from "@/components/today-v3/review/review-outcome";
 import {
   completeReviewAction,
   loadV3ReviewAction,
@@ -26,7 +28,6 @@ import { MISS_REASON_LABELS, MISSED_OUTCOME_LABELS, type MissReason, type Missed
 import { ADHERENCE_QUESTIONS } from "@/domain/trades/adherence";
 import { REVIEW_STATE_LABEL, type ReviewState } from "@/domain/trades/review-state";
 import type { V3ReviewDTO } from "@/server/services/trade-review-v3.service";
-import type { ComparisonTone } from "@/domain/trades/review-summary";
 
 type Intent = NonNullable<V3ReviewDTO["tradeIntent"]>;
 
@@ -48,16 +49,12 @@ const STATE_TONE: Record<ReviewState, string> = {
   FINAL_REVIEW_COMPLETE: "border-success/50 text-success",
 };
 
-const ROW_TONE: Record<ComparisonTone, string> = {
-  match: "text-success",
-  differs: "text-foreground",
-  neutral: "text-foreground",
-  missing: "text-muted-foreground",
-};
-
 /**
- * Today V3 (Phase 3) — the Review stage: RESULT → PLAN VS ACTUAL → PROCESS →
- * MOTIVE → BEHAVIOUR → REFLECTION → AFTER IMAGES → Complete.
+ * Today V3 — the Review stage, in four groups (Redesign Phase 5):
+ *   OUTCOME (derived: result, plan vs actual, overrides, after charts)
+ *   · EXECUTION QUALITY (process adherence, behaviour labels)
+ *   · DECISION QUALITY (motive, would-take-again)
+ *   · LESSONS (well / improve / key lesson) → Complete.
  * Derived facts come from trade-review-v3.service (read-only here); each
  * concept is asked once and stored in its existing canonical column.
  */
@@ -111,17 +108,28 @@ export function ReviewStage({ tradeId, dateKey }: { tradeId: string; dateKey: st
         )}
       </header>
 
-      <ResultBlock data={data} />
-      <PlanVsActualBlock data={data} />
-      <OverridesBlock data={data} />
-      <ProcessBlock data={data} dateKey={dateKey} onChanged={changed} />
-      <MotiveBlock data={data} dateKey={dateKey} onChanged={changed} />
-      <BehaviourBlock data={data} dateKey={dateKey} onChanged={changed} />
-      <ReflectionBlock data={data} dateKey={dateKey} onChanged={changed} />
+      <ReviewGroup title="Outcome" hint="Calculated from the trade — nothing to answer.">
+        <ResultBlock data={data} />
+        <PlanVsActualBlock data={data} />
+        <OverridesBlock data={data} />
+        <Block title="After-trade charts">
+          <TradeImageBucket tradeId={data.tradeId} category="AFTER" label="What price did next" requireTimeframe layout="stack" />
+        </Block>
+      </ReviewGroup>
 
-      <Block title="After images">
-        <TradeImageBucket tradeId={data.tradeId} category="AFTER" label="After-Trade Images" requireTimeframe />
-      </Block>
+      <ReviewGroup title="Execution quality" hint="Did I carry out the plan? Judge the process, not the result.">
+        <ProcessBlock data={data} dateKey={dateKey} onChanged={changed} />
+        <BehaviourBlock data={data} dateKey={dateKey} onChanged={changed} />
+      </ReviewGroup>
+
+      <ReviewGroup title="Decision quality" hint="Was it the right trade to take?">
+        <MotiveBlock data={data} dateKey={dateKey} onChanged={changed} />
+        <WouldTakeAgainBlock data={data} dateKey={dateKey} onChanged={changed} />
+      </ReviewGroup>
+
+      <ReviewGroup title="Lessons" hint="What to keep and what to change.">
+        <LessonsBlock data={data} dateKey={dateKey} />
+      </ReviewGroup>
 
       <CompleteBar data={data} dateKey={dateKey} onChanged={changed} />
     </div>
@@ -129,183 +137,6 @@ export function ReviewStage({ tradeId, dateKey }: { tradeId: string; dateKey: st
 }
 
 // ── Shared bits ──────────────────────────────────────────────────────────────
-
-function Block({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="rounded-xl border border-border bg-background/30">
-      <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
-        <h3 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{title}</h3>
-        <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">{aside}</div>
-      </div>
-      <div className="space-y-2 p-3">{children}</div>
-    </section>
-  );
-}
-
-function Saving({ state }: { state: SaveState }) {
-  if (state === "saving") return <Loader2 className="size-3.5 animate-spin text-muted-foreground" />;
-  if (state === "saved") return <Check className="size-3.5 text-success" />;
-  return null;
-}
-
-function YesNo({
-  value,
-  onChange,
-  disabled,
-  suggested,
-  options = [
-    { value: "yes", label: "Yes" },
-    { value: "no", label: "No" },
-  ],
-}: {
-  value: string | null;
-  onChange: (v: string) => void;
-  disabled: boolean;
-  suggested?: string | null;
-  options?: { value: string; label: string }[];
-}) {
-  return (
-    <div className="flex shrink-0 gap-1">
-      {options.map((o) => (
-        <Button
-          key={o.value}
-          type="button"
-          size="xs"
-          variant={value === o.value ? "default" : "outline"}
-          className={cn(value == null && suggested === o.value && "border-dashed border-primary text-primary")}
-          aria-pressed={value === o.value}
-          disabled={disabled}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
-function QuestionRow({ prompt, children, sub }: { prompt: string; children: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 py-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-      <div className="min-w-0">
-        <p className="text-sm">{prompt}</p>
-        {sub}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function fmtR(r: number | null) {
-  if (r == null) return "—";
-  return `${r > 0 ? "+" : ""}${r.toFixed(2)}R`;
-}
-
-function fmtMoney(n: number | null) {
-  if (n == null) return null;
-  const abs = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${n < 0 ? "−" : "+"}$${abs}`;
-}
-
-// ── RESULT ───────────────────────────────────────────────────────────────────
-
-function ResultBlock({ data }: { data: V3ReviewDTO }) {
-  const r = data.result;
-  const settlement =
-    r.settlement === "SETTLED"
-      ? "Settled"
-      : r.settlement === "PENDING_SETTLEMENT"
-        ? "Pending settlement — initial stop needed"
-        : "Open — not settled";
-  return (
-    <Block title="Result">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-sm">
-        <span
-          className={cn(
-            "text-base font-semibold",
-            r.realizedR == null ? "text-muted-foreground" : r.realizedR > 0 ? "text-success" : r.realizedR < 0 ? "text-danger" : "",
-          )}
-        >
-          {fmtR(r.realizedR)}
-        </span>
-        {fmtMoney(r.pnl) && <span>{fmtMoney(r.pnl)}</span>}
-        <span className="text-muted-foreground">· {settlement}</span>
-        {r.winLoss && <span className="text-muted-foreground">· {r.winLoss.toLowerCase()}</span>}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {r.positionLabel}
-        {r.remainingOpenPercent != null && r.remainingOpenPercent > 0 ? ` · ${r.remainingOpenPercent}% still open` : ""}
-        {r.settlement !== "SETTLED" ? " · not classified win/loss until settled" : ""}
-      </p>
-    </Block>
-  );
-}
-
-// ── PLAN VS ACTUAL ───────────────────────────────────────────────────────────
-
-function PlanVsActualBlock({ data }: { data: V3ReviewDTO }) {
-  return (
-    <Block title="Plan vs actual" aside={data.planVsActual.hasPlan ? "Locked plan at entry" : "No confirmed plan"}>
-      <dl className="grid grid-cols-[minmax(110px,auto)_1fr] gap-x-3 gap-y-1 text-sm">
-        {data.planVsActual.rows.map((row) => (
-          <div key={row.key} className="contents">
-            <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className={cn("font-mono text-[13px]", ROW_TONE[row.tone])}>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </Block>
-  );
-}
-
-function OverridesBlock({ data }: { data: V3ReviewDTO }) {
-  const { limit, setupValidation, performanceRisk } = data.overrides;
-  if (!limit && !setupValidation && !performanceRisk) return null;
-  const ctx = limit?.context;
-  return (
-    <Block title="Overrides" aside="Facts — not verdicts">
-      {limit && (
-        <div className="space-y-1 rounded-lg border border-warning/30 bg-warning/5 p-2.5">
-          <p className="text-sm font-medium">Daily limit override</p>
-          <p className="text-sm">&ldquo;{limit.reason}&rdquo;</p>
-          {ctx && (
-            <ul className="space-y-0.5 font-mono text-xs text-muted-foreground">
-              <li>At the time{ctx.at ? ` (${new Date(ctx.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})` : ""}:</li>
-              {ctx.maxTrades != null && (
-                <li>
-                  trades {ctx.executedCount} / max {ctx.maxTrades}
-                  {ctx.kinds.includes("MAX_TRADES") ? " — overridden" : ""}
-                </li>
-              )}
-              {ctx.riskLimitPercent != null && (
-                <li>
-                  risk used {ctx.riskUsedPercent}%{ctx.projectedRiskPercent != null ? ` + ${ctx.projectedRiskPercent}%` : ""} / limit{" "}
-                  {ctx.riskLimitPercent}%{ctx.kinds.includes("DAILY_RISK") ? " — overridden" : ""}
-                </li>
-              )}
-            </ul>
-          )}
-        </div>
-      )}
-      {setupValidation && (
-        <div className="rounded-lg border border-border p-2.5 text-sm">
-          <p className="font-medium">Setup validation override</p>
-          <p className="text-muted-foreground">
-            {[setupValidation.reason?.replaceAll("_", " ").toLowerCase(), setupValidation.note].filter(Boolean).join(" — ") || "No reason recorded"}
-          </p>
-        </div>
-      )}
-      {performanceRisk && (
-        <div className="rounded-lg border border-border p-2.5 text-sm">
-          <p className="font-medium">Performance risk override</p>
-          <p className="text-muted-foreground">
-            {performanceRisk.riskPercent}% risk vs account default {performanceRisk.defaultRiskPercent}% (set before entry)
-          </p>
-        </div>
-      )}
-    </Block>
-  );
-}
 
 // ── PROCESS ──────────────────────────────────────────────────────────────────
 
@@ -491,7 +322,7 @@ function ReflectionField({
   );
 }
 
-function ReflectionBlock({ data, dateKey, onChanged }: { data: V3ReviewDTO; dateKey: string; onChanged: () => Promise<void> }) {
+function WouldTakeAgainBlock({ data, dateKey, onChanged }: { data: V3ReviewDTO; dateKey: string; onChanged: () => Promise<void> }) {
   const editable = useWorkspaceEditable();
   const [again, setAgain] = useState<boolean | null>(data.wouldTakeAgain);
   const [state, setState] = useState<SaveState>("idle");
@@ -511,7 +342,17 @@ function ReflectionBlock({ data, dateKey, onChanged }: { data: V3ReviewDTO; date
   }
 
   return (
-    <Block title="Reflection" aside="Optional, except the last question">
+    <Block title="Hindsight" aside={state === "idle" && again == null ? "Required" : <Saving state={state} />}>
+      <QuestionRow prompt="Knowing only what I knew at entry, would I take this setup again?">
+        <YesNo value={again == null ? null : again ? "yes" : "no"} onChange={(v) => choose(v === "yes")} disabled={!editable} />
+      </QuestionRow>
+    </Block>
+  );
+}
+
+function LessonsBlock({ data, dateKey }: { data: V3ReviewDTO; dateKey: string }) {
+  return (
+    <Block title="Reflection" aside="Optional">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <ReflectionField data={data} dateKey={dateKey} field="whatWentWell" label="What did I do well?" placeholder="Process you'd repeat." />
         <ReflectionField data={data} dateKey={dateKey} field="whatCouldImprove" label="What needs improvement?" placeholder="One concrete thing." />
@@ -522,13 +363,6 @@ function ReflectionBlock({ data, dateKey, onChanged }: { data: V3ReviewDTO; date
           label="Key lesson"
           placeholder="The one takeaway."
         />
-        <div className="space-y-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">Would I take this setup again?</span>
-            <Saving state={state} />
-          </div>
-          <YesNo value={again == null ? null : again ? "yes" : "no"} onChange={(v) => choose(v === "yes")} disabled={!editable} />
-        </div>
       </div>
       {data.legacyReflection.length > 0 && (
         <details className="group rounded-lg border border-border">

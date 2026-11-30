@@ -79,6 +79,7 @@ export function TradePlanSection({
   suggestedTargets,
   assetCharts,
   timeframeSuggestions,
+  screenshotMode = "annotated",
 }: {
   dateKey: string;
   tradeId: string;
@@ -94,6 +95,11 @@ export function TradePlanSection({
   assetCharts?: { id: string; label: string }[];
   /** Today V3: the strategy's timeframes, offered as timeframe suggestions. */
   timeframeSuggestions?: string[];
+  /** "none" (Today V3, Redesign Phase 5): the plan is levels only — no
+   *  screenshot dropzone, recognition or line annotation. A screenshot that
+   *  already exists (history, TradingView extension) is still shown, read-only.
+   *  The Journal keeps the full "annotated" workflow. */
+  screenshotMode?: "annotated" | "none";
   /** The trade's own `updatedAt`, re-read from the server on every
    *  `router.refresh()` (e.g. saving "Actual entry" in Trade Execution).
    *  This component otherwise has no way to know a sibling field's save
@@ -388,7 +394,7 @@ export function TradePlanSection({
   return (
     <div className="space-y-3 rounded-xl border border-border bg-background/30 p-3">
       <div className="flex items-center justify-between">
-        <div className="text-xs font-medium text-muted-foreground">TradingView Trade Plan</div>
+        <div className="text-xs font-medium text-muted-foreground">{screenshotMode === "none" ? "Trade plan" : "TradingView Trade Plan"}</div>
         {screenshot && (
           <Badge variant={screenshot.status === "LOCKED" ? "outline" : screenshot.status === "CONFIRMED" ? "success" : "secondary"}>
             {screenshot.status === "LOCKED" && <Lock className="size-3" />}
@@ -397,7 +403,7 @@ export function TradePlanSection({
         )}
       </div>
 
-      {!screenshot && editable && !hasConfirmedPlan && (
+      {screenshotMode === "annotated" && !screenshot && editable && !hasConfirmedPlan && (
         <>
           <PlanScreenshotDropzone dateKey={dateKey} tradeId={tradeId} existingBeforeImages={beforeImages} onAttached={refresh} />
           {assetCharts && assetCharts.length > 0 && (
@@ -432,7 +438,11 @@ export function TradePlanSection({
         </>
       )}
 
-      {screenshot && (
+      {screenshot && screenshotMode === "none" && (
+        <PlanAnnotatedImage imageUrl={screenshot.imageUrl} alt="Plan screenshot" lines={[]} editable={false} />
+      )}
+
+      {screenshot && screenshotMode === "annotated" && (
         <div className="space-y-2">
           <PlanAnnotatedImage
             imageUrl={screenshot.imageUrl}
