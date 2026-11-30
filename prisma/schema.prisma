@@ -353,6 +353,13 @@ model DailyAssetAnalysis {
 
   directionalEvidenceItems DirectionalEvidenceItem[]
 
+  // Redesign Phase 4 — the strategy analysis board: a FROZEN snapshot of the
+  // active strategy's timeframes + checkpoints (taken at the first answer)
+  // with the trader's ticks and written analysis per timeframe. Editing the
+  // strategy later never rewrites a saved day; see
+  // domain/today/timeframe-analysis.ts. Null = no structured analysis.
+  timeframeAnalysis Json?
+
   sortOrder Int       @default(0)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

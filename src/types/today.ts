@@ -1,6 +1,7 @@
 import type { StrategyPerformanceSummary } from "@/domain/performance/strategy-performance";
 import type { RoutineProgress, RoutineSnapshot } from "@/domain/today/routine-snapshot";
 import type { DirectionalEvidenceSummary } from "@/domain/today/directional-evidence";
+import type { TimeframeAnalysisSnapshot } from "@/domain/today/timeframe-analysis";
 
 export type TradingDayStatus = "ACTIVE" | "ARCHIVED";
 
@@ -81,6 +82,8 @@ export interface DailyAssetAnalysisDTO {
   // comment in schema.prisma.
   activeStrategyId: string | null;
   activeStrategyName: string | null;
+  /** Redesign Phase 4 — frozen strategy analysis board (null = not started). */
+  timeframeAnalysis: TimeframeAnalysisSnapshot | null;
 }
 
 /** Today's Trading Plan section data. State on TradingDay. */

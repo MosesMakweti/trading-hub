@@ -99,6 +99,8 @@ export function ImageAttachments({
   timeframeOptions = DEFAULT_TIMEFRAMES,
   compact = false,
   pasteZoneRef,
+  fixedTimeframe,
+  layout = "grid",
 }: {
   ownerType: MediaOwnerType;
   ownerId: string;
@@ -125,6 +127,13 @@ export function ImageAttachments({
    *  of reaching the editor. Pointing at or focusing it also routes plain
    *  page-level pastes to this gallery. */
   pasteZoneRef?: RefObject<HTMLElement | null>;
+  /** Binds the gallery to one timeframe: only its images are listed, every
+   *  upload is tagged with it, and the timeframe picker is hidden (the Plan's
+   *  per-timeframe analysis workspaces). */
+  fixedTimeframe?: string;
+  /** "stack": full-width, aspect-preserving images (charts you read), instead
+   *  of the thumbnail grid. */
+  layout?: "grid" | "stack";
 }) {
   const acceptedMime = acceptDocuments ? ACCEPTED_DOCUMENT_MIME : ACCEPTED_IMAGE_MIME;
   const acceptedSet = new Set<string>(acceptedMime);
@@ -151,13 +160,15 @@ export function ImageAttachments({
       const res = await loadMediaAction(ownerType, ownerId);
       if (!active) return;
       setUploadsEnabled(res.uploadsEnabled);
-      setItems(category ? res.items.filter((i) => i.category === category) : res.items);
+      setItems(
+        res.items.filter((i) => (!category || i.category === category) && (!fixedTimeframe || i.timeframe === fixedTimeframe)),
+      );
       setLoading(false);
     })();
     return () => {
       active = false;
     };
-  }, [ownerType, ownerId, category, initial]);
+  }, [ownerType, ownerId, category, initial, fixedTimeframe]);
 
   const remaining = max - items.length;
   const canManage = uploadsEnabled && !disabled;
@@ -170,7 +181,8 @@ export function ImageAttachments({
       form.set("ownerType", ownerType);
       form.set("ownerId", ownerId);
       if (category) form.set("category", category);
-      if (requireTimeframe && timeframe) form.set("timeframe", timeframe);
+      if (fixedTimeframe) form.set("timeframe", fixedTimeframe);
+      else if (requireTimeframe && timeframe) form.set("timeframe", timeframe);
       for (const file of files) form.append("files", file);
 
       const xhr = new XMLHttpRequest();
@@ -338,8 +350,46 @@ export function ImageAttachments({
         </div>
       )}
 
+      {/* Stack — full-width charts, natural aspect ratio, enlarge on click. */}
+      {layout === "stack" && items.length > 0 && (
+        <div className="space-y-3">
+          {items.map((img) => (
+            <figure key={img.id} className="group/img relative overflow-hidden rounded-xl border border-border/60 bg-muted/30">
+              <button
+                type="button"
+                onClick={() => (isPdf(img.mimeType) ? window.open(img.url, "_blank", "noopener") : setZoomed(img))}
+                className="block w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                aria-label={isPdf(img.mimeType) ? `Open ${img.fileName}` : `Enlarge ${img.fileName}`}
+              >
+                {isPdf(img.mimeType) ? (
+                  <div className="flex h-24 items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <FileText className="size-5" />
+                    {img.fileName}
+                  </div>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={img.url} alt={img.fileName} loading="lazy" className="h-auto max-h-[80vh] w-full object-contain" />
+                )}
+              </button>
+              {canManage && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon-xs"
+                  aria-label={`Delete ${img.fileName}`}
+                  className="absolute top-2 right-2 opacity-0 transition-opacity group-hover/img:opacity-100 focus-visible:opacity-100"
+                  onClick={() => setPendingDelete(img)}
+                >
+                  <Trash2 />
+                </Button>
+              )}
+            </figure>
+          ))}
+        </div>
+      )}
+
       {/* Thumbnail grid — compact, glass, responsive. */}
-      {items.length > 0 && (
+      {layout === "grid" && items.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {items.map((img) => (
             <div key={img.id} className="group/img relative">
@@ -394,7 +444,7 @@ export function ImageAttachments({
 
       {/* Timeframe picker for chart-analysis screenshots — applies to the
           NEXT uploaded batch; already-uploaded images keep their own. */}
-      {requireTimeframe && canManage && (
+      {requireTimeframe && !fixedTimeframe && canManage && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-muted-foreground">Timeframe:</span>
           {timeframeOptions.map((tf) => (
