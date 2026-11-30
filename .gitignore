@@ -46,9 +46,16 @@ next-env.d.ts
 # Local media storage (universal image system)
 /uploads/
 
-# Installed agent skills (npx skills)
+# Installed agent skills (npx skills) — ignored, except the vetted,
+# committed image skills listed in .claude/skills/README.md.
 /.agents/
-/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/README.md
+!/.claude/skills/prompt-to-design/
+!/.claude/skills/cf-image/
+!/.claude/skills/flux-image-best-practices/
+!/.claude/skills/bfl-api/
+!/.claude/skills/banana/
 /skills-lock.json
 
 # 16-bit 8K backdrop masters (~90MB each) — regenerate with `node scripts/generate-backdrop.mjs --master`
