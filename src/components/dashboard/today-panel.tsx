@@ -29,7 +29,7 @@ export function TodayPanel({
   return (
     <div className="glass space-y-3 rounded-xl p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-muted-foreground">Today</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Today</h3>
         <Link href="/today" className="text-xs font-medium text-primary hover:underline">
           Open Today workspace →
         </Link>

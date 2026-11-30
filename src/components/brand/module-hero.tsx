@@ -95,7 +95,7 @@ export function ModuleHero({
       >
         <div className="hero-rise flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-[0.14em] text-white/85 uppercase backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/80">
               {Icon ? <Icon className="size-3.5 text-brand-lime" aria-hidden /> : <span className="size-1.5 rounded-full bg-brand-lime" aria-hidden />}
               {eyebrow}
             </span>
@@ -103,14 +103,14 @@ export function ModuleHero({
           <div className="max-w-2xl">
             <h1
               className={cn(
-                "font-semibold tracking-tight text-balance",
-                size === "lg" ? "text-3xl sm:text-[2.6rem] sm:leading-[1.05]" : size === "md" ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+                "font-display font-semibold tracking-[-0.035em] text-balance",
+                size === "lg" ? "text-[2.1rem] leading-[1.02] sm:text-[3.1rem]" : size === "md" ? "text-[1.75rem] leading-tight sm:text-[2.25rem]" : "text-xl sm:text-2xl",
               )}
             >
               {title}
             </h1>
             {description && (
-              <p className={cn("mt-2 max-w-xl text-white/75", size === "sm" ? "text-sm" : "text-sm sm:text-base")}>{description}</p>
+              <p className={cn("mt-2.5 max-w-xl leading-relaxed text-white/75", size === "sm" ? "text-sm" : "text-sm sm:text-[15px]")}>{description}</p>
             )}
           </div>
           {children && <div className="mt-1">{children}</div>}
@@ -159,10 +159,10 @@ export function HeroStat({
 }) {
   return (
     <div className={cn("min-w-0", size === "xl" && "col-span-2 sm:col-span-1", className)}>
-      <dt className="text-[11px] font-medium tracking-[0.12em] text-white/60 uppercase">{label}</dt>
+      <dt className="text-xs font-medium text-white/65">{label}</dt>
       <dd
         className={cn(
-          "money mt-1 font-semibold tracking-tight tabular-nums",
+          "money figure mt-1",
           size === "xl" ? "text-4xl sm:text-5xl" : size === "lg" ? "text-3xl sm:text-4xl" : "text-2xl sm:text-[1.75rem]",
           tone === "highlight" && "text-brand-lime",
           tone === "profit" && "text-[#7ee2b8]",
@@ -201,12 +201,9 @@ export function SectionHeading({
     <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="min-w-0">
         {eyebrow && (
-          <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">
-            <span className="h-px w-5 bg-primary" aria-hidden />
-            {eyebrow}
-          </div>
+          <div className="text-[13px] font-medium text-primary">{eyebrow}</div>
         )}
-        <h2 className="mt-1 flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <h2 className="mt-0.5 flex items-center gap-2 text-xl font-semibold tracking-[-0.02em]">
           {Icon && <Icon className="size-4.5 text-primary" aria-hidden />}
           {title}
         </h2>

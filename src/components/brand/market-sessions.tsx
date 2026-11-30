@@ -83,7 +83,7 @@ export function MarketSessionsTimeline({ variant = "surface", className }: { var
       aria-label="Global market sessions"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <div className={cn("text-[11px] font-semibold tracking-[0.14em] uppercase", hero ? "text-white/70" : "text-muted-foreground")}>Market sessions</div>
+        <div className={cn("text-xs font-semibold", hero ? "text-white/70" : "text-muted-foreground")}>Market sessions</div>
         <div className={cn("text-[11px] tabular-nums", hero ? "text-white/60" : "text-muted-foreground")}>your local time</div>
       </div>
       <div className="relative space-y-2.5">

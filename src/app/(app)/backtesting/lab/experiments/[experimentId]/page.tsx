@@ -123,12 +123,12 @@ export default async function ExperimentComparisonPage({ params }: { params: Pro
       <section className="grid gap-6 lg:grid-cols-2">
         {c.baseline && (
           <div className="space-y-6">
-            <h2 className="text-sm font-medium text-muted-foreground">Baseline breakdowns</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">Baseline breakdowns</h2>
             <Breakdowns g={c.baseline.results} />
           </div>
         )}
         <div className="space-y-6">
-          <h2 className="text-sm font-medium text-muted-foreground">Experiment breakdowns</h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Experiment breakdowns</h2>
           <Breakdowns g={c.variation.results} />
         </div>
       </section>

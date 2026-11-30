@@ -17,7 +17,7 @@ export function QuickActions() {
 
   return (
     <section className="space-y-2">
-      <h2 className="text-sm font-medium text-muted-foreground">Quick actions</h2>
+      <h2 className="text-[15px] font-semibold text-foreground">Quick actions</h2>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {actions.map((a) => (
           <Link

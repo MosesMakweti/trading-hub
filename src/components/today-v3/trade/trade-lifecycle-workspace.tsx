@@ -141,7 +141,7 @@ export function TradeLifecycleWorkspace({
             {trade.strategyName} v{trade.strategyVersion}
           </span>
         )}
-        <span className={cn("rounded-md border px-1.5 py-0.5 font-mono text-[11px] tracking-wide uppercase", STATE_TONE[lifecycle.state])}>
+        <span className={cn("rounded-md border px-1.5 py-0.5 text-xs", STATE_TONE[lifecycle.state])}>
           {STATE_LABEL[lifecycle.state]}
         </span>
         {carried && <Badge variant="outline">Carried from {formatDateKeyLong(trade.dateKey)}</Badge>}

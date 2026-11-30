@@ -35,10 +35,10 @@ export function SessionCountdown({ sessions }: { sessions: SessionWindow[] }) {
 
   if (!event) {
     return (
-      <div className="glass space-y-1.5 rounded-2xl p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-border px-4 py-2.5">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="size-4" />
-          No trading sessions configured yet.
+          Session countdowns appear once a strategy has session windows.
         </div>
         <Link
           href="/strategy-lab"

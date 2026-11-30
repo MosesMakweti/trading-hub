@@ -45,7 +45,7 @@ export default async function StrategyLabPage() {
       <SimulationNav />
       {experiments.length > 0 && (
         <section aria-label="Strategy experiments" className="space-y-3">
-          <h2 className="text-sm font-medium text-muted-foreground">Strategy experiments <span className="tabular-nums">{experiments.length}</span></h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Strategy experiments <span className="tabular-nums">{experiments.length}</span></h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {experiments.map((e) => (
               <li key={e.id}>
@@ -77,7 +77,7 @@ export default async function StrategyLabPage() {
       ) : (
         groups.map((g) => (
           <section key={g.title} aria-label={g.title} className="space-y-3">
-            <h2 className="text-sm font-medium text-muted-foreground">{g.title} <span className="tabular-nums">{g.items.length}</span></h2>
+            <h2 className="text-[15px] font-semibold text-foreground">{g.title} <span className="tabular-nums">{g.items.length}</span></h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {g.items.map((a) => <SimAccountCard key={a.id} account={a} />)}
             </div>

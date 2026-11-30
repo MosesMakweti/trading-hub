@@ -295,7 +295,7 @@ function StepSelect({ value, onChange }: { value: PlaybackTimeframe; onChange: (
   return (
     <label className="ml-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-primary/50 bg-primary/10 pl-1.5 text-primary focus-within:ring-2 focus-within:ring-ring" title="Step: market time revealed per playback step (independent of the chart timeframe)">
       <Footprints className="size-3.5" aria-hidden />
-      <span className="text-[10px] font-semibold uppercase tracking-wide">Step</span>
+      <span className="text-[11px] font-semibold">Step</span>
       <select
         aria-label="Playback interval (market time per step)"
         value={value}
@@ -378,7 +378,7 @@ function MoreMenu(p: ReplayBarProps) {
         <DropdownMenuSeparator />
         {/* Base UI: a menu label must live inside a group. */}
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">Toolbar</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-[11px] text-muted-foreground">Toolbar</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={p.settings.bar.mode} onValueChange={(v) => p.onBar({ mode: v as ReplayBarSettings["mode"] })}>
             <DropdownMenuRadioItem value="floating">Floating</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="top">Docked top</DropdownMenuRadioItem>

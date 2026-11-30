@@ -166,7 +166,7 @@ export function DayContext({ dateKey, plan, readOnly }: { dateKey: string; plan:
     <div className="space-y-4">
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-label="What I'm looking for" className="space-y-2">
-          <h3 className="font-mono text-[11px] font-semibold tracking-wider text-foreground uppercase">What I&apos;m looking for</h3>
+          <h3 className="text-xs font-semibold text-foreground">What I&apos;m looking for</h3>
           <NoteWithImages section="LOOKING_FOR" media={media} readOnly={readOnly}>
             <RichTextEditor
               initialContent={plan.lookingFor}
@@ -177,7 +177,7 @@ export function DayContext({ dateKey, plan, readOnly }: { dateKey: string; plan:
           </NoteWithImages>
         </section>
         <section aria-label="Stay out if" className="space-y-2">
-          <h3 className="font-mono text-[11px] font-semibold tracking-wider text-warning uppercase">Stay out if</h3>
+          <h3 className="text-xs font-semibold text-warning">Stay out if</h3>
           <NoteWithImages section="STAY_OUT" media={media} readOnly={readOnly}>
             <RichTextEditor
               initialContent={plan.stayOutConditions}

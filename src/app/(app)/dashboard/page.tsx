@@ -153,7 +153,7 @@ export default async function DashboardPage({
 
         <section className="glass space-y-3 rounded-xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+            <h2 className="flex items-center gap-1.5 text-[15px] font-semibold text-foreground">
               <Trophy className="size-4" />
               Recent Trades
             </h2>
@@ -167,7 +167,7 @@ export default async function DashboardPage({
         <QuickActions />
 
         <section id="notes" className="glass space-y-3 rounded-xl p-4 scroll-mt-20">
-          <h2 className="text-sm font-medium text-muted-foreground">Today&apos;s Notes</h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Today&apos;s Notes</h2>
           {/* The Dashboard's quick note is the LIVE Journal's note for today. */}
           <WorkspaceProvider value={LIVE_WORKSPACE}>
             <DailyNoteEditor dateKey={today} initialContent={data.todayNote?.content ?? null} />
@@ -176,7 +176,7 @@ export default async function DashboardPage({
 
         {recentReflections.length > 0 && (
           <section className="space-y-3">
-            <h2 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+            <h2 className="flex items-center gap-1.5 text-[15px] font-semibold text-foreground">
               <Sparkles className="size-4" />
               Recent Psychology Notes
             </h2>

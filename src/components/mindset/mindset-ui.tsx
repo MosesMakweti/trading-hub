@@ -52,5 +52,5 @@ export function Toggle({ env, checked, onChange, label }: { env: EnvironmentId; 
 }
 
 export function FieldLabel({ env, children }: { env: EnvironmentId; children: React.ReactNode }) {
-  return <p className={cn("mb-1.5 text-[11px] tracking-[0.18em] uppercase", ENV_THEME[env].muted)}>{children}</p>;
+  return <p className={cn("mb-1.5 text-xs", ENV_THEME[env].muted)}>{children}</p>;
 }

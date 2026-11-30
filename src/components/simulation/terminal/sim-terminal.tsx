@@ -766,7 +766,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="truncate text-sm font-semibold">{state.name}</h1>
-                <span className={cn("rounded border px-1.5 py-px font-mono text-[10px] uppercase tracking-wider", STATUS_TONE[state.status] ?? "border-border text-muted-foreground")}>{state.status.toLowerCase()}</span>
+                <span className={cn("rounded border px-1.5 py-px text-[11px]", STATUS_TONE[state.status] ?? "border-border text-muted-foreground")}>{state.status.toLowerCase()}</span>
               </div>
               <p className="font-mono text-[11px] text-muted-foreground tabular-nums">{fmtWallClock(state.period.start)} → {fmtWallClock(state.period.end)} · server time</p>
             </div>
@@ -833,7 +833,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
         <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-1 border-b border-border px-4 py-1.5" aria-label="Account">
           {strip.map((s) => (
             <div key={s.label} className="flex items-baseline gap-1.5">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{s.label}</span>
+              <span className="text-[11px] font-medium text-muted-foreground">{s.label}</span>
               <span className={cn("font-mono text-sm tabular-nums", s.tone)}>{s.value}</span>
             </div>
           ))}

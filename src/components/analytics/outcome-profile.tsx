@@ -43,7 +43,7 @@ export function OutcomeProfile({
       <div className="flex items-center gap-5">
         <ProgressRing value={winRate} tone="brand" label="Win rate" size={84} />
         <div className="space-y-0.5">
-          <div className="text-[11px] tracking-wide text-muted-foreground uppercase">Total realized R</div>
+          <div className="text-xs text-muted-foreground">Total realized R</div>
           <div className={cn("text-3xl font-semibold tracking-tight", totalRealizedR > 0 ? "text-success" : totalRealizedR < 0 ? "text-danger" : undefined)}>
             {formatR(totalRealizedR)}
           </div>

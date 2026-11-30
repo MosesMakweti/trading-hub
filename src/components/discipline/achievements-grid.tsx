@@ -11,7 +11,7 @@ export function AchievementsGrid({ achievements }: { achievements: AchievementDT
   return (
     <section className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-medium text-muted-foreground">Achievements</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Achievements</h2>
         <span className="text-xs tabular-nums text-muted-foreground">
           {unlocked} of {achievements.length} unlocked
         </span>
@@ -19,7 +19,7 @@ export function AchievementsGrid({ achievements }: { achievements: AchievementDT
       <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {(["routine", "review", "adherence"] as TrackKey[]).map((track) => (
           <div key={track} className="space-y-2">
-            <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <TrackIcon icon={TRACK_META[track].icon} />
               {TRACK_META[track].label}
             </h3>
@@ -105,7 +105,7 @@ export function LifetimeStats({ overview }: { overview: DisciplineOverviewDTO })
             <TrackIcon icon={s.icon} />
             {s.label}
           </div>
-          <div className="mt-1 text-2xl font-semibold tabular-nums">
+          <div className="mt-1 text-2xl figure">
             {s.value}
             {s.suffix && <span className="ml-1 text-xs font-normal text-muted-foreground">{s.suffix}</span>}
           </div>

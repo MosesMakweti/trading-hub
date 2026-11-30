@@ -59,7 +59,7 @@ export function PlaybookHero({
       aside={
         rr != null ? (
           <div className="dark surface-midnight w-[20rem] rounded-xl p-3">
-            <div className="px-1 pb-1 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
+            <div className="px-1 pb-1 text-xs text-muted-foreground">
               {benchmarkAvgRr != null ? "Benchmark risk : reward" : "Realised average risk : reward"}
             </div>
             <RiskRewardDiagram rr={rr} />
@@ -103,7 +103,7 @@ export function PlaybookMap({ stages, active, onOpen }: { stages: PlaybookStage[
                 active === s.tab ? "border-primary ring-1 ring-primary/40" : "border-border hover:border-primary/40",
               )}
             >
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                 <span className="tabular-nums text-primary">{String(i + 1).padStart(2, "0")}</span>
                 {s.label}
               </span>

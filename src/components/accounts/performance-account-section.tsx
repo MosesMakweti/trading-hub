@@ -105,7 +105,7 @@ export function PerformanceAccountSection({
       <EquityCurveChart data={equityCurve} />
 
       <div className="glass space-y-3 rounded-2xl p-4">
-        <h3 className="text-sm font-medium text-muted-foreground">Recent Trade History</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Recent Trade History</h3>
         <TrackRecordTable entries={account.trackRecord} limit={10} />
       </div>
 

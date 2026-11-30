@@ -96,8 +96,8 @@ export function ReviewStage({ tradeId, dateKey }: { tradeId: string; dateKey: st
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Trade review</span>
-        <span className={cn("rounded-md border px-1.5 py-0.5 font-mono text-[11px] tracking-wide uppercase", STATE_TONE[data.state])}>
+        <span className="text-xs text-muted-foreground">Trade review</span>
+        <span className={cn("rounded-md border px-1.5 py-0.5 text-xs", STATE_TONE[data.state])}>
           {REVIEW_STATE_LABEL[data.state]}
         </span>
         {data.hasEarlierReview && (

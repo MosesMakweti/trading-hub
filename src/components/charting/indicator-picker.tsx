@@ -70,7 +70,7 @@ export function IndicatorPicker({ open, onOpenChange, count, onAdd }: { open: bo
             ) : (
               groups.map(([cat, defs]) => (
                 <section key={cat} className="mb-3">
-                  <h3 className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{cat}</h3>
+                  <h3 className="mb-1 text-[11px] font-medium text-muted-foreground">{cat}</h3>
                   <ul className="divide-y divide-border rounded-md border border-border">
                     {defs.map((d) => (
                       <li key={d.id}>

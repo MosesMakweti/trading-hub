@@ -82,7 +82,7 @@ function EvidenceColumn({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className={cn("text-[11px] font-semibold tracking-wide uppercase", tone.text)}>{tone.label}</span>
+        <span className={cn("text-xs font-semibold", tone.text)}>{tone.label}</span>
         <span className={cn("text-xs font-semibold tabular-nums", tone.text)}>{activeCount}</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">

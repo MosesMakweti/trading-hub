@@ -103,7 +103,7 @@ export function DayStatusStrip({
 
   return (
     <div className="rounded-xl border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2 font-mono text-xs tabular-nums">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2 text-[13px] tabular-nums">
         <span className="font-semibold tracking-wider text-primary uppercase">{PHASE_LABEL[phase]}</span>
 
         <span className="flex items-baseline gap-1.5" title="Risk used today (frozen Performance risk of executed trades) / confirmed daily limit">

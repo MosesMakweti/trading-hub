@@ -509,7 +509,7 @@ export function TradeForm({
       </div>
 
       <section className="glass space-y-4 rounded-2xl p-4">
-        <h2 className="text-sm font-medium text-muted-foreground">Strategy &amp; Market</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Strategy &amp; Market</h2>
 
         {/* Strategy is the gateway: its markets, sessions, confluences & execution
             load the fields below. A trade is always taken under a strategy (SOT). */}
@@ -707,7 +707,7 @@ export function TradeForm({
       />
 
       <section className="glass space-y-2 rounded-2xl p-4">
-        <h2 className="text-sm font-medium text-muted-foreground">Entry Model</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Entry Model</h2>
         <Controller
           control={control}
           name="selectedEntryModel"
@@ -756,7 +756,7 @@ export function TradeForm({
 
       <section className="glass space-y-2 rounded-2xl p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-muted-foreground">Confluences</h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Confluences</h2>
           <span className="text-xs text-muted-foreground/60">
             Showing the confluences that apply to a {watchedDirection === "LONG" ? "long" : "short"}{" "}
             trade
@@ -778,7 +778,7 @@ export function TradeForm({
       {selectedStrategyId && (
         <section className="glass space-y-2 rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-muted-foreground">Setup Quality</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">Setup Quality</h2>
             <span className="text-xs text-muted-foreground/60">
               Weighted probability from your confluences — a discipline score, not a prediction
             </span>
@@ -795,7 +795,7 @@ export function TradeForm({
       {mode === "create" && (
         <section className="glass space-y-3 rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-muted-foreground">TradingView Trade Plan</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">TradingView Trade Plan</h2>
             <span className="text-xs text-muted-foreground/60">
               Optional — entry, stop-loss &amp; targets. Expected RR is calculated from this.
             </span>
@@ -948,7 +948,7 @@ export function TradeForm({
       {showAccountAllocation && (
         <>
           <section className="glass space-y-3 rounded-2xl p-4">
-            <h2 className="text-sm font-medium text-muted-foreground">Performance Account — Risk</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">Performance Account — Risk</h2>
             <p className="text-xs text-muted-foreground">
               {performanceRiskLocked
                 ? "This trade already has an actual entry, so its risk is locked and its PnL is now calculated automatically from the realized result — this override can no longer change it."
@@ -968,7 +968,7 @@ export function TradeForm({
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-4">
-            <h2 className="text-sm font-medium text-muted-foreground">
+            <h2 className="text-[15px] font-semibold text-foreground">
               Other Participating Accounts &amp; Risk
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -1010,7 +1010,7 @@ export function TradeForm({
       )}
 
       <section className="glass space-y-2 rounded-2xl p-4">
-        <h2 className="text-sm font-medium text-muted-foreground">Execution Confirmation</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Execution Confirmation</h2>
         <StrategyTagSelect
           control={control}
           name="selectedExecution"
@@ -1026,7 +1026,7 @@ export function TradeForm({
       {liveScores.tradeQualityPercent != null && (
         <section className="glass space-y-3 rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-muted-foreground">Strategy adherence</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">Strategy adherence</h2>
             <span className="text-xs text-muted-foreground/60">
               How closely this trade follows the strategy — not a prediction
             </span>
@@ -1063,7 +1063,7 @@ export function TradeForm({
       </div>
 
       <section className="glass space-y-4 rounded-2xl p-4">
-        <h2 className="text-sm font-medium text-muted-foreground">Psychology</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Psychology</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label className="text-xs">Pre-trade mindset</Label>

@@ -43,7 +43,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-2">
-        <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</h4>
+        <h4 className="text-xs font-semibold text-muted-foreground">{title}</h4>
         {count != null && <Badge variant="outline">{count}</Badge>}
       </div>
       {children}

@@ -43,7 +43,7 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-5">
               <GoalRing value={g.currentStreak} target={g.targetDays} size={84} stroke={7}>
-                <span className="text-xl font-semibold tabular-nums">{g.currentStreak}</span>
+                <span className="text-xl figure">{g.currentStreak}</span>
                 <span className="text-[10px] text-muted-foreground tabular-nums">of {g.targetDays}</span>
               </GoalRing>
               <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -100,11 +100,11 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
         <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3">
           <div>
             <dt className="text-xs text-muted-foreground">Current</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{goals.stats.current}</dd>
+            <dd className="text-2xl figure">{goals.stats.current}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Longest</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{goals.stats.longest}</dd>
+            <dd className="text-2xl figure">{goals.stats.longest}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Successful days</dt>

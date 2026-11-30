@@ -64,7 +64,7 @@ function matchesResultFilter(execution: ExecutionDTO, filter: ResultFilter): boo
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="glass rounded-xl p-3">
-      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className={`mt-0.5 text-sm font-semibold ${tone ?? ""}`}>{value}</div>
     </div>
   );

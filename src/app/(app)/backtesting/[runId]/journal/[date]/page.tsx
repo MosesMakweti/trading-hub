@@ -52,9 +52,9 @@ export default async function BacktestJournalDayPage({ params }: { params: Promi
             </DisabledButtonLink>
           )}
           <div>
-            <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{formatSimWeekday(dateKey)}</p>
+            <p className="text-xs font-medium text-muted-foreground">{formatSimWeekday(dateKey)}</p>
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-semibold tracking-tight tabular-nums">{formatSimDate(dateKey)}</h2>
+              <h2 className="text-xl figure">{formatSimDate(dateKey)}</h2>
               <Badge variant={closed ? "success" : data.recap ? "secondary" : "outline"}>{closed ? "Completed" : data.recap ? "In progress" : "Not started"}</Badge>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default async function BacktestJournalDayPage({ params }: { params: Promi
         <ReadOnlyDayBanner dateKey={dateKey} />
         <JournalDayRecord data={data} showPnl={false} />
         <section className="glass space-y-3 rounded-2xl p-4" aria-labelledby="bt-notes-heading">
-          <h3 id="bt-notes-heading" className="text-sm font-medium text-muted-foreground">
+          <h3 id="bt-notes-heading" className="text-[15px] font-semibold text-foreground">
             Review notes
           </h3>
           <DailyNoteEditor dateKey={dateKey} initialContent={note?.content ?? null} editable={notesEditable} />

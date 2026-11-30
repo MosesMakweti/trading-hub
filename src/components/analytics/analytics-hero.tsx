@@ -70,7 +70,7 @@ function OutcomeRing({ wins, losses, breakeven, pending }: { wins: number; losse
           })}
       </svg>
       <figcaption className="space-y-1.5 text-xs">
-        <div className="text-[11px] tracking-[0.12em] text-white/70 uppercase">Outcomes</div>
+        <div className="text-xs text-white/70">Outcomes</div>
         {segs.map((s) => (
           <div key={s.label} className="flex items-center gap-2 tabular-nums">
             <span className="size-2 rounded-full" style={{ background: s.color }} />

@@ -87,7 +87,7 @@ export function OverviewTab({ firm, metrics }: { firm: UserPropFirmDTO; metrics:
             <Donut segments={statusSegments} size={88} stroke={12} legend={false}>
               <span className="text-sm font-semibold tabular-nums">{firm.accounts.length}</span>
             </Donut>
-            <span className="text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <span className="text-center text-xs font-medium text-muted-foreground">
               Account status
             </span>
           </div>

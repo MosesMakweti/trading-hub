@@ -35,11 +35,11 @@ function DecisionRow({ actual, expected, highlight }: { actual: React.ReactNode;
       )}
     >
       <div className="border-l-[3px] border-l-primary/70 p-3">
-        <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-primary uppercase lg:hidden">Actual</p>
+        <p className="mb-1.5 text-[11px] font-semibold text-primary lg:hidden">Actual</p>
         {actual}
       </div>
       <div className="border-t border-l-[3px] border-t-border border-l-warning/70 bg-warning/[0.03] p-3 lg:border-t-0">
-        <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-warning uppercase lg:hidden">Expected</p>
+        <p className="mb-1.5 text-[11px] font-semibold text-warning lg:hidden">Expected</p>
         {expected}
       </div>
     </div>
@@ -179,7 +179,7 @@ export function AuditDaySection({ day, defaultOpen }: { day: AuditDayDTO; defaul
             </div>
           )}
 
-          <div className="hidden grid-cols-2 gap-0 text-[11px] font-semibold tracking-wider uppercase lg:grid">
+          <div className="hidden grid-cols-2 gap-0 text-xs font-semibold lg:grid">
             <p className="pl-3 text-primary">Actual trading</p>
             <p className="pl-3 text-warning">Expected / ideal decisions</p>
           </div>

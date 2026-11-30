@@ -51,7 +51,7 @@ export function PsychologyAnalytics({ data }: { data: PsychologyData }) {
       <PsychologyTrendChart byWeek={data.trendByWeek} byMonth={data.trendByMonth} />
 
       <div className="glass space-y-3 rounded-2xl p-4">
-        <h3 className="text-sm font-medium text-muted-foreground">Psychology Heatmap</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Psychology Heatmap</h3>
         <Heatmap
           points={data.byDay.map((p) => ({
             dateKey: p.key,
@@ -70,7 +70,7 @@ export function PsychologyAnalytics({ data }: { data: PsychologyData }) {
       </div>
 
       <div className="glass space-y-3 rounded-2xl p-4">
-        <h3 className="text-sm font-medium text-muted-foreground">Correlations</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Correlations</h3>
         <p className="text-xs text-muted-foreground">
           Correlation, not causation — this describes a pattern in your own data, not a proven
           cause-and-effect relationship.

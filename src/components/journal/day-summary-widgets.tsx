@@ -98,7 +98,7 @@ export function DayBehaviourRecap({ summary }: { summary: DayCloseSummaryDTO }) 
 
   return (
     <div className="space-y-2 rounded-xl border border-border bg-background/40 p-3">
-      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Behaviour recap</span>
+      <span className="text-xs font-semibold text-muted-foreground">Behaviour recap</span>
       {positive.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {positive.map((l) => (

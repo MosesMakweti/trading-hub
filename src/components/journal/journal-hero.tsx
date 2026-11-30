@@ -80,7 +80,7 @@ function ActivityGrid({ days, todayKey }: { days: DaySummary[]; todayKey: string
   const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
   return (
     <figure className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-      <figcaption className="mb-2 text-[11px] tracking-[0.12em] text-white/70 uppercase">Activity · 12 weeks</figcaption>
+      <figcaption className="mb-2 text-xs text-white/70">Activity · 12 weeks</figcaption>
       <div className="grid grid-flow-col grid-rows-7 gap-[3px]" role="img" aria-label="Realised R per day over the last 12 weeks">
         {cells.map((k) => {
           const s = byDay.get(k);

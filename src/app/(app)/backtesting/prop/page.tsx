@@ -57,7 +57,7 @@ export default async function PropFirmPage() {
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-3 lg:grid-cols-5">
             {kpis.map((k) => (
               <div key={k.label} title={k.hint}>
-                <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{k.label}</dt>
+                <dt className="text-[11px] font-medium text-muted-foreground">{k.label}</dt>
                 <dd className={cn("font-mono text-sm tabular-nums", k.tone)}>{k.value}</dd>
               </div>
             ))}

@@ -39,7 +39,7 @@ export function AssetChips({ assets, max = 4 }: { assets: string[]; max?: number
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 truncate text-sm font-medium tabular-nums">{value}</dd>
     </div>
   );

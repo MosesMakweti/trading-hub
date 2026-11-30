@@ -207,7 +207,7 @@ export function PreSessionRoutineSection({
       {/* Sections */}
       {snapshot.sections.map((section) => (
         <div key={section.id} className="glass space-y-3 rounded-2xl p-4">
-          <h3 className="text-sm font-medium text-muted-foreground">{section.title}</h3>
+          <h3 className="text-[15px] font-semibold text-foreground">{section.title}</h3>
           <ul className="space-y-2.5">
             {section.items.map((item) => {
               const response = responses[item.id];
@@ -396,7 +396,7 @@ function ReadinessGateV3({
 /** Small REQUIRED tag marking a mandatory routine item. */
 function RequiredBadge() {
   return (
-    <span className="shrink-0 rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-warning uppercase">
+    <span className="shrink-0 rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold text-warning">
       Required
     </span>
   );

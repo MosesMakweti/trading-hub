@@ -75,12 +75,12 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
         <section aria-label="Breach report" className="space-y-3 rounded-xl border border-danger/40 bg-danger/5 p-4">
           <h2 className="text-lg font-semibold">Breach report</h2>
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Rule</dt><dd>{RULE_LABEL[c.breach.rule] ?? c.breach.rule}</dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">When (server time)</dt><dd className="font-mono tabular-nums">{fmtWallClock(c.breach.time)}</dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Floating losses involved</dt><dd>{c.breach.floatingInvolved ? "Yes — open positions' worst price that minute" : "No"}</dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Measured</dt><dd className="font-mono tabular-nums">{fmtMoney(c.breach.measured, c.currency)}</dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Floor</dt><dd className="font-mono tabular-nums">{c.breach.floor ? fmtMoney(c.breach.floor, c.currency) : "—"}</dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Balance / equity</dt><dd className="font-mono tabular-nums">{fmtMoney(c.breach.balance, c.currency)} / {fmtMoney(c.breach.equity, c.currency)}</dd></div>
+            <div><dt className="text-[11px] font-medium text-muted-foreground">Rule</dt><dd>{RULE_LABEL[c.breach.rule] ?? c.breach.rule}</dd></div>
+            <div><dt className="text-[11px] font-medium text-muted-foreground">When (server time)</dt><dd className="font-mono tabular-nums">{fmtWallClock(c.breach.time)}</dd></div>
+            <div><dt className="text-[11px] font-medium text-muted-foreground">Floating losses involved</dt><dd>{c.breach.floatingInvolved ? "Yes — open positions' worst price that minute" : "No"}</dd></div>
+            <div><dt className="text-[11px] font-medium text-muted-foreground">Measured</dt><dd className="font-mono tabular-nums">{fmtMoney(c.breach.measured, c.currency)}</dd></div>
+            <div><dt className="text-[11px] font-medium text-muted-foreground">Floor</dt><dd className="font-mono tabular-nums">{c.breach.floor ? fmtMoney(c.breach.floor, c.currency) : "—"}</dd></div>
+            <div><dt className="text-[11px] font-medium text-muted-foreground">Balance / equity</dt><dd className="font-mono tabular-nums">{fmtMoney(c.breach.balance, c.currency)} / {fmtMoney(c.breach.equity, c.currency)}</dd></div>
           </dl>
           <p className="text-sm">{c.breach.detail}</p>
           {c.breach.contributors.length > 0 && (
@@ -102,7 +102,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
           <h2 className="text-lg font-semibold">Payouts</h2>
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-sm">
-              <thead className="bg-muted/40 text-[10px] uppercase tracking-wider text-muted-foreground"><tr><th className="px-3 py-2 text-left">#</th><th className="px-3 py-2 text-left">When</th><th className="px-3 py-2 text-left">Gross</th><th className="px-3 py-2 text-left">You</th><th className="px-3 py-2 text-left">Firm</th><th className="px-3 py-2 text-left">Balance after</th></tr></thead>
+              <thead className="bg-muted/40 text-[11px] text-muted-foreground"><tr><th className="px-3 py-2 text-left">#</th><th className="px-3 py-2 text-left">When</th><th className="px-3 py-2 text-left">Gross</th><th className="px-3 py-2 text-left">You</th><th className="px-3 py-2 text-left">Firm</th><th className="px-3 py-2 text-left">Balance after</th></tr></thead>
               <tbody>
                 {payouts.map((p) => (
                   <tr key={p.id} className="border-t border-border/60 font-mono text-xs tabular-nums">

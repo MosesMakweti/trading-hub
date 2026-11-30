@@ -181,7 +181,7 @@ function LabelGroup({
 }) {
   return (
     <div className="space-y-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">{title}</span>
+      <span className="text-xs font-semibold text-muted-foreground/70">{title}</span>
       <div className="flex flex-wrap gap-1.5">
         {labels.map((l) => {
           const on = selected.has(l.id);

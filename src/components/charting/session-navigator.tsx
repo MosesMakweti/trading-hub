@@ -116,7 +116,7 @@ export function SessionNavigator({
             </select>
           </label>
           <p className="text-[10px] text-muted-foreground">MT5 data has no time zone — set the one your broker&apos;s server uses so sessions line up.</p>
-          <p className="pt-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Show on chart</p>
+          <p className="pt-1 text-[11px] font-medium text-muted-foreground">Show on chart</p>
           <div className="flex flex-wrap gap-1">
             {enabled.map((s) => {
               const on = settings.show.includes(s.id);

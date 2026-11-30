@@ -36,7 +36,7 @@ export function PreparationBreakNotice({
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="text-sm font-medium">{text.headline}</p>
         <p className="text-sm text-muted-foreground">{text.detail}</p>
-        <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{text.best}</p>
+        <p className="text-xs text-muted-foreground">{text.best}</p>
       </div>
       <Button type="button" variant="ghost" size="sm" className="shrink-0 gap-1 text-muted-foreground" onClick={onDismiss} disabled={dismissing}>
         <X aria-hidden className="size-3.5" />

@@ -75,7 +75,7 @@ export function ChartSettingsMenu({ settings, onChange }: { settings: ChartSetti
         <Settings className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64">
-        <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Chart settings</p>
+        <p className="mb-1 text-[11px] font-medium text-muted-foreground">Chart settings</p>
         <Toggle label="Grid lines" checked={settings.grid} onChange={(v) => set("grid", v)} />
         <Toggle label="Legend" checked={settings.showLegend} onChange={(v) => set("showLegend", v)} />
         <Toggle label="Last price line" checked={settings.showLastPrice} onChange={(v) => set("showLastPrice", v)} />
@@ -133,7 +133,7 @@ export function LayoutMenu({ ws, onLayout, onSync, onPanels, onFocus, onApplyPre
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-3">
         <section>
-          <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Charts</p>
+          <p className="mb-1 text-[11px] font-medium text-muted-foreground">Charts</p>
           <div className="flex gap-1" role="radiogroup" aria-label="Chart layout">
             {CHART_LAYOUTS.map((l) => {
               const I = LAYOUT_ICON[l.key];
@@ -154,7 +154,7 @@ export function LayoutMenu({ ws, onLayout, onSync, onPanels, onFocus, onApplyPre
           )}
         </section>
         <section>
-          <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Panels</p>
+          <p className="mb-1 text-[11px] font-medium text-muted-foreground">Panels</p>
           <Toggle label="Drawing tools (left)" checked={ws.panels.left.visible} onChange={(v) => onPanels({ ...ws.panels, left: { visible: v } })} />
           <Toggle label="Order panel (right)" checked={ws.panels.right.visible} onChange={(v) => onPanels({ ...ws.panels, right: { ...ws.panels.right, visible: v } })} />
           <Toggle label="Positions & tester (bottom)" checked={ws.panels.bottom.visible} onChange={(v) => onPanels({ ...ws.panels, bottom: { ...ws.panels.bottom, visible: v } })} />
@@ -163,7 +163,7 @@ export function LayoutMenu({ ws, onLayout, onSync, onPanels, onFocus, onApplyPre
           </button>
         </section>
         <section>
-          <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Presets</p>
+          <p className="mb-1 text-[11px] font-medium text-muted-foreground">Presets</p>
           <ul className="space-y-0.5">
             {[...BUILTIN_PRESETS.map((p) => ({ p, builtin: true })), ...ws.presets.map((p) => ({ p, builtin: false }))].map(({ p, builtin }) => (
               <li key={`${builtin}-${p.name}`} className="flex items-center gap-1">

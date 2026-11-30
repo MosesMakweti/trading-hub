@@ -33,7 +33,7 @@ function Stat({
 }) {
   return (
     <div className="glass rounded-xl p-3.5" title={hint}>
-      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className={`mt-0.5 text-base font-semibold ${tone ?? ""} ${value === "Unavailable" ? "text-sm text-muted-foreground italic" : ""}`}>
         {count ? <CountUp {...count} /> : value}
       </div>
@@ -64,7 +64,7 @@ function RuleHealthTile({ label, health }: { label: string; health: RuleHealthDT
         </div>
       )}
       <div className="min-w-0">
-        <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+        <div className="text-[11px] text-muted-foreground">{label}</div>
         <div className="mt-1"><RuleHealthBadge health={health} /></div>
       </div>
     </div>
@@ -145,7 +145,7 @@ export function OverviewTab({
         />
         <div className="glass flex items-center gap-3 rounded-xl p-3.5">
           <div className="min-w-0">
-            <div className="text-[10px] tracking-wide text-muted-foreground uppercase">Rule health</div>
+            <div className="text-[11px] text-muted-foreground">Rule health</div>
             <div className="mt-1"><RuleHealthBadge health={worstRuleState} /></div>
           </div>
         </div>

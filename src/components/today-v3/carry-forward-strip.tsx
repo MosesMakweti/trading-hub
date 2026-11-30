@@ -56,7 +56,7 @@ export function CarryForwardStrip({
           <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
             {rows.map(([label, value]) => (
               <div key={label} className="contents">
-                <dt className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{label}</dt>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd className="min-w-0 break-words">{value}</dd>
               </div>
             ))}

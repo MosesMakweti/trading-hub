@@ -782,7 +782,7 @@ function VersionHistoryItem({ version, decimalPrecision }: { version: PlanVersio
 function SummaryField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className="mt-0.5 font-medium">{value}</div>
     </div>
   );

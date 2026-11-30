@@ -25,7 +25,7 @@ export function StreakOverview({ stats, active, className }: { stats: PersonalSt
       {items.map((s) => (
         <div key={s.label} className="glass rounded-2xl p-4">
           <div className="text-xs text-muted-foreground">{s.label}</div>
-          <div className="mt-1 text-2xl font-semibold tabular-nums">{s.value}</div>
+          <div className="mt-1 text-2xl figure">{s.value}</div>
           <div className="text-xs text-muted-foreground">{s.unit}</div>
           {s.note && <div className="mt-1 text-[11px] text-muted-foreground/80">{s.note}</div>}
         </div>

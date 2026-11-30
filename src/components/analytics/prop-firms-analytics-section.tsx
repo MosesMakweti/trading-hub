@@ -30,7 +30,7 @@ function PerfTable({ title, rows }: { title: string; rows: { label: string; trad
   const maxAbs = Math.max(...rows.map((r) => Math.abs(r.netPnl)), 1);
   return (
     <div className="glass space-y-3 rounded-2xl p-4">
-      <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
+      <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -105,7 +105,7 @@ export function PropFirmsAnalyticsSection({ data }: { data: PropFirmAnalyticsSum
 
       {data.riskAllocationVsOutcome.length > 0 && (
         <div className="glass space-y-3 rounded-2xl p-4">
-          <h3 className="text-sm font-medium text-muted-foreground">Risk allocation vs. outcome</h3>
+          <h3 className="text-[15px] font-semibold text-foreground">Risk allocation vs. outcome</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {data.riskAllocationVsOutcome.map((b) => (
               <div key={b.bucketLabel} className="rounded-lg border border-border p-3 text-xs">
@@ -123,7 +123,7 @@ export function PropFirmsAnalyticsSection({ data }: { data: PropFirmAnalyticsSum
         <div className="grid gap-4 lg:grid-cols-2">
           {data.stageFailureReasons.length > 0 && (
             <div className="glass space-y-2 rounded-2xl p-4">
-              <h3 className="text-sm font-medium text-muted-foreground">Stage failure reasons</h3>
+              <h3 className="text-[15px] font-semibold text-foreground">Stage failure reasons</h3>
               {data.stageFailureReasons.map((r) => (
                 <div key={r.reason} className="flex items-center justify-between text-xs">
                   <span>{r.reason}</span>
@@ -134,7 +134,7 @@ export function PropFirmsAnalyticsSection({ data }: { data: PropFirmAnalyticsSum
           )}
           {data.ruleBreachFrequency.length > 0 && (
             <div className="glass space-y-2.5 rounded-2xl p-4">
-              <h3 className="text-sm font-medium text-muted-foreground">Rule breach frequency</h3>
+              <h3 className="text-[15px] font-semibold text-foreground">Rule breach frequency</h3>
               {(() => {
                 const max = Math.max(...data.ruleBreachFrequency.map((r) => r.breachCount), 1);
                 return [...data.ruleBreachFrequency]

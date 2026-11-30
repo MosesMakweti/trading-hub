@@ -6,7 +6,7 @@ import { PLAN_ADHERENCE_RULES, STREAK_MILESTONES } from "@/domain/discipline/str
 export function StreakRules({ timezone }: { timezone: string }) {
   return (
     <section className="rounded-xl border border-border bg-card p-4">
-      <h2 className="text-sm font-medium text-muted-foreground">How streaks work</h2>
+      <h2 className="text-[15px] font-semibold text-foreground">How streaks work</h2>
       <p className="mt-1 text-sm">
         Consistency over intensity. Process over profits. Discipline over impulse.{" "}
         <span className="text-muted-foreground">

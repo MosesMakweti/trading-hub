@@ -26,7 +26,7 @@ function SummaryStrip({ title, summary }: { title: string; summary: PeriodSummar
   ];
   return (
     <div className="glass rounded-2xl p-4">
-      <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{title}</h3>
+      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
       <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {items.map((i) => (
           <div key={i.label}>

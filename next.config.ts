@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
   // Extension private-beta ZIPs (public/downloads/, see
   // src/lib/extension-distribution.ts): always a file download, never
   // content-sniffed, kept out of search indexes.
+  // Replay is no longer part of Edge Review (now the Weekly Trade Audit — see
+  // docs/WEEKLY_TRADE_AUDIT.md §7); old links still land somewhere. A config
+  // redirect (instead of a page calling redirect()) never renders a route, which
+  // avoided a client router hooks error on direct loads.
+  async redirects() {
+    return [{ source: "/replay", destination: "/edge", permanent: false }];
+  },
   async headers() {
     return [
       {

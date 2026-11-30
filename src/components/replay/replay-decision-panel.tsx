@@ -596,7 +596,7 @@ function ConditionGroup({
   const checkedSet = new Set(checked);
   return (
     <div className="space-y-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">{label}</span>
+      <span className="text-[11px] font-semibold text-muted-foreground/70">{label}</span>
       {items.map((c) => (
         <label key={c.checklistItemId} className="flex cursor-pointer items-center gap-2 rounded-md border border-border/50 bg-background/50 px-2 py-1 text-xs">
           <Checkbox checked={checkedSet.has(c.checklistItemId)} onCheckedChange={() => onToggle(c.checklistItemId)} />
@@ -727,7 +727,7 @@ function ReplayPositionPanel({
 
       {trade.targets.length > 0 && (
         <div className="space-y-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">Targets</span>
+          <span className="text-[11px] font-semibold text-muted-foreground/70">Targets</span>
           {trade.targets.map((t, i) => (
             <div key={t.id} className="flex items-center justify-between text-xs">
               <span className={cn(t.filledAt && "text-success")}>
@@ -794,7 +794,7 @@ function ReplayPositionPanel({
 
       {/* Stage 18 §19 — lightweight reasoning notes, debounced autosave. */}
       <div className="space-y-1 border-t border-border/60 pt-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">Reasoning</span>
+        <span className="text-[11px] font-semibold text-muted-foreground/70">Reasoning</span>
         <Textarea
           rows={2}
           placeholder="Why am I waiting / why I think this is invalid / what I noticed differently…"
@@ -811,7 +811,7 @@ function ReplayPositionPanel({
         <div className="border-t border-border/60 pt-2">
           <button
             type="button"
-            className="flex w-full items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70"
+            className="flex w-full items-center justify-between text-[11px] font-semibold text-muted-foreground/70"
             onClick={() => setShowTimeline((v) => !v)}
             aria-expanded={showTimeline}
           >

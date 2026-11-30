@@ -122,7 +122,7 @@ export function TradeSetupValidationSection({
   return (
     <section className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Setup Validation</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Setup Validation</h2>
         <span className="text-xs text-muted-foreground/60">
           Is this genuinely one of your setups, or are you forcing a trade?
         </span>
@@ -238,7 +238,7 @@ function ConditionGroup({
 }) {
   return (
     <div className="space-y-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">{label}</span>
+      <span className="text-xs font-semibold text-muted-foreground/70">{label}</span>
       <div className="space-y-1">
         {items.map((c) => (
           <label

@@ -50,7 +50,7 @@ const ALL = "__all__";
 function Stat({ label, value, className, hint }: { label: string; value: string | number; className?: string; hint?: string }) {
   return (
     <div className="min-w-0 rounded-lg border border-border px-2.5 py-2" title={hint}>
-      <p className="truncate text-[10px] tracking-wide text-muted-foreground uppercase">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       <p className={cn("text-lg font-semibold tabular-nums", className)}>{value}</p>
     </div>
   );

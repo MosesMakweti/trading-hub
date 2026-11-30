@@ -73,7 +73,7 @@ export function MiniJournalCalendar({ days }: { days: DailyPerformanceSummaryDTO
   return (
     <div className="glass space-y-2 rounded-xl p-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-muted-foreground">Journal</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Journal</h3>
         <Link href="/journal" className="text-xs font-medium text-primary hover:underline">
           Open journal →
         </Link>

@@ -19,7 +19,7 @@ const STATUS_LABEL: Record<SimAccountSummaryDTO["status"], { label: string; tone
 
 export function SimStatusPill({ status }: { status: SimAccountSummaryDTO["status"] }) {
   const s = STATUS_LABEL[status];
-  return <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium uppercase tracking-wider", s.tone)}>{s.label}</span>;
+  return <span className={cn("rounded border px-1.5 py-px text-[11px] font-medium", s.tone)}>{s.label}</span>;
 }
 
 /** One simulation account in a list: where its clock is, and where its money is. */
@@ -41,15 +41,15 @@ export function SimAccountCard({ account }: { account: SimAccountSummaryDTO }) {
       </div>
       <dl className="mt-4 grid grid-cols-3 gap-3">
         <div>
-          <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Balance</dt>
+          <dt className="text-[11px] font-medium text-muted-foreground">Balance</dt>
           <dd className="font-mono text-sm tabular-nums">{fmtMoney(account.balance, account.currency)}</dd>
         </div>
         <div>
-          <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Result</dt>
+          <dt className="text-[11px] font-medium text-muted-foreground">Result</dt>
           <dd className={cn("font-mono text-sm tabular-nums", pnlTone(account.netResult))}>{fmtMoney(account.netResult, account.currency, { sign: true })}</dd>
         </div>
         <div>
-          <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Trades</dt>
+          <dt className="text-[11px] font-medium text-muted-foreground">Trades</dt>
           <dd className="font-mono text-sm tabular-nums">
             {account.closedTrades}
             {account.openPositions > 0 && <span className="text-muted-foreground"> +{account.openPositions} open</span>}

@@ -172,7 +172,7 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-card">
-          <div className="flex items-center gap-3 border-b border-border px-4 py-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+          <div className="flex items-center gap-3 border-b border-border px-4 py-2 text-xs text-muted-foreground">
             <input type="checkbox" aria-label={allChosen ? "Unselect all" : "Select all shown"} checked={allChosen} onChange={() => setSelected(allChosen ? new Set() : new Set(list.map(keyOf)))} className="size-3.5" />
             <span className="flex-1">Session</span>
             <span className="hidden w-40 sm:block">Result</span>
@@ -188,9 +188,9 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <Link href={s.href} className="truncate font-medium hover:underline">{s.name}</Link>
-                      <span className="shrink-0 rounded border border-border px-1.5 py-px text-[10px] uppercase tracking-wide text-muted-foreground">{KIND_LABEL[s.kind]}</span>
+                      <span className="shrink-0 rounded border border-border px-1.5 py-px text-[11px] text-muted-foreground">{KIND_LABEL[s.kind]}</span>
                       <span className="shrink-0 text-[11px] text-muted-foreground">{s.status.charAt(0) + s.status.slice(1).toLowerCase()}</span>
-                      {s.archived && <span className="shrink-0 rounded bg-muted px-1.5 py-px text-[10px] uppercase tracking-wide text-muted-foreground">Archived</span>}
+                      {s.archived && <span className="shrink-0 rounded bg-muted px-1.5 py-px text-[11px] text-muted-foreground">Archived</span>}
                     </div>
                     <p className="truncate text-xs text-muted-foreground">
                       {s.assets.join(", ")} · {s.periodStart} → {s.periodEnd}

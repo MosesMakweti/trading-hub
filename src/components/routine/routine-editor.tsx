@@ -421,7 +421,7 @@ function ItemRow({
         <TypeIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <span className="truncate">{item.label}</span>
         {item.isMandatory && (
-          <span className="shrink-0 rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-warning uppercase">
+          <span className="shrink-0 rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold text-warning">
             Required
           </span>
         )}

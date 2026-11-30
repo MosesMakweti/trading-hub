@@ -261,7 +261,7 @@ export function ScriptWorkbench({ loadTestData, onAddToChart, onSaved, className
               </div>
               {showHistory && (
                 <aside aria-label="Version history" className="w-52 shrink-0 overflow-y-auto border-l border-border p-1.5">
-                  <p className="px-1 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Versions</p>
+                  <p className="px-1 pb-1 text-[11px] font-medium text-muted-foreground">Versions</p>
                   <ul className="space-y-0.5">
                     {current.versions.map((v) => (
                       <li key={v.version}>
@@ -317,7 +317,7 @@ export function ScriptWorkbench({ loadTestData, onAddToChart, onSaved, className
       {/* Console / tester */}
       {current && (
         <section aria-label="Script output" aria-live="polite" className="flex w-[22rem] shrink-0 flex-col border-l border-border max-lg:hidden">
-          <p className="border-b border-border px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{current.kind === "strategy" && loadTestData ? "Strategy Tester" : "Console"}</p>
+          <p className="border-b border-border px-2 py-1.5 text-[11px] font-medium text-muted-foreground">{current.kind === "strategy" && loadTestData ? "Strategy Tester" : "Console"}</p>
           <div className="min-h-0 flex-1 overflow-y-auto p-2 text-xs">
             {diagnostics.length > 0 && (
               <ul className="mb-2 space-y-1">
@@ -358,7 +358,7 @@ function RunOutput({ output }: { output: Extract<Output, { kind: "ok" }> }) {
       )}
       {result.logs.length > 0 && (
         <div>
-          <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Log</p>
+          <p className="mb-1 text-[11px] font-medium text-muted-foreground">Log</p>
           <ul className="max-h-40 space-y-0.5 overflow-y-auto font-mono text-[11px]">
             {result.logs.slice(-200).map((l, i) => (
               <li key={i} className={cn(l.level === "error" ? "text-danger" : l.level === "warning" ? "text-warning" : "")}>

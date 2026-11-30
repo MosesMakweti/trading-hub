@@ -12,7 +12,7 @@ export function Block({ title, aside, children }: { title: string; aside?: React
   return (
     <section className="rounded-xl border border-border bg-background/30">
       <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
-        <h3 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{title}</h3>
+        <h3 className="text-xs text-muted-foreground">{title}</h3>
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">{aside}</div>
       </div>
       <div className="space-y-2 p-3">{children}</div>
