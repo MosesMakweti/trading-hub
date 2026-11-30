@@ -61,6 +61,8 @@ next-env.d.ts
 !/.claude/skills/vercel-react-best-practices/
 !/.claude/skills/web-design-guidelines/
 !/.claude/skills/shadcn/
+!/.claude/skills/frontend-design/
+!/.claude/skills/playwright-cli/
 /skills-lock.json
 
 # 16-bit 8K backdrop masters (~90MB each) — regenerate with `node scripts/generate-backdrop.mjs --master`
@@ -68,3 +70,5 @@ assets/backdrop-source/spotlight-*-master.png
 
 # local media storage (MEDIA_STORAGE_DRIVER=local, dev/test only)
 /.media-storage/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

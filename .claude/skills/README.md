@@ -1,4 +1,24 @@
-# Project skills — third-party image skills (vetted)
+# Project skills
+
+Committed so every Claude Code session (local or cloud) has them. Each was installed with the
+command its upstream documents (or, where noted, copied from the upstream repo when the documented
+installer's host is blocked in cloud sessions), and diffed against the upstream source on install.
+
+## Design & frontend toolkit
+
+| Skill (folder) | Source (commit / version) | Licence | Installed with |
+|---|---|---|---|
+| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) `skills/frontend-design` (e4bb5d9) | Apache-2.0 | `npx skills add anthropics/skills --skill frontend-design --agent claude-code -y` |
+| `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (8dcc92c) | MIT | `npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --agent claude-code -y` (identical to the repo's `.claude/skills/ui-ux-pro-max`) |
+| `impeccable` (+ `.claude/agents/impeccable-*.md`) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (89dd7ea, v4.12.0) | Apache-2.0 | Copied from the repo's `.claude/` build — `npx impeccable install` cannot reach `impeccable.style` from cloud sessions |
+| `vercel-react-best-practices` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) `skills/react-best-practices` (5a37a63) | MIT | `npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices --agent claude-code -y` |
+| `web-design-guidelines` | same repo (5a37a63) | MIT | `npx skills add vercel-labs/agent-skills --skill web-design-guidelines --agent claude-code -y` |
+| `shadcn` | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) (c1ead5c) | MIT | `npx skills add shadcn/ui --skill shadcn --agent claude-code -y` |
+| `playwright-cli` | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) via `@playwright/cli` 0.1.25 | Apache-2.0 | `playwright-cli install --skills` (project scope). Run it through the repo's own Playwright: `npx --no-install playwright cli …` |
+
+Not installed: Anthropic's `webapp-testing` (needs Python Playwright, which this project doesn't use).
+
+## Image skills (vetted)
 
 Installed 2026-11-30 from entries in the catalogue
 [zhuyansen/awesome-ai-image-skills](https://github.com/zhuyansen/awesome-ai-image-skills)
