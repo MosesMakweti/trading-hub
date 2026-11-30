@@ -179,11 +179,11 @@ export function OrderTicket({
   return (
     <form onSubmit={submit} className="space-y-3" aria-label="Order ticket">
       {linked && (
-        <div className="flex items-center gap-1.5 rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-1.5 text-[11px] text-sky-200" role="status">
+        <div className="flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2 py-1.5 text-[11px] text-primary" role="status">
           <Link2 className="size-3.5 shrink-0" />
           <span className="min-w-0 flex-1">
             Drafted from the {link!.drawing.type === "LONG" ? "long" : "short"} position drawing · <span className="font-medium">{LINK_LABEL[link!.status]}</span>
-            {link!.drawing.locked && <span className="block text-sky-300/70">Locked drawing — ticket edits won&apos;t move it.</span>}
+            {link!.drawing.locked && <span className="block text-primary/70">Locked drawing — ticket edits won&apos;t move it.</span>}
           </span>
           <button type="button" onClick={link!.onUnlink} className="rounded p-0.5 hover:bg-white/10" aria-label="Unlink drawing from the ticket" title="Unlink">
             <Link2Off className="size-3.5" />
@@ -203,12 +203,12 @@ export function OrderTicket({
               "rounded-md border px-2 py-1.5 text-left transition-colors disabled:opacity-50",
               side === s
                 ? s === "BUY"
-                  ? "border-emerald-500/60 bg-emerald-500/10"
-                  : "border-red-400/60 bg-red-400/10"
+                  ? "border-success/60 bg-success/10"
+                  : "border-danger/60 bg-danger/10"
                 : "border-border hover:bg-muted/50",
             )}
           >
-            <span className={cn("block text-xs font-medium", s === "BUY" ? "text-emerald-500" : "text-red-400")}>{s === "BUY" ? "Buy" : "Sell"}</span>
+            <span className={cn("block text-xs font-medium", s === "BUY" ? "text-success" : "text-danger")}>{s === "BUY" ? "Buy" : "Sell"}</span>
             <span className="block font-mono text-sm tabular-nums">{(s === "BUY" ? quote?.ask : quote?.bid) ?? "—"}</span>
           </button>
         ))}
@@ -258,10 +258,10 @@ export function OrderTicket({
       {preview && (
         <div className="rounded-md border border-border bg-muted/30 px-2 py-1.5 text-[11px]" aria-label="Risk preview">
           {preview.issues.length ? (
-            <p className="text-amber-500">{preview.issues[0]}</p>
+            <p className="text-warning">{preview.issues[0]}</p>
           ) : (
             <p className="tabular-nums">
-              Est. size <span className="font-mono font-medium">{preview.quantity.toFixed(2)}</span> · risk <span className="font-mono font-medium text-red-400">{preview.riskAmount.toFixed(2)} {ccy}</span>
+              Est. size <span className="font-mono font-medium">{preview.quantity.toFixed(2)}</span> · risk <span className="font-mono font-medium text-danger">{preview.riskAmount.toFixed(2)} {ccy}</span>
               {preview.rr.length > 0 && <> · R:R {preview.rr.map((r) => `1:${r}`).join(" / ")}</>}
             </p>
           )}
@@ -271,7 +271,7 @@ export function OrderTicket({
 
       {strategySnapshot && <StrategyChecklist snapshot={strategySnapshot} side={side} value={check} onChange={setCheck} />}
 
-      <Button type="submit" className={cn("w-full", side === "BUY" ? "bg-emerald-600 text-white hover:bg-emerald-600/90" : "bg-red-500 text-white hover:bg-red-500/90")} disabled={disabled || busy || !quote?.bid}>
+      <Button type="submit" className={cn("w-full", side === "BUY" ? "bg-success text-white hover:bg-success/90" : "bg-danger text-white hover:bg-danger/90")} disabled={disabled || busy || !quote?.bid}>
         {busy && <Loader2 className="animate-spin" />}
         {type === "MARKET" ? `${sideLabel} ${symbol} at market` : `Place ${sideLabel.toLowerCase()} ${typeLabel}`}
         {linked && "…"}
@@ -284,11 +284,11 @@ export function OrderTicket({
             <DialogDescription>{linked ? "Drafted from your position drawing. Check the levels — the drawing doesn't trade on its own." : "Check the order before it's sent."}</DialogDescription>
           </DialogHeader>
           {linked && link!.drawing.data.orderRef && (
-            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-400">This drawing already placed an order ({LINK_LABEL[link!.status].toLowerCase()}). Confirming places another one; the drawing will point to the new order.</p>
+            <p className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1.5 text-xs text-warning">This drawing already placed an order ({LINK_LABEL[link!.status].toLowerCase()}). Confirming places another one; the drawing will point to the new order.</p>
           )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">Order</dt>
-            <dd className={cn("font-medium", side === "BUY" ? "text-emerald-500" : "text-red-400")}>{sideLabel} {symbol} {typeLabel}</dd>
+            <dd className={cn("font-medium", side === "BUY" ? "text-success" : "text-danger")}>{sideLabel} {symbol} {typeLabel}</dd>
             {type !== "MARKET" && (
               <>
                 <dt className="text-muted-foreground">Price</dt>

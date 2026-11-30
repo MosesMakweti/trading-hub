@@ -71,7 +71,7 @@ export const MISS_REASON_LABEL: Record<MissReasonValue, string> = {
 };
 
 export const ANNOTATION_KIND_LABEL: Record<AnnotationKind, { label: string; short: string; color: string }> = {
-  INTENDED_ENTRY: { label: "Intended entry", short: "IE", color: "#3b82f6" },
+  INTENDED_ENTRY: { label: "Intended entry", short: "IE", color: "#3570e8" },
   ACTUAL_ENTRY: { label: "Actual entry", short: "AE", color: "#8b5cf6" },
   STOP_LOSS: { label: "Stop loss", short: "SL", color: "#ef4444" },
   TAKE_PROFIT: { label: "Take profit", short: "TP", color: "#22c55e" },

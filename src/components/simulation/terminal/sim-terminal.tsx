@@ -58,12 +58,12 @@ const NO_LINES: PriceLineSpec[] = [];
 type Command = { kind: "BARS"; count: number } | { kind: "CANDLE"; timeframe: ReplayTimeframe; count?: number } | { kind: "SEEK"; to: number; align?: "AT_OR_BEFORE" | "AT_OR_AFTER"; until?: number } | { kind: "NEXT_DAY" };
 
 const STATUS_TONE: Record<string, string> = {
-  ACTIVE: "border-emerald-500/40 text-emerald-500",
+  ACTIVE: "border-success/40 text-success",
   CREATED: "border-border text-muted-foreground",
-  BREACHED: "border-red-400/50 text-red-400",
-  FAILED: "border-red-400/50 text-red-400",
-  PASSED: "border-sky-400/50 text-sky-400",
-  COMPLETED: "border-sky-400/50 text-sky-400",
+  BREACHED: "border-danger/50 text-danger",
+  FAILED: "border-danger/50 text-danger",
+  PASSED: "border-primary/50 text-primary",
+  COMPLETED: "border-primary/50 text-primary",
 };
 
 /**
@@ -818,7 +818,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
             {state.clock ? fmtWallClock(state.clock.time) : "Not started"}
           </span>
           {review != null && (
-            <span className="rounded-md bg-sky-500/15 px-2 py-1 text-xs text-sky-300" role="status">
+            <span className="rounded-md bg-primary/15 px-2 py-1 text-xs text-primary" role="status">
               Reviewing {formatReplayTime(review)} — trading paused
             </span>
           )}
@@ -837,7 +837,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
               <span className={cn("font-mono text-sm tabular-nums", s.tone)}>{s.value}</span>
             </div>
           ))}
-          {state.statusReason && <span className="text-xs text-red-400">{state.statusReason}</span>}
+          {state.statusReason && <span className="text-xs text-danger">{state.statusReason}</span>}
         </div>
       )}
 
@@ -1007,7 +1007,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
                 <StrategyBuilderPanel accountId={state.id} />
               ) : (
               <>
-              {review != null && <p className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-1.5 text-xs text-sky-300">Reviewing earlier bars. Return to live to trade.</p>}
+              {review != null && <p className="rounded-md border border-primary/30 bg-primary/10 px-2 py-1.5 text-xs text-primary">Reviewing earlier bars. Return to live to trade.</p>}
               <OrderTicket
                 state={state}
                 quote={quote}
@@ -1098,7 +1098,7 @@ function TimeframeMore({ current, favorites, onPick, onToggleFavorite }: { curre
                 {tf}
               </button>
               <button type="button" onClick={() => onToggleFavorite(tf)} className="rounded p-1 hover:bg-muted" aria-label={favorites.includes(tf) ? `Remove ${tf} from favourites` : `Add ${tf} to favourites`} aria-pressed={favorites.includes(tf)}>
-                <Star className={cn("size-3", favorites.includes(tf) ? "fill-amber-400 text-amber-400" : "text-muted-foreground")} />
+                <Star className={cn("size-3", favorites.includes(tf) ? "fill-warning text-warning" : "text-muted-foreground")} />
               </button>
             </li>
           ))}

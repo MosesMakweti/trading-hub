@@ -4,9 +4,9 @@ import { fmtR, pnlTone } from "./format";
 
 const SAMPLE: Record<SampleQuality, { label: string; tone: string; hint: string }> = {
   NONE: { label: "No trades", tone: "text-muted-foreground", hint: "No executed trade with a result yet." },
-  INSUFFICIENT: { label: "Too few", tone: "text-amber-500", hint: "Fewer than 10 resolved trades — the ratios are anecdotal." },
-  LOW: { label: "Small", tone: "text-amber-500/80", hint: "10–29 resolved trades — treat the ratios as early evidence." },
-  ADEQUATE: { label: "30+", tone: "text-emerald-500", hint: "30 or more resolved trades." },
+  INSUFFICIENT: { label: "Too few", tone: "text-warning", hint: "Fewer than 10 resolved trades — the ratios are anecdotal." },
+  LOW: { label: "Small", tone: "text-warning/80", hint: "10–29 resolved trades — treat the ratios as early evidence." },
+  ADEQUATE: { label: "30+", tone: "text-success", hint: "30 or more resolved trades." },
 };
 
 export function SampleBadge({ sample }: { sample: SampleQuality }) {
@@ -31,7 +31,7 @@ export function StatsKpis({ stats }: { stats: SetupStats }) {
     { label: "Expectancy", value: stats.expectancy == null ? "—" : fmtR(stats.expectancy), tone: pnlTone(stats.expectancy) },
     { label: "Profit factor", value: num(stats.profitFactor) },
     { label: "Avg win / loss", value: stats.averageWinR == null && stats.averageLossR == null ? "—" : `${num(stats.averageWinR)} / ${num(stats.averageLossR)}` },
-    { label: "Max drawdown", value: stats.maxDrawdownR == null ? "—" : fmtR(stats.maxDrawdownR), tone: stats.maxDrawdownR ? "text-red-400" : undefined },
+    { label: "Max drawdown", value: stats.maxDrawdownR == null ? "—" : fmtR(stats.maxDrawdownR), tone: stats.maxDrawdownR ? "text-danger" : undefined },
     { label: "Streaks W / L", value: `${stats.longestWinStreak} / ${stats.longestLossStreak}` },
   ];
   return (

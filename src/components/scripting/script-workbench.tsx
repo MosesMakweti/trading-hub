@@ -322,13 +322,13 @@ export function ScriptWorkbench({ loadTestData, onAddToChart, onSaved, className
             {diagnostics.length > 0 && (
               <ul className="mb-2 space-y-1">
                 {diagnostics.map((d, i) => (
-                  <li key={i} className="rounded border border-red-400/40 bg-red-400/5 px-2 py-1 text-red-400">Line {d.line}{d.col ? `:${d.col}` : ""} — {d.message}</li>
+                  <li key={i} className="rounded border border-danger/40 bg-danger/5 px-2 py-1 text-danger">Line {d.line}{d.col ? `:${d.col}` : ""} — {d.message}</li>
                 ))}
               </ul>
             )}
             {output.kind === "none" && !diagnostics.length && <p className="text-muted-foreground">{loadTestData ? "Run the script to see its output here." : "No syntax errors."}</p>}
             {output.kind === "running" && <p className="text-muted-foreground">Running in the sandbox…</p>}
-            {output.kind === "error" && !output.error.line && <p className="rounded border border-red-400/40 bg-red-400/5 px-2 py-1 text-red-400">{output.error.message}</p>}
+            {output.kind === "error" && !output.error.line && <p className="rounded border border-danger/40 bg-danger/5 px-2 py-1 text-danger">{output.error.message}</p>}
             {output.kind === "ok" && <RunOutput output={output} />}
           </div>
         </section>
@@ -361,7 +361,7 @@ function RunOutput({ output }: { output: Extract<Output, { kind: "ok" }> }) {
           <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Log</p>
           <ul className="max-h-40 space-y-0.5 overflow-y-auto font-mono text-[11px]">
             {result.logs.slice(-200).map((l, i) => (
-              <li key={i} className={cn(l.level === "error" ? "text-red-400" : l.level === "warning" ? "text-amber-500" : "")}>
+              <li key={i} className={cn(l.level === "error" ? "text-danger" : l.level === "warning" ? "text-warning" : "")}>
                 [{l.bar}] {l.message}
               </li>
             ))}

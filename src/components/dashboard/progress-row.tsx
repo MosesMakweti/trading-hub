@@ -143,7 +143,7 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
               Next: <span className="text-foreground">{next.title}</span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${next.title} progress`} aria-valuemin={0} aria-valuemax={next.target} aria-valuenow={next.progress}>
-              <div className="h-full rounded-full bg-foreground/70" style={{ width: `${Math.round((next.progress / next.target) * 100)}%` }} />
+              <div className="h-full rounded-full bg-progress" style={{ width: `${Math.round((next.progress / next.target) * 100)}%` }} />
             </div>
             <div className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
               {next.progress} / {next.target} {next.unit}

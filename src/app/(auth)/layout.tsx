@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* Compact brand mark for the mobile / narrow layout */}
         <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-          <div className="bg-brand-gradient flex size-9 items-center justify-center rounded-xl text-white shadow-glow">
+          <div className="brand-chip flex size-9 items-center justify-center rounded-xl">
             <TraditoriumMark className="size-5" />
           </div>
           <span className="text-lg font-semibold tracking-tight">

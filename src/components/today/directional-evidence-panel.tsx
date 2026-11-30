@@ -26,9 +26,9 @@ import { useDayRef } from "@/components/workspace/workspace-context";
 const TONE: Record<EvidenceDirection, { label: string; chip: string; bar: string; text: string }> = {
   BULLISH: {
     label: "Bullish",
-    chip: "border-blue-500/18 bg-blue-500/10 text-blue-700 dark:text-blue-300",
-    bar: "bg-blue-500",
-    text: "text-blue-700 dark:text-blue-300",
+    chip: "border-primary/18 bg-primary/10 text-primary",
+    bar: "bg-primary",
+    text: "text-primary",
   },
   BEARISH: {
     label: "Bearish",

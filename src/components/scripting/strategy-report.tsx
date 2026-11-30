@@ -7,7 +7,7 @@ import { formatReplayTime } from "@/domain/native-replay/chart-time";
 import type { ScriptBar, StrategyReport } from "@/domain/scripting/runtime";
 
 const num = (n: number, d = 2) => (Number.isFinite(n) ? (Object.is(Math.round(n * 10 ** d), -0) ? 0 : n).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
-const tone = (n: number) => (n > 0 ? "text-emerald-500" : n < 0 ? "text-red-400" : "");
+const tone = (n: number) => (n > 0 ? "text-success" : n < 0 ? "text-danger" : "");
 
 /**
  * Strategy Tester results. Everything here is computed in the browser
@@ -20,7 +20,7 @@ export function StrategyReportView({ report, bars, priceDigits, context }: { rep
     { label: "Trades", value: String(report.totalTrades) },
     { label: "Win rate", value: report.winRate == null ? "—" : `${num(report.winRate, 1)}%` },
     { label: "Profit factor", value: report.profitFactor == null ? "—" : num(report.profitFactor) },
-    { label: "Max drawdown", value: num(report.maxDrawdown), tone: report.maxDrawdown > 0 ? "text-red-400" : "" },
+    { label: "Max drawdown", value: num(report.maxDrawdown), tone: report.maxDrawdown > 0 ? "text-danger" : "" },
     { label: "Gross profit", value: num(report.grossProfit) },
     { label: "Gross loss", value: num(report.grossLoss) },
     { label: "Commission", value: num(report.commissionPaid) },
@@ -88,7 +88,7 @@ function EquitySpark({ equity, initial }: { equity: number[]; initial: number })
     <figure aria-label="Equity curve">
       <svg viewBox="0 0 100 38" preserveAspectRatio="none" className="h-16 w-full">
         <line x1="0" x2="100" y1={path.base} y2={path.base} stroke="currentColor" strokeOpacity="0.2" strokeDasharray="1 1" vectorEffect="non-scaling-stroke" />
-        <path d={path.d} fill="none" stroke={path.up ? "#10b981" : "#f87171"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <path d={path.d} fill="none" stroke={path.up ? "var(--success)" : "var(--danger)"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
       <figcaption className="sr-only">Equity from the starting capital to the last bar.</figcaption>
     </figure>

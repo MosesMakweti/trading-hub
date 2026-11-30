@@ -45,16 +45,16 @@ gradients on content · large distracting animation · emoji as icons · raw hex
 
 **Traditorium — the operating environment for traders.** The name (`Tradit·orium`,
 "the place where the parts of a trader's operation come together") is set as a wordmark:
-`Tradit` in Geist Sans semibold + `orium` in Geist Mono, `text-primary` — the mono suffix
-is the "environment" half, echoing the `-OS` treatment it replaces.
+`Tradit` in Geist Sans semibold + `orium` in Geist Mono, `text-primary` (cobalt; acid lime on
+midnight brand surfaces such as the auth panel) — the mono suffix is the "environment" half,
+echoing the `-OS` treatment it replaces.
 
 The **mark** (`components/brand/TraditoriumMark`) is a "T" beam spanning a single
 candlestick — one roof over the whole of a trader's operation, with the trade standing
-under it. Monochrome, drawn on lucide's 24×24 grid at matching stroke weight,
-`currentColor`, and legible down to favicon size. It rides the same `bg-brand-gradient`
-+ `shadow-glow` chip as before — no new color is introduced; the interface stays
-graphite/white/gray. Browser-tab icon: `src/app/icon.svg` (white mark on a `#1C1E24`
-rounded square).
+under it. Single-colour, drawn on lucide's 24×24 grid at matching stroke weight,
+`currentColor`, and legible down to favicon size. It sits in the **`.brand-chip`** — an acid-lime
+mark on a midnight square, identical in both themes (sidebar, auth). Browser-tab icon:
+`src/app/icon.svg` (`#D4FF24` mark on a `#030407` rounded square).
 
 ---
 
@@ -78,40 +78,61 @@ rounded square).
 
 ## 3. Color system
 
+### 3.0 Brand palette (2026-11 identity)
+
+Traditorium combines **two personalities**: the calm, spacious soft-blue fintech aesthetic
+(light) and the bold, high-contrast midnight / electric-cobalt / acid-lime identity (dark, and
+the premium surfaces of both themes). Both themes share the same tokens, components and
+rules, so they read as one brand.
+
+| Primitive (CSS var) | Hex | Role |
+|---|---|---|
+| `--tdm-midnight` | `#030407` | **Midnight Black** — dark foundation, dark nav, premium cards, logo chip |
+| `--tdm-cobalt` | `#1558C9` | **Electric Cobalt** — every interaction: primary buttons, active nav, selected tabs, links, focus, primary chart series |
+| `--tdm-cobalt-bright` | `#3570E8` | cobalt lifted for dark mode — the one value ≥ 4.5:1 both as ink on midnight and under white text |
+| `--tdm-lime` | `#D4FF24` | **Acid Lime** — signature highlight. **Dark grounds only** (17.7:1 on midnight; 1.2:1 on white) |
+| `--tdm-lime-ink` | `#5E7A00` | lime's legible ink step on light grounds (4.9:1 on white) |
+| `--tdm-sky` / `--tdm-sky-2` | `#D9EEFC` / `#B9DDF7` | Soft / Secondary Sky Blue — hero + secondary surfaces, gradients |
+| `--tdm-pale` | `#EAF5FD` | Pale Blue — light canvas |
+| `--tdm-deep-blue` | `#183B56` | Deep Blue — secondary ink, ink on sky |
+| `--tdm-grey` | `#657789` | Muted Grey — supporting text, reference marks |
+| `--tdm-border` | `#DFE8EF` | Subtle Border — light hairlines |
+| `--tdm-charcoal-1…3` | `#0B0E14` `#10141B` `#171C26` | elevated charcoal steps above midnight (dark cards, popovers, hover) |
+
+Primitives are exposed as theme-independent utilities (`bg-brand-midnight`, `text-brand-lime`,
+`bg-brand-cobalt`, `bg-brand-sky`, …) **only** for surfaces that must be identical in both
+themes. Everything else consumes the semantic tokens below.
+
 ### 3.1 Semantic tokens (each has a `-foreground` pair where text sits on it)
 
-**Identity: monochromatic graphite, opaque surfaces.** The interface is **black / white / gray** —
-a layered *neutral* graphite ground (chroma ≈ 0, not blue-black) with solid, opaque raised
-surfaces (glassmorphism was removed app-wide — see §7). There is **no color accent**: the primary CTA/active state is an **inverting ink↔white pair**
-(`primary` = near-black in light → near-white in dark; `primary-foreground` inverts with it), giving
-a premium near-black button in light mode and a near-white button in dark. Color appears **only**
-where it is semantic: `success`/`danger`/`warning` for P&L & state, and the muted confluence tag
-hues. `chart-1`, links, and `brand` are all neutral graphite — never blue.
+| Token | Role | Light | Dark |
+|---|---|---|---|
+| `background` | app canvas | pale blue `#EAF5FD` (+ sky washes, `AppBackdrop`) | midnight `#030407` (+ faint cobalt top light) |
+| `foreground` | primary ink | charcoal `#0F1A24` | `#EEF3F8` |
+| `card` / `popover` | opaque raised surface | white | charcoal `#0B0E14` / `#10141B` |
+| `primary` / `primary-foreground` | **interaction** (cobalt) + white text | `#1558C9` / white | `#3570E8` / white |
+| `secondary` / `-foreground` | sky surface + deep-blue ink | `#D9EEFC` / `#183B56` | `#121826` / `#EEF3F8` |
+| `muted` / `muted-foreground` | inner tile / supporting ink | `#F2F8FD` / `#5D6F81` | `#11151D` / `#8FA3B5` |
+| `accent` / `-foreground` | hover/active tint | `#E4F1FB` / deep blue | `#171C26` / `#EEF3F8` |
+| `border` / `input` / `ring` | hairlines / fields / focus | `#DFE8EF` / `#D3DFE9` / cobalt 55% | white-blue 9% / 13% / cobalt 60% |
+| `highlight` / `highlight-foreground` | **acid-lime fill** + midnight ink (chips, badges) | lime / midnight | lime / midnight |
+| `highlight-ink` | lime **as text** | `#5E7A00` (olive) | `#D4FF24` |
+| `progress` | progress-bar fills | cobalt | lime |
+| `brand` / `brand-from` / `brand-to` | cobalt step nodes, `bg-brand-gradient` chips (white text) | cobalt gradient | cobalt gradient |
+| `hero-from` / `hero-to` / `hero-foreground` | `.bg-hero` overview surfaces | sky → secondary sky / deep blue | `#0A1630` → midnight / `#EEF3F8` |
+| `sidebar*` | navigation rail; active item = **solid cobalt pill** | white rail | midnight rail |
+| `success` / `danger` / `warning` | **profit / loss / caution** (unchanged financial language) | desaturated green/red/amber | lifted for dark |
+| `chart-1…5` | legacy series (being replaced by `viz-*`) | cobalt, soft blue, grey, loss, profit | same, dark steps |
+| `viz-*` | data-visualization roles (marks only) | see §10 | see §10 |
 
-| Token | Role | Dark value (primary) |
-|---|---|---|
-| `background` | app canvas (matte) | `oklch(0.15 0.003 265)` ≈ `#111114` |
-| `foreground` | primary ink | `oklch(0.965 0.003 265)` |
-| `card` / `card-foreground` | opaque raised surface | `oklch(0.196 0.004 265)` ≈ `#16181D` |
-| `muted` / `muted-foreground` | secondary surface / secondary ink | `oklch(0.225 …)` / `oklch(0.705 …)` |
-| `accent` / `accent-foreground` | hover/active tint | `oklch(0.265 0.006 265)` |
-| `primary` / `primary-foreground` | **monochrome action** (inverting ink↔white) | `oklch(0.93 0.003 265)` / `oklch(0.2 0.004 265)` |
-| `sidebar` | deepest surface | `oklch(0.125 0.003 265)` ≈ `#0B0B0D` |
-| `border` | hairlines | `oklch(1 0 0 / 8%)` |
-| `ring` | focus ring (neutral) | `oklch(0.8 0.004 265 / 40%)` |
-| `success` | **profit / good** | `oklch(0.72 0.13 158)` (green) |
-| `danger` | **loss / destructive** | `oklch(0.66 0.19 25)` (red) |
-| `warning` | caution | `oklch(0.78 0.13 80)` (amber) |
-| `glass` / `glass-border` | opaque `.glass`/`.glass-strong` surface + its edge (mirrors `card`/`border`) | see §7 |
-| `brand` / `brand-from` / `brand-to` | **neutral graphite** (decorative chips/nodes only) | `~0.34 0.006 265` |
-| `sidebar*` | nav surface family | deepest surface |
-| `chart-1…5` | legacy neutral series (being replaced by `viz-*`) | see §10 |
-| `viz-1…6`, `viz-profit/loss/neutral/warning/reference/grid/axis` | data-visualization roles (marks only) | see §10 |
-
-> **Monochrome rule:** the UI is graphite/white/gray. Never introduce blue/purple/pink/neon as an
-> accent. The only colors are the reserved semantic set (§3.2), the muted tag hues (§4), and the
-> validated **data-visualization hues** (`--viz-1…6`, §10) — which colour chart marks only, never text,
-> buttons or chrome. `primary` and `brand` are neutral — a colored primary is a regression.
+> **Colour distribution rule.** Midnight = dark foundation, nav, premium cards. **Cobalt = the only
+> interaction colour** (never decoration). **Acid lime is spent selectively** — a page's single
+> featured metric, progress fills (dark), the selected chart highlight, the logo — and only on
+> midnight/dark grounds (on light grounds use `highlight-ink`, or a lime *fill* with midnight text).
+> Lime is **not** "profit": profit stays `success` green, so charts and tables are never flooded
+> with lime. Sky surfaces are for hero/overview sections, white for cards, tables and forms.
+> Never hardcode a hex or Tailwind palette class (`text-sky-500`, `bg-emerald-600`) in a
+> component — use the token; if one is missing, add it to both themes.
 
 ### 3.2 PnL & status color — the most important rule
 
@@ -127,7 +148,16 @@ Positive/negative money must be **instantly recognizable yet elegant** — our g
   reuse them as a decorative accent or a chart series #4.
 - Numbers are `tabular-nums` (see §4) so signs and decimals align in columns.
 
-### 3.3 Accessibility
+### 3.3 Identity surfaces
+
+| Utility | Use |
+|---|---|
+| `.bg-hero` | soft-sky gradient (light) / midnight-cobalt night sky (dark) for hero and financial-overview cards (e.g. the dashboard Performance Account card). Re-derives `muted-foreground` from the hero ink so supporting text holds 4.5:1 on sky. |
+| `dark surface-midnight` | the **premium midnight card**, identical in both themes — acid lime's home. Always add the `dark` class with it: it scopes every dark token onto the card so nested deltas/sparks/meters stay legible in light mode. Used by `KpiCard variant="featured"` (dashboard Net Performance) — **once per view**. |
+| `.brand-chip` | lime mark on midnight (logo, sidebar, auth). |
+| `bg-brand-gradient` + `shadow-glow` | cobalt step nodes / icon chips with white glyphs; `shadow-glow` is a restrained cobalt bloom. |
+
+### 3.4 Accessibility
 
 - Body/label text ≥ **4.5:1** against its surface; large/bold ≥ 3:1. `foreground` on
   `background`/`card` and `muted-foreground` on those surfaces all pass — verify any new
@@ -248,8 +278,8 @@ tiny elements (badges, inputs); rely on blur where text would drop below 4.5:1.
 
 - `shadow-elevated` — layered soft shadow (theme-aware via `--shadow-color`); default lift for
   cards/menus/dialogs.
-- `shadow-glow` — a restrained **neutral** ring+depth for the primary CTA / active node (the colored
-  glow is retired; monochrome interface).
+- `shadow-glow` — a restrained **cobalt** ring + low bloom (< 40% opacity) for the primary CTA,
+  the active nav pill and brand step nodes. Never neon.
 - Hover lift: `hover:-translate-y-0.5 hover:shadow-elevated` (transform+shadow only — see §8).
 - `gradient-ring` — a subtle 1px gradient border for a premium framed element (use rarely).
 
@@ -318,12 +348,17 @@ summary every page must follow.
   helpers) on Recharts. Never hand-style a chart's tooltip, grid or axes.
 - **Colour by job, data marks only.** Polarity (`--viz-profit`/`--viz-loss`/
   `--viz-neutral`) for money, R and returns; `--viz-warning` for status;
-  `--viz-1…6` (blue, cyan, violet, teal, orange, magenta) for **identity** —
+  `--viz-1…6` (cobalt, lime, soft blue, magenta, orange, teal) for **identity** —
   strategies, sessions, datasets, comparison series; `--viz-reference`
   (dashed) for expected/targets/limits/averages. These hues are validated for
   CVD and contrast against the card surface in both themes — never edit them
   by eye. They colour **marks only** (lines, bars, fills, swatches): text,
-  buttons and UI accents stay monochrome (§3).
+  buttons and UI accents use the semantic tokens (§3).
+- **Brand roles.** Cobalt (`--viz-1`) is the primary series; `--viz-highlight`
+  (acid lime on dark, olive on light) marks the **one** selected/important
+  mark or series; `--viz-secondary` (soft blue) carries secondary data;
+  `--viz-neutral` / `--viz-reference` (grey) carry comparison and history.
+  Profit/loss stay green/red — never lime for every profitable bar.
 - **Identity is stable.** Assign slots with `identityColorMap(allKeys)` over
   the full entity list, never by rank, so filtering never repaints survivors.
   Past six identities, fold into "Other" (neutral).

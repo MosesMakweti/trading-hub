@@ -43,6 +43,7 @@ export function KpiRow({
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
       <KpiCard
         label="Net Performance"
+        variant="featured"
         value={signedCurrency(t.netPnl)}
         tone={t.netPnl >= 0 ? "success" : "danger"}
         delta={delta(t.netPnl, p.netPnl, signedCurrency)}

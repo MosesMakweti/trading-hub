@@ -38,8 +38,8 @@ export function EquityCurve({ points, currency }: { points: { time: string; bala
           </g>
         ))}
         <line x1={padL} x2={W - padR} y1={y(start)} y2={y(start)} stroke="currentColor" strokeOpacity={0.35} strokeDasharray="3 3" />
-        <path d={path} fill="none" stroke={up ? "rgb(16 185 129)" : "rgb(248 113 113)"} strokeWidth={2} strokeLinejoin="round" />
-        <circle cx={x(points.length - 1)} cy={y(end)} r={3.5} fill={up ? "rgb(16 185 129)" : "rgb(248 113 113)"} />
+        <path d={path} fill="none" stroke={up ? "var(--success)" : "var(--danger)"} strokeWidth={2} strokeLinejoin="round" />
+        <circle cx={x(points.length - 1)} cy={y(end)} r={3.5} fill={up ? "var(--success)" : "var(--danger)"} />
       </svg>
       <figcaption className="flex justify-between font-mono text-[11px] text-muted-foreground tabular-nums">
         <span>{fmtWallClock(points[0].time)}</span>

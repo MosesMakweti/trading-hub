@@ -241,7 +241,7 @@ export function StrategyBuilderPanel({ accountId, onSessionCreated }: { accountI
         {experiment ? (
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline" className="gap-1 border-amber-500/50 text-amber-500">
+              <Badge variant="outline" className="gap-1 border-warning/50 text-warning">
                 <FlaskConical className="size-3" /> {experiment.mode === "BUILD" ? "New strategy (draft)" : "Experiment"}
               </Badge>
               <span className="font-medium">{experiment.name}</span>
@@ -256,7 +256,7 @@ export function StrategyBuilderPanel({ accountId, onSessionCreated }: { accountI
               </p>
             )}
             {experiment.baselineChangedSinceFork && (
-              <p className="text-xs text-amber-500">The baseline was edited after this experiment started.</p>
+              <p className="text-xs text-warning">The baseline was edited after this experiment started.</p>
             )}
           </div>
         ) : context.session.snapshot ? (
@@ -387,7 +387,7 @@ export function StrategyBuilderPanel({ accountId, onSessionCreated }: { accountI
                 )}
               >
                 {s.label}
-                {s.key === "changes" && changes > 0 && <span className="ml-1 tabular-nums text-amber-500">{changes}</span>}
+                {s.key === "changes" && changes > 0 && <span className="ml-1 tabular-nums text-warning">{changes}</span>}
               </button>
             ))}
           </nav>

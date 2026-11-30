@@ -84,7 +84,7 @@ export function DeleteSessionButton({
         onClick={(e) => void start(e)}
         aria-label={`${label} ${name}`}
         title={`${label} permanently`}
-        className={cn("text-muted-foreground hover:bg-red-500/10 hover:text-red-500", className)}
+        className={cn("text-muted-foreground hover:bg-danger/10 hover:text-danger", className)}
       >
         <Trash2 />
         {!iconOnly && label}
@@ -101,7 +101,7 @@ export function DeleteSessionButton({
             <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Checking what it holds…</p>
           ) : (
             <div className="space-y-1 rounded-md border border-border bg-muted/30 p-3 text-sm">
-              {impact.note && <p className="font-medium text-amber-500">{impact.note}</p>}
+              {impact.note && <p className="font-medium text-warning">{impact.note}</p>}
               <p className="font-medium">Deleted with it:</p>
               <ul className="list-inside list-disc text-muted-foreground">
                 <li>

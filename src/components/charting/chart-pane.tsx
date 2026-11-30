@@ -299,7 +299,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, ChartPaneProps>(function Ch
             {loading && <Loader2 className="size-3 animate-spin self-center text-muted-foreground" aria-label="Loading candles" />}
           </div>
           {display.synthetic && (
-            <p className="font-sans text-[10px] text-amber-500/90">
+            <p className="font-sans text-[10px] text-warning/90">
               {typeDef.label} values are calculated, not market prices{config.chartType !== "heikinashi" ? "; the time axis is price-driven" : ""}. Indicators use these values.
             </p>
           )}
@@ -344,7 +344,7 @@ function StudyLegendRow({ study, index, onToggle, onRemove, onEdit }: { study: S
         {study.kind === "script" && <span className="ml-1 rounded border border-border px-1 text-[9px] uppercase text-muted-foreground">script</span>}
       </span>
       {study.error ? (
-        <span className="flex items-center gap-1 font-sans text-red-400" title={study.error}>
+        <span className="flex items-center gap-1 font-sans text-danger" title={study.error}>
           <AlertTriangle className="size-3" /> <span className="max-w-64 truncate">{study.error}</span>
         </span>
       ) : (

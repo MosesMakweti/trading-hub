@@ -78,7 +78,7 @@ function Positions({ state, readOnly, onState }: { state: SimAccountStateDTO; re
           ) : (
             <tr key={p.id} className="border-t border-border/60">
               <td className={cn(td, "font-sans font-medium")}>{p.symbol}</td>
-              <td className={cn(td, p.side === "BUY" ? "text-emerald-500" : "text-red-400")}>{p.side === "BUY" ? "Buy" : "Sell"}</td>
+              <td className={cn(td, p.side === "BUY" ? "text-success" : "text-danger")}>{p.side === "BUY" ? "Buy" : "Sell"}</td>
               <td className={td}>{p.remainingQuantity}{p.remainingQuantity !== p.quantity && <span className="text-muted-foreground">/{p.quantity}</span>}</td>
               <td className={td}>{p.entryPrice}</td>
               <td className={td}>{p.markPrice ?? "—"}</td>
@@ -152,7 +152,7 @@ function Orders({ state, readOnly, onState }: { state: SimAccountStateDTO; readO
         {state.orders.map((o) => (
           <tr key={o.id} className="border-t border-border/60">
             <td className={cn(td, "font-sans font-medium")}>{o.symbol}</td>
-            <td className={cn(td, o.side === "BUY" ? "text-emerald-500" : "text-red-400")}>{o.side === "BUY" ? "Buy" : "Sell"} {o.type.toLowerCase()}</td>
+            <td className={cn(td, o.side === "BUY" ? "text-success" : "text-danger")}>{o.side === "BUY" ? "Buy" : "Sell"} {o.type.toLowerCase()}</td>
             <td className={td}>{o.quantity}</td>
             <td className={td}>{o.price}</td>
             <td className={td}>{o.stopLoss ?? "—"}</td>
@@ -187,7 +187,7 @@ function History({ state }: { state: SimAccountStateDTO }) {
         {state.history.map((h) => (
           <tr key={h.id} className="border-t border-border/60">
             <td className={cn(td, "font-sans font-medium")}>{h.symbol}</td>
-            <td className={cn(td, h.side === "BUY" ? "text-emerald-500" : "text-red-400")}>{h.side === "BUY" ? "Buy" : "Sell"}</td>
+            <td className={cn(td, h.side === "BUY" ? "text-success" : "text-danger")}>{h.side === "BUY" ? "Buy" : "Sell"}</td>
             <td className={td}>{h.quantity}</td>
             <td className={td}>{h.entryPrice}</td>
             <td className={cn(td, "text-muted-foreground")}>{fmtWallClock(h.openedAt)}</td>
@@ -195,7 +195,7 @@ function History({ state }: { state: SimAccountStateDTO }) {
             <td className={td}>
               {CLOSE_REASON_LABEL[h.closeReason ?? ""] ?? "—"}
               {h.ambiguousExit && (
-                <span title="One bar reached both the stop and the target; the stop was assumed to fill first." className="ml-1 inline-flex align-middle text-amber-500">
+                <span title="One bar reached both the stop and the target; the stop was assumed to fill first." className="ml-1 inline-flex align-middle text-warning">
                   <AlertTriangle className="size-3" aria-label="Ambiguous exit" />
                 </span>
               )}

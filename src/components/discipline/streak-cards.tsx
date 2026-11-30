@@ -112,7 +112,7 @@ function StreakCard({ track, todayLine: line, compact }: { track: StreakTrackDTO
           aria-valuenow={Math.round(m.fraction * 100)}
         >
           <div
-            className="h-full origin-left rounded-full bg-success transition-transform duration-300 ease-out motion-reduce:transition-none"
+            className="h-full origin-left rounded-full bg-progress transition-transform duration-300 ease-out motion-reduce:transition-none"
             style={{ transform: `scaleX(${m.fraction})` }}
           />
         </div>

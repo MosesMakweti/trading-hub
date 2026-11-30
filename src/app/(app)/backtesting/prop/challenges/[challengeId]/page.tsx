@@ -38,7 +38,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
         <Link href="/backtesting/prop" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><ChevronLeft className="size-3.5" /> Prop Firm Simulator</Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{c.modelName} · {fmtMoney(c.accountSize, c.currency)}</h1>
-          {c.stages[0] && <DeleteSessionButton kind="PROP" id={c.stages[0].accountId} name={`${c.modelName} · ${fmtMoney(c.accountSize, c.currency)}`} label="Delete challenge" redirectTo="/backtesting/prop" className="border border-red-500/30 text-red-500" />}
+          {c.stages[0] && <DeleteSessionButton kind="PROP" id={c.stages[0].accountId} name={`${c.modelName} · ${fmtMoney(c.accountSize, c.currency)}`} label="Delete challenge" redirectTo="/backtesting/prop" className="border border-danger/30 text-danger" />}
         </div>
         <p className="text-sm text-muted-foreground">{c.firmName} · model version {c.modelVersion} (frozen at purchase) · simulated fee {fmtMoney(c.fee, c.currency)}</p>
       </header>
@@ -72,7 +72,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
       </section>
 
       {c.breach && (
-        <section aria-label="Breach report" className="space-y-3 rounded-xl border border-red-400/40 bg-red-400/5 p-4">
+        <section aria-label="Breach report" className="space-y-3 rounded-xl border border-danger/40 bg-danger/5 p-4">
           <h2 className="text-lg font-semibold">Breach report</h2>
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Rule</dt><dd>{RULE_LABEL[c.breach.rule] ?? c.breach.rule}</dd></div>
@@ -107,7 +107,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
                 {payouts.map((p) => (
                   <tr key={p.id} className="border-t border-border/60 font-mono text-xs tabular-nums">
                     <td className="px-3 py-2">{p.sequence}</td><td className="px-3 py-2">{fmtWallClock(formatWallClock(p.minute))}</td><td className="px-3 py-2">{fmtMoney(p.grossPayout.toString(), c.currency)}</td>
-                    <td className="px-3 py-2 text-emerald-500">{fmtMoney(p.traderShare.toString(), c.currency)}</td><td className="px-3 py-2">{fmtMoney(p.firmShare.toString(), c.currency)}</td><td className="px-3 py-2">{fmtMoney(p.balanceAfter.toString(), c.currency)}</td>
+                    <td className="px-3 py-2 text-success">{fmtMoney(p.traderShare.toString(), c.currency)}</td><td className="px-3 py-2">{fmtMoney(p.firmShare.toString(), c.currency)}</td><td className="px-3 py-2">{fmtMoney(p.balanceAfter.toString(), c.currency)}</td>
                   </tr>
                 ))}
               </tbody>

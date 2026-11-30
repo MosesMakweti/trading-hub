@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import type { DailyAssetAnalysisDTO } from "@/types/today";
 
 const EVIDENCE_TONE: Record<"BULLISH" | "BEARISH", string> = {
-  BULLISH: "border-blue-500/18 bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  BULLISH: "border-primary/18 bg-primary/10 text-primary",
   BEARISH: "border-orange-500/18 bg-orange-500/10 text-orange-700 dark:text-orange-300",
 };
 

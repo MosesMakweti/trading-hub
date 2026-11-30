@@ -59,7 +59,7 @@ export function AppSidebar() {
           href="/dashboard"
           className="flex items-center gap-2.5 px-1 py-1.5 text-sm font-semibold tracking-tight"
         >
-          <span className="bg-brand-gradient flex size-8 shrink-0 items-center justify-center rounded-lg text-white shadow-glow">
+          <span className="brand-chip flex size-8 shrink-0 items-center justify-center rounded-lg">
             <TraditoriumMark className="size-4.5" />
           </span>
           <span className="group-data-[collapsible=icon]:hidden">

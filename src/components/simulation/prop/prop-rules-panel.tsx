@@ -13,7 +13,7 @@ import type { SimAccountStateDTO } from "@/types/simulation";
 import { fmtMoney } from "../format";
 
 function Meter({ label, value, detail, tone }: { label: string; value: number; detail: string; tone: "good" | "warn" | "bad" | "neutral" }) {
-  const bar = { good: "bg-emerald-500", warn: "bg-amber-500", bad: "bg-red-400", neutral: "bg-primary/70" }[tone];
+  const bar = { good: "bg-success", warn: "bg-warning", bad: "bg-danger", neutral: "bg-primary/70" }[tone];
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-2 text-xs">
@@ -112,7 +112,7 @@ export function PropRulesPanel({ state, onPaidOut }: { state: SimAccountStateDTO
       )}
       {status.notEnforced.length > 0 && <p className="text-[11px] text-muted-foreground">Not enforced: {status.notEnforced.join(", ")}.</p>}
       {state.status === "BREACHED" && (
-        <p className="flex items-start gap-1.5 rounded-md border border-red-400/40 bg-red-400/10 p-2 text-xs text-red-400">
+        <p className="flex items-start gap-1.5 rounded-md border border-danger/40 bg-danger/10 p-2 text-xs text-danger">
           <ShieldAlert className="mt-px size-3.5 shrink-0" /> {state.statusReason ?? "A rule was breached."} The full report is in the challenge history.
         </p>
       )}

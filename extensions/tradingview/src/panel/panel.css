@@ -6,17 +6,20 @@
  * translucent page content behind it for a real blur to show through
  * anyway, so "restrained glassmorphism" here means the same thing it now
  * means on the web app: a card that reads as a raised, bordered surface,
- * not a literal blur effect. Same near-white/near-black inverting CTA
- * pattern as the web app's primary buttons. */
+ * not a literal blur effect. Brand palette mirrors the web app's dark
+ * theme: midnight #030407 ground, charcoal cards, electric-cobalt primary
+ * actions/focus, acid lime reserved for the single highlight (--highlight). */
 
 :root {
-  --bg: #131318;
-  --card: #1b1c22;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #f2f2f4;
-  --muted: #9a9aa3;
-  --primary: #f2f2f4;
-  --primary-text: #17171b;
+  --bg: #030407;
+  --card: #0b0e14;
+  --border: rgba(220, 232, 245, 0.09);
+  --text: #eef3f8;
+  --muted: #8fa3b5;
+  --primary: #1558c9;
+  --primary-text: #ffffff;
+  --focus: rgba(53, 112, 232, 0.6);
+  --highlight: #d4ff24;
   --danger: #e5484d;
   --success: #34d399;
   --radius: 8px;
@@ -168,12 +171,12 @@ select {
 }
 
 select:focus-visible {
-  border-color: rgba(242, 242, 244, 0.4);
+  border-color: rgba(53, 112, 232, 0.55);
   /* Step 10, §15 — a border-color-only change is too low-contrast against
      this dark surface to count as a real focus indicator; add a visible
      ring so keyboard focus is actually easy to see, without touching the
      resting (non-focus) visual design at all. */
-  box-shadow: 0 0 0 2px rgba(242, 242, 244, 0.35);
+  box-shadow: 0 0 0 2px rgba(53, 112, 232, 0.35);
 }
 
 [data-role="strategy-detail"] {
@@ -285,8 +288,8 @@ input[type="password"] {
 }
 
 input[type="password"]:focus-visible {
-  border-color: rgba(242, 242, 244, 0.4);
-  box-shadow: 0 0 0 2px rgba(242, 242, 244, 0.35);
+  border-color: rgba(53, 112, 232, 0.55);
+  box-shadow: 0 0 0 2px rgba(53, 112, 232, 0.35);
 }
 
 .btn {
@@ -375,13 +378,13 @@ textarea {
 
 input[type="text"]:focus-visible,
 textarea:focus-visible {
-  border-color: rgba(242, 242, 244, 0.4);
-  box-shadow: 0 0 0 2px rgba(242, 242, 244, 0.35);
+  border-color: rgba(53, 112, 232, 0.55);
+  box-shadow: 0 0 0 2px rgba(53, 112, 232, 0.35);
 }
 
 .btn:focus-visible,
 .link-btn:focus-visible {
-  outline: 2px solid rgba(242, 242, 244, 0.6);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

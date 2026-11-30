@@ -63,11 +63,11 @@ export function AddSetupForm({ studyId }: { studyId: string }) {
 
 const KIND: Record<ObservationDTO["kind"], string> = { TRADED: "Traded", NOT_TRADED: "Studied", MISSED: "Missed" };
 const OUTCOME: Record<ObservationDTO["outcome"], { label: string; tone: string }> = {
-  WIN: { label: "Win", tone: "text-emerald-500" },
-  LOSS: { label: "Loss", tone: "text-red-400" },
+  WIN: { label: "Win", tone: "text-success" },
+  LOSS: { label: "Loss", tone: "text-danger" },
   BREAKEVEN: { label: "Breakeven", tone: "text-muted-foreground" },
   UNRESOLVED: { label: "Unknown", tone: "text-muted-foreground" },
-  OPEN: { label: "Open", tone: "text-sky-400" },
+  OPEN: { label: "Open", tone: "text-primary" },
 };
 
 export function ObservationList({ studyId, observations }: { studyId: string; observations: ObservationDTO[] }) {

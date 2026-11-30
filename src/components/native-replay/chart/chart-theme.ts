@@ -1,8 +1,9 @@
 /**
  * Native Replay chart palettes. Plain hex / rgba only — lightweight-charts'
  * colour parser rejects CSS Color 4 (`oklch`, `lab`) and `var(--x)`, which
- * Traditorium's tokens use. Values are hand-matched to the matte theme:
- * muted candles, faint grid, quiet crosshair.
+ * Traditorium's tokens use. Values are hand-matched to the brand themes
+ * (midnight/charcoal dark, white-on-pale-blue light): muted candles, faint
+ * blue-grey grid, quiet crosshair with a cobalt label.
  */
 export interface ReplayChartPalette {
   background: string;
@@ -20,12 +21,12 @@ export interface ReplayChartPalette {
 }
 
 export const REPLAY_CHART_DARK: ReplayChartPalette = {
-  background: "#16171a",
-  text: "#9ea1a8",
-  grid: "rgba(255, 255, 255, 0.035)",
-  border: "rgba(255, 255, 255, 0.08)",
-  crosshair: "rgba(210, 213, 220, 0.35)",
-  crosshairLabel: "#30333a",
+  background: "#0b0e14",
+  text: "#8fa3b5",
+  grid: "rgba(220, 232, 245, 0.04)",
+  border: "rgba(220, 232, 245, 0.09)",
+  crosshair: "rgba(201, 212, 223, 0.35)",
+  crosshairLabel: "#1558c9",
   up: "#4f9d86",
   down: "#c4655f",
   upWick: "#4f9d86",
@@ -35,12 +36,12 @@ export const REPLAY_CHART_DARK: ReplayChartPalette = {
 };
 
 export const REPLAY_CHART_LIGHT: ReplayChartPalette = {
-  background: "#fbfbfc",
-  text: "#5b5f68",
-  grid: "rgba(20, 24, 32, 0.045)",
-  border: "rgba(20, 24, 32, 0.1)",
-  crosshair: "rgba(40, 44, 52, 0.35)",
-  crosshairLabel: "#3a3e46",
+  background: "#ffffff",
+  text: "#5d6f81",
+  grid: "rgba(24, 59, 86, 0.06)",
+  border: "rgba(24, 59, 86, 0.14)",
+  crosshair: "rgba(24, 59, 86, 0.35)",
+  crosshairLabel: "#1558c9",
   up: "#2f8067",
   down: "#b24c46",
   upWick: "#2f8067",

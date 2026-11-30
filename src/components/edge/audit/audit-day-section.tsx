@@ -18,7 +18,7 @@ import { AddExpectedTradeForm, ExpectedTradeCell, LiveMissedCell, NotTakenCell }
 
 export const DAY_STATUS: Record<DailyAuditStatusValue, { label: string; icon: typeof Circle; className: string }> = {
   NOT_STARTED: { label: "Not started", icon: CircleDashed, className: "text-muted-foreground" },
-  IN_PROGRESS: { label: "In progress", icon: Circle, className: "text-warning-foreground dark:text-warning" },
+  IN_PROGRESS: { label: "In progress", icon: Circle, className: "text-warning-foreground" },
   COMPLETED: { label: "Reviewed", icon: CheckCircle2, className: "text-success" },
 };
 
@@ -31,15 +31,15 @@ function DecisionRow({ actual, expected, highlight }: { actual: React.ReactNode;
     <div
       className={cn(
         "grid grid-cols-1 overflow-hidden rounded-xl border lg:grid-cols-2",
-        highlight === "invalid" ? "border-danger/40" : highlight === "missed" ? "border-amber-500/40" : "border-border",
+        highlight === "invalid" ? "border-danger/40" : highlight === "missed" ? "border-warning/40" : "border-border",
       )}
     >
-      <div className="border-l-[3px] border-l-sky-500/70 p-3">
-        <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-sky-700 uppercase lg:hidden dark:text-sky-300">Actual</p>
+      <div className="border-l-[3px] border-l-primary/70 p-3">
+        <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-primary uppercase lg:hidden">Actual</p>
         {actual}
       </div>
-      <div className="border-t border-l-[3px] border-t-border border-l-amber-500/70 bg-amber-500/[0.03] p-3 lg:border-t-0">
-        <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-amber-700 uppercase lg:hidden dark:text-amber-300">Expected</p>
+      <div className="border-t border-l-[3px] border-t-border border-l-warning/70 bg-warning/[0.03] p-3 lg:border-t-0">
+        <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-warning uppercase lg:hidden">Expected</p>
         {expected}
       </div>
     </div>
@@ -139,9 +139,9 @@ export function AuditDaySection({ day, defaultOpen }: { day: AuditDayDTO; defaul
           {executed.length > 0 && <span className={cn("ml-1.5 font-mono font-medium", toneOf(netR))}>{fmtR(netR)}</span>}
         </span>
         {invalid > 0 && <span className="rounded bg-danger/10 px-1.5 py-px text-[11px] font-medium text-danger">{invalid} invalid</span>}
-        {missed > 0 && <span className="rounded bg-amber-500/10 px-1.5 py-px text-[11px] font-medium text-amber-700 dark:text-amber-300">{missed} missed</span>}
+        {missed > 0 && <span className="rounded bg-warning/10 px-1.5 py-px text-[11px] font-medium text-warning">{missed} missed</span>}
         {day.changes.length > 0 && (
-          <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-1.5 py-px text-[11px] font-medium text-warning-foreground dark:text-warning">
+          <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-1.5 py-px text-[11px] font-medium text-warning-foreground">
             <AlertTriangle className="size-3" /> Trades changed
           </span>
         )}
@@ -180,8 +180,8 @@ export function AuditDaySection({ day, defaultOpen }: { day: AuditDayDTO; defaul
           )}
 
           <div className="hidden grid-cols-2 gap-0 text-[11px] font-semibold tracking-wider uppercase lg:grid">
-            <p className="pl-3 text-sky-700 dark:text-sky-300">Actual trading</p>
-            <p className="pl-3 text-amber-700 dark:text-amber-300">Expected / ideal decisions</p>
+            <p className="pl-3 text-primary">Actual trading</p>
+            <p className="pl-3 text-warning">Expected / ideal decisions</p>
           </div>
 
           {day.trades.map((t) => (

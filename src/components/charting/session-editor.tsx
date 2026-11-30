@@ -126,7 +126,7 @@ export function SessionEditor({ open, onOpenChange, sessions, onChanged }: { ope
                     <button type="button" onClick={() => setDraft({ name: `${s.name} (copy)`, start: s.start, end: s.end, timeZone: s.timeZone, days: s.days, color: s.color, description: s.description ?? "", enabled: true })} className="rounded p-1 hover:bg-muted" aria-label={`Duplicate ${s.name}`}><Copy className="size-3.5" /></button>
                   )}
                   {!s.builtIn && (
-                    <button type="button" onClick={() => void remove(s)} className="rounded p-1 hover:bg-muted hover:text-red-400" aria-label={`Delete ${s.name}`}><Trash2 className="size-3.5" /></button>
+                    <button type="button" onClick={() => void remove(s)} className="rounded p-1 hover:bg-muted hover:text-danger" aria-label={`Delete ${s.name}`}><Trash2 className="size-3.5" /></button>
                   )}
                 </li>
               ))}

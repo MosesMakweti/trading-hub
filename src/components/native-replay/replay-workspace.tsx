@@ -613,7 +613,7 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
                   <span>L <span className="text-foreground">{fmt(shown.low)}</span></span>
                   <span>C <span className="text-foreground">{fmt(shown.close)}</span></span>
                   {change != null && shownPrev ? (
-                    <span className={change >= 0 ? "text-emerald-500/80" : "text-red-400/80"}>
+                    <span className={change >= 0 ? "text-success/80" : "text-danger/80"}>
                       {change >= 0 ? "+" : ""}{fmt(change)} ({((change / shownPrev) * 100).toFixed(2)}%)
                     </span>
                   ) : null}

@@ -45,7 +45,7 @@ export function IndicatorPicker({ open, onOpenChange, count, onAdd }: { open: bo
         <DialogHeader>
           <DialogTitle>Indicators & scripts</DialogTitle>
           <DialogDescription>
-            Calculated in your browser from the candles already revealed on this chart — never from future bars. {full && <span className="text-amber-500">This chart has the maximum of {MAX_STUDIES} studies.</span>}
+            Calculated in your browser from the candles already revealed on this chart — never from future bars. {full && <span className="text-warning">This chart has the maximum of {MAX_STUDIES} studies.</span>}
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-2">

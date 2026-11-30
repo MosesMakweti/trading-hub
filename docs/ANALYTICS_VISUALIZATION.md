@@ -75,9 +75,17 @@ work can be resumed from any session.
 ## 2. Colour language
 
 Colour is assigned by the **job** it does (dataviz method), never decoratively.
-UI chrome stays monochrome (design-system §3) — these hues exist for **data
-marks only** (lines, bars, fills, dots, swatches), never text, buttons or
-accents.
+UI chrome uses the brand's semantic tokens (design-system §3) — these hues
+exist for **data marks only** (lines, bars, fills, dots, swatches), never
+text, buttons or accents.
+
+**Brand roles (2026-11 identity):** cobalt `--viz-1` is the primary series;
+`--viz-highlight` (acid lime `#D4FF24` on dark, olive `#7A9A00` on light,
+where lime would vanish) marks the single selected/important mark;
+`--viz-secondary` (soft blue) carries secondary data; `--viz-neutral` /
+`--viz-reference` (grey) carry comparison and history. Profit/loss stay the
+green/red polarity pair — lime is a highlight, not "profit", so a chart is
+never flooded with it.
 
 | Job | Tokens | Meaning |
 |---|---|---|
@@ -88,23 +96,30 @@ accents.
 | **Magnitude (sequential)** | `--viz-1` mixed toward the surface | counts / intensity heatmaps. One hue. |
 
 ### Categorical palette (validated)
-Validated with the dataviz `validate_palette.js` against the real card
-surfaces (light `#fdfdfd`, dark `#141517`). Hues deliberately avoid the
-reserved profit-green (h≈158), loss-red (h≈25) and warning-amber (h≈78).
+Re-validated 2026-11-30 for the Traditorium brand palette with the dataviz
+`validate_palette.js` against the real card surfaces (light `#FFFFFF`, dark
+`#0B0E14`). Hues avoid the reserved profit-green (h≈158), loss-red (h≈25)
+and warning-amber (h≈78). Cobalt and soft blue are **never adjacent** (as
+neighbours they fall below the normal-vision floor), which fixes the order.
+Dark slots 2–3 are deeper than the pure brand lime/sky because the dark
+band ceiling is L 0.70; pure acid lime lives in `--viz-highlight`.
 
 | Slot | Hue | Light | Dark |
 |---|---|---|---|
-| 1 | blue | `#0256a9` | `#2769b7` |
-| 2 | cyan | `#009cba` | `#009eba` |
-| 3 | violet | `#643f9f` | `#7453ae` |
-| 4 | teal | `#00948e` | `#00a39c` |
+| 1 | cobalt | `#1558c9` | `#3d7bea` |
+| 2 | lime | `#7a9a00` | `#88a800` |
+| 3 | soft blue | `#3a8bd0` | `#4d9de0` |
+| 4 | magenta | `#b94f87` | `#c66295` |
 | 5 | orange | `#933800` | `#be6517` |
-| 6 | magenta | `#b94f87` | `#c66295` |
+| 6 | teal | `#00948e` | `#00a39c` |
 
-Adjacent pairs (bars, stacks, lines): worst CVD ΔE **15.8** light / **13.6**
-dark (target ≥ 8); normal-vision floor **17.6 / 15.2** (≥ 15); every slot
-≥ 3:1 against its surface. **All-pairs forms (scatter) cap at two
-categorical series** — slots 1–3 fail all-pairs (blue↔violet). Scatter plots
+Results — light: all six inside L 0.43–0.78, chroma ≥ 0.1, worst adjacent
+CVD ΔE **11.7** (deutan), normal-vision floor **17.6**, every slot ≥ 3:1.
+Dark: inside L 0.48–0.70, chroma ≥ 0.1, worst adjacent CVD ΔE **11.5**,
+normal-vision floor **15.3**, every slot ≥ 3:1. All checks PASS.
+
+**All-pairs forms (scatter) cap at two categorical series** — slots 1 and 3
+(cobalt↔soft blue) fail all-pairs. Scatter plots
 colour by outcome (profit/loss) instead. More than 6 identities fold into
 "Other" (neutral) — never a generated 7th hue.
 

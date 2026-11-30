@@ -38,27 +38,27 @@ export interface ReplayChartColors {
  *  `--muted-foreground`/`--border`/`--success`/`--danger`/`--primary`/
  *  `--foreground` from `globals.css`'s `.dark` block, in plain hex/rgba. */
 export const REPLAY_CHART_COLORS_DARK: ReplayChartColors = {
-  textColor: "#9ca3af",
-  gridColor: "rgba(255, 255, 255, 0.08)",
-  borderColor: "rgba(255, 255, 255, 0.12)",
+  textColor: "#8fa3b5",
+  gridColor: "rgba(220, 232, 245, 0.07)",
+  borderColor: "rgba(220, 232, 245, 0.12)",
   upColor: "#22c55e",
   downColor: "#ef4444",
-  selectedShapeColor: "#3b82f6",
-  unselectedShapeColor: "rgba(209, 213, 219, 0.55)",
-  rectangleFillColor: "rgba(59, 130, 246, 0.12)",
+  selectedShapeColor: "#3570e8",
+  unselectedShapeColor: "rgba(201, 212, 223, 0.55)",
+  rectangleFillColor: "rgba(53, 112, 232, 0.14)",
 };
 
 /** Traditorium's light theme — approximates the same tokens from
  *  `globals.css`'s `:root` block. */
 export const REPLAY_CHART_COLORS_LIGHT: ReplayChartColors = {
-  textColor: "#6b7280",
-  gridColor: "rgba(17, 24, 39, 0.08)",
-  borderColor: "rgba(17, 24, 39, 0.12)",
+  textColor: "#5d6f81",
+  gridColor: "rgba(24, 59, 86, 0.08)",
+  borderColor: "rgba(24, 59, 86, 0.14)",
   upColor: "#16a34a",
   downColor: "#dc2626",
-  selectedShapeColor: "#2563eb",
-  unselectedShapeColor: "rgba(75, 85, 99, 0.55)",
-  rectangleFillColor: "rgba(37, 99, 235, 0.1)",
+  selectedShapeColor: "#1558c9",
+  unselectedShapeColor: "rgba(101, 119, 137, 0.55)",
+  rectangleFillColor: "rgba(21, 88, 201, 0.1)",
 };
 
 /** `resolvedTheme` is `next-themes`' own value ("dark" | "light" |
