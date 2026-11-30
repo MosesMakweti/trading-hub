@@ -68,6 +68,10 @@ export interface CheckpointDTO {
 export interface TimeframeDTO {
   id: string;
   name: string;
+  /** Analysis category (HTF | MTF | LTF | CUSTOM). Optional: snapshots taken
+   *  before Phase 3 have none, which reads as uncategorised. */
+  role?: string | null;
+  roleLabel?: string | null;
   checkpoints: CheckpointDTO[];
 }
 

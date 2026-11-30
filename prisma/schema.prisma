@@ -1928,6 +1928,10 @@ model StrategyTimeframe {
   strategy   Strategy @relation(fields: [strategyId], references: [id], onDelete: Cascade)
 
   name String // e.g. Monthly, Weekly, Daily, H4, M15
+  // Analysis category (Redesign Phase 3): HTF | MTF | LTF | CUSTOM, null =
+  // uncategorised. `roleLabel` is the trader's own label for CUSTOM.
+  role      String?
+  roleLabel String?
 
   sortOrder Int       @default(0)
   createdAt DateTime  @default(now())

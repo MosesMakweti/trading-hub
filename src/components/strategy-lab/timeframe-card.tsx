@@ -10,9 +10,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TagDot, colorForName } from "@/components/ui/tag";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CheckpointList } from "@/components/strategy-lab/checkpoint-list";
 import { useDebouncedAutosave } from "@/hooks/use-debounced-autosave";
-import { archiveTimeframe, renameTimeframe } from "@/actions/timeframes.actions";
+import { archiveTimeframe, renameTimeframe, setTimeframeRole } from "@/actions/timeframes.actions";
+import {
+  TIMEFRAME_ROLE_NAME,
+  TIMEFRAME_ROLE_SHORT,
+  TIMEFRAME_ROLES,
+  isTimeframeRole,
+  type TimeframeRole,
+} from "@/domain/strategies/timeframe-role";
 import type { TimeframeDTO } from "@/types/strategies";
 
 export function TimeframeCard({
@@ -31,6 +39,27 @@ export function TimeframeCard({
   const [name, setName] = useState(timeframe.name);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isDeleting, startDelete] = useTransition();
+  const [role, setRole] = useState<TimeframeRole | "NONE">(isTimeframeRole(timeframe.role) ? timeframe.role : "NONE");
+  const [roleLabel, setRoleLabel] = useState(timeframe.roleLabel ?? "");
+  const [isSavingRole, startRole] = useTransition();
+
+  function saveRole(next: TimeframeRole | "NONE", label = roleLabel) {
+    setRole(next);
+    startRole(async () => {
+      const r = await setTimeframeRole(strategyId, timeframe.id, { role: next === "NONE" ? null : next, roleLabel: label });
+      if (!r.success) toast.error(r.error);
+    });
+  }
+
+  // The custom label autosaves like the name.
+  const labelSave = useDebouncedAutosave({
+    value: roleLabel,
+    serialize: (v) => v.trim(),
+    save: async (v) => (role === "CUSTOM" ? setTimeframeRole(strategyId, timeframe.id, { role: "CUSTOM", roleLabel: v }) : { success: true as const }),
+    onError: (m) => {
+      if (m) toast.error(m);
+    },
+  });
 
   const nameSave = useDebouncedAutosave({
     value: name,
@@ -85,11 +114,35 @@ export function TimeframeCard({
           className="h-8 flex-1 border-transparent bg-transparent px-1.5 font-semibold shadow-none focus-visible:border-input focus-visible:bg-background/50"
         />
 
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        <Select value={role} onValueChange={(v) => saveRole(v as TimeframeRole | "NONE")} disabled={isSavingRole}>
+          <SelectTrigger size="sm" aria-label="Analysis category" className="h-7 w-auto gap-1 text-xs font-semibold tracking-wide">
+            <SelectValue>{(v: TimeframeRole | "NONE") => (v === "NONE" ? "No category" : TIMEFRAME_ROLE_SHORT[v])}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {TIMEFRAME_ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {TIMEFRAME_ROLE_NAME[r]}
+              </SelectItem>
+            ))}
+            <SelectItem value="NONE">No category</SelectItem>
+          </SelectContent>
+        </Select>
+        {role === "CUSTOM" && (
+          <Input
+            value={roleLabel}
+            onChange={(e) => setRoleLabel(e.target.value)}
+            placeholder="Label (e.g. Bias)"
+            aria-label="Custom category label"
+            maxLength={40}
+            className="h-7 w-28 text-xs"
+          />
+        )}
+
+        <span className="hidden shrink-0 text-xs text-muted-foreground tabular-nums sm:inline">
           {count} checkpoint{count === 1 ? "" : "s"}
         </span>
         <span className="w-5 shrink-0">
-          {nameSave === "saving" && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
+          {(nameSave === "saving" || labelSave === "saving" || isSavingRole) && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
           {nameSave === "saved" && <Check className="size-3.5 text-success" />}
         </span>
 
