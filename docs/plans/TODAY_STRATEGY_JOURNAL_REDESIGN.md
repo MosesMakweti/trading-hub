@@ -1,6 +1,6 @@
 # Journal · Today · Strategy Lab — Phase 1 impact assessment
 
-Status: **Phases 1, 2 and 6 complete** (see §6–7) (inspection, 30 Nov 2026, base `71ea5e4`). This document reconciles the
+Status: **All phases complete** (see §6–9 for outcomes and deviations) (inspection, 30 Nov 2026, base `71ea5e4`). This document reconciles the
 redesign brief with the actual codebase before any change. It is the reference for Phases 2–7.
 
 ## 1. What already exists (and must be extended, not duplicated)
@@ -127,3 +127,36 @@ Backtesting settles from prices and has no money. The week column keeps its R-to
 Tests: `day-performance.test.ts` (classification, ε edges, mixed days, percentile, outliers) and
 `backtest-journal-analytics.test.ts` (real DB: R basis in a run, P&L basis LIVE). Verified in
 browser on seeded local data: dark + light, 1440 + 390, no console errors.
+
+## 8. Phases 3–5 outcome
+
+**Phase 3 — complete.** `StrategyTimeframe.role` / `roleLabel` (additive migration), picker on each
+timeframe card, carried through snapshots / restore / duplicate. Checkpoint CRUD + reorder already
+existed and is unchanged. Tests: `timeframe-role.test.ts`. Not done: the version diff does not yet list
+category changes (it diffs timeframes by name only).
+
+**Phase 4 — complete, with deviations.** Strategy board per asset (refresher, best trades, timeframe
+workspaces with charts / checkpoints / written analysis), frozen snapshot in
+`DailyAssetAnalysis.timeframeAnalysis` (additive migration), explicit resync, row-locked saves,
+analysis-day guard. Deviations from §3/§4: (1) charts bind to a timeframe by its **name**, not its id, so
+the existing gallery's badges stay readable and older "Daily" charts appear in the Daily workspace;
+two strategy timeframes with the same name would share charts. (2) Written analysis is plain text, not
+Tiptap. (3) Asset selection, daily limits, fundamentals and the daily outlook reuse the existing Plan
+controls (markets list, Today's Rules, per-asset fundamental bias / notes, Final Bias) rather than new
+ones. A real chart **upload** could not be exercised locally (no media storage credentials in the cloud
+container); display, persistence and tagging were verified with a seeded record, and uploads go through
+the unchanged `/api/media/upload` route. Tests: `timeframe-analysis.test.ts`,
+`strategy-board.service.test.ts` (freeze, resync, concurrency, wrong day, ownership, best examples
+LIVE-only and chart-only).
+
+**Phase 5 — complete.** Today plan stage is levels-only; annotation / recognition remain for the Journal,
+API and extension (dependency chain checked: `trade-plan.service`, `trade-plan.actions`,
+`/api/v1/media/*/recognize-trade-plan`, `/api/v1/trades`, `extensions/tradingview`). Before / after charts
+full width. Review regrouped into Outcome / Execution quality / Decision quality / Lessons with no field
+removed; `review-stage.tsx` split (698 → 528 lines).
+
+## 9. Remaining large components (Phase 2 finding 7)
+
+`review-stage` was split in Phase 5. `close-phase` (570), `idea-form` (466) and `todays-rules` (448) are
+unchanged: they were not touched by this redesign and splitting them without a functional reason would
+be churn. Recommended as a follow-up when those surfaces next change.

@@ -7,23 +7,21 @@ import { TradePlanSection } from "@/components/journal/workspace/trade-plan/trad
 import { TradeImageBucket } from "@/components/journal/workspace/trade-image-bucket";
 import { SetupScoreCard } from "@/components/journal/setup-score-card";
 import { loadPlanningReferenceAction } from "@/actions/today-v3.actions";
-import { loadMediaAction } from "@/actions/media.actions";
 import { suggestedPlanTargets } from "@/domain/today/idea-inheritance";
 import type { PlanningReferenceDTO } from "@/server/services/today-rules.service";
 import type { TradeWorkspaceDTO } from "@/types/trades";
-import type { DailyAssetAnalysisDTO } from "@/types/today";
 
 /**
  * Today V3 — Plan stage: "if this setup occurs, exactly what will I do?"
  * The canonical TradePlanSection (TradePlanVersion append-only history,
- * lock on first entry, reason-required revisions, screenshot recognition)
- * with V3 additions only: the trade's ONE direction, Strategy Lab partial
+ * lock on first entry, reason-required revisions) in levels-only mode — the
+ * screenshot annotation / recognition workflow stays in the Journal, the API
+ * and the TradingView extension (Redesign Phase 5) — with V3 additions only: the trade's ONE direction, Strategy Lab partial
  * TPs as suggested rows for a new plan, today's asset chart as a screenshot
  * source, and the strategy's planning reference next to the levels.
  */
-export function PlanStage({ trade, analysis }: { trade: TradeWorkspaceDTO; analysis: DailyAssetAnalysisDTO | null }) {
+export function PlanStage({ trade }: { trade: TradeWorkspaceDTO }) {
   const [reference, setReference] = useState<PlanningReferenceDTO | null | "none">(trade.strategyId ? null : "none");
-  const [charts, setCharts] = useState<{ id: string; label: string }[] | null>(analysis ? null : []);
 
   useEffect(() => {
     let active = true;
@@ -32,22 +30,12 @@ export function PlanStage({ trade, analysis }: { trade: TradeWorkspaceDTO; analy
         if (active) setReference(r ?? "none");
       });
     }
-    if (analysis) {
-      void loadMediaAction("DAILY_ASSET_ANALYSIS", analysis.id).then((r) => {
-        if (!active) return;
-        setCharts(
-          r.items
-            .filter((i) => i.category === "CHART")
-            .map((i) => ({ id: i.id, label: `${analysis.assetSymbol}${i.timeframe ? ` · ${i.timeframe}` : ""}` })),
-        );
-      });
-    }
     return () => {
       active = false;
     };
-  }, [trade.strategyId, trade.entryModelName, analysis]);
+  }, [trade.strategyId, trade.entryModelName]);
 
-  if (reference === null || charts === null) {
+  if (reference === null) {
     return (
       <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> Loading plan…
@@ -106,12 +94,12 @@ export function PlanStage({ trade, analysis }: { trade: TradeWorkspaceDTO; analy
         tradeUpdatedAt={trade.updatedAt}
         directionMode="fixed"
         suggestedTargets={suggestions}
-        assetCharts={charts}
         timeframeSuggestions={ref?.timeframes}
+        screenshotMode="none"
       />
 
       <div className="rounded-xl border border-border p-3">
-        <TradeImageBucket tradeId={trade.id} category="BEFORE" label="Before-trade images" />
+        <TradeImageBucket tradeId={trade.id} category="BEFORE" label="Before-trade charts" layout="stack" />
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TAG_STYLES, colorForName } from "@/components/ui/tag";
 import { RichTextEditor } from "@/components/plan/rich-text-editor";
 import { ImageAttachments } from "@/components/media/image-attachments";
+import { StrategyBoard } from "@/components/today-v3/plan/strategy-board";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SaveDot } from "@/components/today/today-ui";
@@ -94,6 +95,7 @@ export function TodayAssetsSection({
   variant = "v2",
   tradeCreationLocked = false,
   onStartIdea,
+  readOnly = false,
 }: {
   dateKey: string;
   analyses: DailyAssetAnalysisDTO[];
@@ -111,6 +113,8 @@ export function TodayAssetsSection({
   tradeCreationLocked?: boolean;
   /** Today V3 — "Start trade idea" opens the Quick Trade Idea for this asset. */
   onStartIdea?: (analysis: DailyAssetAnalysisDTO) => void;
+  /** An archived day: the strategy board shows the saved analysis read-only. */
+  readOnly?: boolean;
 }) {
   const dayRef = useDayRef(dateKey);
   const router = useRouter();
@@ -188,6 +192,7 @@ export function TodayAssetsSection({
               variant={variant}
               tradeCreationLocked={tradeCreationLocked}
               onStartIdea={onStartIdea}
+              readOnly={readOnly}
             />
           ))}
         </div>
@@ -243,6 +248,7 @@ export function TodayAssetsSection({
               variant={variant}
               tradeCreationLocked={tradeCreationLocked}
               onStartIdea={onStartIdea}
+              readOnly={readOnly}
             />
           ))}
         </div>
@@ -275,6 +281,7 @@ function AssetAnalysisCard({
   variant,
   tradeCreationLocked,
   onStartIdea,
+  readOnly,
 }: {
   dateKey: string;
   analysis: DailyAssetAnalysisDTO;
@@ -288,6 +295,7 @@ function AssetAnalysisCard({
   variant: "v2" | "v3";
   tradeCreationLocked: boolean;
   onStartIdea?: (analysis: DailyAssetAnalysisDTO) => void;
+  readOnly: boolean;
 }) {
   const router = useRouter();
   const [htfBias, setHtfBias] = useState<DayBias | null>(analysis.htfBias);
@@ -601,6 +609,24 @@ function AssetAnalysisCard({
         </div>
         {expanded && (
           <div className="space-y-5 border-t border-border/60 p-3.5">
+            {/* Redesign Phase 4 — the strategy-centred analysis board (refresher,
+                per-timeframe charts / checkpoints / written analysis). */}
+            {activeStrategyId ? (
+              <AnalysisGroup label="Strategy">
+                <StrategyBoard
+                  key={activeStrategyId}
+                  dateKey={dateKey}
+                  analysisId={analysis.id}
+                  strategyId={activeStrategyId}
+                  initialSnapshot={analysis.timeframeAnalysis}
+                  readOnly={readOnly}
+                />
+              </AnalysisGroup>
+            ) : (
+              <p className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
+                Choose a strategy for {analysis.assetSymbol} to open its top-down analysis board.
+              </p>
+            )}
             <AnalysisGroup label="Read">
               {structureField}
               {technicalBiases}

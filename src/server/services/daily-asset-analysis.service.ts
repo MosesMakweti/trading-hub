@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { getOrCreateTradingDay, getTradingDay } from "@/server/services/trading-day.service";
 import { summarizeDirectionalEvidence } from "@/domain/today/directional-evidence";
 import { buildEvidenceCandidates } from "@/domain/today/evidence-suggestions";
+import { parseTimeframeAnalysis } from "@/domain/today/timeframe-analysis";
 import type {
   DailyAssetAnalysisUpdateInput,
   DirectionalEvidenceItemUpdateInput,
@@ -54,6 +55,7 @@ export function toDailyAssetAnalysisDTO(row: AnalysisWithEvidence): DailyAssetAn
     evidenceSummary: summarizeDirectionalEvidence(evidenceItems),
     activeStrategyId: activeStrategy?.id ?? null,
     activeStrategyName: activeStrategy?.name ?? null,
+    timeframeAnalysis: parseTimeframeAnalysis(row.timeframeAnalysis),
   };
 }
 

@@ -163,6 +163,8 @@ export async function loadStrategyWorkspace(userId: string, strategyId: string):
   const timeframeDtos: TimeframeDTO[] = timeframes.map((t) => ({
     id: t.id,
     name: t.name,
+    role: t.role,
+    roleLabel: t.roleLabel,
     checkpoints: t.checkpoints.map((c) => ({
       id: c.id,
       title: c.title,

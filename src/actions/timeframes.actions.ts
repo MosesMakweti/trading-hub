@@ -11,6 +11,7 @@ import {
   timeframeCreateSchema,
   timeframeRenameSchema,
   timeframeReorderSchema,
+  timeframeRoleSchema,
 } from "@/lib/validation/timeframes";
 import * as timeframesService from "@/server/services/timeframes.service";
 
@@ -52,6 +53,21 @@ export async function renameTimeframe(
     await timeframesService.renameTimeframe(user.id, id, parsed.data.name);
   } catch (error) {
     return { success: false, error: errorMessage(error, "Failed to rename.") };
+  }
+  revalidate(strategyId);
+  return { success: true };
+}
+
+export async function setTimeframeRole(strategyId: string, id: string, input: unknown): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = timeframeRoleSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  try {
+    await timeframesService.setTimeframeRole(user.id, id, parsed.data.role, parsed.data.roleLabel);
+  } catch (error) {
+    return { success: false, error: errorMessage(error, "Failed to save the category.") };
   }
   revalidate(strategyId);
   return { success: true };

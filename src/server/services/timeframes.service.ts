@@ -53,6 +53,15 @@ export async function renameTimeframe(userId: string, id: string, name: string) 
   if (result.count === 0) throw new Error("Timeframe not found.");
 }
 
+/** Sets (or clears) the timeframe's analysis category. */
+export async function setTimeframeRole(userId: string, id: string, role: string | null, roleLabel: string | null) {
+  const result = await prisma.strategyTimeframe.updateMany({
+    where: ownedTimeframe(userId, id),
+    data: { role, roleLabel },
+  });
+  if (result.count === 0) throw new Error("Timeframe not found.");
+}
+
 export async function archiveTimeframe(userId: string, id: string) {
   const result = await prisma.strategyTimeframe.updateMany({
     where: ownedTimeframe(userId, id),

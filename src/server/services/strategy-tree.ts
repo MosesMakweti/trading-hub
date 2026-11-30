@@ -118,6 +118,8 @@ export function buildSnapshot(s: StrategyTree): StrategyVersionSnapshot {
     timeframes: s.timeframes.map((t) => ({
       id: t.id,
       name: t.name,
+      role: t.role,
+      roleLabel: t.roleLabel,
       checkpoints: t.checkpoints.map((c) => ({
         id: c.id,
         title: c.title,
@@ -356,7 +358,9 @@ export async function writeSnapshotInto(
 
   await tx.strategyTimeframe.updateMany({ where: { strategyId, deletedAt: null }, data: { deletedAt: now } });
   for (const [i, tf] of (snap.timeframes ?? []).entries()) {
-    const newTf = await tx.strategyTimeframe.create({ data: { strategyId, name: tf.name, sortOrder: i } });
+    const newTf = await tx.strategyTimeframe.create({
+      data: { strategyId, name: tf.name, role: tf.role ?? null, roleLabel: tf.roleLabel ?? null, sortOrder: i },
+    });
     if (tf.checkpoints?.length) {
       await tx.strategyCheckpoint.createMany({
         data: tf.checkpoints.map((cp, j) => ({

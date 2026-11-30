@@ -26,7 +26,6 @@ import {
   runRecognitionAction,
   upsertPlanAnnotationAction,
 } from "@/actions/trade-plan.actions";
-import { attachAssetChartToPlanAction } from "@/actions/today-v3.actions";
 import { loadMediaAction } from "@/actions/media.actions";
 import type { MediaItemDTO } from "@/server/services/media.service";
 import type { PlanVersionDTO, PlanWorkspaceDTO } from "@/types/trade-plan";
@@ -77,8 +76,8 @@ export function TradePlanSection({
   tradeUpdatedAt,
   directionMode = "select",
   suggestedTargets,
-  assetCharts,
   timeframeSuggestions,
+  screenshotMode = "annotated",
 }: {
   dateKey: string;
   tradeId: string;
@@ -90,10 +89,13 @@ export function TradePlanSection({
   /** Today V3: Strategy Lab partial TPs as suggested target rows for a NEW
    *  plan (prices blank). Never applied over an existing plan. */
   suggestedTargets?: { label: string; plannedClosePercent: number | null; managementInstruction: string | null }[];
-  /** Today V3: today's asset-analysis charts, attachable as the plan screenshot. */
-  assetCharts?: { id: string; label: string }[];
   /** Today V3: the strategy's timeframes, offered as timeframe suggestions. */
   timeframeSuggestions?: string[];
+  /** "none" (Today V3, Redesign Phase 5): the plan is levels only — no
+   *  screenshot dropzone, recognition or line annotation. A screenshot that
+   *  already exists (history, TradingView extension) is still shown, read-only.
+   *  The Journal keeps the full "annotated" workflow. */
+  screenshotMode?: "annotated" | "none";
   /** The trade's own `updatedAt`, re-read from the server on every
    *  `router.refresh()` (e.g. saving "Actual entry" in Trade Execution).
    *  This component otherwise has no way to know a sibling field's save
@@ -131,7 +133,6 @@ export function TradePlanSection({
       : [emptyTarget(1)],
   );
   const [usingSuggestions, setUsingSuggestions] = useState((suggestedTargets?.length ?? 0) > 0);
-  const [attachingChart, setAttachingChart] = useState(false);
 
   const [editReason, setEditReason] = useState("");
 
@@ -388,7 +389,7 @@ export function TradePlanSection({
   return (
     <div className="space-y-3 rounded-xl border border-border bg-background/30 p-3">
       <div className="flex items-center justify-between">
-        <div className="text-xs font-medium text-muted-foreground">TradingView Trade Plan</div>
+        <div className="text-xs font-medium text-muted-foreground">{screenshotMode === "none" ? "Trade plan" : "TradingView Trade Plan"}</div>
         {screenshot && (
           <Badge variant={screenshot.status === "LOCKED" ? "outline" : screenshot.status === "CONFIRMED" ? "success" : "secondary"}>
             {screenshot.status === "LOCKED" && <Lock className="size-3" />}
@@ -397,33 +398,9 @@ export function TradePlanSection({
         )}
       </div>
 
-      {!screenshot && editable && !hasConfirmedPlan && (
+      {screenshotMode === "annotated" && !screenshot && editable && !hasConfirmedPlan && (
         <>
           <PlanScreenshotDropzone dateKey={dateKey} tradeId={tradeId} existingBeforeImages={beforeImages} onAttached={refresh} />
-          {assetCharts && assetCharts.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Or use today&apos;s asset chart:</span>
-              {assetCharts.map((c) => (
-                <Button
-                  key={c.id}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs"
-                  disabled={attachingChart}
-                  onClick={async () => {
-                    setAttachingChart(true);
-                    const r = await attachAssetChartToPlanAction(dateKey, tradeId, c.id);
-                    setAttachingChart(false);
-                    if (!r.success) toast.error(r.error);
-                    else await refresh();
-                  }}
-                >
-                  {c.label}
-                </Button>
-              ))}
-            </div>
-          )}
           <div className="text-center">
             <Button type="button" variant="ghost" size="sm" onClick={() => setForceEdit(true)}>
               Skip — plan without a screenshot
@@ -432,7 +409,11 @@ export function TradePlanSection({
         </>
       )}
 
-      {screenshot && (
+      {screenshot && screenshotMode === "none" && (
+        <PlanAnnotatedImage imageUrl={screenshot.imageUrl} alt="Plan screenshot" lines={[]} editable={false} />
+      )}
+
+      {screenshot && screenshotMode === "annotated" && (
         <div className="space-y-2">
           <PlanAnnotatedImage
             imageUrl={screenshot.imageUrl}

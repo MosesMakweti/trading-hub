@@ -353,6 +353,13 @@ model DailyAssetAnalysis {
 
   directionalEvidenceItems DirectionalEvidenceItem[]
 
+  // Redesign Phase 4 — the strategy analysis board: a FROZEN snapshot of the
+  // active strategy's timeframes + checkpoints (taken at the first answer)
+  // with the trader's ticks and written analysis per timeframe. Editing the
+  // strategy later never rewrites a saved day; see
+  // domain/today/timeframe-analysis.ts. Null = no structured analysis.
+  timeframeAnalysis Json?
+
   sortOrder Int       @default(0)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -1928,6 +1935,10 @@ model StrategyTimeframe {
   strategy   Strategy @relation(fields: [strategyId], references: [id], onDelete: Cascade)
 
   name String // e.g. Monthly, Weekly, Daily, H4, M15
+  // Analysis category (Redesign Phase 3): HTF | MTF | LTF | CUSTOM, null =
+  // uncategorised. `roleLabel` is the trader's own label for CUSTOM.
+  role      String?
+  roleLabel String?
 
   sortOrder Int       @default(0)
   createdAt DateTime  @default(now())

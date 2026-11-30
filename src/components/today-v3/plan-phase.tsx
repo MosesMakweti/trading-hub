@@ -90,6 +90,7 @@ export function PlanPhase({
           variant="v3"
           tradeCreationLocked={!ready || readOnly}
           onStartIdea={onStartIdea}
+          readOnly={readOnly}
         />
         <RulesSummary dateKey={dateKey} plan={plan} rules={rules} sessionWindows={sessionWindows} readOnly={readOnly} />
       </section>
