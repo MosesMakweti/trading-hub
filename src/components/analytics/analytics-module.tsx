@@ -5,7 +5,6 @@ import { fmtR, fmtUsd, tone as rTone } from "@/lib/analytics-format";
 import { AnalyticsHero } from "@/components/analytics/analytics-hero";
 import { DateRangeFilter } from "@/components/analytics/date-range-filter";
 import { AnalyticsFilterBar } from "@/components/analytics/analytics-filter-bar";
-import { KpiCard } from "@/components/analytics/kpi-card";
 import { OutcomeProfile } from "@/components/analytics/outcome-profile";
 import { EquityCurveChart } from "@/components/analytics/equity-curve-chart";
 import { DrawdownChart } from "@/components/analytics/drawdown-chart";
@@ -62,6 +61,52 @@ function SectionHeading({
         {title}
       </h2>
       {hint && <span className="text-xs text-muted-foreground">{hint.charAt(0).toUpperCase() + hint.slice(1)}</span>}
+    </div>
+  );
+}
+
+function MetricLedger({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="glass rounded-2xl p-4" aria-label={title}>
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h3 className="text-[15px] font-semibold">{title}</h3>
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      </div>
+      <dl className="divide-y divide-border/60">{children}</dl>
+    </section>
+  );
+}
+
+function LedgerRow({
+  label,
+  sub,
+  value,
+  tone = "neutral",
+  lead = false,
+}: {
+  label: string;
+  sub?: string;
+  value: string;
+  tone?: "success" | "danger" | "neutral";
+  /** The ledger's headline row: a larger figure. */
+  lead?: boolean;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <dt className="min-w-0">
+        <span className="text-sm text-muted-foreground">{label}</span>
+        {sub && <span className="block text-xs text-muted-foreground/70">{sub}</span>}
+      </dt>
+      <dd
+        className={cn(
+          "figure shrink-0",
+          lead ? "text-[1.6rem]" : "text-base",
+          tone === "success" && "text-success",
+          tone === "danger" && "text-danger",
+        )}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -182,43 +227,49 @@ export function AnalyticsModule({
                   worstTradeR={c.overview.worstTradeR}
                 />
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  <KpiCard
-                    label="Total Realized R"
-                    value={fmtR(c.overview.totalRealizedR)}
-                    sublabel={fmtUsd(c.overview.totalPnl)}
-                    tone={rTone(c.overview.totalRealizedR)}
-                    size="lg"
-                    className="col-span-2"
-                  />
-                  <KpiCard
-                    label="Win Rate"
-                    value={c.overview.winRate != null ? `${c.overview.winRate.toFixed(0)}%` : "—"}
-                    sublabel={`n=${c.overview.finalizedTrades}`}
-                  />
-                  <KpiCard label="Profit Factor" value={ratio(c.overview.profitFactor)} />
-                  <KpiCard label="Expectancy" value={fmtR(c.overview.expectancy)} tone={rTone(c.overview.expectancy)} />
-                  <KpiCard label="Avg Win R" value={fmtR(c.overview.averageWinnerR)} tone="success" />
-                  <KpiCard label="Avg Loss R" value={fmtR(c.overview.averageLoserR)} tone="danger" />
-                  <KpiCard
-                    label="Executed Trades"
-                    value={String(c.overview.totalExecutedTrades)}
-                    sublabel={`${c.overview.cancelledCount} cancelled`}
-                  />
-                  <KpiCard
-                    label="Override Rate"
-                    value={c.overview.overrideRate != null ? `${c.overview.overrideRate.toFixed(0)}%` : "—"}
-                    tone={c.overview.overrideCount > 0 ? "danger" : "neutral"}
-                  />
-                  <KpiCard label="Longest Win Streak" value={String(c.overview.longestWinStreak)} tone="success" />
-                  <KpiCard label="Longest Loss Streak" value={String(c.overview.longestLossStreak)} tone="danger" />
-                  <KpiCard label="Avg Trades / Day" value={d.averageTradesPerDay.toFixed(2)} />
+                {/* The overview's figures as four ledgers — related numbers read
+                    together instead of as a wall of identical tiles. Every metric
+                    the tile grid showed is still here. */}
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                  <MetricLedger title="Result in R">
+                    <LedgerRow label="Total realised R" sub={fmtUsd(c.overview.totalPnl)} value={fmtR(c.overview.totalRealizedR)} tone={rTone(c.overview.totalRealizedR)} lead />
+                    <LedgerRow label="Expectancy" sub="per trade" value={fmtR(c.overview.expectancy)} tone={rTone(c.overview.expectancy)} />
+                    <LedgerRow label="Average win" value={fmtR(c.overview.averageWinnerR)} tone="success" />
+                    <LedgerRow label="Average loss" value={fmtR(c.overview.averageLoserR)} tone="danger" />
+                  </MetricLedger>
+                  <MetricLedger title="Consistency">
+                    <LedgerRow
+                      label="Win rate"
+                      sub={`${c.overview.finalizedTrades} settled trades`}
+                      value={c.overview.winRate != null ? `${c.overview.winRate.toFixed(0)}%` : "—"}
+                      lead
+                    />
+                    <LedgerRow label="Profit factor" value={ratio(c.overview.profitFactor)} />
+                    <LedgerRow label="Longest win streak" value={String(c.overview.longestWinStreak)} tone="success" />
+                    <LedgerRow label="Longest loss streak" value={String(c.overview.longestLossStreak)} tone="danger" />
+                  </MetricLedger>
+                  <MetricLedger title="Activity">
+                    <LedgerRow
+                      label="Executed trades"
+                      sub={`${c.overview.cancelledCount} cancelled`}
+                      value={String(c.overview.totalExecutedTrades)}
+                      lead
+                    />
+                    <LedgerRow label="Trades per day" value={d.averageTradesPerDay.toFixed(2)} />
+                    <LedgerRow
+                      label="Override rate"
+                      value={c.overview.overrideRate != null ? `${c.overview.overrideRate.toFixed(0)}%` : "—"}
+                      tone={c.overview.overrideCount > 0 ? "danger" : "neutral"}
+                    />
+                  </MetricLedger>
                   {/* PnL — secondary, monetary, from the Performance Account ledger. */}
-                  <KpiCard label="Net P&L" value={moneySigned(d.netPnl)} tone={toneOf(d.netPnl)} />
-                  <KpiCard label="Gross Profit" value={money(d.grossProfit)} tone="success" />
-                  <KpiCard label="Gross Loss" value={money(d.grossLoss)} tone="danger" />
-                  <KpiCard label="Largest Win" value={money(d.largestWin)} tone="success" />
-                  <KpiCard label="Largest Loss" value={money(d.largestLoss)} tone="danger" />
+                  <MetricLedger title="Money" hint="Performance Account">
+                    <LedgerRow label="Net P&L" value={moneySigned(d.netPnl)} tone={toneOf(d.netPnl)} lead />
+                    <LedgerRow label="Gross profit" value={money(d.grossProfit)} tone="success" />
+                    <LedgerRow label="Gross loss" value={money(d.grossLoss)} tone="danger" />
+                    <LedgerRow label="Largest win" value={money(d.largestWin)} tone="success" />
+                    <LedgerRow label="Largest loss" value={money(d.largestLoss)} tone="danger" />
+                  </MetricLedger>
                 </div>
               </section>
             </StaggerItem>

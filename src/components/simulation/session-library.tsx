@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Archive, ArchiveRestore, Copy, ExternalLink, Loader2, MoreHorizontal, Pencil, Search, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, ExternalLink, FlaskConical, Loader2, MoreHorizontal, Pencil, Search, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { applyLibraryQuery, type LibraryQuery, type LibrarySession, type SessionKind } from "@/domain/simulation/session-library";
+import { EmptyState } from "@/components/shared/empty-state";
 import {
   bulkArchiveSessionsAction,
   bulkDeleteSessionsAction,
@@ -158,13 +159,26 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
         </div>
       )}
 
-      {list.length === 0 ? (
+      {list.length === 0 && visible.length === 0 ? (
+        <EmptyState
+          size="compact"
+          icon={FlaskConical}
+          title="No backtesting sessions yet"
+          description="Each backtest or simulated challenge you start appears here, ready to resume."
+          action={
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" nativeButton={false} render={<Link href="/backtesting/lab" />}>
+                Start a backtest
+              </Button>
+              <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/backtesting/prop" />}>
+                Start a challenge
+              </Button>
+            </div>
+          }
+        />
+      ) : list.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border px-4 py-12 text-center text-sm text-muted-foreground">
-          {visible.length === 0 ? (
-            <>
-              No backtesting sessions yet. Start one in <Link href="/backtesting/lab" className="underline">Strategy Lab</Link> or the <Link href="/backtesting/prop" className="underline">Prop Firm Simulator</Link>.
-            </>
-          ) : scope === "archived" ? (
+          {scope === "archived" ? (
             "Nothing archived. Archived sessions keep all their data and can be restored at any time."
           ) : (
             "No sessions match."
