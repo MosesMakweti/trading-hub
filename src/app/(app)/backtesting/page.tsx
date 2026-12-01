@@ -5,6 +5,8 @@ import { requireUser } from "@/server/guards";
 import { prisma } from "@/server/db";
 import { listSimAccountSummaries } from "@/server/services/simulation/sim-state.service";
 import { FadeIn } from "@/components/shared/motion";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Button } from "@/components/ui/button";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { SimAccountCard } from "@/components/simulation/account-card";
 import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
@@ -93,9 +95,22 @@ export default async function BacktestingHomePage() {
           </Link>
         </div>
         {inProgress.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
-            No simulation accounts yet. Start a backtest in <Link href="/backtesting/lab" className="font-medium text-foreground underline-offset-4 hover:underline">Strategy Lab</Link> or a challenge in the <Link href="/backtesting/prop" className="font-medium text-foreground underline-offset-4 hover:underline">Prop Firm Simulator</Link>.
-          </p>
+          <EmptyState
+            size="compact"
+            icon={FlaskConical}
+            title="Nothing running yet"
+            description="Replay a strategy on historical data, or run a simulated prop-firm challenge."
+            action={
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" nativeButton={false} render={<Link href="/backtesting/lab" />}>
+                  Start a backtest
+                </Button>
+                <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/backtesting/prop" />}>
+                  Start a challenge
+                </Button>
+              </div>
+            }
+          />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {inProgress.map((a) => <SimAccountCard key={a.id} account={a} />)}
