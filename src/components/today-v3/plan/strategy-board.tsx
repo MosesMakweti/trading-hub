@@ -234,7 +234,8 @@ function TimeframeWorkspace({
         category="CHART"
         fixedTimeframe={entry.name}
         layout="stack"
-        compact
+        prominent
+        dropzoneTitle={`Add ${entry.name} chart screenshots`}
         disabled={readOnly}
         className="mb-3"
       />

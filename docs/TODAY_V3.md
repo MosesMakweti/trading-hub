@@ -76,6 +76,13 @@ check the analysis's own trading day. Fundamentals and the daily outlook
 stay the existing manual fields (per-asset fundamental bias / notes, Final
 Bias; day-level news notes) — there is no economic-calendar feed.
 
+Plan shows, per asset, only the strategy board (the former Read / Areas /
+Evidence / More groups were removed from Today V3 on request; their stored
+values are kept and the V2 card in Backtesting still shows them). Each
+timeframe workspace has a large, labelled upload area for its charts. The
+day-level "What I'm looking for" / "Stay out if" notes were also removed from
+Plan; "More context" (conditions, news, macro) remains.
+
 ## Trade · plan and images
 
 Today's Plan stage uses `TradePlanSection` in **levels-only** mode
