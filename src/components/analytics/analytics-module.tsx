@@ -187,7 +187,7 @@ export function AnalyticsModule({
                     the tile grid showed is still here. */}
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                   <MetricLedger title="Result in R">
-                    <LedgerRow label="Total realised R" sub={fmtUsd(c.overview.totalPnl)} value={fmtR(c.overview.totalRealizedR)} tone={rTone(c.overview.totalRealizedR)} lead />
+                    <LedgerRow label="Total realised R" sub={fmtUsd(c.overview.totalPnl)} value={fmtR(c.overview.totalRealizedR)} tone={rTone(c.overview.totalRealizedR)} count={{ value: c.overview.totalRealizedR, decimals: 2, suffix: "R", signed: true }} lead />
                     <LedgerRow label="Expectancy" sub="per trade" value={fmtR(c.overview.expectancy)} tone={rTone(c.overview.expectancy)} />
                     <LedgerRow label="Average win" value={fmtR(c.overview.averageWinnerR)} tone="success" />
                     <LedgerRow label="Average loss" value={fmtR(c.overview.averageLoserR)} tone="danger" />

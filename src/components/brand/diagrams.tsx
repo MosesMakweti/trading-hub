@@ -105,7 +105,7 @@ export function LiquiditySweepDiagram({ className }: { className?: string }) {
       <path d="M194 150 q 6 -10 0 -24" fill="none" stroke={KEY} strokeWidth={1.6} />
       <Label x={196} y={168} tone="key">sweep</Label>
       <path d="M232 112 L 285 44" stroke={UP} strokeWidth={1.4} strokeDasharray="4 3" />
-      <Label x={290} y={36} tone="primary">displacement</Label>
+      <Label x={312} y={36} anchor="end" tone="primary">displacement</Label>
     </Frame>
   );
 }
@@ -235,6 +235,71 @@ export function RiskRewardDiagram({ rr = 2, className }: { rr?: number; classNam
   );
 }
 
+/** Session timing: Asian range forms, London sweeps one side, New York delivers. */
+export function SessionTimingDiagram({ className }: { className?: string }) {
+  const bands: [number, number, string, string][] = [
+    [10, 110, "Asia", DOWN],
+    [110, 210, "London", UP],
+    [210, 310, "New York", "var(--success)"],
+  ];
+  return (
+    <Frame title="Session timing: Asian range, London sweep, New York expansion" className={className}>
+      {bands.map(([x1, x2, name, col]) => (
+        <g key={name}>
+          <rect x={x1} y={8} width={x2 - x1} height={164} fill={col} opacity={0.06} />
+          <Label x={(x1 + x2) / 2} y={22} tone={name === "London" ? "primary" : "muted"}>{name}</Label>
+        </g>
+      ))}
+      {/* Asian range high/low */}
+      <line x1={10} x2={140} y1={92} y2={92} stroke={DOWN} strokeDasharray="3 3" />
+      <line x1={10} x2={140} y1={122} y2={122} stroke={DOWN} strokeDasharray="3 3" />
+      <Label x={16} y={88} anchor="start">range high</Label>
+      <Label x={16} y={136} anchor="start">range low</Label>
+      <path
+        d="M10 108 L 30 98 L 50 116 L 70 100 L 90 118 L 110 106 L 128 134 L 140 146 L 160 112 L 185 96 L 215 84 L 240 70 L 265 56 L 290 40 L 310 34"
+        fill="none"
+        stroke={UP}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        className="draw-line"
+        style={{ ["--draw-len" as string]: 420 }}
+      />
+      <circle cx={140} cy={146} r={4.5} fill={KEY} />
+      <Label x={140} y={162} tone="key">London sweep</Label>
+      <Label x={262} y={98} anchor="middle">NY expansion</Label>
+    </Frame>
+  );
+}
+
+/** Confluences: independent reasons that agree on one level, bullish vs bearish. */
+export function ConfluenceDiagram({ className }: { className?: string }) {
+  const reasons: [number, string, boolean][] = [
+    [44, "HTF bias up", true],
+    [62, "demand zone", true],
+    [80, "FVG", true],
+    [98, "equal lows swept", true],
+    [116, "bearish news", false],
+  ];
+  return (
+    <Frame title="Confluences: bullish and bearish evidence at one level" className={className}>
+      <rect x={150} y={122} width={160} height={22} fill="var(--primary)" opacity={0.16} />
+      <Label x={304} y={138} anchor="end" tone="primary">entry level</Label>
+      <path d="M150 60 L 180 96 L 200 84 L 228 132 L 250 112 L 275 70 L 310 40" fill="none" stroke={UP} strokeWidth={2} strokeLinejoin="round" />
+      <circle cx={228} cy={132} r={4.5} fill={KEY} />
+      {reasons.map(([y, text, bull]) => (
+        <g key={text}>
+          <circle cx={18} cy={y - 3} r={3.2} fill={bull ? "var(--success)" : "var(--danger)"} />
+          <text x={28} y={y} fontSize={9.5} fill="var(--foreground)" style={{ fontFamily: "var(--font-sans)" }}>
+            {text}
+          </text>
+          {bull && <path d={`M118 ${y - 3} Q 170 ${y - 3} 222 130`} fill="none" stroke="var(--success)" strokeOpacity={0.35} strokeDasharray="2 3" />}
+        </g>
+      ))}
+      <Label x={18} y={26} anchor="start">4 for · 1 against</Label>
+    </Frame>
+  );
+}
+
 export const CONCEPTS = [
   { key: "structure-bull", title: "Bullish market structure", body: "Higher highs and higher lows define an uptrend; the last higher low is the level that must hold.", Diagram: () => <MarketStructureDiagram direction="bullish" /> },
   { key: "structure-bear", title: "Bearish market structure", body: "Lower lows and lower highs; a break of the last lower high is the first sign the trend is ending.", Diagram: () => <MarketStructureDiagram direction="bearish" /> },
@@ -244,5 +309,7 @@ export const CONCEPTS = [
   { key: "levels", title: "Support & resistance", body: "Levels price repeatedly respects; a clean break and retest flips their role.", Diagram: SupportResistanceDiagram },
   { key: "mtf", title: "Multi-timeframe framework", body: "Bias from the higher timeframe, the zone from the middle, the entry trigger from the lowest.", Diagram: MultiTimeframeDiagram },
   { key: "entry", title: "Entry model", body: "A repeatable sequence: sweep, displacement, entry on the imbalance, target the opposing liquidity.", Diagram: EntryModelDiagram },
+  { key: "sessions", title: "Session timing", body: "Asia builds the range, London often sweeps one side, New York carries the move — when you trade matters.", Diagram: SessionTimingDiagram },
+  { key: "confluence", title: "Confluences", body: "Independent reasons that agree on one level. Count the evidence against as honestly as the evidence for.", Diagram: ConfluenceDiagram },
   { key: "rr", title: "Risk to reward", body: "Every setup is a stop distance and a target; the ratio decides how often you need to be right.", Diagram: () => <RiskRewardDiagram rr={2.5} /> },
 ] as const;

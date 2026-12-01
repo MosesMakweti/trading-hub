@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { CountUp, type CountUpConfig } from "@/components/analytics/count-up";
 
 /**
  * MetricLedger — a titled group of related figures as label/value rows, led by
@@ -26,6 +27,7 @@ export function LedgerRow({
   value,
   tone = "neutral",
   lead = false,
+  count,
 }: {
   label: string;
   sub?: string;
@@ -33,6 +35,8 @@ export function LedgerRow({
   tone?: "success" | "danger" | "neutral";
   /** The ledger's headline row: a larger figure. */
   lead?: boolean;
+  /** Optional count-up for the figure (reduced motion shows the final value). */
+  count?: CountUpConfig;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
@@ -48,7 +52,7 @@ export function LedgerRow({
           tone === "danger" && "text-danger",
         )}
       >
-        {value}
+        {count ? <CountUp {...count} /> : value}
       </dd>
     </div>
   );
