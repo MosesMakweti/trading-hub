@@ -315,7 +315,7 @@ export function AuditGallery({
 function Fact({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <span className="inline-flex items-baseline gap-1">
-      <span className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</span>
+      <span className="text-[11px] text-muted-foreground">{label}</span>
       <span className={cn("font-mono text-xs tabular-nums", value === "—" && "text-muted-foreground/60", className)}>{value}</span>
     </span>
   );
@@ -345,7 +345,7 @@ function ComparisonPane({
       <div className={cn("h-0.5 w-full", bar)} />
       {/* Compact facts */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-        <span className={cn("text-[11px] font-semibold tracking-wider uppercase", accent)}>{side === "actual" ? "Actual" : "Expected"}</span>
+        <span className={cn("text-xs font-semibold", accent)}>{side === "actual" ? "Actual" : "Expected"}</span>
         {side === "actual" ? <ActualFacts c={c} /> : <ExpectedFacts c={c} />}
       </div>
 

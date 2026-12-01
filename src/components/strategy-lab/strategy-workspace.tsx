@@ -190,7 +190,7 @@ export function StrategyWorkspace({
         <TabsContent value="settings" className="mt-4 space-y-4">
           <StrategySettingsForm value={settings} onChange={setSettings} saveState={saveState} />
           <div className="glass space-y-2 rounded-2xl p-4">
-            <h3 className="text-sm font-medium text-muted-foreground">Documentation images</h3>
+            <h3 className="text-[15px] font-semibold text-foreground">Documentation images</h3>
             <p className="text-xs text-muted-foreground/60">
               Screenshots and diagrams that document this strategy — models, examples, references.
             </p>

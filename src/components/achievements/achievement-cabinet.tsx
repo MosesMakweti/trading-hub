@@ -60,7 +60,7 @@ function AchievementCard({ a }: { a: AchievementDTO }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className={cn("font-medium", !a.unlocked && "text-foreground/80")}>{a.title}</h3>
-          {a.level === 3 && <span className="shrink-0 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">Major</span>}
+          {a.level === 3 && <span className="shrink-0 text-[11px] text-muted-foreground">Major</span>}
         </div>
         <p className="mt-0.5 text-sm text-muted-foreground">{a.description}</p>
         {a.unlocked ? (

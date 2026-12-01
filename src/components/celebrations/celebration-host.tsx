@@ -136,7 +136,7 @@ function AlsoUnlocked({ also, className }: { also: CelebrationDTO[]; className?:
   const shown = also.slice(0, 6);
   return (
     <div className={className}>
-      <div className="text-[11px] tracking-wider text-muted-foreground uppercase">Also unlocked</div>
+      <div className="text-xs text-muted-foreground">Also unlocked</div>
       <ul className="mt-1.5 flex flex-wrap gap-1.5">
         {shown.map((c) => (
           <li key={c.id} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs">
@@ -196,7 +196,7 @@ function MajorCelebration({ m, animate, onDismiss }: { m: Moment; animate: boole
         >
           <AchievementBadge icon={c.icon} level={3} size="xl" />
         </motion.div>
-        <div className="mt-4 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{subtitle(c)}</div>
+        <div className="mt-4 text-xs text-muted-foreground">{subtitle(c)}</div>
         <h2 id={`celebration-${c.id}`} className="mt-1 text-xl font-semibold tracking-tight text-balance">
           {c.title}
         </h2>
@@ -242,7 +242,7 @@ function MediumCelebration({ m, animate, onDismiss }: { m: Moment; animate: bool
           <AchievementBadge icon={c.icon} level={2} size="lg" />
         </motion.div>
         <div className="min-w-0 flex-1">
-          <div className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{subtitle(c)}</div>
+          <div className="text-xs text-muted-foreground">{subtitle(c)}</div>
           <div className="mt-0.5 font-medium">{c.title}</div>
           <p className="mt-0.5 text-sm text-muted-foreground">{c.description}</p>
           <AlsoUnlocked also={m.also} className="mt-2" />

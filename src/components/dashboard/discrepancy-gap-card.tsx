@@ -33,7 +33,7 @@ export function DiscrepancyGapCard({
   return (
     <div className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-medium text-muted-foreground">Discrepancy Gap</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Discrepancy Gap</h3>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {summary.processEfficiencyPercent != null && (
             <span>

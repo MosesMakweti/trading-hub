@@ -182,7 +182,7 @@ export function SetupTypeScenarioPanel({
           <SelectTrigger
             size="sm"
             aria-label="Scenario direction"
-            className={cn("h-7 w-auto gap-1 text-xs font-semibold uppercase tracking-wide", SCENARIO_TONE[scenario.direction].text)}
+            className={cn("h-7 w-auto gap-1 text-xs font-semibold", SCENARIO_TONE[scenario.direction].text)}
           >
             <SelectValue>{(v: Direction) => DIRECTION_LABEL[v]}</SelectValue>
           </SelectTrigger>

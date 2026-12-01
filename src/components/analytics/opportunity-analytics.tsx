@@ -85,7 +85,7 @@ export function OpportunityAnalytics({
       {/* The funnel: valid setups → executed vs missed → what the misses were. */}
       <div className="glass space-y-4 rounded-2xl p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-sm font-medium text-muted-foreground">Opportunity funnel</h3>
+          <h3 className="text-[15px] font-semibold text-foreground">Opportunity funnel</h3>
           <span className="text-xs text-muted-foreground tabular-nums">
             {s.validOpportunities} valid setup{s.validOpportunities === 1 ? "" : "s"} · {pct(s.executionRatePercent)} taken
           </span>

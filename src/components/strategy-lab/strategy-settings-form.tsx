@@ -72,7 +72,7 @@ export function StrategySettingsForm({
   return (
     <div className="glass space-y-5 rounded-2xl p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Strategy settings</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Strategy settings</h2>
         <SaveIndicator state={saveState} />
       </div>
 

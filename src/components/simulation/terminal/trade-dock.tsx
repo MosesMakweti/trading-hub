@@ -12,7 +12,7 @@ import { CLOSE_REASON_LABEL, fmtMoney, fmtR, fmtWallClock, pnlTone } from "../fo
 
 type Tab = "positions" | "orders" | "history";
 
-const th = "px-3 py-1.5 text-left font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground";
+const th = "px-3 py-1.5 text-left text-[11px] font-medium text-muted-foreground";
 const td = "px-3 py-1.5 font-mono text-xs tabular-nums whitespace-nowrap";
 
 /** Bottom panel: open positions, pending orders and trade history. */

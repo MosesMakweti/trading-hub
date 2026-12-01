@@ -95,7 +95,7 @@ export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
         <div className="min-w-0 space-y-1">
           <Link
             href={`/strategy-lab/${strategy.id}`}
-            className="block truncate font-semibold hover:underline"
+            className="block truncate font-display text-lg font-semibold tracking-[-0.02em] hover:underline"
           >
             {strategy.name}
           </Link>
@@ -138,7 +138,12 @@ export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
       {strategy.description ? (
         <p className="line-clamp-2 text-sm text-muted-foreground">{strategy.description}</p>
       ) : (
-        <p className="text-sm text-muted-foreground/60 italic">No description yet.</p>
+        <Link
+          href={`/strategy-lab/${strategy.id}`}
+          className="text-sm text-muted-foreground underline decoration-dashed decoration-muted-foreground/40 underline-offset-4 hover:text-foreground"
+        >
+          Add a one-line summary of when you trade this
+        </Link>
       )}
 
       {strategy.applicableAssets.length > 0 && (
@@ -164,8 +169,8 @@ export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
       )}
 
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
-        <span className="text-[11px] text-muted-foreground">
-          Updated {formatDate(strategy.updatedAt)}
+        <span className="text-xs text-muted-foreground">
+          Version {strategy.version} · updated {formatDate(strategy.updatedAt)}
         </span>
         <Button
           size="sm"

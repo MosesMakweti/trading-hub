@@ -99,7 +99,7 @@ export function GoalCalendar({ days, todayKey }: { days: GoalDayDTO[]; todayKey:
                 <li key={r.requirementId} className="flex gap-2">
                   <span
                     className={cn(
-                      "w-20 shrink-0 font-mono uppercase",
+                      "w-20 shrink-0 font-medium",
                       r.result === "MET" ? "text-success" : r.result === "NOT_MET" && r.mandatory ? "text-danger" : "text-muted-foreground",
                     )}
                   >

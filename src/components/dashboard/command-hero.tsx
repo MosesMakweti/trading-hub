@@ -60,6 +60,9 @@ export function CommandHero({
           <Button nativeButton={false} render={<Link href={`/journal/${todayKey}/trades/new`} />} variant="outline" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white dark:border-white/20 dark:bg-white/10 dark:hover:bg-white/20">
             <Plus /> Log trade
           </Button>
+          <Link href="/accounts" className="ml-1 text-sm text-white/70 underline-offset-4 hover:text-white hover:underline">
+            {accountCount === 0 ? "Connect a broker account" : `${accountCount} broker account${accountCount === 1 ? "" : "s"}`}
+          </Link>
         </>
       }
       aside={<PnlBars series={series} />}
@@ -78,7 +81,6 @@ export function CommandHero({
         <HeroStat label="Today" value={money(t.today.pnl, true)} tone={t.today.pnl > 0 ? "highlight" : tone(t.today.pnl)} caption={`${t.today.trades} trade${t.today.trades === 1 ? "" : "s"}`} />
         <HeroStat label="This week" value={money(t.week.pnl, true)} tone={tone(t.week.pnl)} caption={`${t.week.activeDays} active day${t.week.activeDays === 1 ? "" : "s"}`} />
         <HeroStat label="This month" value={money(t.month.pnl, true)} tone={tone(t.month.pnl)} caption={`${t.month.trades} trades`} />
-        <HeroStat label="Accounts" value={accountCount} tone="muted" caption={<Link href="/accounts" className="underline-offset-2 hover:underline">Manage →</Link>} />
       </HeroStatGrid>
     </ModuleHero>
   );
@@ -94,7 +96,7 @@ function PnlBars({ series }: { series: { dateKey: string; pnl: number }[] }) {
   const active = series.filter((d) => d.pnl !== 0).length;
   return (
     <figure className="w-[20rem] rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-      <figcaption className="mb-2 flex items-baseline justify-between text-[11px] tracking-[0.12em] text-white/70 uppercase">
+      <figcaption className="mb-2 flex items-baseline justify-between text-xs text-white/70">
         <span>Daily P&amp;L · 30 days</span>
         <span className="tracking-normal normal-case tabular-nums">{active} active</span>
       </figcaption>

@@ -29,7 +29,7 @@ function PlanFacts({ entry, stop, target, risk }: { entry: number | null; stop: 
         risk !== undefined ? ["Risk", risk == null ? "—" : `${risk}%`] : ["Planned R", rr == null ? "—" : `${rr.toFixed(2)}R`],
       ].map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+          <dt className="text-[11px] text-muted-foreground">{label}</dt>
           <dd className={cn("truncate font-mono tabular-nums", value === "—" && "text-muted-foreground/60")}>{value}</dd>
         </div>
       ))}

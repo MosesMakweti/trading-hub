@@ -323,7 +323,7 @@ export function EquityInstrument({
 
       {drawdownPane && rows.length > 1 && (
         <div>
-          <div className="flex items-center justify-between px-1 text-[10px] tracking-wide text-muted-foreground uppercase">
+          <div className="flex items-center justify-between px-1 text-[11px] text-muted-foreground">
             <span>Underwater</span>
             <span className="tabular-nums normal-case">
               {dd ? `max ${formatValue(-dd.amount, unit, { signed: true })}` : "no drawdown"}

@@ -66,7 +66,7 @@ export function JournalWeekRow({
         )}
         aria-label={tradeCount > 0 ? `Week total: ${formatRR(totalR)}${showPnl ? `, ${formatSignedCurrency(totalPnl)}` : ""}` : "Week total: no trades"}
       >
-        <span className="text-[9px] leading-none tracking-wide text-muted-foreground uppercase">Week</span>
+        <span className="text-[11px] leading-none text-muted-foreground">Week</span>
         <span
           className={cn(
             "text-xs leading-tight font-semibold tabular-nums",

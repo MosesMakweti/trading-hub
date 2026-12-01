@@ -16,7 +16,7 @@ export function WorkflowStages({ rail, active, onSelect }: { rail: PhaseRailItem
   const done = rail.filter((r) => r.done).length;
   return (
     <div className="max-w-xl">
-      <div className="mb-2 flex items-baseline justify-between text-[11px] tracking-[0.12em] text-white/65 uppercase">
+      <div className="mb-2 flex items-baseline justify-between text-xs text-white/65">
         <span>Day progress</span>
         <span className="tracking-normal tabular-nums normal-case">
           {done} of {rail.length} stages

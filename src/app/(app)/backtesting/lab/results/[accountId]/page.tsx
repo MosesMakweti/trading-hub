@@ -41,10 +41,10 @@ export default async function BacktestResultsPage({ params }: { params: Promise<
           <EquityCurve points={r.equityCurve} currency={r.currency} />
         </div>
         <dl className="grid grid-cols-2 content-start gap-4 rounded-xl border border-border bg-card p-4">
-          <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Starting balance</dt><dd className="font-mono tabular-nums">{fmtMoney(r.startingBalance, r.currency)}</dd></div>
-          <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Net result</dt><dd className={cn("font-mono tabular-nums", pnlTone(r.money.netPnl))}>{fmtMoney(r.money.netPnl, r.currency, { sign: true })}</dd></div>
-          <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Commissions</dt><dd className="font-mono tabular-nums">{fmtMoney(r.money.commissions, r.currency)}</dd></div>
-          <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Swaps</dt><dd className="font-mono tabular-nums">{fmtMoney(r.money.swaps, r.currency)}</dd></div>
+          <div><dt className="text-[11px] font-medium text-muted-foreground">Starting balance</dt><dd className="font-mono tabular-nums">{fmtMoney(r.startingBalance, r.currency)}</dd></div>
+          <div><dt className="text-[11px] font-medium text-muted-foreground">Net result</dt><dd className={cn("font-mono tabular-nums", pnlTone(r.money.netPnl))}>{fmtMoney(r.money.netPnl, r.currency, { sign: true })}</dd></div>
+          <div><dt className="text-[11px] font-medium text-muted-foreground">Commissions</dt><dd className="font-mono tabular-nums">{fmtMoney(r.money.commissions, r.currency)}</dd></div>
+          <div><dt className="text-[11px] font-medium text-muted-foreground">Swaps</dt><dd className="font-mono tabular-nums">{fmtMoney(r.money.swaps, r.currency)}</dd></div>
           {r.money.tradesWithoutRisk > 0 && <p className="col-span-2 text-xs text-muted-foreground">{r.money.tradesWithoutRisk} trade{r.money.tradesWithoutRisk === 1 ? " was" : "s were"} opened without a stop loss, so {r.money.tradesWithoutRisk === 1 ? "it has" : "they have"} no R. Money totals include {r.money.tradesWithoutRisk === 1 ? "it" : "them"}.</p>}
         </dl>
       </section>

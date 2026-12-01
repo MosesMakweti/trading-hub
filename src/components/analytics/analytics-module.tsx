@@ -56,12 +56,12 @@ function SectionHeading({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-foreground">
-        {Icon && <Icon className="size-4 text-muted-foreground" aria-hidden />}
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border/60 pb-2">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+        {Icon && <Icon className="size-[18px] text-primary" aria-hidden />}
         {title}
       </h2>
-      {hint && <span className="text-xs text-muted-foreground/60">{hint}</span>}
+      {hint && <span className="text-xs text-muted-foreground">{hint.charAt(0).toUpperCase() + hint.slice(1)}</span>}
     </div>
   );
 }
@@ -137,7 +137,7 @@ export function AnalyticsModule({
           so every comparison is driven from one place. */}
       <div className="glass sticky top-16 z-[5] space-y-3 rounded-xl p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">Analysis controls</div>
+          <div className="text-xs font-semibold text-primary">Analysis controls</div>
           <DateRangeFilter preset={preset} from={from} to={to} />
         </div>
         <AnalyticsFilterBar options={filterOptions} canonicalOptions={canonicalFilterOptions} />
@@ -149,16 +149,6 @@ export function AnalyticsModule({
             closed System-A trades in range. */}
         <StaggerItem>
           <PropFirmsAnalyticsSection data={propFirmAnalytics} />
-        </StaggerItem>
-
-        {/* Improvement (Stage 19.1) — commitment adherence over time, a
-            separate question from realized performance, so it renders
-            independent of the date-range/trade filters above. */}
-        <StaggerItem>
-          <section id="section-improvement" className="scroll-mt-24 space-y-3">
-            <SectionHeading title="Improvement" hint="behavioral change — never profitability" icon={ClipboardList} />
-            <AnalyticsImprovementSection weekly={improvement.weekly} monthly={improvement.monthly} />
-          </section>
         </StaggerItem>
 
         {d.totalTrades > 0 && <SectionNav />}
@@ -491,6 +481,16 @@ export function AnalyticsModule({
             </StaggerItem>
           </>
         )}
+        {/* Improvement (Stage 19.1) — last: commitment adherence over time, a
+            separate question from realized performance, so it renders
+            independent of the date-range/trade filters above. */}
+        <StaggerItem>
+          <section id="section-improvement" className="scroll-mt-24 space-y-3">
+            <SectionHeading title="Improvement" hint="behavioral change — never profitability" icon={ClipboardList} />
+            <AnalyticsImprovementSection weekly={improvement.weekly} monthly={improvement.monthly} />
+          </section>
+        </StaggerItem>
+
       </StaggerList>
     </div>
   );

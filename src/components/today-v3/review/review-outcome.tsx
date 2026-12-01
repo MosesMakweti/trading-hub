@@ -26,10 +26,10 @@ export function ResultBlock({ data }: { data: V3ReviewDTO }) {
         : "Open — not settled";
   return (
     <Block title="Result">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-sm">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm tabular-nums">
         <span
           className={cn(
-            "text-base font-semibold",
+            "figure text-2xl",
             r.realizedR == null ? "text-muted-foreground" : r.realizedR > 0 ? "text-success" : r.realizedR < 0 ? "text-danger" : "",
           )}
         >
@@ -57,7 +57,7 @@ export function PlanVsActualBlock({ data }: { data: V3ReviewDTO }) {
         {data.planVsActual.rows.map((row) => (
           <div key={row.key} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className={cn("font-mono text-[13px]", ROW_TONE[row.tone])}>{row.value}</dd>
+            <dd className={cn("text-sm tabular-nums", ROW_TONE[row.tone])}>{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -76,7 +76,7 @@ export function OverridesBlock({ data }: { data: V3ReviewDTO }) {
           <p className="text-sm font-medium">Daily limit override</p>
           <p className="text-sm">&ldquo;{limit.reason}&rdquo;</p>
           {ctx && (
-            <ul className="space-y-0.5 font-mono text-xs text-muted-foreground">
+            <ul className="space-y-0.5 text-xs text-muted-foreground tabular-nums">
               <li>At the time{ctx.at ? ` (${new Date(ctx.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})` : ""}:</li>
               {ctx.maxTrades != null && (
                 <li>

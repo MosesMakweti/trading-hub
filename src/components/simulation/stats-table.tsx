@@ -12,7 +12,7 @@ const SAMPLE: Record<SampleQuality, { label: string; tone: string; hint: string 
 export function SampleBadge({ sample }: { sample: SampleQuality }) {
   const s = SAMPLE[sample];
   return (
-    <span title={s.hint} className={cn("rounded border border-current/30 px-1.5 py-px text-[10px] font-medium uppercase tracking-wider", s.tone)}>
+    <span title={s.hint} className={cn("rounded border border-current/30 px-1.5 py-px text-[11px] font-medium", s.tone)}>
       {s.label}
     </span>
   );
@@ -43,7 +43,7 @@ export function StatsKpis({ stats }: { stats: SetupStats }) {
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((i) => (
           <div key={i.label}>
-            <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{i.label}</dt>
+            <dt className="text-[11px] font-medium text-muted-foreground">{i.label}</dt>
             <dd className={cn("font-mono text-sm tabular-nums", i.tone)}>{i.value}</dd>
           </div>
         ))}
@@ -58,7 +58,7 @@ export function StatsKpis({ stats }: { stats: SetupStats }) {
   );
 }
 
-const th = "px-3 py-2 text-left text-[10px] font-medium uppercase tracking-wider text-muted-foreground whitespace-nowrap";
+const th = "px-3 py-2 text-left text-[11px] font-medium text-muted-foreground whitespace-nowrap";
 const td = "px-3 py-2 font-mono text-xs tabular-nums whitespace-nowrap";
 
 /** A breakdown (by setup, instrument, hour…) with the sample size of every row. */

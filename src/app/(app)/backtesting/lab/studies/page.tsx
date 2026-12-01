@@ -42,12 +42,12 @@ export default async function StudiesPage() {
                   <h2 className="truncate font-medium">{s.name}</h2>
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">{[s.category, s.instruments.join(", ")].filter(Boolean).join(" · ") || "Any instrument"}</p>
                 </div>
-                <span className="rounded border border-border px-1.5 py-px text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{s.status.toLowerCase()}</span>
+                <span className="rounded border border-border px-1.5 py-px text-[11px] font-medium text-muted-foreground">{s.status.toLowerCase()}</span>
               </div>
               <dl className="mt-4 grid grid-cols-3 gap-3">
-                <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Seen</dt><dd className="font-mono text-sm tabular-nums">{s.observations}</dd></div>
-                <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Traded</dt><dd className="font-mono text-sm tabular-nums">{s.stats.executed}</dd></div>
-                <div><dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Net R</dt><dd className={cn("font-mono text-sm tabular-nums", pnlTone(s.stats.netR))}>{s.stats.netR == null ? "—" : fmtR(s.stats.netR)}</dd></div>
+                <div><dt className="text-[11px] font-medium text-muted-foreground">Seen</dt><dd className="font-mono text-sm tabular-nums">{s.observations}</dd></div>
+                <div><dt className="text-[11px] font-medium text-muted-foreground">Traded</dt><dd className="font-mono text-sm tabular-nums">{s.stats.executed}</dd></div>
+                <div><dt className="text-[11px] font-medium text-muted-foreground">Net R</dt><dd className={cn("font-mono text-sm tabular-nums", pnlTone(s.stats.netR))}>{s.stats.netR == null ? "—" : fmtR(s.stats.netR)}</dd></div>
               </dl>
               <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><SampleBadge sample={s.stats.sample} /> {s.setups} variation{s.setups === 1 ? "" : "s"}</div>
             </Link>

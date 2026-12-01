@@ -136,7 +136,7 @@ function SummaryStat({
 }) {
   return (
     <div className="glass rounded-xl p-3.5">
-      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className={`mt-0.5 text-base font-semibold ${tone ?? ""}`}>{count ? <CountUp {...count} /> : value}</div>
     </div>
   );

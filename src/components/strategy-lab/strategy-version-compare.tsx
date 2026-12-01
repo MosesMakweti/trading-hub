@@ -61,7 +61,7 @@ export function DiffView({ diff, emptyText = "No differences between these versi
       )}
       {diff.sections.map((section) => (
         <section key={section.key} className="space-y-2">
-          <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <h4 className="text-xs font-medium text-muted-foreground">
             {section.label}
           </h4>
           <ul className="space-y-2">

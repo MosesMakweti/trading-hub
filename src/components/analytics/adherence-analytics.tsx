@@ -24,7 +24,7 @@ export function AdherenceAnalytics({ data }: { data: AdherenceSummary }) {
   return (
     <div className="glass space-y-4 rounded-2xl p-4">
       <div>
-        <h3 className="text-sm font-medium text-muted-foreground">Strategy Adherence</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">Strategy Adherence</h3>
         <p className="text-xs text-muted-foreground/60">
           How closely trades followed their strategy — a discipline measure, not a prediction.
         </p>

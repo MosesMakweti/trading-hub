@@ -43,7 +43,7 @@ export function DirectionBadge({ direction }: { direction: "LONG" | "SHORT" }) {
 function Fact({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd className={cn("truncate font-mono text-xs tabular-nums", value === "—" && "text-muted-foreground/60", className)}>{value}</dd>
     </div>
   );

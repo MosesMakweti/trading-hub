@@ -62,7 +62,7 @@ function StreakCard({ track, todayLine: line, compact }: { track: StreakTrackDTO
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{meta.label}</h3>
+        <h3 className="text-xs font-medium text-muted-foreground">{meta.label}</h3>
         <span className="text-xs tabular-nums text-muted-foreground">Best {track.longest}</span>
       </div>
 

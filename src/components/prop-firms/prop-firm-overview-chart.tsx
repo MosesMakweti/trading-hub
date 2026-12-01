@@ -314,7 +314,7 @@ export function PropFirmOverviewChart({
 
 function PaneLabel({ color, label }: { color: string; label: string }) {
   return (
-    <div className="flex items-center gap-1.5 px-1 text-[10px] tracking-wide text-muted-foreground uppercase">
+    <div className="flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
       <span aria-hidden className="h-0.5 w-3 rounded-full" style={{ background: color }} />
       {label}
     </div>

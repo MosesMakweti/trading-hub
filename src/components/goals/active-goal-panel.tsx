@@ -80,7 +80,7 @@ export function ActiveGoalPanel({ goal, todayKey }: { goal: ActiveGoalDTO; today
 
         <div className="mt-5 grid gap-6 md:grid-cols-[auto_1fr_1fr]">
           <GoalRing value={goal.currentStreak} target={goal.targetDays} size={120} stroke={9}>
-            <span className="text-3xl font-semibold tabular-nums">{goal.currentStreak}</span>
+            <span className="text-3xl figure">{goal.currentStreak}</span>
             <span className="text-xs text-muted-foreground tabular-nums">of {goal.targetDays}</span>
           </GoalRing>
 
@@ -98,7 +98,7 @@ export function ActiveGoalPanel({ goal, todayKey }: { goal: ActiveGoalDTO; today
           </dl>
 
           <div className="min-w-0">
-            <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Today</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Today</h3>
             <div className="mt-2">
               {goal.today ? (
                 <GoalTodayChecklist goalId={goal.id} day={goal.today} />

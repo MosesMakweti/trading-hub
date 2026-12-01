@@ -89,7 +89,7 @@ export function StepReview({ draft }: { draft: AccountDraft }) {
 function ReviewField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className="text-sm font-medium">{value}</div>
     </div>
   );

@@ -58,7 +58,7 @@ export function StrategyLabView({ strategies }: { strategies: StrategyDTO[] }) {
         description="Design, document and refine your strategies as complete visual playbooks — structure, entries, risk and rules."
         aside={
           <div className="dark surface-midnight w-[22rem] rounded-xl p-3">
-            <div className="px-1 pb-1 text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Entry model · illustration</div>
+            <div className="px-1 pb-1 text-xs text-muted-foreground">Entry model · illustration</div>
             <EntryModelDiagram />
           </div>
         }

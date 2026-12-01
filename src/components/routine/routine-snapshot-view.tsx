@@ -14,7 +14,7 @@ export function RoutineSnapshotView({ snapshot }: { snapshot: RoutineSnapshot })
     <div className="space-y-4">
       {snapshot.sections.map((section) => (
         <div key={section.id} className="space-y-2">
-          <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <h4 className="text-xs font-medium text-muted-foreground">
             {section.title}
           </h4>
           <ul className="space-y-1.5">

@@ -79,7 +79,7 @@ export function PlanPhase({
   return (
     <div className="space-y-8">
       <section aria-label="Markets" className="space-y-3">
-        <h3 className="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Markets</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground">Markets</h3>
         <TodayAssetsSection
           dateKey={dateKey}
           analyses={analyses}

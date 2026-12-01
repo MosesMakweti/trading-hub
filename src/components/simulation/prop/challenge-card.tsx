@@ -26,7 +26,7 @@ export function ChallengeCard({ challenge: c }: { challenge: ChallengeSummaryDTO
           <h3 className="truncate font-medium">{c.modelName} · {fmtMoney(c.accountSize, c.currency)}</h3>
           <p className="truncate text-xs text-muted-foreground">{c.firmName} · v{c.modelVersion} · fee {fmtMoney(c.fee, c.currency)}</p>
         </div>
-        <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium uppercase tracking-wider", CHALLENGE_TONE[c.status])}>{c.status.replace("_", " ").toLowerCase()}</span>
+        <span className={cn("rounded border px-1.5 py-px text-[11px] font-medium", CHALLENGE_TONE[c.status])}>{c.status.replace("_", " ").toLowerCase()}</span>
       </div>
       <ol className="mt-4 flex gap-1.5" aria-label="Stages">
         {Array.from({ length: c.totalStages }, (_, i) => {

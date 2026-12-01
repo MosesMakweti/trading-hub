@@ -41,7 +41,7 @@ function MatrixCell({ title, hint, cell, tone }: { title: string; hint: string; 
     <div className={cn("rounded-lg border p-2.5", toneClass)}>
       <p className="text-xs font-medium">{title}</p>
       <p className="mt-0.5 flex items-baseline gap-2">
-        <span className="text-xl font-semibold tabular-nums">{cell.count}</span>
+        <span className="text-xl figure">{cell.count}</span>
         {cell.count > 0 && <span className={cn("font-mono text-xs", toneOf(cell.r))}>{fmtR(cell.r)}</span>}
       </p>
       <p className="text-[11px] text-muted-foreground">{hint}</p>

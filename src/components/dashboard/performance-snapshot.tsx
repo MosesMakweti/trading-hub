@@ -45,7 +45,7 @@ export function PerformanceSnapshot({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-muted-foreground">Performance snapshot</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Performance snapshot</h2>
         <Link href="/journal" className="text-xs text-primary hover:underline">
           Full analytics →
         </Link>
@@ -103,7 +103,7 @@ export function PerformanceSnapshot({
           >
             {counterfactual.summary.totalAvoidableGapR.toFixed(1)}R
           </span>
-          <span className="text-[10px] tracking-wide text-muted-foreground uppercase">Avoidable</span>
+          <span className="text-[11px] text-muted-foreground">Avoidable</span>
         </div>
         <Donut
           size={96}
@@ -115,7 +115,7 @@ export function PerformanceSnapshot({
           ]}
         >
           <span className="text-lg font-semibold tabular-nums">{totalTrades}</span>
-          <span className="text-[10px] tracking-wide text-muted-foreground uppercase">Trades</span>
+          <span className="text-[11px] text-muted-foreground">Trades</span>
         </Donut>
       </div>
 

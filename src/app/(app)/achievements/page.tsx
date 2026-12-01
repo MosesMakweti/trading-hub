@@ -37,7 +37,7 @@ export default async function AchievementsPage() {
       <section aria-label="Summary" className="glass grid gap-5 rounded-2xl p-5 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums">{o.unlocked}</span>
+            <span className="text-3xl figure">{o.unlocked}</span>
             <span className="text-sm text-muted-foreground tabular-nums">of {o.total} unlocked · {o.percent}%</span>
           </div>
           <div className="mt-2 h-2 max-w-md overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Achievements unlocked" aria-valuemin={0} aria-valuemax={o.total} aria-valuenow={o.unlocked}>

@@ -72,15 +72,15 @@ export function KpiCard({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</div>
+        <div className="text-xs font-medium text-muted-foreground">{label}</div>
         {Icon && <Icon className="size-3.5 text-muted-foreground/70" aria-hidden />}
       </div>
 
       <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <div
           className={cn(
-            "font-semibold tracking-tight",
-            size === "lg" ? "text-3xl" : "text-2xl",
+            "figure",
+            size === "lg" ? "text-[2.1rem]" : "text-[1.7rem]",
             tone === "success" && (featured ? "text-highlight-ink" : "text-success"),
             tone === "danger" && "text-danger",
           )}

@@ -31,7 +31,7 @@ export function StrategyReportView({ report, bars, priceDigits, context }: { rep
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4">
         {metrics.map((m) => (
           <div key={m.label}>
-            <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{m.label}</dt>
+            <dt className="text-[11px] font-medium text-muted-foreground">{m.label}</dt>
             <dd className={cn("font-mono text-sm tabular-nums", m.tone)}>{m.value}</dd>
           </div>
         ))}
@@ -46,7 +46,7 @@ export function StrategyReportView({ report, bars, priceDigits, context }: { rep
         <div className="max-h-56 overflow-auto rounded-md border border-border">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-background">
-              <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="text-left text-[11px] text-muted-foreground">
                 {["#", "Side", "Entry", "Exit", "Qty", "P&L", "Exit reason"].map((h) => <th key={h} className="px-2 py-1 font-medium">{h}</th>)}
               </tr>
             </thead>

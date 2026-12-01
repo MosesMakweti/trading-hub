@@ -90,7 +90,7 @@ export function ReplayDailyMarketPlanPanel({ dateKey, assetSymbol }: { dateKey: 
 
               {analysis.evidenceItems.length > 0 && (
                 <div className="space-y-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">Directional Evidence</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground/70">Directional Evidence</span>
                   <ul className="space-y-0.5">
                     {analysis.evidenceItems.map((item) => (
                       <li key={item.id} className="flex items-center gap-1.5 text-xs">
@@ -132,7 +132,7 @@ function BiasField({ label, value }: { label: string; value: string | null }) {
 function ReadOnlyRichTextField({ label, content }: { label: string; content: unknown }) {
   return (
     <div className="space-y-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">{label}</span>
+      <span className="text-[11px] font-semibold text-muted-foreground/70">{label}</span>
       <div className="rounded-md border border-border/50 bg-background/40 p-2">
         <RichTextEditor initialContent={content} onSave={noopSave} editable={false} className="text-xs" />
       </div>

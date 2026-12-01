@@ -75,7 +75,7 @@ export function TradeList({
       ) : (
         grouped.map((g) => (
           <div key={g.group} className="space-y-1">
-            <h4 className="px-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{GROUP_LABEL[g.group]}</h4>
+            <h4 className="px-1 text-xs text-muted-foreground">{GROUP_LABEL[g.group]}</h4>
             <ul className="space-y-1">
               {g.rows.map(({ trade, lifecycle, carried }) => {
                 const selected = trade.id === selectedId;
@@ -98,7 +98,7 @@ export function TradeList({
                         </span>
                         <span
                           className={cn(
-                            "ml-auto rounded border px-1.5 py-px font-mono text-[10px] tracking-wide uppercase",
+                            "ml-auto rounded border px-1.5 py-px text-[11px]",
                             STATE_TONE[lifecycle.state],
                           )}
                         >

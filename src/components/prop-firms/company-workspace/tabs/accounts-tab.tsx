@@ -170,7 +170,7 @@ function AccountCard({
 function Field({ label, value, tone, hint }: { label: string; value: string; tone?: string; hint?: string }) {
   return (
     <div title={hint}>
-      <div className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className={cn("text-sm font-medium", tone, value === "Unavailable" && "text-muted-foreground italic")}>
         {value}
       </div>

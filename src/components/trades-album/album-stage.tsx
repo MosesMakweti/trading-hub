@@ -40,7 +40,7 @@ function tradeResult(actualRR: number | null): { label: string; tone: "success" 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</span>
+      <span className="text-[11px] text-muted-foreground">{label}</span>
       <span className="text-sm font-medium">{children}</span>
     </div>
   );

@@ -14,6 +14,7 @@ import { TradeQualityBadge } from "@/components/journal/adherence-score";
 import { RatingBadge } from "@/components/journal/setup-score-card";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { InstrumentGlyph } from "@/components/brand/instrument-glyph";
 import { archiveTrade } from "@/actions/trades.actions";
 import { GRADE_VARIANT } from "@/lib/grade-variant";
 import { parseSymbol, formatTargetPrice } from "@/domain/trade-plan/instrument-catalog";
@@ -94,11 +95,13 @@ export function TradeCard({ dateKey, trade }: { dateKey: string; trade: TradeLis
 
   return (
     <div className="glass space-y-3 rounded-2xl p-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <InstrumentGlyph symbol={trade.assetSymbol} />
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted-foreground tabular-nums">#{trade.tradeNumber}</span>
-            <span className="font-semibold">{trade.assetSymbol}</span>
+            <span className="font-display text-lg font-semibold tracking-[-0.02em]">{trade.assetSymbol}</span>
             <Badge variant={trade.direction === "LONG" ? "success" : "danger"}>
               {trade.direction === "LONG" ? "Long" : "Short"}
             </Badge>
@@ -152,25 +155,22 @@ export function TradeCard({ dateKey, trade }: { dateKey: string; trade: TradeLis
             )}
           </div>
         </div>
+        </div>
         <div className="text-right">
           {trade.reviewLifecycleStatus === "CANCELLED_NEVER_TRIGGERED" ? (
             <div className="font-medium text-muted-foreground">Never triggered</div>
           ) : (
             <>
-              <div className="text-xs text-muted-foreground">Expected / Actual RR</div>
-              <div className="font-medium">
-                {trade.expectedRR != null ? `${trade.expectedRR.toFixed(2)}R` : "—"} /{" "}
-                <span
-                  className={cn(
-                    trade.actualRR == null
-                      ? "text-muted-foreground"
-                      : trade.actualRR >= 0
-                        ? "text-success"
-                        : "text-danger",
-                  )}
-                >
-                  {trade.actualRR == null ? "Open" : percent(trade.actualRR)}
-                </span>
+              <div
+                className={cn(
+                  "figure text-2xl",
+                  trade.actualRR == null ? "text-muted-foreground" : trade.actualRR >= 0 ? "text-success" : "text-danger",
+                )}
+              >
+                {trade.actualRR == null ? "Open" : percent(trade.actualRR)}
+              </div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                Planned {trade.expectedRR != null ? `${trade.expectedRR.toFixed(2)}R` : "—"}
               </div>
             </>
           )}

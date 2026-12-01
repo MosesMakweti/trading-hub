@@ -742,7 +742,7 @@ function AssetAnalysisCard({
 function AnalysisGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="grid gap-3 border-l border-border pl-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:border-l-0 sm:pl-0">
-      <h4 className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase sm:pt-1">{label}</h4>
+      <h4 className="text-xs font-medium text-muted-foreground sm:pt-1">{label}</h4>
       <div className="min-w-0 space-y-3">{children}</div>
     </section>
   );

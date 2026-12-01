@@ -99,7 +99,7 @@ export function StrategyBoard({
       <Refresher board={board} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+        <h4 className="text-xs font-semibold text-muted-foreground">
           Top-down analysis · {view.strategyName}
           {snapshot && <span className="ml-1 normal-case tracking-normal">(v{snapshot.strategyVersion} as of {new Date(snapshot.capturedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})</span>}
         </h4>
@@ -218,7 +218,7 @@ function TimeframeWorkspace({
     <section className="rounded-xl border border-border/70 bg-background/40 p-3 sm:p-4" aria-label={`${entry.name} analysis`}>
       <header className="mb-3 flex flex-wrap items-center gap-2">
         {role && (
-          <span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-primary uppercase">{role}</span>
+          <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">{role}</span>
         )}
         <h5 className="text-sm font-semibold">{entry.name}</h5>
         {entry.checkpoints.length > 0 && (
@@ -281,7 +281,7 @@ function RichBlock({ label, value }: { label: string; value: unknown }) {
   if (!value) return null;
   return (
     <div>
-      <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{label}</p>
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
       <RichTextEditor initialContent={value} editable={false} onSave={readOnlySave} className="[&_.ProseMirror]:min-h-0" />
     </div>
   );
@@ -312,7 +312,7 @@ function Refresher({ board }: { board: StrategyBoardDTO }) {
 
           {board.frameworkSteps.length > 0 && (
             <div className="space-y-2">
-              <h5 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Framework</h5>
+              <h5 className="text-xs font-semibold text-muted-foreground">Framework</h5>
               <ol className="space-y-2">
                 {board.frameworkSteps.map((s, i) => (
                   <li key={s.id} className="flex gap-2.5">
@@ -329,7 +329,7 @@ function Refresher({ board }: { board: StrategyBoardDTO }) {
 
           {board.entryModels.map((e) => (
             <div key={e.id} className="space-y-2">
-              <h5 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Entry model · {e.name}</h5>
+              <h5 className="text-xs font-semibold text-muted-foreground">Entry model · {e.name}</h5>
               <div className="grid gap-3 sm:grid-cols-2">
                 <RichBlock label="Conditions" value={e.conditions} />
                 <RichBlock label="Confirmation" value={e.confirmationChecklist} />
@@ -342,7 +342,7 @@ function Refresher({ board }: { board: StrategyBoardDTO }) {
 
           {m && (
             <div className="space-y-2">
-              <h5 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Trade management</h5>
+              <h5 className="text-xs font-semibold text-muted-foreground">Trade management</h5>
               {(m.maxRiskPercent != null || m.maxDailyRiskPercent != null || m.maxTradesPerDay != null) && (
                 <p className="text-xs text-muted-foreground">
                   {[
@@ -375,7 +375,7 @@ function BestExamples({ examples }: { examples: StrategyBoardDTO["bestExamples"]
 
   return (
     <div className="space-y-2">
-      <h5 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h5 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         <Trophy className="size-3.5" /> Best trades with this strategy
       </h5>
       <figure className="overflow-hidden rounded-xl border border-border/60 bg-muted/30">

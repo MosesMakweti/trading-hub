@@ -110,7 +110,7 @@ export function PurchaseChallenge({ models, datasets }: { models: ModelOption[];
               <button type="button" aria-pressed={m.id === modelId} onClick={() => choose(m.id)} className={cn("w-full rounded-xl border p-3 text-left transition-colors", m.id === modelId ? "border-primary/60 bg-primary/5" : "border-border hover:bg-muted/40")}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{m.model.firmName} · {m.model.modelName}</span>
-                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{m.source === "TEMPLATE" ? "Generic template" : `Custom v${m.version}`}</span>
+                  <span className="text-[11px] text-muted-foreground">{m.source === "TEMPLATE" ? "Generic template" : `Custom v${m.version}`}</span>
                 </div>
                 {m.model.description && <p className="mt-1 text-xs text-muted-foreground">{m.model.description}</p>}
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground tabular-nums">{m.model.phases.length === 0 ? "Instant funding" : `${m.model.phases.length} phase${m.model.phases.length === 1 ? "" : "s"}`} · {m.model.sizes.map((s) => fmtMoney(s.accountSize, m.model.currency).replace(".00", "")).join(" / ")}</p>

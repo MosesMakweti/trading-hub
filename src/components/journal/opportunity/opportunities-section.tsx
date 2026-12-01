@@ -50,7 +50,7 @@ export function OpportunitiesSection({
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Opportunities</h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Opportunities</h2>
           {opportunities.length > 0 && (
             <span className="text-xs text-muted-foreground tabular-nums">
               {executed} executed · {missed} missed{pending > 0 ? ` · ${pending} pending` : ""}

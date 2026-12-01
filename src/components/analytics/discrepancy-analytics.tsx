@@ -30,7 +30,7 @@ export function DiscrepancyAnalytics({
     <div className="glass space-y-4 rounded-2xl p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium text-muted-foreground">
+          <h3 className="text-[15px] font-semibold text-foreground">
             Discrepancy — the cost of deviating from your process
           </h3>
           <p className="text-xs text-muted-foreground/60">
@@ -77,7 +77,7 @@ export function DiscrepancyAnalytics({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2 rounded-xl border border-border bg-background/40 p-3">
-      <div className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{title}</div>
+      <div className="text-xs font-medium text-muted-foreground">{title}</div>
       <div className="space-y-1.5">{children}</div>
     </div>
   );

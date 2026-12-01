@@ -59,7 +59,7 @@ function Allocation({ accounts, total }: { accounts: { id: string; name: string;
   const posTotal = positive.reduce((s, a) => s + a.currentBalance, 0);
   return (
     <figure className="w-[21rem] rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-      <figcaption className="mb-2 text-[11px] tracking-[0.12em] text-white/70 uppercase">Broker capital allocation</figcaption>
+      <figcaption className="mb-2 text-xs text-white/70">Broker capital allocation</figcaption>
       <div className="flex h-3 overflow-hidden rounded-full bg-white/10" role="img" aria-label="Share of broker capital by account">
         {posTotal > 0 &&
           positive.map((a, i) => (

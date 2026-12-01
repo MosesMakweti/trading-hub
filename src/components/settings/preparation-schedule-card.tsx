@@ -92,7 +92,7 @@ export function PreparationScheduleCard({ initial }: { initial: PreparationSetti
           <CalendarClock className="size-4.5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 id="prep-schedule-title" className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+          <h2 id="prep-schedule-title" className="text-xs text-muted-foreground">
             Preparation Schedule
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -225,13 +225,13 @@ function ScheduleStatus({ current, upcoming }: { current: PreparationScheduleDTO
     <dl className="divide-y divide-border/60 rounded-lg border border-border text-sm">
       {current && (
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2.5">
-          <dt className="w-20 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Current</dt>
+          <dt className="w-20 text-xs text-muted-foreground">Current</dt>
           <dd className="min-w-0 font-mono text-xs tabular-nums">{scheduleLine(current)}</dd>
         </div>
       )}
       {upcoming && (
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2.5">
-          <dt className="w-20 font-mono text-[11px] tracking-wider text-primary uppercase">Upcoming</dt>
+          <dt className="w-20 text-xs text-primary">Upcoming</dt>
           <dd className="min-w-0 space-y-0.5">
             <span className="block font-mono text-xs tabular-nums">{scheduleLine(upcoming)}</span>
             <span className="block text-xs text-muted-foreground">Changes take effect: {formatDateKeyCompact(upcoming.effectiveFrom)}</span>

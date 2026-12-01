@@ -53,7 +53,7 @@ export function PendingBeforeScreenshots({
   return (
     <section className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Before Trade</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Before Trade</h2>
         <span className="text-xs text-muted-foreground/60">
           What the market looked like when you decided this trade was valid
         </span>

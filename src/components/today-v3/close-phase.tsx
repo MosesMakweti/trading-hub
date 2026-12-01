@@ -207,7 +207,7 @@ function Section({ title, aside, children }: { title: string; aside?: React.Reac
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-label={title}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{title}</h2>
+        <h2 className="text-xs font-semibold text-muted-foreground">{title}</h2>
         {aside}
       </div>
       {children}

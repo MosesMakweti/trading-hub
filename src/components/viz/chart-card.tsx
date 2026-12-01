@@ -61,16 +61,16 @@ export function ChartCard({
     >
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 space-y-1">
-          <h3 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-            {Icon && <Icon className="size-3.5 shrink-0" aria-hidden />}
+          <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-foreground">
+            {Icon && <Icon className="size-4 shrink-0 text-primary" aria-hidden />}
             {title}
           </h3>
           {headline && (
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span
                 className={cn(
-                  "font-semibold tracking-tight",
-                  primary ? "text-3xl" : "text-xl",
+                  "figure",
+                  primary ? "text-[2.1rem]" : "text-[1.4rem]",
                   headline.tone === "profit" && "text-success",
                   headline.tone === "loss" && "text-danger",
                 )}
@@ -149,10 +149,10 @@ export function ChartStat({
 }) {
   return (
     <div className="min-w-0 space-y-0.5">
-      <div className="truncate text-[11px] text-muted-foreground">{label}</div>
+      <div className="truncate text-xs text-muted-foreground">{label}</div>
       <div
         className={cn(
-          "text-sm font-semibold tabular-nums",
+          "figure text-base",
           tone === "profit" && "text-success",
           tone === "loss" && "text-danger",
           tone === "warning" && "text-warning",
@@ -160,7 +160,7 @@ export function ChartStat({
       >
         {value}
       </div>
-      {hint && <div className="truncate text-[10px] text-muted-foreground/70">{hint}</div>}
+      {hint && <div className="truncate text-[11px] text-muted-foreground/70">{hint}</div>}
     </div>
   );
 }

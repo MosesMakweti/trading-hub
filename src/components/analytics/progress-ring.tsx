@@ -78,7 +78,7 @@ export function ProgressRing({
         </div>
       </div>
       {label && (
-        <span className="text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <span className="text-center text-xs font-medium text-muted-foreground">
           {label}
         </span>
       )}

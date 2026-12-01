@@ -78,7 +78,7 @@ function CommitmentGroup({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">{label}</p>
+      <p className="text-[11px] font-semibold text-muted-foreground/70">{label}</p>
       <div className="space-y-1.5">
         {items.map((c) => (
           <CommitmentRow key={c.id} commitment={c} todayKey={todayKey} initialStatus={initialDailyStates[c.id] ?? null} adherence={adherence[c.id] ?? null} />

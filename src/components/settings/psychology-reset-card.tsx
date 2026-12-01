@@ -51,7 +51,7 @@ export function PsychologyResetCard({ initialEnabled }: { initialEnabled: boolea
             </div>
             <div className="flex items-center gap-2">
               {saving && <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden />}
-              <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase" aria-hidden>
+              <span className="text-xs text-muted-foreground" aria-hidden>
                 {shown ? "On" : "Off"}
               </span>
               <Switch

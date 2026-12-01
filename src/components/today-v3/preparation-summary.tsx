@@ -48,7 +48,7 @@ export function PreparationSummary({ view, onCutoffPassed }: { view: Preparation
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/60 pb-3" data-testid="preparation-summary">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-        <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Pre-session</span>
+        <span className="text-xs text-muted-foreground">Pre-session</span>
         <span className="min-w-0 text-xs text-muted-foreground tabular-nums">
           <ContextLine view={view} nowMs={nowMs} />
         </span>

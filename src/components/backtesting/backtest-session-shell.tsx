@@ -113,7 +113,7 @@ export function BacktestSessionShell({
             className="group flex flex-col items-center rounded-lg px-3 py-1 text-center transition-colors hover:bg-muted/60"
             aria-label={`Simulation date ${formatSimDate(dateKey)} — choose another date`}
           >
-            <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{formatSimWeekday(dateKey)}</span>
+            <span className="text-xs font-medium text-muted-foreground">{formatSimWeekday(dateKey)}</span>
             <span className="flex items-center gap-1.5 text-lg font-semibold whitespace-nowrap tabular-nums sm:text-2xl">
               {formatSimDate(dateKey)}
               <CalendarDays className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden />

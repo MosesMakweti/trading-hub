@@ -47,7 +47,7 @@ export function MantraSlideshow({
       >
         {text}
       </blockquote>
-      <figcaption className={cn("text-xs tracking-[0.25em] uppercase transition-opacity duration-200", theme.muted)} style={{ opacity: opacity * 0.9 }}>
+      <figcaption className={cn("text-xs transition-opacity duration-200", theme.muted)} style={{ opacity: opacity * 0.9 }}>
         {category ? `${category} · ` : ""}
         {position + 1} of {total}
       </figcaption>

@@ -52,7 +52,7 @@ export function ResetFlowView({
     <div className="flex max-h-[min(80vh,720px)] flex-col gap-4" data-testid="psychology-reset">
       <header className="space-y-2">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{flow.title}</p>
+          <p className="text-xs text-muted-foreground">{flow.title}</p>
           <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
             {session.status === "COMPLETED" ? "Complete" : step < total ? `Step ${step + 1} of ${total}` : "Summary"}
           </p>

@@ -35,7 +35,7 @@ export function RecommendationCard({
       <button type="button" onClick={onDismiss} aria-label="Dismiss recommendation" className={cn("absolute top-3 right-3 rounded-full p-1 hover:bg-white/10", t.muted)}>
         <X className="size-4" />
       </button>
-      <p className={cn("flex items-center gap-1.5 text-[11px] tracking-[0.18em] uppercase", t.accent)}>
+      <p className={cn("flex items-center gap-1.5 text-xs", t.accent)}>
         <Sparkles className="size-3.5" /> From your Edge Reviews
       </p>
       <p className={cn("mt-2 pr-6 text-sm", t.text)}>Your recent reviews identified {rec.areaLabel} as an area for improvement.</p>

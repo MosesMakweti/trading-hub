@@ -15,17 +15,17 @@ export default async function BacktestAnalyticsPage({ params }: { params: Promis
     <FadeIn className="space-y-6">
       <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <div>
-          <dt className="text-[11px] tracking-wide text-muted-foreground uppercase">Days completed</dt>
+          <dt className="text-xs text-muted-foreground">Days completed</dt>
           <dd className="font-semibold tabular-nums">
             {run.progress.completedTradingDays} / {run.progress.totalTradingDays}
           </dd>
         </div>
         <div>
-          <dt className="text-[11px] tracking-wide text-muted-foreground uppercase">Trades</dt>
+          <dt className="text-xs text-muted-foreground">Trades</dt>
           <dd className="font-semibold tabular-nums">{o.totalTrades}</dd>
         </div>
         <div>
-          <dt className="text-[11px] tracking-wide text-muted-foreground uppercase">Net</dt>
+          <dt className="text-xs text-muted-foreground">Net</dt>
           <dd className="font-semibold tabular-nums">{o.finalizedTrades ? fmtR(o.netR) : "—"}</dd>
         </div>
       </dl>

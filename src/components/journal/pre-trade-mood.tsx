@@ -22,7 +22,7 @@ export function PreTradeMood({ control }: { control: Control<TradeFormValues> })
   return (
     <section className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Pre-Trade Mood</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">Pre-Trade Mood</h2>
         <span className="text-xs text-muted-foreground/60">What are you feeling/thinking right now?</span>
       </div>
 

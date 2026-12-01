@@ -131,7 +131,7 @@ function CategoryHeader({ env, name, count }: { env: EnvironmentId; name: string
   }
   return (
     <div className="flex items-baseline gap-2">
-      <h3 className={cn("text-xs font-medium tracking-[0.18em] uppercase", t.accent)}>{name}</h3>
+      <h3 className={cn("text-xs font-medium", t.accent)}>{name}</h3>
       <span className={cn("text-[11px]", t.muted)}>{count}</span>
       <button type="button" onClick={() => setRenaming(true)} className={cn("text-[11px] opacity-0 transition-opacity group-hover/cat:opacity-100 focus:opacity-100", t.muted)}>
         Rename

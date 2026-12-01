@@ -35,7 +35,7 @@ export function Card({ title, hint, children }: { title: string; hint?: string; 
   return (
     <div className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
         {hint && <span className="text-xs text-muted-foreground/60">{hint}</span>}
       </div>
       {children}
@@ -158,7 +158,7 @@ export function GroupList({ stats, emptyLabel, showPnl = true }: { stats: RGroup
   const netR = withData.reduce((sum, s) => sum + s.totalR, 0);
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between px-0 text-[10px] tracking-wide text-muted-foreground/70 uppercase" aria-hidden>
+      <div className="flex items-center justify-between px-0 text-[11px] text-muted-foreground/70" aria-hidden>
         <span>Loss</span>
         <span>0R</span>
         <span>Gain</span>
@@ -183,11 +183,11 @@ export function BehaviourLists({ stats, showPnl = true }: { stats: BehaviourLabe
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="space-y-2">
-        <span className="text-[11px] font-semibold tracking-wide text-success uppercase">Positive</span>
+        <span className="text-xs font-semibold text-success">Positive</span>
         <GroupList stats={positive} emptyLabel="None recorded." showPnl={showPnl} />
       </div>
       <div className="space-y-2">
-        <span className="text-[11px] font-semibold tracking-wide text-danger uppercase">Negative</span>
+        <span className="text-xs font-semibold text-danger">Negative</span>
         <GroupList stats={negative} emptyLabel="None recorded." showPnl={showPnl} />
       </div>
     </div>

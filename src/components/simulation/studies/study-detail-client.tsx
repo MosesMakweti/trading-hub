@@ -90,7 +90,7 @@ export function ObservationList({ studyId, observations }: { studyId: string; ob
           </div>
           <div className="min-w-0 space-y-1 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-border px-1.5 py-px text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{KIND[o.kind]}</span>
+              <span className="rounded border border-border px-1.5 py-px text-[11px] font-medium text-muted-foreground">{KIND[o.kind]}</span>
               {o.setupName && <span className="font-medium">{o.setupName}</span>}
               <span className={cn("text-xs", OUTCOME[o.outcome].tone)}>{OUTCOME[o.outcome].label}</span>
               {o.r != null && <span className={cn("font-mono text-xs tabular-nums", pnlTone(o.r))}>{fmtR(o.r)}{o.rSelfReported ? " (self-reported)" : ""}</span>}

@@ -100,7 +100,7 @@ export function AppSidebar() {
       <SidebarContent>
         {navGroups.map((group) => (
           <SidebarGroup key={group.label} className="py-1">
-            <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.16em] uppercase">{group.label}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[11px] font-semibold">{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => (

@@ -47,7 +47,7 @@ function Pipeline({ challenges, funded, atRisk, breached, passRate }: { challeng
   const max = Math.max(1, ...stages.map((s) => s.n));
   return (
     <figure className="w-[21rem] rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-      <figcaption className="mb-3 flex items-baseline justify-between text-[11px] tracking-[0.12em] text-white/70 uppercase">
+      <figcaption className="mb-3 flex items-baseline justify-between text-xs text-white/70">
         <span>Funding pipeline</span>
         {passRate != null && <span className="tracking-normal normal-case tabular-nums">{passRate.toFixed(0)}% pass rate</span>}
       </figcaption>

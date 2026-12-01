@@ -22,7 +22,7 @@ function ContinueCard({ run }: { run: BacktestRunOverviewDTO }) {
   const started = run.currentPositionDateKey != null;
   return (
     <section aria-labelledby="continue-heading" className="glass-strong rounded-2xl p-5">
-      <h2 id="continue-heading" className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+      <h2 id="continue-heading" className="text-xs font-medium text-muted-foreground">
         {started ? "Continue backtesting" : "Start backtesting"}
       </h2>
       <div className="mt-3 grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
@@ -36,13 +36,13 @@ function ContinueCard({ run }: { run: BacktestRunOverviewDTO }) {
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
             <div>
-              <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Last session</dt>
+              <dt className="text-xs font-medium text-muted-foreground">Last session</dt>
               <dd className="mt-0.5 text-sm font-medium tabular-nums">
                 {started ? formatSimDate(run.currentPositionDateKey!) : "Not started"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+              <dt className="text-xs font-medium text-muted-foreground">
                 {run.resumeDateKey === run.currentPositionDateKey ? "Resumes on" : "Next session"}
               </dt>
               <dd className="mt-0.5 text-sm font-medium tabular-nums">
@@ -50,11 +50,11 @@ function ContinueCard({ run }: { run: BacktestRunOverviewDTO }) {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Trades</dt>
+              <dt className="text-xs font-medium text-muted-foreground">Trades</dt>
               <dd className="mt-0.5 text-sm font-medium tabular-nums">{run.stats.executedTrades}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Net R</dt>
+              <dt className="text-xs font-medium text-muted-foreground">Net R</dt>
               <dd className="mt-0.5 text-sm font-medium tabular-nums">
                 {run.stats.netR == null ? "—" : fmtR(run.stats.netR)}
                 {run.stats.winRate != null && <span className="text-muted-foreground"> · {Math.round(run.stats.winRate)}% win</span>}

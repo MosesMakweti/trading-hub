@@ -43,7 +43,7 @@ export function TradeReviewComparisonPanel({ tradeId, assetSymbol }: { tradeId: 
       {/* Planned vs Actual */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5 rounded-xl border border-border bg-background/40 p-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Planned</div>
+          <div className="text-xs font-semibold text-muted-foreground">Planned</div>
           <Row label="Entry" value={fmtPrice(planned.entry, precision)} />
           <Row label="Stop-loss" value={fmtPrice(planned.stopLoss, precision)} />
           {planned.targets.map((t) => (
@@ -57,7 +57,7 @@ export function TradeReviewComparisonPanel({ tradeId, assetSymbol }: { tradeId: 
         </div>
 
         <div className="space-y-1.5 rounded-xl border border-border bg-background/40 p-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actual</div>
+          <div className="text-xs font-semibold text-muted-foreground">Actual</div>
           <Row label="Entry" value={fmtPrice(actual.entry, precision)} />
           <Row label="Stop-loss" value={fmtPrice(actual.stopLoss, precision)} />
           {actual.exits.map((e) => (
@@ -137,7 +137,7 @@ function ValidationShieldReadout({ shield }: { shield: TradeReviewDataDTO["valid
   return (
     <div className="space-y-2 rounded-xl border border-border bg-background/40 p-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Setup Validation</span>
+        <span className="text-xs font-semibold text-muted-foreground">Setup Validation</span>
         <span className="text-xs text-muted-foreground/60">{shield.setupTypeName}</span>
       </div>
       <div className={cn("flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium", meta.className)}>
