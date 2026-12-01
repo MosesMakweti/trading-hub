@@ -127,11 +127,11 @@ function OptionalNote({
 }
 
 /**
- * Today V3 — Day Context (Plan UX pass). The two questions that change
- * trading behaviour are the page's main inputs: WHAT I'M LOOKING FOR (also
- * shown again at trade-decision time) and STAY OUT IF. Important conditions
- * and news/macro keep their columns and autosave unchanged, behind a quiet
- * "More context" disclosure that opens by itself when any of it has content.
+ * Today V3 — Day Context. Important conditions and news/macro keep their
+ * columns and autosave, behind a quiet "More context" disclosure that opens by
+ * itself when any of it has content. ("What I'm looking for" / "Stay out if"
+ * were removed from Plan at the trader's request; their stored text is kept
+ * and still shown where trade decisions read it.)
  * Every note can carry screenshots (TRADING_DAY media, one category per
  * section) — added from a small link under it or pasted straight into it.
  */
@@ -164,31 +164,6 @@ export function DayContext({ dateKey, plan, readOnly }: { dateKey: string; plan:
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-label="What I'm looking for" className="space-y-2">
-          <h3 className="text-xs font-semibold text-foreground">What I&apos;m looking for</h3>
-          <NoteWithImages section="LOOKING_FOR" media={media} readOnly={readOnly}>
-            <RichTextEditor
-              initialContent={plan.lookingFor}
-              placeholder="e.g. Sweep of the Asia low into NY open, then a reversal into the daily FVG…"
-              onSave={(content) => updateTodaysPlan(dayRef, { lookingFor: content })}
-              editable={!readOnly}
-            />
-          </NoteWithImages>
-        </section>
-        <section aria-label="Stay out if" className="space-y-2">
-          <h3 className="text-xs font-semibold text-warning">Stay out if</h3>
-          <NoteWithImages section="STAY_OUT" media={media} readOnly={readOnly}>
-            <RichTextEditor
-              initialContent={plan.stayOutConditions}
-              placeholder="e.g. No clean structure by London close, red-folder news window, choppy range…"
-              onSave={(content) => updateTodaysPlan(dayRef, { stayOutConditions: content })}
-              editable={!readOnly}
-            />
-          </NoteWithImages>
-        </section>
-      </div>
-
       <div>
         <button
           type="button"

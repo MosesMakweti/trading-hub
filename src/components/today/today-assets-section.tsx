@@ -627,18 +627,10 @@ function AssetAnalysisCard({
                 Choose a strategy for {analysis.assetSymbol} to open its top-down analysis board.
               </p>
             )}
-            <AnalysisGroup label="Read">
-              {structureField}
-              {technicalBiases}
-              {fundamentalBiasRow}
-              {fundamentalNotesField}
-            </AnalysisGroup>
-            <AnalysisGroup label="Areas">{areasBlock}</AnalysisGroup>
-            <AnalysisGroup label="Evidence">{evidenceBlock}</AnalysisGroup>
-            <AnalysisGroup label="More">
-              {notesField}
-              {screenshotsField}
-            </AnalysisGroup>
+            {/* Read / Areas / Evidence / More were removed from Today V3 at the
+                trader's request: the strategy board above is the analysis.
+                Their stored values are untouched, and the V2 card (Backtesting)
+                still shows them. */}
             <div className="flex justify-end">
               <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-destructive hover:text-destructive" onClick={onDelete}>
                 <Trash2 className="size-3.5" />

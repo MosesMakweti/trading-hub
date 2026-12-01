@@ -101,6 +101,8 @@ export function ImageAttachments({
   pasteZoneRef,
   fixedTimeframe,
   layout = "grid",
+  prominent = false,
+  dropzoneTitle,
 }: {
   ownerType: MediaOwnerType;
   ownerId: string;
@@ -134,6 +136,11 @@ export function ImageAttachments({
   /** "stack": full-width, aspect-preserving images (charts you read), instead
    *  of the thumbnail grid. */
   layout?: "grid" | "stack";
+  /** A large, clearly-marked upload area (the Plan's timeframe workspaces),
+   *  so it is obvious where chart screenshots go. */
+  prominent?: boolean;
+  /** Heading inside a prominent dropzone, e.g. "Add Daily chart screenshots". */
+  dropzoneTitle?: string;
 }) {
   const acceptedMime = acceptDocuments ? ACCEPTED_DOCUMENT_MIME : ACCEPTED_IMAGE_MIME;
   const acceptedSet = new Set<string>(acceptedMime);
@@ -531,7 +538,8 @@ export function ImageAttachments({
             onDrop={onDrop}
             className={cn(
               "glass flex w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-3 py-4 text-center transition-colors",
-              dragActive ? "border-primary/60 bg-accent/40" : "border-border",
+              prominent && "gap-2 rounded-xl border-2 border-primary/35 bg-primary/[0.04] py-8 hover:border-primary/60 hover:bg-primary/[0.08] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              dragActive ? "border-primary/60 bg-accent/40" : !prominent && "border-border",
               !canUpload && "cursor-not-allowed opacity-60",
             )}
           >
@@ -546,6 +554,16 @@ export function ImageAttachments({
                     className="block h-full rounded-full bg-primary transition-[width] duration-200"
                     style={{ width: `${progress}%` }}
                   />
+                </span>
+              </>
+            ) : remaining > 0 && prominent ? (
+              <>
+                <span className="flex size-11 items-center justify-center rounded-full bg-primary/12 text-primary">
+                  <ImagePlus className="size-5.5" />
+                </span>
+                <span className="text-sm font-semibold text-foreground">{dropzoneTitle ?? "Add chart screenshots"}</span>
+                <span className="text-xs text-muted-foreground">
+                  Drag and drop, paste with Ctrl/⌘ V, or <span className="font-medium text-primary">click to choose files</span>
                 </span>
               </>
             ) : remaining > 0 ? (
