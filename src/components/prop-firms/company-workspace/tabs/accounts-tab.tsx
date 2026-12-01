@@ -15,6 +15,7 @@ import { accountRoiPercent } from "@/domain/prop-firms/metrics";
 import { deletePropFirmAccountAction } from "@/actions/prop-firms.actions";
 import { CsvImportButton } from "@/components/prop-firms/import/csv-import-button";
 import type { MappingTemplateDTO, PropFirmAccountDTO, UserPropFirmDTO } from "@/types/prop-firms";
+import { enumLabel } from "@/lib/enum-label";
 
 const MODEL_LABELS: Record<string, string> = {
   ONE_PHASE: "One-phase",
@@ -80,7 +81,7 @@ function AccountCard({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="truncate font-medium">{account.displayName}</span>
-            <Badge variant={STATUS_VARIANT[account.status] ?? "secondary"}>{account.status}</Badge>
+            <Badge variant={STATUS_VARIANT[account.status] ?? "secondary"}>{enumLabel(account.status)}</Badge>
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground">
             {formatCurrency(account.accountSize)} · {MODEL_LABELS[account.modelType] ?? account.modelType}

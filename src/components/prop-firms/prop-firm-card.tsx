@@ -16,6 +16,7 @@ import { toAccountRollupInput } from "@/components/prop-firms/rollup";
 import { aggregateAccounts } from "@/domain/prop-firms/metrics";
 import { deleteUserPropFirmAction, updateUserPropFirmAction } from "@/actions/prop-firms.actions";
 import type { PropFirmAccountDTO, UserPropFirmDTO } from "@/types/prop-firms";
+import { enumLabel } from "@/lib/enum-label";
 
 const ACCOUNT_STATUS_VARIANT: Record<
   string,
@@ -55,7 +56,7 @@ function AccountRow({ account }: { account: PropFirmAccountDTO }) {
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate text-sm font-medium">{account.displayName}</span>
-          <Badge variant={statusVariant(account.status)}>{account.status}</Badge>
+          <Badge variant={statusVariant(account.status)}>{enumLabel(account.status)}</Badge>
         </div>
         <div className="mt-0.5 text-xs text-muted-foreground">
           {formatCurrency(account.accountSize)} · {account.marketCategory}

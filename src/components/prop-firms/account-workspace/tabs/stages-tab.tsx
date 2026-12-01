@@ -66,27 +66,27 @@ export function StagesTab({
 
           <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
             <div>
-              <div className="text-muted-foreground uppercase">Starting balance</div>
+              <div className="text-muted-foreground">Starting balance</div>
               <div className="mt-0.5 font-medium">{formatCurrency(stage.startingBalance)}</div>
             </div>
             <div>
-              <div className="text-muted-foreground uppercase">Final balance</div>
+              <div className="text-muted-foreground">Final balance</div>
               <div className="mt-0.5 font-medium">
                 {stage.currentBalance != null ? formatCurrency(stage.currentBalance) : "—"}
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground uppercase">P&L</div>
+              <div className="text-muted-foreground">P&L</div>
               <div className={`mt-0.5 font-medium ${stage.profitLoss != null && stage.profitLoss !== 0 ? (stage.profitLoss > 0 ? "text-success" : "text-danger") : ""}`}>
                 {stage.profitLoss != null ? formatSignedCurrency(stage.profitLoss) : "—"}
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground uppercase">Started</div>
+              <div className="text-muted-foreground">Started</div>
               <div className="mt-0.5 font-medium">{formatDate(stage.startDate)}</div>
             </div>
             <div>
-              <div className="text-muted-foreground uppercase">Completed</div>
+              <div className="text-muted-foreground">Completed</div>
               <div className="mt-0.5 font-medium">{formatDate(stage.completionDate)}</div>
             </div>
           </div>

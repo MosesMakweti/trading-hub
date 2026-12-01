@@ -27,6 +27,7 @@ import { DocumentsTab } from "./tabs/documents-tab";
 import { SettingsTab } from "./tabs/settings-tab";
 import { LedgerTab } from "./tabs/ledger-tab";
 import { ArtStrip } from "@/components/brand/art-strip";
+import { enumLabel } from "@/lib/enum-label";
 
 export interface FirmSummary {
   id: string;
@@ -84,7 +85,7 @@ export function AccountWorkspace({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight">{account.displayName}</h1>
-              <Badge variant={STATUS_VARIANT[account.status] ?? "secondary"}>{account.status}</Badge>
+              <Badge variant={STATUS_VARIANT[account.status] ?? "secondary"}>{enumLabel(account.status)}</Badge>
             </div>
             <div className="mt-0.5 text-sm text-muted-foreground">
               {formatCurrency(account.accountSize)} · {account.marketCategory} · {firm.companyName}

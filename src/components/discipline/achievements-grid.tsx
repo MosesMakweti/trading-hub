@@ -86,28 +86,48 @@ function AchievementRow({ a }: { a: AchievementDTO }) {
   );
 }
 
-/** Lifetime totals and records. */
+/**
+ * Lifetime totals and records — one card per track (total + longest streak),
+ * instead of six separate tiles. Before any history exists, a single line says
+ * what starts the record rather than showing a row of zeros.
+ */
 export function LifetimeStats({ overview }: { overview: DisciplineOverviewDTO }) {
   const t = overview.tracks;
-  const stats = [
-    { label: "Routine days completed", value: t.routine.total, icon: TRACK_META.routine.icon },
-    { label: "Trades reviewed", value: t.review.total, icon: TRACK_META.review.icon },
-    { label: "Perfectly followed trades", value: t.adherence.total, icon: TRACK_META.adherence.icon },
-    { label: "Longest routine streak", value: t.routine.longest, icon: TRACK_META.routine.icon, suffix: "days" },
-    { label: "Longest review streak", value: t.review.longest, icon: TRACK_META.review.icon, suffix: "days" },
-    { label: "Longest adherence streak", value: t.adherence.longest, icon: TRACK_META.adherence.icon, suffix: "trading days" },
+  const tracks = [
+    { key: "routine", title: "Pre-session routine", total: t.routine.total, unit: "days completed", longest: t.routine.longest, streakUnit: "days", icon: TRACK_META.routine.icon },
+    { key: "review", title: "Trade reviews", total: t.review.total, unit: "trades reviewed", longest: t.review.longest, streakUnit: "days", icon: TRACK_META.review.icon },
+    { key: "adherence", title: "Plan adherence", total: t.adherence.total, unit: "trades followed perfectly", longest: t.adherence.longest, streakUnit: "trading days", icon: TRACK_META.adherence.icon },
   ];
+  if (tracks.every((x) => x.total === 0 && x.longest === 0)) {
+    return (
+      <section aria-label="Lifetime" className="flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+        <TrackIcon icon={TRACK_META.routine.icon} />
+        Your lifetime record starts with your first completed routine, reviewed trade or perfectly followed plan.
+      </section>
+    );
+  }
   return (
-    <section aria-label="Lifetime" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      {stats.map((s) => (
-        <div key={s.label} className="rounded-xl border border-border bg-card p-3">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <TrackIcon icon={s.icon} />
-            {s.label}
+    <section aria-label="Lifetime" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {tracks.map((x) => (
+        <div key={x.key} className="rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center gap-1.5 text-[15px] font-semibold">
+            <span className="text-primary">
+              <TrackIcon icon={x.icon} />
+            </span>
+            {x.title}
           </div>
-          <div className="mt-1 text-2xl figure">
-            {s.value}
-            {s.suffix && <span className="ml-1 text-xs font-normal text-muted-foreground">{s.suffix}</span>}
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div>
+              <div className="figure text-[1.75rem]">{x.total}</div>
+              <div className="text-xs text-muted-foreground">{x.unit}</div>
+            </div>
+            <div className="text-right">
+              <div className="figure text-base">
+                {x.longest}
+                <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">{x.streakUnit}</span>
+              </div>
+              <div className="text-xs text-muted-foreground">longest streak</div>
+            </div>
           </div>
         </div>
       ))}

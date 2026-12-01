@@ -33,6 +33,7 @@ import type {
 } from "@/server/services/analytics-canonical.service";
 import type { DateRangePreset } from "@/lib/date-ranges";
 import type { ImprovementAnalyticsDTO } from "@/types/edge-improvements";
+import { LedgerRow, MetricLedger } from "@/components/viz/metric-ledger";
 
 type Data = Awaited<ReturnType<typeof getAnalyticsData>>;
 type TradingData = Data["trading"];
@@ -61,52 +62,6 @@ function SectionHeading({
         {title}
       </h2>
       {hint && <span className="text-xs text-muted-foreground">{hint.charAt(0).toUpperCase() + hint.slice(1)}</span>}
-    </div>
-  );
-}
-
-function MetricLedger({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className="glass rounded-2xl p-4" aria-label={title}>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="text-[15px] font-semibold">{title}</h3>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      </div>
-      <dl className="divide-y divide-border/60">{children}</dl>
-    </section>
-  );
-}
-
-function LedgerRow({
-  label,
-  sub,
-  value,
-  tone = "neutral",
-  lead = false,
-}: {
-  label: string;
-  sub?: string;
-  value: string;
-  tone?: "success" | "danger" | "neutral";
-  /** The ledger's headline row: a larger figure. */
-  lead?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 py-2">
-      <dt className="min-w-0">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        {sub && <span className="block text-xs text-muted-foreground/70">{sub}</span>}
-      </dt>
-      <dd
-        className={cn(
-          "figure shrink-0",
-          lead ? "text-[1.6rem]" : "text-base",
-          tone === "success" && "text-success",
-          tone === "danger" && "text-danger",
-        )}
-      >
-        {value}
-      </dd>
     </div>
   );
 }

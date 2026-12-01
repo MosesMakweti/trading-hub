@@ -170,35 +170,35 @@ export function OverviewTab({
         <h2 className="mb-3 text-sm font-medium">Track record</h2>
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
           <div>
-            <div className="text-muted-foreground uppercase">Win rate</div>
+            <div className="text-muted-foreground">Win rate</div>
             <div className="mt-0.5 font-medium">{trackRecord.winRatePercent != null ? `${trackRecord.winRatePercent.toFixed(0)}%` : "—"}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Avg R</div>
+            <div className="text-muted-foreground">Avg R</div>
             <div className="mt-0.5 font-medium">{trackRecord.avgR != null ? trackRecord.avgR.toFixed(2) : "—"}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Profit factor</div>
+            <div className="text-muted-foreground">Profit factor</div>
             <div className="mt-0.5 font-medium">{trackRecord.profitFactor != null ? trackRecord.profitFactor.toFixed(2) : "—"}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Trades (W/L/BE)</div>
+            <div className="text-muted-foreground">Trades (W/L/BE)</div>
             <div className="mt-0.5 font-medium">{trackRecord.wins}/{trackRecord.losses}/{trackRecord.breakeven}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Max drawdown</div>
+            <div className="text-muted-foreground">Max drawdown</div>
             <div className="mt-0.5 font-medium">{formatCurrency(trackRecord.maxRealizedDrawdown)}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Current drawdown</div>
+            <div className="text-muted-foreground">Current drawdown</div>
             <div className="mt-0.5 font-medium">{formatCurrency(trackRecord.currentDrawdown)}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Longest win streak</div>
+            <div className="text-muted-foreground">Longest win streak</div>
             <div className="mt-0.5 font-medium">{trackRecord.longestWinStreak}</div>
           </div>
           <div>
-            <div className="text-muted-foreground uppercase">Trading days</div>
+            <div className="text-muted-foreground">Trading days</div>
             <div className="mt-0.5 font-medium">{trackRecord.tradingDaysCompleted}</div>
           </div>
         </div>
