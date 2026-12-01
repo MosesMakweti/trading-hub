@@ -246,6 +246,12 @@ single candlestick.
 
 ## Components
 
+**Metric ledger** (`viz/metric-ledger.tsx`): a titled group of related figures as label/value rows led
+by one headline row (optional count-up). Use it instead of a wall of identical KPI tiles — Analytics
+overview and the Prop Firms market overview use it. **Compact empty state** (`EmptyState size="compact"`):
+one row for empty sub-sections, so several empty panels never stack on one page. **Enum values** shown in
+the UI go through `lib/enum-label.ts` ("ACTIVE" → "Active"); raw database casing never reaches the screen.
+
 Built on **shadcn/ui (style `base-nova`, Base UI primitives)** in `src/components/ui/`, extended by the
 brand layer in `src/components/brand/` and domain components per module. Reuse before creating;
 a new primitive goes through shadcn conventions (`components.json`).
