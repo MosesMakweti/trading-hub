@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import "./session.css";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, Pause, Play, Shrink, Volume2, VolumeX, X } from "lucide-react";
 
@@ -77,6 +79,27 @@ export function MeditationSession({ plan, onReturn, onRepeat, onFinish }: { plan
   const [controlsVisible, setControlsVisible] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Pinch zoom can move and shrink the visual viewport independently of layout.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const root = rootRef.current;
+    if (!viewport || !root) return;
+    function sync() {
+      if (!root || !viewport) return;
+      Object.assign(root.style, {
+        top: viewport.offsetTop + "px", left: viewport.offsetLeft + "px",
+        height: viewport.height + "px", width: viewport.width + "px",
+      });
+    }
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
 
   // ── The single clock ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -215,9 +238,10 @@ export function MeditationSession({ plan, onReturn, onRepeat, onFinish }: { plan
   const progress = Math.min(1, state.activeMs / config.durationMs);
   const iconBtn = cn("inline-flex size-10 items-center justify-center rounded-full border transition-colors disabled:opacity-40", theme.button);
 
-  return (
-    <div ref={rootRef} className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label="Meditation session" onPointerMove={wake} onPointerDown={wake}>
-      <EnvironmentBackdrop environment={plan.environment} className="flex h-full w-full flex-col">
+  // Mounted only after Begin. Escape ancestors that establish a fixed containing block.
+  return createPortal(
+    <div ref={rootRef} className="mindset-session fixed left-0 top-0 z-[100] h-dvh w-full" role="dialog" aria-modal="true" aria-label="Meditation session" onPointerMove={wake} onPointerDown={wake}>
+      <EnvironmentBackdrop environment={plan.environment} className="session-stage h-full w-full">
         {/* Session progress — a hairline, nothing louder */}
         <div className="h-0.5 w-full bg-white/5">
           <div className={cn("h-full transition-[width] duration-200 ease-linear", plan.environment === "NATURE" ? "bg-[#a6cf9f]/60" : "bg-[#86cbd6]/60")} style={{ width: `${progress * 100}%` }} />
@@ -232,7 +256,7 @@ export function MeditationSession({ plan, onReturn, onRepeat, onFinish }: { plan
           )}
         </div>
 
-        <main className="flex min-h-0 flex-1 items-center justify-center px-4">
+        <main className="session-content">
           {state.phase === "breathing" && plan.breathing && (
             <BreathingGuide pattern={plan.breathing} elapsedMs={state.breathingMs} environment={plan.environment} paused={state.paused} onSkip={() => dispatch({ type: "SKIP_BREATHING" })} />
           )}
@@ -316,6 +340,7 @@ export function MeditationSession({ plan, onReturn, onRepeat, onFinish }: { plan
           </footer>
         )}
       </EnvironmentBackdrop>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,0 +1,111 @@
+.mindset-session {
+  container: meditation / size;
+  overscroll-behavior: contain;
+}
+.session-stage {
+  --edge: 8.5rem;
+  overflow-wrap: anywhere;
+}
+.session-stage > footer {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: var(--edge);
+  overflow-y: auto;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.session-content {
+  position: absolute;
+  inset: min(var(--edge), 30cqh) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: min(4cqw, 1rem);
+}
+.session-content > * {
+  margin-block: auto;
+  flex: none;
+}
+.session-breath {
+  --diameter: min(76cqw, 42cqh, 22rem);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100%;
+}
+.session-orb {
+  position: absolute;
+  width: var(--diameter);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.session-prompt {
+  position: relative;
+}
+.session-prompt p:first-child {
+  font-size: clamp(1.3rem, min(7cqw, 5cqh), 2.4rem);
+}
+.session-prompt p + p,
+.session-content figcaption {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88cqw, 26rem);
+}
+.session-skip {
+  position: absolute;
+  top: calc(50% + max(3.5rem, var(--diameter) / 2 + 0.75rem));
+  width: 100%;
+}
+.session-skip p {
+  margin: 0.65rem auto 0;
+}
+.session-content figure {
+  position: relative;
+  padding-inline: 0;
+}
+.session-content blockquote {
+  font-size: clamp(1.25rem, min(7cqw, 7cqh), 3.75rem);
+}
+@container meditation (height < 800px) {
+  .session-breath {
+    --diameter: min(70cqw, max(9rem, 75cqh - 20rem));
+  }
+  .session-skip {
+    top: calc(50% + max(3.5rem, var(--diameter) / 2 + 0.5rem));
+  }
+}
+@container meditation (height < 600px) {
+  .session-stage {
+    --edge: 7rem;
+  }
+  .session-stage > footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+  .session-breath {
+    --diameter: min(70cqw, 26cqh);
+  }
+  .session-skip {
+    top: calc(50% + max(3.25rem, 14cqh));
+  }
+}
+@container meditation ((350px <= height < 600px) and (width > 530px)) or ((450px <= height < 600px) and (width >= 300px)) {
+  .session-skip p {
+    position: absolute;
+    bottom: calc(100% + max(6.5rem, 28cqh));
+    left: 0;
+    right: 0;
+  }
+}
+@container meditation (height < 600px) and (width > 530px) {
+  .session-stage {
+    --edge: 4rem;
+  }
+}

@@ -17,8 +17,8 @@ export function BreathingGuide({ pattern, elapsedMs, environment, paused, onSkip
   const glow = environment === "NATURE" ? "rgba(166,207,159," : "rgba(134,203,214,";
 
   return (
-    <div className="flex flex-col items-center gap-10 text-center">
-      <div className="relative flex size-[min(70vw,22rem)] items-center justify-center" aria-hidden>
+    <div className="session-breath text-center">
+      <div className="session-orb flex items-center justify-center" aria-hidden>
         <div className={cn("absolute inset-0 rounded-full border", theme.ring)} />
         <div
           className="absolute rounded-full transition-[width,height] duration-150 ease-linear"
@@ -30,16 +30,18 @@ export function BreathingGuide({ pattern, elapsedMs, environment, paused, onSkip
           }}
         />
       </div>
-      <div className="space-y-2" aria-live="polite">
+      <div className="session-prompt" aria-live="polite">
         <p className={cn("font-serif text-3xl tracking-wide sm:text-4xl", theme.text)}>{paused ? "Paused" : BREATH_STEP_LABEL[b.step]}</p>
         <p className={cn("text-sm", theme.muted)}>
           {b.secondsLeft > 0 && !paused ? `${b.secondsLeft}` : " "} · breath {Math.min(b.cycle, pattern.cycles)} of {pattern.cycles}
         </p>
       </div>
-      <button type="button" onClick={onSkip} className={cn("rounded-full border px-4 py-1.5 text-sm transition-colors", theme.button)}>
-        Skip to mantras
-      </button>
-      <p className={cn("max-w-sm text-xs", theme.muted)}>Breathe at a comfortable pace. If anything feels uncomfortable, simply breathe normally.</p>
+      <div className="session-skip">
+        <button type="button" onClick={onSkip} className={cn("rounded-full border px-4 py-1.5 text-sm transition-colors", theme.button)}>
+          Skip to mantras
+        </button>
+        <p className={cn("max-w-sm text-xs", theme.muted)}>Breathe at a comfortable pace. If anything feels uncomfortable, simply breathe normally.</p>
+      </div>
     </div>
   );
 }
