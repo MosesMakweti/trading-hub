@@ -1,3 +1,4 @@
+import { requirementsSchema } from "./requirements";
 // Visual Playbook — a scenario's market context and execution plan, plus the
 // rule that picks which scenario a trade is validated against. Pure and
 // framework-free (zod only), so the same shapes serve the editor, the
@@ -16,6 +17,7 @@ const text = z.string().trim().max(2000);
 const shortText = z.string().trim().max(120);
 
 export const scenarioContextSchema = z.object({
+  requirements: requirementsSchema.optional(),
   environment: text.optional(),
   entryModels: z.array(shortText).max(100).optional(),
   concepts: z.array(shortText).max(100).optional(),

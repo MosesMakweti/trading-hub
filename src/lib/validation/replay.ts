@@ -5,7 +5,12 @@ import { validateReviewPeriod } from "@/domain/replay/review-period";
 import { setupOverrideReasonSchema } from "@/lib/validation/trades";
 
 const dateKey = z.string().refine(isValidDateKey, { message: "Invalid date." });
-const assetSymbolSchema = z.string().trim().min(1).max(20).transform((s) => s.toUpperCase());
+const assetSymbolSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(20)
+  .transform((s) => s.toUpperCase());
 const replayTimeframeSchema = z.enum(["1m", "5m", "15m", "30m", "1h", "4h", "1D"]);
 
 export const createReplayReviewSessionSchema = z
@@ -62,7 +67,8 @@ export const createReplayDecisionSchema = z
     direction: z.enum(["LONG", "SHORT"]),
     decisionType: z.enum(["TAKEN", "SKIPPED"]),
     strategyId: z.string().min(1).nullable().optional(),
-    scenarioRevision:z.number().int().positive().nullish(),
+    scenarioRevision: z.number().int().positive().nullish(),
+    entryModel: z.string().trim().max(120).nullish(),
     scenarioIndex: z.number().int().nonnegative().nullish(),
     setupTypeName: z.string().trim().max(80).nullable().optional(),
     selectedConditionIds: z.array(z.string()).max(200).default([]),
@@ -188,10 +194,30 @@ const annotationCommonFields = {
 };
 
 export const createReplayAnnotationSchema = z.discriminatedUnion("type", [
-  z.object({ ...annotationCommonFields, type: z.literal("HORIZONTAL_LINE"), geometry: horizontalLineGeometrySchema, text: z.string().trim().max(500).nullable().optional() }),
-  z.object({ ...annotationCommonFields, type: z.literal("TREND_LINE"), geometry: twoPointGeometrySchema, text: z.string().trim().max(500).nullable().optional() }),
-  z.object({ ...annotationCommonFields, type: z.literal("RECTANGLE"), geometry: twoPointGeometrySchema, text: z.string().trim().max(500).nullable().optional() }),
-  z.object({ ...annotationCommonFields, type: z.literal("TEXT"), geometry: annotationPointSchema, text: z.string().trim().min(1).max(500) }),
+  z.object({
+    ...annotationCommonFields,
+    type: z.literal("HORIZONTAL_LINE"),
+    geometry: horizontalLineGeometrySchema,
+    text: z.string().trim().max(500).nullable().optional(),
+  }),
+  z.object({
+    ...annotationCommonFields,
+    type: z.literal("TREND_LINE"),
+    geometry: twoPointGeometrySchema,
+    text: z.string().trim().max(500).nullable().optional(),
+  }),
+  z.object({
+    ...annotationCommonFields,
+    type: z.literal("RECTANGLE"),
+    geometry: twoPointGeometrySchema,
+    text: z.string().trim().max(500).nullable().optional(),
+  }),
+  z.object({
+    ...annotationCommonFields,
+    type: z.literal("TEXT"),
+    geometry: annotationPointSchema,
+    text: z.string().trim().min(1).max(500),
+  }),
 ]);
 
 export const deleteReplayAnnotationSchema = z.object({ id: z.string().min(1) });

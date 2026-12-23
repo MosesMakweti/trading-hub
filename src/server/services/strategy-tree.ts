@@ -149,9 +149,7 @@ export function buildSnapshot(s: StrategyTree): StrategyVersionSnapshot {
             scalingInRules: s.tradeManagement.scalingInRules,
             scalingOutRules: s.tradeManagement.scalingOutRules,
             maxHoldingTime: s.tradeManagement.maxHoldingTime,
-            maxRiskPercent: s.tradeManagement.maxRiskPercent
-              ? s.tradeManagement.maxRiskPercent.toNumber()
-              : null,
+            maxRiskPercent: s.tradeManagement.maxRiskPercent ? s.tradeManagement.maxRiskPercent.toNumber() : null,
             expectedWinRate: s.tradeManagement.expectedWinRate,
             expectedAvgRr: s.tradeManagement.expectedAvgRr,
             expectedExpectancy: s.tradeManagement.expectedExpectancy,
@@ -416,7 +414,10 @@ export async function writeSnapshotInto(
       ? await tx.strategyTradeManagement.update({ where: { id: existingTm.id }, data: { ...fields, deletedAt: null } })
       : await tx.strategyTradeManagement.create({ data: { strategyId, ...fields } });
     await tx.partialTakeProfit.updateMany({ where: { tradeManagementId: record.id, deletedAt: null }, data: { deletedAt: now } });
-    await tx.tradeManagementRule.updateMany({ where: { tradeManagementId: record.id, deletedAt: null }, data: { deletedAt: now } });
+    await tx.tradeManagementRule.updateMany({
+      where: { tradeManagementId: record.id, deletedAt: null },
+      data: { deletedAt: now },
+    });
     if (tm?.partialTakeProfits?.length) {
       await tx.partialTakeProfit.createMany({
         data: tm.partialTakeProfits.map((p, i) => ({
@@ -436,8 +437,16 @@ export async function writeSnapshotInto(
   }
 
   // ── Sessions: reconcile by name ────────────────────────────────────────────
-  const liveSessions = await tx.strategySession.findMany({ where: { strategyId, deletedAt: null }, orderBy: { sortOrder: "asc" } });
-  const sessions = pairByKey(snap.sessions ?? [], liveSessions, (x) => nameKey(x.name), (r) => nameKey(r.name));
+  const liveSessions = await tx.strategySession.findMany({
+    where: { strategyId, deletedAt: null },
+    orderBy: { sortOrder: "asc" },
+  });
+  const sessions = pairByKey(
+    snap.sessions ?? [],
+    liveSessions,
+    (x) => nameKey(x.name),
+    (r) => nameKey(r.name),
+  );
   for (const r of sessions.unmatched) {
     await tx.strategySession.update({ where: { id: r.id }, data: { deletedAt: now } });
   }
@@ -455,13 +464,21 @@ export async function writeSnapshotInto(
   }
 
   // ── Checklist items: reconcile by kind + name, keeping ids ─────────────────
-  const liveItems = await tx.strategyChecklistItem.findMany({ where: { strategyId, deletedAt: null }, orderBy: { sortOrder: "asc" } });
+  const liveItems = await tx.strategyChecklistItem.findMany({
+    where: { strategyId, deletedAt: null },
+    orderBy: { sortOrder: "asc" },
+  });
   type SnapItem = StrategyVersionConfluenceSnapshot & { kind: "CONFLUENCE" | "EXECUTION" };
   const snapItems: SnapItem[] = [
     ...(snap.confluences ?? []).map((c) => ({ ...c, kind: "CONFLUENCE" as const })),
     ...(snap.execution ?? []).map((c) => ({ ...c, kind: "EXECUTION" as const })),
   ];
-  const items = pairByKey(snapItems, liveItems, (x) => `${x.kind}:${nameKey(x.name)}`, (r) => `${r.kind}:${nameKey(r.name)}`);
+  const items = pairByKey(
+    snapItems,
+    liveItems,
+    (x) => `${x.kind}:${nameKey(x.name)}`,
+    (r) => `${r.kind}:${nameKey(r.name)}`,
+  );
   for (const r of items.unmatched) {
     await tx.strategyChecklistItem.update({ where: { id: r.id }, data: { deletedAt: now } });
   }
@@ -525,15 +542,25 @@ export async function writeSnapshotInto(
     seenNames.add(k);
     return true;
   });
-  const types = pairByKey(snapTypes, liveTypes, (x) => nameKey(x.name), (r) => nameKey(r.name));
+  const types = pairByKey(
+    snapTypes,
+    liveTypes,
+    (x) => nameKey(x.name),
+    (r) => nameKey(r.name),
+  );
   // Archive first: names are unique among LIVE setup types.
   for (const r of types.unmatched) {
     await tx.strategySetupType.update({ where: { id: r.id }, data: { deletedAt: now } });
   }
   for (const [i, { item: st, row }] of types.matched.entries()) {
     const setupType = row
-      ? await tx.strategySetupType.update({ where: { id: row.id }, data: { name: st.name, description: st.description, sortOrder: i } })
-      : await tx.strategySetupType.create({ data: { userId, strategyId, name: st.name, description: st.description, sortOrder: i } });
+      ? await tx.strategySetupType.update({
+          where: { id: row.id },
+          data: { name: st.name, description: st.description, sortOrder: i },
+        })
+      : await tx.strategySetupType.create({
+          data: { userId, strategyId, name: st.name, description: st.description, sortOrder: i },
+        });
 
     const scen = pairByKey(
       st.scenarios,
@@ -552,7 +579,14 @@ export async function writeSnapshotInto(
         customType: sc.customType ?? null,
         instruments: sc.instruments ?? [],
         timeframes: sc.timeframes ?? [],
-        context: toJsonInput(sc.context ?? null),
+        context: toJsonInput(
+          sc.context?.requirements
+            ? {
+                ...sc.context,
+                requirements: sc.context.requirements.map((g) => ({ ...g, members: g.members.map((id) => idMap.get(id) ?? id) })),
+              }
+            : (sc.context ?? null),
+        ),
         executionPlan: toJsonInput(sc.executionPlan ?? null),
         description: sc.description,
         sortOrder: sc.sortOrder ?? j,
@@ -579,7 +613,11 @@ export async function writeSnapshotInto(
         rows.push({
           scenarioId: scenario.id,
           checklistItemId: item.id,
-          mandatoryOverride: hasRaw ? (cond.mandatoryOverride ?? null) : cond.mandatory !== item.mandatory ? cond.mandatory : null,
+          mandatoryOverride: hasRaw
+            ? (cond.mandatoryOverride ?? null)
+            : cond.mandatory !== item.mandatory
+              ? cond.mandatory
+              : null,
           weightOverride: hasRaw ? (cond.weightOverride ?? null) : cond.weight !== item.weight ? cond.weight : null,
           note: cond.note ?? null,
           sortOrder: cond.sortOrder,

@@ -1,3 +1,4 @@
+import { describeRequirements } from "@/domain/strategies/requirements";
 import { PlanSummary } from "./scenario-plan";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -210,12 +211,21 @@ export function StrategyVersionSnapshotView({
                     timeframes: sc.timeframes ?? [],
                   }}
                 />
-                {sc.conditions.map((c) => (
-                  <p key={c.checklistItemId} className="text-sm">
-                    {c.name} · {c.enabled === false ? "Disabled" : c.mandatory ? "Required" : "Optional"} ·{" "}
-                    {c.kind === "EXECUTION" ? "Execution" : (c.weight ?? 0) + " pts"}
-                  </p>
-                ))}
+                {sc.context?.requirements
+                  ? describeRequirements(
+                      sc.context.requirements,
+                      sc.conditions.filter((c) => c.enabled !== false),
+                    ).map((text, i) => (
+                      <p className="text-sm" key={i}>
+                        {text}
+                      </p>
+                    ))
+                  : sc.conditions.map((c) => (
+                      <p key={c.checklistItemId} className="text-sm">
+                        {c.name} · {c.enabled === false ? "Disabled" : c.mandatory ? "Required" : "Optional"} ·{" "}
+                        {c.kind === "EXECUTION" ? "Execution" : (c.weight ?? 0) + " pts"}
+                      </p>
+                    ))}
               </Card>
             )),
           )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { RequirementsEditor } from "./requirements-editor";
+import { requirementsSchema } from "@/domain/strategies/requirements";
 import { createContext, useContext, useState } from "react";
 import { toast } from "sonner";
 import { updateScenarioDetails } from "@/actions/strategy-setup-types.actions";
@@ -67,6 +69,7 @@ export function PlanSummary({ plan }: { plan: Plan }) {
 export function ScenarioPlan({ strategyId, scenario: s }: { strategyId: string; scenario: StrategySetupScenarioDTO }) {
   const library = useContext(Library);
   const [busy, setBusy] = useState(false);
+  const [groups, setGroups] = useState(s.context.requirements);
   const [plan, setPlan] = useState(s.executionPlan);
   async function save(form: FormData) {
     const value = (k: string) => String(form.get(k) ?? "").trim();
@@ -79,8 +82,20 @@ export function ScenarioPlan({ strategyId, scenario: s }: { strategyId: string; 
             .filter(Boolean),
         ),
       );
+    if (groups) {
+      const parsed = requirementsSchema.safeParse(groups);
+      if (!parsed.success) {
+        toast.error("Check each group name, choices and minimum.");
+        return;
+      }
+      if (groups.some((g) => g.model && !form.getAll("entryModels").includes(g.model))) {
+        toast.error("Select each linked model under Suggested entry models.");
+        return;
+      }
+    }
     const context = {
       ...s.context,
+      requirements: groups,
       ...Object.fromEntries(keys.map((k) => [k, value(k)])),
       entryModels: form.getAll("entryModels"),
       concepts: form.getAll("concepts"),
@@ -107,7 +122,7 @@ export function ScenarioPlan({ strategyId, scenario: s }: { strategyId: string; 
   }
   return (
     <details className="rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">Market context, entry & exits</summary>
+      <summary className="cursor-pointer font-medium">Scoring rules, market context, entry & exits</summary>
       <form
         className="mt-4 space-y-4"
         onSubmit={(e) => {
@@ -115,6 +130,7 @@ export function ScenarioPlan({ strategyId, scenario: s }: { strategyId: string; 
           void save(new FormData(e.currentTarget));
         }}
       >
+        <RequirementsEditor scenario={s} models={library.entryModels} value={groups} onChange={setGroups} />
         <div className="grid gap-3 sm:grid-cols-2">
           {(["instruments", "timeframes"] as const).map((k) => (
             <label key={k} className="capitalize">

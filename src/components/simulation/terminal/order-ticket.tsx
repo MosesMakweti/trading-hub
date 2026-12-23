@@ -131,12 +131,20 @@ export function OrderTicket({
           targets: linked && pos ? [tp ?? pos.targets[0], ...pos.targets.slice(1)] : tp != null ? [tp] : [],
           valuePerPrice: economics?.pointValue ?? null,
           balance: Number(state.money.balance),
-          sizing: sizing === "QUANTITY" ? { mode: "QUANTITY", quantity: n } : sizing === "RISK_PERCENT" ? { mode: "RISK_PERCENT", riskPercent: n } : { mode: "RISK_AMOUNT", amount: n },
+          sizing:
+            sizing === "QUANTITY"
+              ? { mode: "QUANTITY", quantity: n }
+              : sizing === "RISK_PERCENT"
+                ? { mode: "RISK_PERCENT", riskPercent: n }
+                : { mode: "RISK_AMOUNT", amount: n },
           step: economics?.quantityStep,
         })
       : null;
   const ccy = economics?.currency ?? state.currency;
-  const convertNote = economics && economics.currency !== state.currency ? ` (in ${economics.currency}; the server converts to ${state.currency})` : "";
+  const convertNote =
+    economics && economics.currency !== state.currency
+      ? ` (in ${economics.currency}; the server converts to ${state.currency})`
+      : "";
 
   async function place() {
     if (!symbol) return;
@@ -158,7 +166,12 @@ export function OrderTicket({
       clientRequestId: crypto.randomUUID(),
       drawingId: linked ? link!.drawing.id : null,
       strategyCheck: strategySnapshot
-        ? { setupTypeName: check.setupTypeName, scenarioIndex: check.scenarioIndex, checkedNames: check.checked }
+        ? {
+            setupTypeName: check.setupTypeName,
+            scenarioIndex: check.scenarioIndex,
+            entryModel: check.entryModel,
+            checkedNames: check.checked,
+          }
         : null,
     });
     setBusy(false);
@@ -166,7 +179,11 @@ export function OrderTicket({
     if (!res.success) return toast.error(res.error);
     onPlaced(res.state, res.drawing);
     if (res.warning) toast.warning(res.warning);
-    toast.success(res.outcome.status === "FILLED" ? `${side === "BUY" ? "Bought" : "Sold"} ${symbol}` : `${type === "LIMIT" ? "Limit" : "Stop"} order placed`);
+    toast.success(
+      res.outcome.status === "FILLED"
+        ? `${side === "BUY" ? "Bought" : "Sold"} ${symbol}`
+        : `${type === "LIMIT" ? "Limit" : "Stop"} order placed`,
+    );
     if (type !== "MARKET" && !linked) setPrice("");
     // Each decision is confirmed afresh.
     setCheck((c) => ({ ...c, checked: [] }));

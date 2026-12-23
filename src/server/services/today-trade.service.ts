@@ -1,3 +1,4 @@
+import { evaluateRequirements, type FrozenRules } from "@/domain/strategies/requirements";
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/server/db";
@@ -286,6 +287,33 @@ export async function updateExecutionConfirmations(userId: string, tradeId: stri
   const expected = trade.strategyExecutionSnapshot as unknown as Parameters<typeof scoreStrategyAdherence>[0];
   const confluences = (trade.selectedConfluences as string[] | null) ?? [];
   const unique = Array.from(new Set(selected));
+  const frozen = trade.strategyExecutionSnapshot as unknown as { rules?: FrozenRules } | null;
+  const rules = frozen?.rules;
+  if (rules) {
+    const current = evaluateRequirements(rules.rows, rules, rules.selected, trade.direction);
+    const execution = current.active.filter((c) => c.kind === "EXECUTION");
+    if (unique.some((id) => !execution.some((c) => c.checklistItemId === id))) throw new Error("Unknown execution condition");
+    const selectedIds = [
+      ...current.active
+        .filter((c) => c.kind !== "EXECUTION" && rules.selected.includes(c.checklistItemId))
+        .map((c) => c.checklistItemId),
+      ...unique,
+    ];
+    const scores = evaluateRequirements(rules.rows, rules, selectedIds, trade.direction);
+    if (scores.groups.some((g) => g.mode === "ONE" && g.count > 1)) throw new Error("Choose only one alternative");
+    await prisma.trade.update({
+      where: { id: tradeId },
+      data: {
+        selectedExecution: execution.filter((c) => unique.includes(c.checklistItemId)).map((c) => c.name),
+        strategyExecutionSnapshot: { ...frozen, rules: { ...rules, selected: selectedIds } } as unknown as Prisma.InputJsonValue,
+        setupValid: scores.valid,
+        confluencePercent: scores.confluencePercent,
+        executionPercent: scores.executionPercent,
+        tradeQualityPercent: scores.tradeQualityPercent,
+      },
+    });
+    return;
+  }
   const scores = scoreStrategyAdherence(expected ?? null, confluences, unique, trade.direction);
   await prisma.trade.update({
     where: { id: tradeId },
@@ -307,6 +335,7 @@ export interface TradeLifecycleFactsDTO {
   limitOverrideReason: string | null;
   /** The FROZEN strategy snapshot's execution confirmations (the set the
    *  execution score is computed against), in strategy order. */
+  rules?: FrozenRules;
   expectedExecution: string[];
   /** Phase 3 — when the position became fully closed (ISO): Trade.closedAt,
    *  else Performance settledAt / the last exit time. Review state compares
@@ -317,7 +346,10 @@ export interface TradeLifecycleFactsDTO {
 /** Per-trade facts the V3 lifecycle derivation needs that the shared
  *  TradeWorkspaceDTO doesn't carry (kept out of the shared include so the
  *  Journal/Dashboard queries don't pay for them). */
-export async function getTradeLifecycleFacts(userId: string, tradeIds: string[]): Promise<Record<string, TradeLifecycleFactsDTO>> {
+export async function getTradeLifecycleFacts(
+  userId: string,
+  tradeIds: string[],
+): Promise<Record<string, TradeLifecycleFactsDTO>> {
   if (tradeIds.length === 0) return {};
   const [trades, partials, versions] = await Promise.all([
     prisma.trade.findMany({
@@ -357,6 +389,7 @@ export async function getTradeLifecycleFacts(userId: string, tradeIds: string[])
       hasConfirmedPlan: latest != null,
       planLocked: latest?.locked ?? false,
       limitOverrideReason: t.limitOverrideReason,
+      rules: (t.strategyExecutionSnapshot as unknown as { rules?: FrozenRules } | null)?.rules,
       expectedExecution: (
         ((t.strategyExecutionSnapshot as { execution?: { name: string }[] } | null)?.execution ?? []) as { name: string }[]
       ).map((e) => e.name),
@@ -386,17 +419,19 @@ export async function listCarriedOpenTrades(userId: string, dateKey: string) {
       tradeDate: { lt: dateKeyToUtcDate(dateKey) },
       actualEntry: { not: null },
       actualRR: null,
-      OR: [
-        { reviewLifecycleStatus: null },
-        { reviewLifecycleStatus: { notIn: ["FULLY_CLOSED", "CANCELLED_NEVER_TRIGGERED"] } },
-      ],
+      OR: [{ reviewLifecycleStatus: null }, { reviewLifecycleStatus: { notIn: ["FULLY_CLOSED", "CANCELLED_NEVER_TRIGGERED"] } }],
       AND: [{ OR: [{ performanceRiskSnapshot: null }, { performanceRiskSnapshot: { settledAt: null } }] }],
     },
     include: tradeInclude,
     orderBy: [{ tradeDate: "desc" }, { executionMinutes: "desc" }],
     take: 50,
   });
-  const facts = candidates.length ? await getTradeLifecycleFacts(userId, candidates.map((t) => t.id)) : {};
+  const facts = candidates.length
+    ? await getTradeLifecycleFacts(
+        userId,
+        candidates.map((t) => t.id),
+      )
+    : {};
   const open = candidates.filter((t) => (facts[t.id]?.exitedPercent ?? 0) < 100);
 
   // Phase 3 — a carried position that has since fully closed stays listed

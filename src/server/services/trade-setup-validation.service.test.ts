@@ -406,3 +406,32 @@ it("requires a choice for multiple long scenarios and freezes the selected plan"
     plan: { context: { environment: "Range" }, executionPlan: { noTrade: [{ text: "No room" }] } },
   });
 });
+
+it("credits alternative evidence once and rescores Today against the original entry choices", async () => {
+  const s = await setupBullishBearish("grouped");
+  const triggers = [];
+  for (const name of ["Limit", "Market"]) {
+    const item = await createChecklistItem(s.userId, s.strategyId, "EXECUTION", confluence({ name, mandatory: true }));
+    await setupTypesSvc.addScenarioCondition(s.userId, s.bullishScenarioId, { checklistItemId: item.id });
+    triggers.push(item.id);
+  }
+  await setupTypesSvc.updateScenarioDetails(s.userId, s.bullishScenarioId, {
+    context: {
+      requirements: [
+        { label: "Zone", mode: "ANY", minimum: 1, members: [s.bullMandatory.id, s.bullOptional.id], weight: 60, model: "" },
+        { label: "Trigger", mode: "ONE", minimum: 1, members: triggers, weight: 0, model: "" },
+      ],
+    },
+  });
+  const trade = await createTrade(s.userId, "2026-01-05", minimalTradeInput({
+    strategyId: s.strategyId, direction: "LONG", setupTypeId: s.setupTypeId,
+    selectedSetupConditions: [s.bullOptional.id, triggers[0]],
+  }));
+  expect(trade).toMatchObject({ validationState: "VALIDATED", setupScore: 100, executionPercent: 100, tradeQualityPercent: 100 });
+  const { updateExecutionConfirmations } = await import("./today-trade.service");
+  await setupTypesSvc.updateScenarioDetails(s.userId, s.bullishScenarioId, { context: {} });
+  await updateExecutionConfirmations(s.userId, trade.id, [triggers[1]]);
+  const updated = await prisma.trade.findUniqueOrThrow({ where: { id: trade.id } });
+  expect(updated).toMatchObject({ selectedExecution: ["Market"], setupValid: true, tradeQualityPercent: 100 });
+  await expect(updateExecutionConfirmations(s.userId, trade.id, triggers)).rejects.toThrow("Choose only one");
+});

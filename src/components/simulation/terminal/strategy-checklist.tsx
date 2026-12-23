@@ -1,4 +1,5 @@
 "use client";
+import { RequirementList } from "@/components/requirement-list";
 
 import { useMemo } from "react";
 import { ChevronDown, ClipboardCheck } from "lucide-react";
@@ -8,6 +9,7 @@ import { evaluateStrategyDecision, evaluationCandidates } from "@/domain/strateg
 import type { StrategyVersionSnapshot } from "@/types/strategies";
 
 export interface StrategyCheckState {
+  entryModel?: string | null;
   scenarioIndex?: number | null;
   setupTypeName: string | null;
   checked: string[];
@@ -44,6 +46,7 @@ export function StrategyChecklist({
         direction,
         setupTypeName: value.setupTypeName,
         scenarioIndex: value.scenarioIndex,
+        entryModel: value.entryModel,
         checkedNames: value.checked,
         context: { localMinuteOfDay: null, timezoneLabel: "", tradesTodayBefore: 0, riskPercent: null, dayRiskPercentBefore: 0 },
       }),
@@ -55,7 +58,10 @@ export function StrategyChecklist({
     ...candidates.execution.map((c) => ({ ...c, group: "Execution" })),
   ];
   const toggle = (name: string) =>
-    onChange({ ...value, checked: value.checked.includes(name) ? value.checked.filter((x) => x !== name) : [...value.checked, name] });
+    onChange({
+      ...value,
+      checked: value.checked.includes(name) ? value.checked.filter((x) => x !== name) : [...value.checked, name],
+    });
 
   return (
     <details className="group rounded-md border border-border" open>
@@ -91,7 +97,12 @@ export function StrategyChecklist({
             className="w-full rounded-md border bg-background p-1"
             value={value.scenarioIndex ?? ""}
             onChange={(e) =>
-              onChange({ ...value, scenarioIndex: e.target.value === "" ? null : Number(e.target.value), checked: [] })
+              onChange({
+                ...value,
+                entryModel: null,
+                scenarioIndex: e.target.value === "" ? null : Number(e.target.value),
+                checked: [],
+              })
             }
           >
             <option value="">Default · {candidates.scenario ?? "No match"}</option>
@@ -109,7 +120,20 @@ export function StrategyChecklist({
         {value.setupTypeName && !candidates.scenario && (
           <p className="text-warning">This setup type has no {direction === "LONG" ? "long" : "short"} scenario.</p>
         )}
-        {items.length === 0 ? (
+        {candidates.planContext?.requirements ? (
+          <RequirementList
+            rows={candidates.rows ?? []}
+            policy={{
+              ...candidates.planContext,
+              requirements: candidates.planContext.requirements,
+              entryModel: value.entryModel,
+            }}
+            selected={value.checked}
+            direction={direction}
+            onChange={(checked) => onChange({ ...value, checked })}
+            onModel={(entryModel) => onChange({ ...value, entryModel, checked: [] })}
+          />
+        ) : items.length === 0 ? (
           <p className="text-muted-foreground">No conditions to confirm for a {direction === "LONG" ? "long" : "short"} trade.</p>
         ) : (
           <ul className="space-y-1">

@@ -1,5 +1,6 @@
 "use client";
 
+import { describeRequirements } from "@/domain/strategies/requirements";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -124,6 +125,20 @@ export function StrategyWorkspace({
   const eligible = checks.filter(
     (c) => c.directionApplicability === "BOTH" || c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH"),
   );
+  const descriptions = chosen?.context.requirements
+    ? (kind: "CONFLUENCE" | "EXECUTION") =>
+        describeRequirements(
+          chosen.context.requirements ?? [],
+          chosen.conditions
+            .filter(
+              (c) =>
+                enabled.some((e) => e.id === c.checklistItemId) &&
+                [direction === "LONG" ? "BULLISH" : "BEARISH", "BOTH"].includes(c.directionApplicability),
+            )
+            .map((c) => ({ ...c, mandatory: c.effectiveMandatory, weight: c.effectiveWeight })),
+          kind,
+        )
+    : null;
   const review = tab === "performance" || tab === "versions";
   const builder = SECTIONS.some((s) => s.value === tab);
   const tm = tradeManagement;
@@ -279,9 +294,11 @@ export function StrategyWorkspace({
                 {
                   title: "02   Qualify the setup",
                   target: chosen ? "setup-types" : "confluences",
-                  items: eligible
-                    .filter((c) => c.kind === "CONFLUENCE")
-                    .map((c) => c.name + " · " + (c.mandatory ? "Required" : "Optional") + " · " + (c.weight ?? 0) + " pts"),
+                  items: descriptions
+                    ? descriptions("CONFLUENCE")
+                    : eligible
+                        .filter((c) => c.kind === "CONFLUENCE")
+                        .map((c) => c.name + " · " + (c.mandatory ? "Required" : "Optional") + " · " + (c.weight ?? 0) + " pts"),
                 },
                 {
                   title: "03   Confirm entry",
@@ -290,9 +307,10 @@ export function StrategyWorkspace({
                     ...(chosen?.context.entryModels?.length ? chosen.context.entryModels : entryModels.map((m) => m.name)).map(
                       (n) => "Model · " + n,
                     ),
-                    ...eligible
-                      .filter((c) => c.kind === "EXECUTION")
-                      .map((c) => c.name + " · " + (c.mandatory ? "Required" : "Optional")),
+                    ...(descriptions?.("EXECUTION") ??
+                      eligible
+                        .filter((c) => c.kind === "EXECUTION")
+                        .map((c) => c.name + " · " + (c.mandatory ? "Required" : "Optional"))),
                   ],
                 },
                 {

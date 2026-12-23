@@ -1,4 +1,5 @@
 "use client";
+import { RequirementList } from "@/components/requirement-list";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -104,7 +105,14 @@ export function ReplayDecisionPanel({
   onArmField: (field: ChartPriceSelection["armedField"]) => void;
 }) {
   if (activeTrade && ACTIVE_LIFECYCLES.has(activeTrade.lifecycle)) {
-    return <ReplayPositionPanel trade={activeTrade} currentTime={currentTime} unrealizedR={unrealizedR} onTradeChanged={onTradeChanged} />;
+    return (
+      <ReplayPositionPanel
+        trade={activeTrade}
+        currentTime={currentTime}
+        unrealizedR={unrealizedR}
+        onTradeChanged={onTradeChanged}
+      />
+    );
   }
   return (
     <ReplayNewDecisionForm
@@ -145,6 +153,7 @@ function ReplayNewDecisionForm({
   const [loadingContext, setLoadingContext] = useState(false);
   const [scenarioIndex, setScenarioIndex] = useState<number | null>(null);
   const [setupTypeName, setSetupTypeName] = useState<string | null>(null);
+  const [entryModel, setEntryModel] = useState("");
   const [selectedConditionIds, setSelectedConditionIds] = useState<string[]>([]);
   const [overrideReason, setOverrideReason] = useState<string | null>(null);
   const [overrideNote, setOverrideNote] = useState("");
@@ -198,6 +207,7 @@ function ReplayNewDecisionForm({
           setHistoricalContext(undefined);
           setScenarioIndex(null);
           setSelectedConditionIds([]);
+          setEntryModel("");
           setOverrideReason(null);
           setOverrideNote("");
           setSetupTypeName(null);
@@ -236,6 +246,8 @@ function ReplayNewDecisionForm({
         },
         tradeDirection: direction,
         conditions,
+        context: found.scenario.context,
+        entryModel,
         selectedChecklistItemIds: selectedConditionIds,
         overrideReason: (overrideReason as never) ?? null,
         overrideNote: overrideNote || null,
@@ -292,8 +304,9 @@ function ReplayNewDecisionForm({
         strategyId,
         setupTypeName,
         scenarioIndex,
-        scenarioRevision:historicalContext?.version,
+        scenarioRevision: historicalContext?.version,
         selectedConditionIds,
+        entryModel,
         overrideReason: preview?.validationState === "OVERRIDDEN" ? overrideReason : null,
         overrideNote: preview?.validationState === "OVERRIDDEN" ? overrideNote || null : null,
         orderType,
@@ -320,8 +333,9 @@ function ReplayNewDecisionForm({
         strategyId,
         setupTypeName,
         scenarioIndex,
-        scenarioRevision:historicalContext?.version,
+        scenarioRevision: historicalContext?.version,
         selectedConditionIds,
+        entryModel,
         notes: skipReason.trim() ? { skipReason: skipReason.trim() } : null,
       });
       if (!result.success) {
@@ -356,6 +370,7 @@ function ReplayNewDecisionForm({
             setDirection("LONG");
             setScenarioIndex(null);
             setSelectedConditionIds([]);
+            setEntryModel("");
             setOverrideReason(null);
             setOverrideNote("");
             setShowOverride(false);
@@ -371,6 +386,7 @@ function ReplayNewDecisionForm({
             setDirection("SHORT");
             setScenarioIndex(null);
             setSelectedConditionIds([]);
+            setEntryModel("");
             setOverrideReason(null);
             setOverrideNote("");
             setShowOverride(false);
@@ -389,6 +405,7 @@ function ReplayNewDecisionForm({
             setStrategyId(v === NO_STRATEGY ? null : v);
             setScenarioIndex(null);
             setSelectedConditionIds([]);
+            setEntryModel("");
             setOverrideReason(null);
             setOverrideNote("");
             setSetupTypeName(null);
@@ -427,6 +444,7 @@ function ReplayNewDecisionForm({
             onValueChange={(v) => {
               setScenarioIndex(null);
               setSelectedConditionIds([]);
+              setEntryModel("");
               setOverrideReason(null);
               setOverrideNote("");
               setSetupTypeName(v === NO_SETUP ? null : v);
@@ -455,6 +473,7 @@ function ReplayNewDecisionForm({
             onChange={(e) => {
               setScenarioIndex(Number(e.target.value));
               setSelectedConditionIds([]);
+              setEntryModel("");
               setOverrideReason(null);
               setOverrideNote("");
               setShowOverride(false);
@@ -471,11 +490,28 @@ function ReplayNewDecisionForm({
         )}
         {found && conditions.length > 0 && (
           <div className="space-y-2 rounded-lg border border-border/60 bg-background/40 p-2.5">
-            {mandatory.length > 0 && (
-              <ConditionGroup label="Mandatory" items={mandatory} checked={selectedConditionIds} onToggle={toggleCondition} />
-            )}
-            {optional.length > 0 && (
-              <ConditionGroup label="Optional" items={optional} checked={selectedConditionIds} onToggle={toggleCondition} />
+            {preview?.snapshot.rules ? (
+              <RequirementList
+                policy={preview.snapshot.rules}
+                rows={conditions}
+                direction={direction}
+                selected={selectedConditionIds}
+                onChange={setSelectedConditionIds}
+                onModel={(m) => {
+                  setEntryModel(m);
+                  setSelectedConditionIds([]);
+                  setOverrideReason(null);
+                }}
+              />
+            ) : (
+              <>
+                {mandatory.length > 0 && (
+                  <ConditionGroup label="Mandatory" items={mandatory} checked={selectedConditionIds} onToggle={toggleCondition} />
+                )}
+                {optional.length > 0 && (
+                  <ConditionGroup label="Optional" items={optional} checked={selectedConditionIds} onToggle={toggleCondition} />
+                )}
+              </>
             )}
             {preview && <ValidationBanner state={preview.validationState} score={preview.snapshot.score} />}
             {preview?.validationState === "NOT_VALIDATED" && (
@@ -693,7 +729,10 @@ function ConditionGroup({
     <div className="space-y-1">
       <span className="text-[11px] font-semibold text-muted-foreground/70">{label}</span>
       {items.map((c) => (
-        <label key={c.checklistItemId} className="flex cursor-pointer items-center gap-2 rounded-md border border-border/50 bg-background/50 px-2 py-1 text-xs">
+        <label
+          key={c.checklistItemId}
+          className="flex cursor-pointer items-center gap-2 rounded-md border border-border/50 bg-background/50 px-2 py-1 text-xs"
+        >
           <Checkbox checked={checkedSet.has(c.checklistItemId)} onCheckedChange={() => onToggle(c.checklistItemId)} />
           <span>{c.name}</span>
         </label>
@@ -742,7 +781,12 @@ function ReplayPositionPanel({
 
   const rColor = trade.realizedReplayR > 0 ? "text-success" : trade.realizedReplayR < 0 ? "text-danger" : "text-muted-foreground";
   const showUnrealized = (trade.lifecycle === "OPEN" || trade.lifecycle === "PARTIALLY_CLOSED") && unrealizedR != null;
-  const unrealizedColor = unrealizedR != null && unrealizedR > 0 ? "text-success" : unrealizedR != null && unrealizedR < 0 ? "text-danger" : "text-muted-foreground";
+  const unrealizedColor =
+    unrealizedR != null && unrealizedR > 0
+      ? "text-success"
+      : unrealizedR != null && unrealizedR < 0
+        ? "text-danger"
+        : "text-muted-foreground";
 
   // Stage 18 §19 — lightweight autosave, debounced (never on every
   // keystroke) — same throttled-write discipline as the Clock checkpoint.
@@ -776,12 +820,21 @@ function ReplayPositionPanel({
     <div className="glass space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-sm font-semibold">
-          {trade.direction === "LONG" ? <ArrowUpRight className="size-4 text-success" /> : <ArrowDownRight className="size-4 text-danger" />}
+          {trade.direction === "LONG" ? (
+            <ArrowUpRight className="size-4 text-success" />
+          ) : (
+            <ArrowDownRight className="size-4 text-danger" />
+          )}
           {trade.assetSymbol}
-          <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground">{trade.lifecycle}</span>
+          <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground">
+            {trade.lifecycle}
+          </span>
         </div>
         <div className="text-right">
-          <div className={cn("text-sm font-semibold tabular-nums", rColor)}>{trade.realizedReplayR >= 0 ? "+" : ""}{trade.realizedReplayR.toFixed(2)}R</div>
+          <div className={cn("text-sm font-semibold tabular-nums", rColor)}>
+            {trade.realizedReplayR >= 0 ? "+" : ""}
+            {trade.realizedReplayR.toFixed(2)}R
+          </div>
           {showUnrealized && (
             <div className={cn("text-[10px] tabular-nums", unrealizedColor)}>
               {unrealizedR! >= 0 ? "+" : ""}
@@ -801,10 +854,22 @@ function ReplayPositionPanel({
             Both stop and target were touched within the same 1-minute candle, so exact order cannot be determined.
           </p>
           <div className="grid grid-cols-2 gap-1.5">
-            <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => resolveReplayTradeAmbiguity(trade.id, { resolution: "SL_FIRST" }))}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={() => run(() => resolveReplayTradeAmbiguity(trade.id, { resolution: "SL_FIRST" }))}
+            >
               Stop first
             </Button>
-            <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => resolveReplayTradeAmbiguity(trade.id, { resolution: "TARGET_FIRST" }))}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={() => run(() => resolveReplayTradeAmbiguity(trade.id, { resolution: "TARGET_FIRST" }))}
+            >
               Target first
             </Button>
           </div>
@@ -835,7 +900,14 @@ function ReplayPositionPanel({
       )}
 
       {trade.lifecycle === "PENDING" && (
-        <Button type="button" size="sm" variant="outline" className="w-full gap-1.5" disabled={pending} onClick={() => run(() => cancelReplayTradePendingOrder(trade.id, { timestamp: currentTime }))}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="w-full gap-1.5"
+          disabled={pending}
+          onClick={() => run(() => cancelReplayTradePendingOrder(trade.id, { timestamp: currentTime }))}
+        >
           <Ban className="size-3.5" /> Cancel Pending Order
         </Button>
       )}
@@ -843,20 +915,43 @@ function ReplayPositionPanel({
       {(trade.lifecycle === "OPEN" || trade.lifecycle === "PARTIALLY_CLOSED") && (
         <div className="space-y-2 border-t border-border/60 pt-2">
           <div className="flex items-center gap-1.5">
-            <Input type="number" step="any" value={newStopLoss} onChange={(e) => setNewStopLoss(e.target.value)} className="h-8 text-xs" placeholder="New stop loss" />
+            <Input
+              type="number"
+              step="any"
+              value={newStopLoss}
+              onChange={(e) => setNewStopLoss(e.target.value)}
+              className="h-8 text-xs"
+              placeholder="New stop loss"
+            />
             <Button
               type="button"
               size="sm"
               variant="outline"
               disabled={pending || !newStopLoss}
-              onClick={() => run(() => moveReplayTradeStopLoss(trade.id, { newStopLoss: Number(newStopLoss), timestamp: currentTime }))}
+              onClick={() =>
+                run(() => moveReplayTradeStopLoss(trade.id, { newStopLoss: Number(newStopLoss), timestamp: currentTime }))
+              }
             >
               Move SL
             </Button>
           </div>
           <div className="flex items-center gap-1.5">
-            <Input type="number" step="any" value={closePercent} onChange={(e) => setClosePercent(e.target.value)} className="h-8 w-16 text-xs" placeholder="%" />
-            <Input type="number" step="any" value={closePrice} onChange={(e) => setClosePrice(e.target.value)} className="h-8 text-xs" placeholder="Price" />
+            <Input
+              type="number"
+              step="any"
+              value={closePercent}
+              onChange={(e) => setClosePercent(e.target.value)}
+              className="h-8 w-16 text-xs"
+              placeholder="%"
+            />
+            <Input
+              type="number"
+              step="any"
+              value={closePrice}
+              onChange={(e) => setClosePrice(e.target.value)}
+              className="h-8 text-xs"
+              placeholder="Price"
+            />
             <Button
               type="button"
               size="sm"
@@ -880,7 +975,9 @@ function ReplayPositionPanel({
             size="sm"
             className="w-full"
             disabled={pending || !closePrice}
-            onClick={() => run(() => closeReplayTradeRemainingManually(trade.id, { price: Number(closePrice), timestamp: currentTime }))}
+            onClick={() =>
+              run(() => closeReplayTradeRemainingManually(trade.id, { price: Number(closePrice), timestamp: currentTime }))
+            }
           >
             Close Remaining
           </Button>
@@ -920,7 +1017,9 @@ function ReplayPositionPanel({
               {trade.executionEvents.map((event) => (
                 <li key={event.id} className="flex items-center justify-between text-[11px] text-muted-foreground">
                   <span>{EXECUTION_EVENT_LABELS[event.eventType]}</span>
-                  <span className="tabular-nums">{new Date(event.historicalTimestamp).toISOString().slice(0, 16).replace("T", " ")}</span>
+                  <span className="tabular-nums">
+                    {new Date(event.historicalTimestamp).toISOString().slice(0, 16).replace("T", " ")}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -1,4 +1,6 @@
 "use client";
+import { RequirementList } from "@/components/requirement-list";
+import { evaluateRequirements } from "@/domain/strategies/requirements";
 
 import { useEffect, useRef, useState } from "react";
 import { Controller, useWatch, type Control, type UseFormSetValue } from "react-hook-form";
@@ -46,6 +48,7 @@ export function TradeSetupValidationSection({
   setValue: UseFormSetValue<TradeFormValues>;
   setupTypes: StrategyReferenceDTO["setupTypes"];
 }) {
+  const entryModel = useWatch({ control, name: "selectedEntryModel" });
   const strategyId = useWatch({ control, name: "strategyId" });
   const direction = useWatch({ control, name: "direction" });
   const setupTypeId = useWatch({ control, name: "setupTypeId" });
@@ -111,6 +114,15 @@ export function TradeSetupValidationSection({
     setValue("setupOverrideNote", null, { shouldDirty: true });
   }, [resetKey, setValue, scope, choice]);
 
+  const previousModel = useRef(entryModel);
+  useEffect(() => {
+    if (previousModel.current !== entryModel && scenario?.plan.context.requirements?.some((g) => g.model)) {
+      setValue("selectedSetupConditions", []);
+      setValue("setupOverrideReason", null);
+      setValue("setupOverrideNote", null);
+    }
+    previousModel.current = entryModel;
+  }, [entryModel, scenario, setValue]);
   if (!strategyId || setupTypes.length === 0) return null;
 
   const conditions =
@@ -118,6 +130,15 @@ export function TradeSetupValidationSection({
       (c) => c.directionApplicability === "BOTH" || c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH"),
     ) ?? [];
   const mandatory = conditions.filter((c) => c.mandatory);
+  const context = scenario?.plan.context;
+  const requiredCount = context?.requirements
+    ? evaluateRequirements(
+        scenario?.conditions ?? [],
+        { ...context, requirements: context.requirements, entryModel },
+        selectedConditions,
+        direction,
+      ).requiredCount
+    : mandatory.length;
   const optional = conditions.filter((c) => !c.mandatory);
 
   const preview =
@@ -129,6 +150,8 @@ export function TradeSetupValidationSection({
           scenario: { id: scenario.scenario.id, direction: scenario.scenario.direction, name: scenario.scenario.name },
           tradeDirection: direction,
           conditions: scenario.conditions,
+          context: scenario.plan.context,
+          entryModel,
           selectedChecklistItemIds: selectedConditions,
           overrideReason: (overrideReason as never) ?? null,
           overrideNote: null,
@@ -214,6 +237,18 @@ export function TradeSetupValidationSection({
           control={control}
           name="selectedSetupConditions"
           render={({ field }) => {
+            if (preview?.snapshot.rules) {
+              const rules = preview.snapshot.rules;
+              return (
+                <RequirementList
+                  rows={rules.rows}
+                  policy={rules}
+                  direction={direction}
+                  selected={rules.selected}
+                  onChange={field.onChange}
+                />
+              );
+            }
             const checked = new Set((field.value ?? []) as string[]);
             const toggle = (id: string) => {
               const next = new Set(checked);
@@ -242,8 +277,8 @@ export function TradeSetupValidationSection({
           <ValidationBanner
             state={preview.validationState}
             score={preview.snapshot.score}
-            mandatoryTotal={mandatory.length}
-            mandatoryMet={mandatory.length - preview.snapshot.missingMandatoryConditionNames.length}
+            mandatoryTotal={requiredCount}
+            mandatoryMet={Math.max(0, requiredCount - preview.snapshot.missingMandatoryConditionNames.length)}
             overrideReasonLabel={
               preview.overrideReason
                 ? (OVERRIDE_REASONS.find((r) => r.value === preview.overrideReason)?.label ?? preview.overrideReason)

@@ -7,7 +7,12 @@ import {
   resolveScenarioConditions,
   type ResolvedSetupCondition,
 } from "@/domain/strategies/setup-type-scoring";
-import { readScenarioContext, readExecutionPlan, pickScenarioForTrade, scenarioDirectionLabel } from "@/domain/strategies/scenario-playbook";
+import {
+  readScenarioContext,
+  readExecutionPlan,
+  pickScenarioForTrade,
+  scenarioDirectionLabel,
+} from "@/domain/strategies/scenario-playbook";
 import type {
   SetupScenarioConditionAddInput,
   SetupScenarioConditionUpdateInput,
@@ -41,11 +46,7 @@ async function assertOwnsStrategy(userId: string, strategyId: string) {
 /** Case-insensitive duplicate-name check among a strategy's LIVE setup types
  *  (the DB @@unique is case-sensitive defense-in-depth; this gives a friendly
  *  error and catches case-only duplicates it wouldn't). */
-async function assertUniqueSetupTypeName(
-  strategyId: string,
-  name: string,
-  excludeId?: string,
-) {
+async function assertUniqueSetupTypeName(strategyId: string, name: string, excludeId?: string) {
   const existing = await prisma.strategySetupType.findMany({
     where: { strategyId, deletedAt: null, ...(excludeId ? { id: { not: excludeId } } : {}) },
     select: { id: true, name: true },
@@ -80,11 +81,7 @@ export async function listSetupTypesWithScenarios(userId: string, strategyId: st
  *  scenarios in one transaction — a scenario row always exists, even when
  *  the trader doesn't trade that side (an intentionally empty scenario, not
  *  a missing one). */
-export async function createSetupType(
-  userId: string,
-  strategyId: string,
-  data: { name: string; description?: string | null },
-) {
+export async function createSetupType(userId: string, strategyId: string, data: { name: string; description?: string | null }) {
   await assertOwnsStrategy(userId, strategyId);
   await assertUniqueSetupTypeName(strategyId, data.name);
 
@@ -93,24 +90,26 @@ export async function createSetupType(
     orderBy: { sortOrder: "desc" },
   });
 
-  return withDuplicateNameGuard(() => prisma.$transaction(async (tx) => {
-    const setupType = await tx.strategySetupType.create({
-      data: {
-        userId,
-        strategyId,
-        name: data.name,
-        description: data.description ?? null,
-        sortOrder: (last?.sortOrder ?? -1) + 1,
-      },
-    });
-    await tx.strategySetupScenario.createMany({
-      data: [
-        { setupTypeId: setupType.id, direction: "BULLISH", name: "Bullish", sortOrder: 0 },
-        { setupTypeId: setupType.id, direction: "BEARISH", name: "Bearish", sortOrder: 1 },
-      ],
-    });
-    return setupType;
-  }));
+  return withDuplicateNameGuard(() =>
+    prisma.$transaction(async (tx) => {
+      const setupType = await tx.strategySetupType.create({
+        data: {
+          userId,
+          strategyId,
+          name: data.name,
+          description: data.description ?? null,
+          sortOrder: (last?.sortOrder ?? -1) + 1,
+        },
+      });
+      await tx.strategySetupScenario.createMany({
+        data: [
+          { setupTypeId: setupType.id, direction: "BULLISH", name: "Bullish", sortOrder: 0 },
+          { setupTypeId: setupType.id, direction: "BEARISH", name: "Bearish", sortOrder: 1 },
+        ],
+      });
+      return setupType;
+    }),
+  );
 }
 
 export async function updateSetupType(userId: string, id: string, data: SetupTypeUpdateInput) {
@@ -150,19 +149,13 @@ export async function reorderSetupTypes(userId: string, strategyId: string, orde
   if (owned !== orderedIds.length) throw new Error("Some setup types were not found.");
 
   await prisma.$transaction(
-    orderedIds.map((id, index) =>
-      prisma.strategySetupType.updateMany({ where: { id, userId }, data: { sortOrder: index } }),
-    ),
+    orderedIds.map((id, index) => prisma.strategySetupType.updateMany({ where: { id, userId }, data: { sortOrder: index } })),
   );
 }
 
 // ── Scenarios ───────────────────────────────────────────────────────────────
 
-export async function updateScenarioDescription(
-  userId: string,
-  scenarioId: string,
-  data: SetupScenarioUpdateInput,
-) {
+export async function updateScenarioDescription(userId: string, scenarioId: string, data: SetupScenarioUpdateInput) {
   const result = await prisma.strategySetupScenario.updateMany({
     where: { id: scenarioId, deletedAt: null, setupType: { userId } },
     data: { description: data.description },
@@ -205,6 +198,23 @@ export async function createScenario(userId: string, setupTypeId: string, data: 
  */
 export async function updateScenarioDetails(userId: string, scenarioId: string, data: SetupScenarioDetailsInput) {
   const scenario = await ownedScenario(userId, scenarioId);
+  if (data.context?.requirements?.length) {
+    const rows = await prisma.strategySetupScenarioCondition.findMany({
+      where: { scenarioId, checklistItem: { deletedAt: null, enabled: true } },
+      select: { checklistItemId: true, checklistItem: { select: { kind: true, directionApplicability: true } } },
+    });
+    for (const g of data.context.requirements) {
+      const items = rows.filter((c) => g.members.includes(c.checklistItemId));
+      if (items.length !== g.members.length || new Set(items.map((c) => c.checklistItem.kind)).size !== 1)
+        throw new Error("Use available conditions of the same kind in " + g.label);
+      if (g.model && !data.context.entryModels?.includes(g.model)) throw new Error("Link the entry model for " + g.label);
+      if (g.mode === "MIN")
+        for (const side of ["BULLISH", "BEARISH"]) {
+          const n = items.filter((c) => ["BOTH", side].includes(c.checklistItem.directionApplicability)).length;
+          if (n > 0 && n < g.minimum) throw new Error("Minimum cannot be reached for " + side + " in " + g.label);
+        }
+    }
+  }
   if (data.direction !== undefined && data.direction !== scenario.direction) {
     const conditions = await prisma.strategySetupScenarioCondition.findMany({
       where: { scenarioId, checklistItem: { deletedAt: null } },
@@ -301,7 +311,9 @@ export async function reorderScenarios(userId: string, setupTypeId: string, orde
   const owned = await prisma.strategySetupScenario.count({ where: { id: { in: orderedIds }, setupTypeId, deletedAt: null } });
   if (owned !== orderedIds.length) throw new Error("Some scenarios were not found.");
   await prisma.$transaction(
-    orderedIds.map((id, index) => prisma.strategySetupScenario.updateMany({ where: { id, setupTypeId }, data: { sortOrder: index } })),
+    orderedIds.map((id, index) =>
+      prisma.strategySetupScenario.updateMany({ where: { id, setupTypeId }, data: { sortOrder: index } }),
+    ),
   );
 }
 
@@ -323,11 +335,7 @@ async function ownedScenario(userId: string, scenarioId: string) {
  * that its directionApplicability is eligible for this scenario's direction
  * (a bearish-only item can never enter a Bullish scenario, and vice versa).
  */
-export async function addScenarioCondition(
-  userId: string,
-  scenarioId: string,
-  data: SetupScenarioConditionAddInput,
-) {
+export async function addScenarioCondition(userId: string, scenarioId: string, data: SetupScenarioConditionAddInput) {
   const scenario = await ownedScenario(userId, scenarioId);
 
   const item = await prisma.strategyChecklistItem.findFirst({
@@ -364,11 +372,7 @@ export async function addScenarioCondition(
   });
 }
 
-export async function updateScenarioCondition(
-  userId: string,
-  conditionId: string,
-  data: SetupScenarioConditionUpdateInput,
-) {
+export async function updateScenarioCondition(userId: string, conditionId: string, data: SetupScenarioConditionUpdateInput) {
   const result = await prisma.strategySetupScenarioCondition.updateMany({
     where: { id: conditionId, scenario: { setupType: { userId } } },
     data: {
@@ -389,11 +393,7 @@ export async function removeScenarioCondition(userId: string, conditionId: strin
   if (result.count === 0) throw new Error("Condition not found.");
 }
 
-export async function reorderScenarioConditions(
-  userId: string,
-  scenarioId: string,
-  orderedIds: string[],
-) {
+export async function reorderScenarioConditions(userId: string, scenarioId: string, orderedIds: string[]) {
   await ownedScenario(userId, scenarioId);
 
   const owned = await prisma.strategySetupScenarioCondition.count({
@@ -443,9 +443,9 @@ export async function getEffectiveScenario(
   const setupType = await prisma.strategySetupType.findFirst({
     // The parent strategy must still exist: a deleted strategy's setup types
     // never validate a trade idea (audit #8).
-    where: { id: setupTypeId, userId, deletedAt:null,strategy: { deletedAt: null } },
+    where: { id: setupTypeId, userId, deletedAt: null, strategy: { deletedAt: null } },
     select: {
-      strategy:{select:{tradeManagement:{select:{maxRiskPercent:true}}}},
+      strategy: { select: { tradeManagement: { select: { maxRiskPercent: true } } } },
       id: true,
       name: true,
       description: true,
@@ -492,7 +492,10 @@ export async function getEffectiveScenario(
       context: readScenarioContext(scenario.context),
       executionPlan: {
         ...readExecutionPlan(scenario.executionPlan),
-        maxRiskPercent:effectiveRiskLimit(setupType.strategy.tradeManagement?.maxRiskPercent?.toNumber(),readExecutionPlan(scenario.executionPlan).maxRiskPercent)
+        maxRiskPercent: effectiveRiskLimit(
+          setupType.strategy.tradeManagement?.maxRiskPercent?.toNumber(),
+          readExecutionPlan(scenario.executionPlan).maxRiskPercent,
+        ),
       },
       instruments: scenario.instruments,
       timeframes: scenario.timeframes,

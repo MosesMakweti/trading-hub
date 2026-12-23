@@ -5,7 +5,11 @@ import { REPLAY_TIMEFRAMES } from "@/domain/native-replay/timeframes";
 
 const id = z.string().min(1).max(64);
 const dateKey = z.string().refine(isValidDateKey, "Use a valid YYYY-MM-DD date.");
-const priceText = z.string().trim().regex(/^\d+(\.\d+)?$/, "Enter a price like 1.08250.").max(24);
+const priceText = z
+  .string()
+  .trim()
+  .regex(/^\d+(\.\d+)?$/, "Enter a price like 1.08250.")
+  .max(24);
 
 export const createLabAccountSchema = z
   .object({
@@ -24,7 +28,10 @@ export const createLabAccountSchema = z
     strategyMode: z.enum(["NONE", "EXISTING", "REFINE", "EXPERIMENT", "BUILD"]).optional(),
     experimentId: id.nullish(),
     newStrategyName: z.string().trim().max(120).nullish(),
-    datasets: z.array(z.object({ assetSymbol: z.string().trim().toUpperCase().min(1).max(20), datasetId: id })).min(1, "Add at least one instrument.").max(10),
+    datasets: z
+      .array(z.object({ assetSymbol: z.string().trim().toUpperCase().min(1).max(20), datasetId: id }))
+      .min(1, "Add at least one instrument.")
+      .max(10),
     periodStart: dateKey,
     periodEnd: dateKey,
     startingBalance: z.coerce.number().positive().max(1e10),
@@ -33,12 +40,24 @@ export const createLabAccountSchema = z
     defaultSpreadPoints: z.coerce.number().int().min(0).max(100_000).default(0),
     dailyResetHour: z.coerce.number().int().min(0).max(23).default(0),
   })
-  .refine((v) => v.periodEnd >= v.periodStart, { message: "The end date must be on or after the start date.", path: ["periodEnd"] });
+  .refine((v) => v.periodEnd >= v.periodStart, {
+    message: "The end date must be on or after the start date.",
+    path: ["periodEnd"],
+  });
 
 export const clockCommandSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("BARS"), count: z.number().int().min(1).max(1440) }),
-  z.object({ kind: z.literal("CANDLE"), timeframe: z.enum(REPLAY_TIMEFRAMES as unknown as [string, ...string[]]), count: z.number().int().min(1).max(1440).optional() }),
-  z.object({ kind: z.literal("SEEK"), to: z.number().int(), align: z.enum(["AT_OR_BEFORE", "AT_OR_AFTER"]).optional(), until: z.number().int().optional() }),
+  z.object({
+    kind: z.literal("CANDLE"),
+    timeframe: z.enum(REPLAY_TIMEFRAMES as unknown as [string, ...string[]]),
+    count: z.number().int().min(1).max(1440).optional(),
+  }),
+  z.object({
+    kind: z.literal("SEEK"),
+    to: z.number().int(),
+    align: z.enum(["AT_OR_BEFORE", "AT_OR_AFTER"]).optional(),
+    until: z.number().int().optional(),
+  }),
   z.object({ kind: z.literal("NEXT_DAY") }),
 ]);
 
@@ -82,6 +101,7 @@ export const orderSchema = z
      *  against the session's frozen strategy (never trusted as a result). */
     strategyCheck: z
       .object({
+        entryModel: z.string().trim().max(120).nullish(),
         scenarioIndex: z.number().int().nonnegative().nullish(),
         setupTypeName: z.string().trim().max(120).nullish(),
         checkedNames: z.array(z.string().trim().min(1).max(120)).max(100).default([]),
@@ -93,8 +113,19 @@ export const orderSchema = z
     path: ["price"],
   });
 
-export const closePositionSchema = z.object({ accountId: id, positionId: id, percent: z.number().gt(0).max(100).nullish(), commandId: id.nullish() });
-export const modifyPositionSchema = z.object({ accountId: id, positionId: id, stopLoss: priceText.nullable(), takeProfit: priceText.nullable(), commandId: id.nullish() });
+export const closePositionSchema = z.object({
+  accountId: id,
+  positionId: id,
+  percent: z.number().gt(0).max(100).nullish(),
+  commandId: id.nullish(),
+});
+export const modifyPositionSchema = z.object({
+  accountId: id,
+  positionId: id,
+  stopLoss: priceText.nullable(),
+  takeProfit: priceText.nullable(),
+  commandId: id.nullish(),
+});
 export const cancelOrderSchema = z.object({ accountId: id, orderId: id });
 export const candlesSchema = z.object({
   accountId: id,
@@ -112,7 +143,13 @@ export const labStatusSchema = z.object({ accountId: id, status: z.enum(["ACTIVE
 export type CreateLabAccountInput = z.infer<typeof createLabAccountSchema>;
 
 // ── Strategy Lab studies (Phase 4) ─────────────────────────────────────────
-const text = (max: number) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => (v ? v : null));
 const tagList = z.array(z.string().trim().min(1).max(40)).max(30).default([]);
 
 export const studySchema = z
@@ -135,7 +172,10 @@ export const studySchema = z
     strategyId: id.nullish(),
     setups: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
   })
-  .refine((v) => !v.periodStart || !v.periodEnd || v.periodEnd >= v.periodStart, { message: "The end date must be on or after the start date.", path: ["periodEnd"] });
+  .refine((v) => !v.periodStart || !v.periodEnd || v.periodEnd >= v.periodStart, {
+    message: "The end date must be on or after the start date.",
+    path: ["periodEnd"],
+  });
 
 export const observationSchema = z.object({
   studyId: id,
@@ -162,17 +202,28 @@ export const purchaseChallengeSchema = z
   .object({
     modelRef: z.string().min(1).max(80),
     accountSize: z.coerce.number().positive(),
-    datasets: z.array(z.object({ assetSymbol: z.string().trim().toUpperCase().min(1).max(20), datasetId: id })).min(1, "Pick at least one instrument with data.").max(10),
+    datasets: z
+      .array(z.object({ assetSymbol: z.string().trim().toUpperCase().min(1).max(20), datasetId: id }))
+      .min(1, "Pick at least one instrument with data.")
+      .max(10),
     periodStart: dateKey,
     periodEnd: dateKey,
   })
-  .refine((v) => v.periodEnd >= v.periodStart, { message: "The end date must be on or after the start date.", path: ["periodEnd"] });
+  .refine((v) => v.periodEnd >= v.periodStart, {
+    message: "The end date must be on or after the start date.",
+    path: ["periodEnd"],
+  });
 
 export const reviewTargetSchema = z.object({
   accountId: id,
   from: z.number().int(),
   move: z.discriminatedUnion("kind", [
     z.object({ kind: z.enum(["BACK", "FORWARD"]), timeframe: z.enum(REPLAY_TIMEFRAMES as unknown as [string, ...string[]]) }),
-    z.object({ kind: z.literal("SEEK"), to: z.number().int(), align: z.enum(["AT_OR_BEFORE", "AT_OR_AFTER"]).optional(), until: z.number().int().optional() }),
+    z.object({
+      kind: z.literal("SEEK"),
+      to: z.number().int(),
+      align: z.enum(["AT_OR_BEFORE", "AT_OR_AFTER"]).optional(),
+      until: z.number().int().optional(),
+    }),
   ]),
 });

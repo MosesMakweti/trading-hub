@@ -1,4 +1,5 @@
 "use client";
+import { RequirementList } from "@/components/requirement-list";
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -17,11 +18,7 @@ import { AccountAllocationSection } from "@/components/journal/workspace/account
 import { formatRR } from "@/components/journal/workspace/workspace-ui";
 import { useWorkspaceEditable } from "@/components/journal/workspace/editable-context";
 import { LimitOverrideField } from "@/components/today-v3/trade/limit-override-field";
-import {
-  recordEntryAction,
-  updateEntryTimeAction,
-  updateExecutionConfirmationsAction,
-} from "@/actions/today-v3.actions";
+import { recordEntryAction, updateEntryTimeAction, updateExecutionConfirmationsAction } from "@/actions/today-v3.actions";
 import { evaluateNewTradeOverride, type DayUsage } from "@/domain/today/limit-state";
 import type { TradeWorkspaceDTO } from "@/types/trades";
 import type { AccountAllocationSelectorDTO, ExecutionDTO } from "@/types/prop-firms";
@@ -56,13 +53,14 @@ export function ExecutionStage({
   const entered = trade.actualEntry != null;
   return (
     <div className="space-y-4">
-      {entered ? (
-        <EnteredPosition trade={trade} />
-      ) : (
-        <RecordEntry trade={trade} facts={facts} usage={usage} limits={limits} />
-      )}
+      {entered ? <EnteredPosition trade={trade} /> : <RecordEntry trade={trade} facts={facts} usage={usage} limits={limits} />}
 
-      <ExecutionConfirmations trade={trade} options={facts?.expectedExecution ?? []} />
+      <ExecutionConfirmations
+        key={JSON.stringify(facts?.rules?.selected)}
+        rules={facts?.rules}
+        trade={trade}
+        options={facts?.expectedExecution ?? []}
+      />
 
       {entered && (
         <WorkspaceNoteField
@@ -80,11 +78,19 @@ export function ExecutionStage({
           <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-open:rotate-90" />
           <span className="font-medium">Accounts</span>
           <span className="text-muted-foreground">
-            Performance risk {trade.performanceRisk ? `${trade.performanceRisk.riskPercent}% (locked)` : "· default unless overridden before entry"}
+            Performance risk{" "}
+            {trade.performanceRisk
+              ? `${trade.performanceRisk.riskPercent}% (locked)`
+              : "· default unless overridden before entry"}
           </span>
         </summary>
         <div className="border-t border-border p-3">
-          <AccountAllocationSection dateKey={trade.dateKey} tradeId={trade.id} propFirmAccounts={propFirmAccounts} executions={executions} />
+          <AccountAllocationSection
+            dateKey={trade.dateKey}
+            tradeId={trade.id}
+            propFirmAccounts={propFirmAccounts}
+            executions={executions}
+          />
         </div>
       </details>
     </div>
@@ -174,20 +180,37 @@ function RecordEntry({
               </button>
             )}
           </span>
-          <Input type="number" step="any" value={entry} onChange={(e) => setEntry(e.target.value)} className="font-mono tabular-nums" />
+          <Input
+            type="number"
+            step="any"
+            value={entry}
+            onChange={(e) => setEntry(e.target.value)}
+            className="font-mono tabular-nums"
+          />
         </label>
         <label className="space-y-1">
           <span className="text-xs text-muted-foreground">
             Initial stop {hasPlannedStop ? "· from plan (editable)" : <span className="text-danger">(required)</span>}
           </span>
-          <Input type="number" step="any" value={stop} onChange={(e) => setStop(e.target.value)} className="font-mono tabular-nums" />
+          <Input
+            type="number"
+            step="any"
+            value={stop}
+            onChange={(e) => setStop(e.target.value)}
+            className="font-mono tabular-nums"
+          />
         </label>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        The initial stop defines your original risk (1R) and freezes on entry. Moving your stop later changes the current
-        stop only.
+        The initial stop defines your original risk (1R) and freezes on entry. Moving your stop later changes the current stop
+        only.
       </p>
-      <LimitOverrideField id={`override-${trade.id}`} messages={needsReason ? messages : []} value={overrideReason} onChange={setOverrideReason} />
+      <LimitOverrideField
+        id={`override-${trade.id}`}
+        messages={needsReason ? messages : []}
+        value={overrideReason}
+        onChange={setOverrideReason}
+      />
       <div className="flex justify-end">
         <Button type="button" onClick={record} disabled={!valid || pending} className="gap-1.5">
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
@@ -246,7 +269,9 @@ function EnteredPosition({ trade }: { trade: TradeWorkspaceDTO }) {
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background/40 px-3 py-2">
         <div>
           <div className="text-[11px] text-muted-foreground">Expected RR</div>
-          <div className="font-mono text-sm tabular-nums">{trade.expectedRR != null ? `${trade.expectedRR.toFixed(2)}R` : "No plan"}</div>
+          <div className="font-mono text-sm tabular-nums">
+            {trade.expectedRR != null ? `${trade.expectedRR.toFixed(2)}R` : "No plan"}
+          </div>
         </div>
         <span className="text-muted-foreground">→</span>
         <div>
@@ -287,19 +312,37 @@ function EnteredPosition({ trade }: { trade: TradeWorkspaceDTO }) {
 
 /** Execution confirmations — captured in Execution, scored against the
  *  trade's frozen strategy snapshot (the canonical scorer, server-side). */
-function ExecutionConfirmations({ trade, options }: { trade: TradeWorkspaceDTO; options: string[] }) {
+function ExecutionConfirmations({
+  trade,
+  options,
+  rules,
+}: {
+  trade: TradeWorkspaceDTO;
+  options: string[];
+  rules?: TradeLifecycleFactsDTO["rules"];
+}) {
   const editable = useWorkspaceEditable();
-  const [selected, setSelected] = useState<string[]>(trade.executionLabels.map((l) => l.name));
+  const [selected, setSelected] = useState<string[]>(
+    rules
+      ? rules.selected.filter((id) => rules.rows.some((c) => c.kind === "EXECUTION" && c.checklistItemId === id))
+      : trade.executionLabels.map((l) => l.name),
+  );
   const [pending, start] = useTransition();
   const all = Array.from(new Set([...options, ...selected]));
   if (all.length === 0) return null;
 
   function toggle(name: string, on: boolean) {
     const next = on ? [...selected, name] : selected.filter((n) => n !== name);
+    save(next);
+  }
+  function save(next: string[]) {
     setSelected(next);
     start(async () => {
       const r = await updateExecutionConfirmationsAction(trade.dateKey, trade.id, { selected: next });
-      if (!r.success) toast.error(r.error);
+      if (!r.success) {
+        setSelected(selected);
+        toast.error(r.error);
+      }
     });
   }
 
@@ -310,12 +353,28 @@ function ExecutionConfirmations({ trade, options }: { trade: TradeWorkspaceDTO; 
         {pending && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-        {all.map((name) => (
-          <label key={name} className="flex items-center gap-2 text-sm">
-            <Checkbox checked={selected.includes(name)} onCheckedChange={(c) => toggle(name, c === true)} disabled={!editable} />
-            {name}
-          </label>
-        ))}
+        {rules ? (
+          <RequirementList
+            policy={rules}
+            rows={rules.rows}
+            direction={trade.direction}
+            executionOnly
+            disabled={!editable || pending}
+            selected={selected}
+            onChange={save}
+          />
+        ) : (
+          all.map((name) => (
+            <label key={name} className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={selected.includes(name)}
+                onCheckedChange={(c) => toggle(name, c === true)}
+                disabled={!editable}
+              />
+              {name}
+            </label>
+          ))
+        )}
       </div>
       {trade.executionPercent != null && (
         <AdherenceMeter label="Execution adherence" percent={trade.executionPercent} className="max-w-xs" />

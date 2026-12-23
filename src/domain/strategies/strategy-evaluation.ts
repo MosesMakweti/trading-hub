@@ -1,3 +1,5 @@
+import { evaluateRequirements } from "./requirements";
+import { ratingForScore } from "../trades/confluence-score";
 import { effectiveRiskLimit } from "./scenario-playbook";
 import { findHistoricalScenario, toReplayResolvedConditions } from "@/domain/replay/replay-validation";
 import { toScorableConfluences } from "@/domain/strategies/setup-type-scoring";
@@ -31,12 +33,7 @@ import type { StrategyVersionSnapshot } from "@/types/strategies";
 
 export type CheckStatus = "PASS" | "FAIL" | "NOT_EVALUATED";
 export type CheckRule =
-  | "MANDATORY_CONDITIONS"
-  | "SESSION"
-  | "MAX_TRADES_PER_DAY"
-  | "MAX_RISK_PER_TRADE"
-  | "MAX_DAILY_RISK"
-  | "MIN_EXECUTION_SCORE";
+  "MANDATORY_CONDITIONS" | "SESSION" | "MAX_TRADES_PER_DAY" | "MAX_RISK_PER_TRADE" | "MAX_DAILY_RISK" | "MIN_EXECUTION_SCORE";
 
 export interface EvaluationCheck {
   rule: CheckRule;
@@ -60,7 +57,7 @@ export interface StrategyEvaluation {
   session: string | null;
   checks: EvaluationCheck[];
   /** Every evaluated check passed (NOT_EVALUATED checks don't count either way). */
-  followedRules: boolean|null;
+  followedRules: boolean | null;
   /** Descriptive sections present in the strategy that were NOT auto-evaluated. */
   manualOnly: string[];
 }
@@ -80,6 +77,7 @@ export interface EvaluationContext {
 export interface EvaluationInput {
   snapshot: StrategyVersionSnapshot;
   direction: "LONG" | "SHORT";
+  entryModel?: string | null;
   scenarioIndex?: number | null;
   setupTypeName?: string | null;
   /** Names of the conditions the trader confirmed on the chart. */
@@ -121,7 +119,14 @@ export function evaluationCandidates(
           (c.directionApplicability === "BOTH" || c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH")),
       ),
     );
-    return { risk:found.scenario.executionPlan?.maxRiskPercent, scenario: found.scenario.name || found.scenario.direction, confluences: scorable, execution };
+    return {
+      rows: resolved,
+      planContext: found.scenario.context,
+      risk: found.scenario.executionPlan?.maxRiskPercent,
+      scenario: found.scenario.name || found.scenario.direction,
+      confluences: scorable,
+      execution,
+    };
   }
   const toScorable = (c: NonNullable<StrategyVersionSnapshot["confluences"]>[number]): ScorableConfluence => ({
     id: c.id ?? c.name,
@@ -143,23 +148,47 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
   const setupType =
     input.setupTypeName && candidates.scenario != null ? { name: input.setupTypeName, scenario: candidates.scenario } : null;
 
+  const plan = candidates.planContext;
+  const grouped = plan?.requirements
+    ? evaluateRequirements(
+        candidates.rows ?? [],
+        { ...plan, requirements: plan.requirements, entryModel: input.entryModel },
+        input.checkedNames,
+        direction,
+      )
+    : null;
   const scored = scoreConfluences({ confluences: candidates.confluences, selectedNames: input.checkedNames, direction });
   // Execution confirmations (no setup type): mandatory ones gate the decision
   // too; they don't change the confluence probability score.
   const checkedSet = new Set(input.checkedNames.map((n) => n.trim().toLowerCase()));
-  const missingExecution = candidates.execution.filter((e) => e.mandatory && !checkedSet.has(e.name.trim().toLowerCase())).map((e) => e.name);
-  const missingMandatory = [...scored.missingMandatoryConfluenceNames, ...missingExecution];
-  const anyConditions = scored.eligibleConfluenceIds.length + candidates.execution.length > 0;
+  const missingExecution = candidates.execution
+    .filter((e) => e.mandatory && !checkedSet.has(e.name.trim().toLowerCase()))
+    .map((e) => e.name);
+  if (grouped) {
+    scored.score = grouped.score;
+    scored.rating = grouped.score == null ? null : ratingForScore(grouped.score);
+  }
+  const missingMandatory = grouped?.missing ?? [...scored.missingMandatoryConfluenceNames, ...missingExecution];
+  const anyConditions = !!grouped || scored.eligibleConfluenceIds.length + candidates.execution.length > 0;
 
   const checks: EvaluationCheck[] = [];
   if (input.setupTypeName && !setupType) {
-    checks.push({ rule: "MANDATORY_CONDITIONS", label: "Setup type", status: "FAIL", detail: `"${input.setupTypeName}" has no scenario for a ${direction === "LONG" ? "long" : "short"} trade.` });
+    checks.push({
+      rule: "MANDATORY_CONDITIONS",
+      label: "Setup type",
+      status: "FAIL",
+      detail: `"${input.setupTypeName}" has no scenario for a ${direction === "LONG" ? "long" : "short"} trade.`,
+    });
   } else {
     checks.push({
       rule: "MANDATORY_CONDITIONS",
       label: "Mandatory conditions",
       status: !anyConditions ? "NOT_EVALUATED" : missingMandatory.length ? "FAIL" : "PASS",
-      detail: !anyConditions ? "No conditions defined." : missingMandatory.length ? `Missing: ${missingMandatory.join(", ")}` : "All confirmed.",
+      detail: !anyConditions
+        ? "No conditions defined."
+        : missingMandatory.length
+          ? `Missing: ${missingMandatory.join(", ")}`
+          : "All confirmed.",
     });
   }
 
@@ -167,9 +196,19 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
   const windows = (snapshot.sessions ?? []).filter((s) => s.enabled && s.startMinutes != null && s.endMinutes != null);
   let session: string | null = null;
   if (windows.length === 0) {
-    checks.push({ rule: "SESSION", label: "Trading session", status: "NOT_EVALUATED", detail: "No session windows with times are defined." });
+    checks.push({
+      rule: "SESSION",
+      label: "Trading session",
+      status: "NOT_EVALUATED",
+      detail: "No session windows with times are defined.",
+    });
   } else if (context.localMinuteOfDay == null) {
-    checks.push({ rule: "SESSION", label: "Trading session", status: "NOT_EVALUATED", detail: "Replay time couldn't be placed in your timezone." });
+    checks.push({
+      rule: "SESSION",
+      label: "Trading session",
+      status: "NOT_EVALUATED",
+      detail: "Replay time couldn't be placed in your timezone.",
+    });
   } else {
     const m = context.localMinuteOfDay;
     session = windows.find((w) => inWindow(m, w.startMinutes!, w.endMinutes!))?.name ?? null;
@@ -193,7 +232,7 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
       detail: `Trade ${n} today (limit ${tm.maxTradesPerDay}).`,
     });
   }
-  const limit=effectiveRiskLimit(tm?.maxRiskPercent,candidates.risk);
+  const limit = effectiveRiskLimit(tm?.maxRiskPercent, candidates.risk);
   if (limit != null) {
     checks.push(
       context.riskPercent == null
@@ -212,7 +251,10 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
       rule: "MAX_DAILY_RISK",
       label: "Daily risk",
       status: context.riskPercent == null ? "NOT_EVALUATED" : total <= tm.maxDailyRiskPercent + 1e-9 ? "PASS" : "FAIL",
-      detail: context.riskPercent == null ? "No stop loss — risk unknown." : `${pct(total)} today (limit ${pct(tm.maxDailyRiskPercent)}).`,
+      detail:
+        context.riskPercent == null
+          ? "No stop loss — risk unknown."
+          : `${pct(total)} today (limit ${pct(tm.maxDailyRiskPercent)}).`,
     });
   }
   if (tm?.minExecutionScore != null) {
@@ -237,7 +279,9 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
     setupType,
     score: scored.score,
     rating: scored.rating,
-    checked: input.checkedNames,
+    checked: grouped
+      ? grouped.active.filter((c) => input.checkedNames.includes(c.checklistItemId)).map((c) => c.name)
+      : input.checkedNames,
     missingMandatory,
     ineligibleChecked: scored.ineligibleSelectedConfluenceNames,
     session,

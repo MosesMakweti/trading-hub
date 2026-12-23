@@ -159,6 +159,7 @@ export interface StrategyReferenceDTO {
 // StrategyChecklistItem (never a copy); base*/override fields are both
 // surfaced so the UI can show "inherited" vs. "overridden for this scenario".
 export interface StrategySetupConditionDTO {
+  enabled?: boolean;
   id: string; // StrategySetupScenarioCondition id
   checklistItemId: string;
   name: string;

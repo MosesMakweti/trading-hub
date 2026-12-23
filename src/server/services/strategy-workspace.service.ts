@@ -113,6 +113,7 @@ export async function loadStrategyWorkspace(userId: string, strategyId: string):
       conditions: sc.conditions.map((c) => ({
         id: c.id,
         checklistItemId: c.checklistItemId,
+        enabled: c.checklistItem.enabled,
         name: c.checklistItem.name,
         color: c.checklistItem.color,
         kind: c.checklistItem.kind,
@@ -212,7 +213,6 @@ export async function loadStrategyWorkspace(userId: string, strategyId: string):
         customRules: tradeManagement.customRules.map((r) => ({ id: r.id, text: r.text })),
       }
     : emptyTradeManagement();
-
 
   return {
     strategy: dto,

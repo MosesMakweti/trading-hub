@@ -1,3 +1,5 @@
+import { evaluateRequirements, type FrozenRules } from "@/domain/strategies/requirements";
+import { ratingForScore } from "@/domain/trades/confluence-score";
 import { Decimal } from "decimal.js";
 import { Prisma } from "@prisma/client";
 
@@ -229,11 +231,7 @@ type StrategySnapshot = {
   strategyVersionSnapshot: number | null;
 };
 
-async function buildTradeSnapshots(
-  userId: string,
-  data: TradeInput,
-  existing?: StrategySnapshot,
-) {
+async function buildTradeSnapshots(userId: string, data: TradeInput, existing?: StrategySnapshot) {
   // SOT: the entry model must be one of the *selected strategy's* own Entry Models
   // — a selection from any other strategy (or a stale/forged name) is rejected. The
   // validated name is frozen on the trade so the record survives strategy edits.
@@ -279,6 +277,7 @@ async function buildTradeSnapshots(
 }
 
 interface FrozenExpected {
+  rules?: FrozenRules;
   analysis?: import("@/domain/today/timeframe-analysis").TimeframeAnalysisSnapshot;
   sessions: { name: string; color: string }[];
   confluences: {
@@ -333,10 +332,11 @@ async function buildStrategyExecution(
 
   // A scenario replaces the generic checklist before entry. Freeze the
   // resolved expectations so edits to the strategy cannot move the goalposts.
-  if (expected && assembling && scoped?.scoringPolicy === "confluence-only-v2") {
+  if (expected && assembling && scoped?.scoringPolicy) {
     const rows = scoped.conditions.map((c) => ({ ...c, id: c.checklistItemId, color: c.color ?? "GRAY", category: null }));
     expected = {
       ...expected,
+      ...(scoped.rules ? { rules: scoped.rules } : {}),
       confluences: rows.filter((c) => c.kind === "CONFLUENCE"),
       execution: rows.filter((c) => c.kind === "EXECUTION"),
     };
@@ -350,7 +350,17 @@ async function buildStrategyExecution(
     const plan = await getAssetPlan(userId, dateKey, data.assetSymbol);
     expected = { ...expected, analysis: plan?.strategyId === data.strategyId ? plan : undefined };
   }
-  const scores = scoreStrategyAdherence(expected, data.selectedConfluences, data.selectedExecution, data.direction);
+  const rules = expected?.rules;
+  const evaluation = rules ? evaluateRequirements(rules.rows, rules, rules.selected, data.direction) : null;
+  if (evaluation && rules) {
+    const checked = evaluation.active.filter((c) => rules.selected.includes(c.checklistItemId));
+    data = {
+      ...data,
+      selectedExecution: checked.filter((c) => c.kind === "EXECUTION").map((c) => c.name),
+      selectedConfluences: checked.filter((c) => c.kind === "CONFLUENCE").map((c) => c.name),
+    };
+  }
+  const scores = evaluation ?? scoreStrategyAdherence(expected, data.selectedConfluences, data.selectedExecution, data.direction);
 
   // Weighted confluence "setup score" — the probability/quality engine. Frozen
   // from the expected confluences' weights + mandatory flags vs what was present.
@@ -380,10 +390,20 @@ async function buildStrategyExecution(
     executionPercent: scores.executionPercent,
     tradeQualityPercent: scores.tradeQualityPercent,
     // Weighted setup scoring (null score when the strategy defined no weights).
-    setupScore: setup.setupScore,
-    setupRating: expected ? setup.setupRating : null,
-    setupValid: expected ? setup.setupValid : null,
-    missingConfluences: (expected ? setup.missingConfluences : []) as unknown as Prisma.InputJsonValue,
+    setupScore: evaluation ? evaluation.score : setup.setupScore,
+    setupRating: evaluation
+      ? evaluation.score == null
+        ? null
+        : ratingForScore(evaluation.score)
+      : expected
+        ? setup.setupRating
+        : null,
+    setupValid: evaluation ? evaluation.valid : expected ? setup.setupValid : null,
+    missingConfluences: (evaluation
+      ? evaluation.groups.filter((g) => !g.execution && g.required && !g.met).map((g) => g.label)
+      : expected
+        ? setup.missingConfluences
+        : []) as unknown as Prisma.InputJsonValue,
   };
 }
 
@@ -494,6 +514,8 @@ async function buildSetupValidation(
     scenario: { id: effective.scenario.id, direction: effective.scenario.direction, name: effective.scenario.name },
     tradeDirection: data.direction,
     conditions: effective.conditions,
+    context: effective.plan?.context,
+    entryModel: strategySnapshot.selectedEntryModel,
     selectedChecklistItemIds: data.selectedSetupConditions,
     overrideReason: data.setupOverrideReason,
     overrideNote: data.setupOverrideNote,
@@ -502,7 +524,7 @@ async function buildSetupValidation(
   return {
     setupTypeId: effective.setupType.id,
     setupScenarioId: effective.scenario.id,
-    selectedSetupConditions: data.selectedSetupConditions as unknown as Prisma.InputJsonValue,
+    selectedSetupConditions: (snapshot.rules?.selected ?? data.selectedSetupConditions) as unknown as Prisma.InputJsonValue,
     setupValidationSnapshot: {
       ...snapshot,
       plan: effective.plan,
@@ -606,9 +628,8 @@ export async function createTrade(userId: string, dateKey: string, data: TradeIn
   }
 
   const now = new Date();
-  const hasReview = hasText(data.psychPostTradeReflection) ||
-    hasText(data.psychLessonsLearned) ||
-    hasText(data.psychWhatToWorkOn);
+  const hasReview =
+    hasText(data.psychPostTradeReflection) || hasText(data.psychLessonsLearned) || hasText(data.psychWhatToWorkOn);
   const closedAt = nextClosedAt(null, data.actualRR != null, now);
   const reviewedAt = nextReviewedAt(null, hasReview, now);
 
@@ -650,106 +671,114 @@ export async function updateTrade(userId: string, tradeId: string, data: TradeIn
   const allocations = await buildAllocations(userId, data, tradeId);
   const assetLink = tradeMarketData(data);
 
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.trade.findFirst({ where: { id: tradeId, userId } });
-    if (!existing) throw new Error("Trade not found.");
+  return prisma
+    .$transaction(async (tx) => {
+      const existing = await tx.trade.findFirst({ where: { id: tradeId, userId } });
+      if (!existing) throw new Error("Trade not found.");
 
-    // Pass the existing snapshot so an unchanged strategy selection stays frozen.
-    const snapshots = await buildTradeSnapshots(
-      userId,
-      data,
-      existing.actualEntry == null && data.setupTypeId
-        ? undefined
-        : {
-            strategyId: existing.strategyId,
-            strategyNameSnapshot: existing.strategyNameSnapshot,
-            strategyVersionSnapshot: existing.strategyVersionSnapshot,
-          },
-    );
-    const setupValidation = await buildSetupValidation(userId, data, snapshots, {
-      setupTypeId: existing.setupTypeId,
-      setupScenarioId: existing.setupScenarioId,
-      selectedSetupConditions: existing.selectedSetupConditions,
-      setupValidationSnapshot: existing.setupValidationSnapshot,
-      validationState: existing.validationState,
-      overrideReason: existing.overrideReason,
-      overrideNote: existing.overrideNote,
-      actualEntry: existing.actualEntry,
+      // Pass the existing snapshot so an unchanged strategy selection stays frozen.
+      const snapshots = await buildTradeSnapshots(
+        userId,
+        data,
+        existing.actualEntry == null && data.setupTypeId
+          ? undefined
+          : {
+              strategyId: existing.strategyId,
+              strategyNameSnapshot: existing.strategyNameSnapshot,
+              strategyVersionSnapshot: existing.strategyVersionSnapshot,
+            },
+      );
+      const setupValidation = await buildSetupValidation(userId, data, snapshots, {
+        setupTypeId: existing.setupTypeId,
+        setupScenarioId: existing.setupScenarioId,
+        selectedSetupConditions: existing.selectedSetupConditions,
+        setupValidationSnapshot: existing.setupValidationSnapshot,
+        validationState: existing.validationState,
+        overrideReason: existing.overrideReason,
+        overrideNote: existing.overrideNote,
+        actualEntry: existing.actualEntry,
+      });
+      const strategyExec = await buildStrategyExecution(
+        userId,
+        data,
+        setupValidation,
+        utcDateToKey(existing.tradeDate),
+        existing,
+      );
+      // Contextual daily-bias snapshot (Stage 4 §10) — frozen the same way as
+      // the setup validation above: recomputed while the idea is still in
+      // flight, then locked once the trade has an actual entry.
+      const dailyBiasSnapshot =
+        existing.actualEntry != null
+          ? existing.dailyBiasSnapshot
+          : await getFinalBiasForAsset(userId, utcDateToKey(existing.tradeDate), data.assetSymbol);
+
+      await tx.tradeAccountAllocation.deleteMany({ where: { tradeId } });
+      // Prop Firms module (System B) — diffed (upsert-or-remove per account),
+      // never delete-and-recreate, so an edit preserves each execution's
+      // ledger idempotency (see trade-executions.service.ts). Guarded the same
+      // way as createTrade: the Edit Trade form (trade-form.tsx) has no field
+      // for propFirmExecutions at all, so it always submits `[]` — calling
+      // syncExecutionsWithinTx unconditionally would treat that as "the trader
+      // removed every account allocation" and silently delete each execution
+      // (reversing its ledger PnL) on every unrelated edit. Account
+      // allocations are managed exclusively through their own dedicated
+      // actions (upsertExecutionAction/removeExecutionAction in
+      // trade-executions.actions.ts), never through this form, so an empty
+      // list here means "not provided," not "clear them all."
+      if (data.propFirmExecutions.length > 0) {
+        await syncExecutionsWithinTx(tx, userId, tradeId, data.propFirmExecutions);
+      }
+
+      const now = new Date();
+      // The form owns the psychology reflections; the workspace review prompts
+      // (whatWent*) are only on the existing row, so merge both.
+      const hasReview =
+        hasText(data.psychPostTradeReflection) ||
+        hasText(data.psychLessonsLearned) ||
+        hasText(data.psychWhatToWorkOn) ||
+        hasText(existing.whatWentWell) ||
+        hasText(existing.whatWentWrong) ||
+        hasText(existing.whatSurprisedMe);
+
+      const closedAt = nextClosedAt(existing.closedAt, data.actualRR != null, now);
+      const reviewedAt = nextReviewedAt(existing.reviewedAt, hasReview, now);
+
+      return tx.trade.update({
+        where: { id: tradeId },
+        data: {
+          ...tradeScalarData(data),
+          ...assetLink,
+          ...snapshots,
+          closedAt,
+          reviewedAt,
+          status: deriveStatus(closedAt, reviewedAt),
+          ...strategyExec,
+          ...setupValidation,
+          dailyBiasSnapshot,
+          ...(allocations.length > 0 ? { allocations: { create: allocations } } : {}),
+          // Only (re)write the questionnaire when it's fully answered; an
+          // incomplete set leaves any existing score untouched.
+          ...(psychology ? { psychology: { upsert: { create: psychology, update: psychology } } } : {}),
+        },
+        include: tradeInclude,
+      });
+    })
+    .then(async () => {
+      // The allocation rebuild above always re-creates the Performance row at
+      // 0/0 (see buildAllocations) — if this trade's risk was already locked,
+      // restore its calculated PnL immediately so an unrelated edit (e.g.
+      // changing the asset) never blanks out a settled result. A no-op when
+      // the trade isn't locked yet. Re-fetched fresh so the returned trade
+      // reflects the corrected allocation, not the pre-settlement 0/0 write.
+      await settlePerformanceTrade(userId, tradeId);
+      // Today V3 (Phase 5) — the full edit form recomputes `status` with the
+      // legacy closed+reviewedAt rule, which marked a LIVE trade with only an
+      // interim review REVIEWED. Re-derive the LIVE lifecycle columns from the
+      // facts, exactly as section saves do (no-op in Backtesting).
+      await syncLiveTradeLifecycle(userId, tradeId);
+      return prisma.trade.findFirstOrThrow({ where: { id: tradeId, userId }, include: tradeInclude });
     });
-    const strategyExec = await buildStrategyExecution(userId, data, setupValidation, utcDateToKey(existing.tradeDate), existing);
-    // Contextual daily-bias snapshot (Stage 4 §10) — frozen the same way as
-    // the setup validation above: recomputed while the idea is still in
-    // flight, then locked once the trade has an actual entry.
-    const dailyBiasSnapshot =
-      existing.actualEntry != null
-        ? existing.dailyBiasSnapshot
-        : await getFinalBiasForAsset(userId, utcDateToKey(existing.tradeDate), data.assetSymbol);
-
-    await tx.tradeAccountAllocation.deleteMany({ where: { tradeId } });
-    // Prop Firms module (System B) — diffed (upsert-or-remove per account),
-    // never delete-and-recreate, so an edit preserves each execution's
-    // ledger idempotency (see trade-executions.service.ts). Guarded the same
-    // way as createTrade: the Edit Trade form (trade-form.tsx) has no field
-    // for propFirmExecutions at all, so it always submits `[]` — calling
-    // syncExecutionsWithinTx unconditionally would treat that as "the trader
-    // removed every account allocation" and silently delete each execution
-    // (reversing its ledger PnL) on every unrelated edit. Account
-    // allocations are managed exclusively through their own dedicated
-    // actions (upsertExecutionAction/removeExecutionAction in
-    // trade-executions.actions.ts), never through this form, so an empty
-    // list here means "not provided," not "clear them all."
-    if (data.propFirmExecutions.length > 0) {
-      await syncExecutionsWithinTx(tx, userId, tradeId, data.propFirmExecutions);
-    }
-
-    const now = new Date();
-    // The form owns the psychology reflections; the workspace review prompts
-    // (whatWent*) are only on the existing row, so merge both.
-    const hasReview =
-      hasText(data.psychPostTradeReflection) ||
-      hasText(data.psychLessonsLearned) ||
-      hasText(data.psychWhatToWorkOn) ||
-      hasText(existing.whatWentWell) ||
-      hasText(existing.whatWentWrong) ||
-      hasText(existing.whatSurprisedMe);
-
-    const closedAt = nextClosedAt(existing.closedAt, data.actualRR != null, now);
-    const reviewedAt = nextReviewedAt(existing.reviewedAt, hasReview, now);
-
-    return tx.trade.update({
-      where: { id: tradeId },
-      data: {
-        ...tradeScalarData(data),
-        ...assetLink,
-        ...snapshots,
-        closedAt,
-        reviewedAt,
-        status: deriveStatus(closedAt, reviewedAt),
-        ...strategyExec,
-        ...setupValidation,
-        dailyBiasSnapshot,
-        ...(allocations.length > 0 ? { allocations: { create: allocations } } : {}),
-        // Only (re)write the questionnaire when it's fully answered; an
-        // incomplete set leaves any existing score untouched.
-        ...(psychology ? { psychology: { upsert: { create: psychology, update: psychology } } } : {}),
-      },
-      include: tradeInclude,
-    });
-  }).then(async () => {
-    // The allocation rebuild above always re-creates the Performance row at
-    // 0/0 (see buildAllocations) — if this trade's risk was already locked,
-    // restore its calculated PnL immediately so an unrelated edit (e.g.
-    // changing the asset) never blanks out a settled result. A no-op when
-    // the trade isn't locked yet. Re-fetched fresh so the returned trade
-    // reflects the corrected allocation, not the pre-settlement 0/0 write.
-    await settlePerformanceTrade(userId, tradeId);
-    // Today V3 (Phase 5) — the full edit form recomputes `status` with the
-    // legacy closed+reviewedAt rule, which marked a LIVE trade with only an
-    // interim review REVIEWED. Re-derive the LIVE lifecycle columns from the
-    // facts, exactly as section saves do (no-op in Backtesting).
-    await syncLiveTradeLifecycle(userId, tradeId);
-    return prisma.trade.findFirstOrThrow({ where: { id: tradeId, userId }, include: tradeInclude });
-  });
 }
 
 /** Quantity ledger (Phase 2): a QUANTITY_LEDGER trade's entry is frozen by
@@ -765,7 +794,8 @@ function assertLedgerSectionPatchAllowed(
   }
   if ("actualEntry" in patch) {
     const next = patch.actualEntry;
-    const same = next != null && existing.actualEntry != null && new Decimal(String(next)).equals(existing.actualEntry.toString());
+    const same =
+      next != null && existing.actualEntry != null && new Decimal(String(next)).equals(existing.actualEntry.toString());
     if (!same) throw new Error("This trade's entry price is frozen by its quantity-ledger sizing.");
   }
 }
@@ -801,9 +831,7 @@ export async function updateTradeSections(
     hasText(field in patchRecord ? patchRecord[field] : existingRecord[field]),
   );
   const reviewedAt =
-    options.stampReviewedAtFromText === false
-      ? existing.reviewedAt
-      : nextReviewedAt(existing.reviewedAt, hasReview, new Date());
+    options.stampReviewedAtFromText === false ? existing.reviewedAt : nextReviewedAt(existing.reviewedAt, hasReview, new Date());
 
   // Adherence answers, when present, are sanitized to known keys and rescored
   // server-side so the denormalized percent can never drift from the answers.
@@ -821,9 +849,7 @@ export async function updateTradeSections(
   // complete). `psychologyAnswers` itself is not a Trade column — strip it.
   const { psychologyAnswers: patchedPsychAnswers, ...patchColumns } = patch;
   const psychology =
-    patchedPsychAnswers !== undefined
-      ? scorePsychologyAnswers(patchedPsychAnswers as TradeInput["psychologyAnswers"])
-      : null;
+    patchedPsychAnswers !== undefined ? scorePsychologyAnswers(patchedPsychAnswers as TradeInput["psychologyAnswers"]) : null;
 
   const updated = await prisma.trade.update({
     where: { id: tradeId },

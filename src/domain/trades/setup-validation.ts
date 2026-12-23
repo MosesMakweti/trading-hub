@@ -1,3 +1,5 @@
+import { evaluateRequirements, type FrozenRules } from "../strategies/requirements";
+import type { ScenarioContext } from "../strategies/scenario-playbook";
 // Trade Idea Validation Shield (Stage 4). Pure, DB-free domain logic: given a
 // Setup Type scenario's effective conditions and which ones the trader
 // checked, decide the trade's validation state and build the frozen
@@ -13,12 +15,7 @@ import { toScorableConfluences, type ResolvedSetupCondition } from "@/domain/str
 export type TradeValidationStateValue = "NOT_VALIDATED" | "VALIDATED" | "OVERRIDDEN";
 
 export type OverrideReasonValue =
-  | "ANTICIPATING_CONFIRMATION"
-  | "DISCRETIONARY_OVERRIDE"
-  | "FOMO"
-  | "MOMENTUM_FAST_MARKET"
-  | "NEWS_DRIVEN"
-  | "OTHER";
+  "ANTICIPATING_CONFIRMATION" | "DISCRETIONARY_OVERRIDE" | "FOMO" | "MOMENTUM_FAST_MARKET" | "NEWS_DRIVEN" | "OTHER";
 
 export type ScenarioDirectionValue = "BULLISH" | "BEARISH" | "NEUTRAL";
 
@@ -38,7 +35,8 @@ export interface SetupValidationSnapshotCondition {
 export interface SetupValidationSnapshot {
   plan?: Pick<import("@/types/strategies").StrategySetupScenarioDTO, "context" | "executionPlan" | "instruments" | "timeframes">;
   entryModel?: string | null;
-  scoringPolicy?: "confluence-only-v2";
+  scoringPolicy?: "confluence-only-v2" | "requirements-v3";
+  rules?: FrozenRules;
   strategyName: string | null;
   strategyVersion: number | null;
   setupType: { id: string; name: string };
@@ -62,15 +60,14 @@ export interface SetupValidationSnapshot {
  * requested an override (Take Anyway), in which case it's OVERRIDDEN.
  * Optional conditions never affect this gate — they only feed the score.
  */
-export function resolveValidationState(
-  mandatoryGateMet: boolean,
-  overrideRequested: boolean,
-): TradeValidationStateValue {
+export function resolveValidationState(mandatoryGateMet: boolean, overrideRequested: boolean): TradeValidationStateValue {
   if (mandatoryGateMet) return "VALIDATED";
   return overrideRequested ? "OVERRIDDEN" : "NOT_VALIDATED";
 }
 
 export interface BuildSetupValidationSnapshotInput {
+  context?: ScenarioContext;
+  entryModel?: string | null;
   strategyName: string | null;
   strategyVersion: number | null;
   setupType: { id: string; name: string };
@@ -107,12 +104,9 @@ export interface BuildSetupValidationSnapshotResult {
  * scenario implies. A NEUTRAL scenario is two-sided, so its conditions are
  * filtered to the trade's own direction (`tradeDirection`) before scoring.
  */
-export function buildSetupValidationSnapshot(
-  input: BuildSetupValidationSnapshotInput,
-): BuildSetupValidationSnapshotResult {
+export function buildSetupValidationSnapshot(input: BuildSetupValidationSnapshotInput): BuildSetupValidationSnapshotResult {
   const selected = new Set(input.selectedChecklistItemIds);
-  const direction: "LONG" | "SHORT" =
-    input.tradeDirection ?? (input.scenario.direction === "BEARISH" ? "SHORT" : "LONG");
+  const direction: "LONG" | "SHORT" = input.tradeDirection ?? (input.scenario.direction === "BEARISH" ? "SHORT" : "LONG");
   // A NEUTRAL scenario may hold bull-only and bear-only conditions: only the
   // ones that apply to THIS trade's direction are part of its checklist.
   const conditions =
@@ -127,18 +121,32 @@ export function buildSetupValidationSnapshot(
     direction,
   });
 
-  const gate = conditions.length > 0 && result.mandatoryRequirementsMet;
+  const rules: FrozenRules | undefined = input.context?.requirements
+    ? {
+        rows: input.conditions,
+        requirements: input.context.requirements,
+        entryModels: input.context.entryModels ?? [],
+        entryModel: input.entryModel ?? null,
+        selected: input.selectedChecklistItemIds,
+      }
+    : undefined;
+  const evaluation = rules ? evaluateRequirements(rules.rows, rules, rules.selected, direction) : null;
+  if (rules && evaluation)
+    rules.selected = evaluation.active.filter((c) => selected.has(c.checklistItemId)).map((c) => c.checklistItemId);
+  const gate = evaluation?.valid ?? (conditions.length > 0 && result.mandatoryRequirementsMet);
   const validationState = resolveValidationState(gate, conditions.length > 0 && input.overrideReason != null);
   const overrideReason = validationState === "OVERRIDDEN" ? input.overrideReason : null;
   const overrideNote = validationState === "OVERRIDDEN" ? input.overrideNote : null;
 
   const snapshot: SetupValidationSnapshot = {
-    scoringPolicy: "confluence-only-v2",
+    scoringPolicy: rules ? "requirements-v3" : "confluence-only-v2",
+    ...(rules ? { rules, entryModel: rules.entryModel } : {}),
     strategyName: input.strategyName,
     strategyVersion: input.strategyVersion,
     setupType: input.setupType,
     scenario: input.scenario,
     conditions: conditions
+      .filter((c) => !evaluation || evaluation.active.includes(c))
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((c) => ({
@@ -152,13 +160,13 @@ export function buildSetupValidationSnapshot(
         checked: selected.has(c.checklistItemId),
         sortOrder: c.sortOrder,
       })),
-    score: result.score,
-    totalEligibleWeight: result.totalEligibleWeight,
-    selectedEligibleWeight: result.selectedEligibleWeight,
+    score: evaluation ? evaluation.score : result.score,
+    totalEligibleWeight: evaluation?.total ?? result.totalEligibleWeight,
+    selectedEligibleWeight: evaluation?.earned ?? result.selectedEligibleWeight,
     mandatoryGateMet: gate,
-    missingMandatoryConditionNames: conditions
-      .filter((c) => result.missingMandatoryConfluenceIds.includes(c.checklistItemId))
-      .map((c) => c.name),
+    missingMandatoryConditionNames:
+      evaluation?.missing ??
+      conditions.filter((c) => result.missingMandatoryConfluenceIds.includes(c.checklistItemId)).map((c) => c.name),
     validationState,
     overrideReason,
     overrideNote,
