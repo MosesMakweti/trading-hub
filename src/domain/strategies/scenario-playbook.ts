@@ -16,6 +16,9 @@ const text = z.string().trim().max(2000);
 const shortText = z.string().trim().max(120);
 
 export const scenarioContextSchema = z.object({
+  environment: text.optional(),
+  entryModels: z.array(shortText).max(100).optional(),
+  concepts: z.array(shortText).max(100).optional(),
   htfBias: text.optional(),
   marketStructure: text.optional(),
   liquidity: text.optional(),
@@ -47,6 +50,7 @@ export const scenarioExecutionPlanSchema = z.object({
   invalidation: rules,
   noTrade: rules,
   /** Minimum reward-to-risk this scenario requires (e.g. 2 = 1:2). */
+  maxRiskPercent: z.number().positive().max(100).nullish(),
   minRiskReward: z.number().min(0).max(100).nullable().optional(),
 });
 export type ScenarioExecutionPlan = z.infer<typeof scenarioExecutionPlanSchema>;
@@ -129,4 +133,23 @@ export function pickScenarioForTrade<T extends PickableScenario>(
 
 export function scenarioDirectionLabel(d: ScenarioDirectionValue): string {
   return d === "BULLISH" ? "Bullish" : d === "BEARISH" ? "Bearish" : "Neutral";
+}
+
+export function suggestedModels(
+  ref: import("@/types/strategies").StrategyReferenceDTO | null | undefined,
+  setupId: string | null | undefined,
+  scenarioId: string | null | undefined,
+  direction: "LONG" | "SHORT",
+) {
+  const models = ref?.entryModels ?? [];
+  const choices =
+    ref?.setupTypes.find((s) => s.id === setupId)?.scenarios?.filter((s) => scenarioFitsTrade(s.direction, direction)) ?? [];
+  const plan = scenarioId ? choices.find((c) => c.id === scenarioId) : choices.length === 1 ? choices[0] : null;
+  const links = plan?.context.entryModels ?? [];
+  return links.length ? models.filter((m) => links.includes(m)) : models;
+}
+
+/** A scenario can narrow the strategy limit, never increase it. */
+export function effectiveRiskLimit(strategy?: number | null, scenario?: number | null) {
+  return strategy == null ? (scenario ?? null) : scenario == null ? strategy : Math.min(strategy, scenario);
 }

@@ -29,13 +29,14 @@ export function findHistoricalScenario(
   setupTypes: StrategyVersionSetupTypeSnapshot[],
   setupTypeName: string,
   direction: "LONG" | "SHORT",
+  scenarioIndex?: number | null,
 ): { setupType: StrategyVersionSetupTypeSnapshot; scenario: StrategyVersionSetupScenarioSnapshot } | null {
   const setupType = setupTypes.find((s) => s.name === setupTypeName);
   if (!setupType) return null;
   // Same rule as live trades (pickScenarioForTrade): first scenario of the
   // matching direction, else a NEUTRAL one. Snapshot order = display order.
   const indexed = setupType.scenarios.map((s, i) => ({ id: String(i), direction: s.direction, sortOrder: s.sortOrder ?? i, s }));
-  const picked = pickScenarioForTrade(indexed, direction);
+  const picked = pickScenarioForTrade(indexed, direction, scenarioIndex == null ? null : String(scenarioIndex));
   if (!picked) return null;
   return { setupType, scenario: picked.s };
 }
@@ -55,7 +56,7 @@ export function toReplayResolvedConditions(
     checklistItemId: c.checklistItemId,
     name: c.name,
     color: "GRAY",
-    kind: "CONFLUENCE",
+    kind: c.kind??"CONFLUENCE",
     directionApplicability: c.directionApplicability,
     weight: c.weight,
     mandatory: c.mandatory,

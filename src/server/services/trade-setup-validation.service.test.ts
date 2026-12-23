@@ -376,3 +376,33 @@ describe("Trade Idea Validation Shield (Stage 4)", () => {
     expect(trade.validationState).toBe("NOT_VALIDATED");
   });
 });
+
+it("requires a choice for multiple long scenarios and freezes the selected plan", async () => {
+  const s = await setupBullishBearish("second-long");
+  const alt = await setupTypesSvc.createScenario(s.userId, s.setupTypeId, { name: "Retest", direction: "BULLISH" });
+  await setupTypesSvc.updateScenarioDetails(s.userId, alt.id, {
+    context: { entryModels: ["Close"], environment: "Range" },
+    executionPlan: { noTrade: [{ id: "x", text: "No room", mandatory: true }] },
+  });
+  await setupTypesSvc.addScenarioCondition(s.userId, alt.id, { checklistItemId: s.bullMandatory.id });
+  const save = (setupScenarioId?: string) =>
+    createTrade(
+      s.userId,
+      "2026-01-05",
+      minimalTradeInput({
+        strategyId: s.strategyId,
+        setupTypeId: s.setupTypeId,
+        direction: "LONG",
+        setupScenarioId,
+        selectedSetupConditions: [s.bullMandatory.id],
+      }),
+    );
+  await expect(save()).rejects.toThrow("Choose a scenario");
+  await expect(save(s.bearishScenarioId)).rejects.toThrow("scenario not found");
+  const trade = await save(alt.id);
+  expect(trade.setupScenarioId).toBe(alt.id);
+  expect(trade.setupValidationSnapshot).toMatchObject({
+    scenario: { name: "Retest" },
+    plan: { context: { environment: "Range" }, executionPlan: { noTrade: [{ text: "No room" }] } },
+  });
+});

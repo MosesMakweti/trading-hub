@@ -78,7 +78,8 @@ export function toScorableConfluences(resolved: ResolvedSetupCondition[]): Scora
   return resolved.map((c) => ({
     id: c.checklistItemId,
     name: c.name,
-    weight: c.weight,
+    // Confirmations gate execution without inflating setup quality.
+    weight: c.kind === "EXECUTION" ? 0 : c.weight,
     mandatory: c.mandatory,
     directionApplicability: c.directionApplicability,
   }));

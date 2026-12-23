@@ -60,7 +60,13 @@ export const orderSchema = z
     stopLoss: priceText.nullish(),
     takeProfit: priceText.nullish(),
     sizing: z.discriminatedUnion("mode", [
-      z.object({ mode: z.literal("QUANTITY"), quantity: z.string().trim().regex(/^\d+(\.\d+)?$/, "Enter a quantity like 0.50.") }),
+      z.object({
+        mode: z.literal("QUANTITY"),
+        quantity: z
+          .string()
+          .trim()
+          .regex(/^\d+(\.\d+)?$/, "Enter a quantity like 0.50."),
+      }),
       z.object({ mode: z.literal("RISK_PERCENT"), riskPercent: z.number().gt(0).max(100) }),
       z.object({ mode: z.literal("RISK_AMOUNT"), amount: z.number().gt(0).max(1e9) }),
     ]),
@@ -68,17 +74,24 @@ export const orderSchema = z
     clientRequestId: id.nullish(),
     note: z.string().trim().max(2000).nullish(),
     /** A position drawing this order was drafted from (checked and linked server-side). */
-    drawingId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/).nullish(),
+    drawingId: z
+      .string()
+      .regex(/^[A-Za-z0-9-]{8,64}$/)
+      .nullish(),
     /** The trader's strategy checklist for this decision; the server scores it
      *  against the session's frozen strategy (never trusted as a result). */
     strategyCheck: z
       .object({
+        scenarioIndex: z.number().int().nonnegative().nullish(),
         setupTypeName: z.string().trim().max(120).nullish(),
         checkedNames: z.array(z.string().trim().min(1).max(120)).max(100).default([]),
       })
       .nullish(),
   })
-  .refine((v) => v.type === "MARKET" || (v.price != null && v.price !== ""), { message: "A pending order needs a price.", path: ["price"] });
+  .refine((v) => v.type === "MARKET" || (v.price != null && v.price !== ""), {
+    message: "A pending order needs a price.",
+    path: ["price"],
+  });
 
 export const closePositionSchema = z.object({ accountId: id, positionId: id, percent: z.number().gt(0).max(100).nullish(), commandId: id.nullish() });
 export const modifyPositionSchema = z.object({ accountId: id, positionId: id, stopLoss: priceText.nullable(), takeProfit: priceText.nullable(), commandId: id.nullish() });

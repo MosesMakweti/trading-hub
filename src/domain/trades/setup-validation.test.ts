@@ -201,3 +201,18 @@ describe("buildSetupValidationSnapshot — NEUTRAL scenarios", () => {
     expect(validationState).toBe("NOT_VALIDATED");
   });
 });
+
+it("keeps identically named evidence and execution checks independent", () => {
+  const result = buildSetupValidationSnapshot(
+    baseInput({
+      conditions: [
+        condition({ id: "a", checklistItemId: "a", name: "Close" }),
+        condition({ id: "b", checklistItemId: "b", name: "Close", kind: "EXECUTION", mandatory: true }),
+      ],
+      selectedChecklistItemIds: ["a"],
+    }),
+  );
+  expect(result.snapshot.score).toBe(100);
+  expect(result.validationState).toBe("NOT_VALIDATED");
+  expect(result.snapshot.missingMandatoryConditionNames).toEqual(["Close"]);
+});

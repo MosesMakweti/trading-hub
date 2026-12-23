@@ -92,10 +92,9 @@ export const tradeSchema = z
     psychologyAnswers: partialPsychologyAnswersSchema.default({}),
     // Trade Idea Validation Shield (Stage 4) — entirely optional, additive to
     // everything above. Null setupTypeId = the legacy flat-confluence flow,
-    // unchanged. The scenario (Bullish/Bearish) is never submitted directly —
-    // the save layer resolves it from (setupTypeId, direction) so it can never
-    // disagree with the trade's own direction.
+    // Validate explicit choices again against the owned setup at save time.
     setupTypeId: z.string().nullable().default(null),
+    setupScenarioId: z.string().nullable().optional(),
     // checklistItemIds checked in the live validation checklist — matched by
     // id (not name) so a renamed condition can't silently lose its state.
     selectedSetupConditions: z.array(z.string()).default([]),

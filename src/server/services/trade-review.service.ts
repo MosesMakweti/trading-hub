@@ -89,6 +89,15 @@ export interface ValidationShieldConditionReviewDTO {
 }
 
 export interface ValidationShieldReviewDTO {
+  analysis?: import("@/domain/today/timeframe-analysis").TimeframeAnalysisSnapshot;
+  matchesPlan?: boolean | null;
+  instrumentFits?: boolean | null;
+  riskFits?:boolean|null;
+  rewardFits?: boolean | null;
+  scenarioName?: string | null;
+  revision?: number | null;
+  entryModel?: string | null;
+  plan?: SetupValidationSnapshot["plan"];
   setupTypeName: string | null;
   scenarioDirection: "BULLISH" | "BEARISH" | "NEUTRAL" | null;
   validationState: "NOT_VALIDATED" | "VALIDATED" | "OVERRIDDEN" | null;
@@ -130,6 +139,7 @@ export async function getTradeReviewData(userId: string, tradeId: string): Promi
       plannedTargets: { orderBy: { targetOrder: "asc" } },
       actualPartialExits: { orderBy: { exitOrder: "asc" } },
       ...settlementInclude,
+      performanceRiskSnapshot:{select:{...settlementInclude.performanceRiskSnapshot.select,riskPercent:true}},
     },
   });
   if (!loaded) throw new Error("Trade not found.");
@@ -184,6 +194,11 @@ export async function getTradeReviewData(userId: string, tradeId: string): Promi
   };
 
   const snapshot = trade.setupValidationSnapshot as unknown as SetupValidationSnapshot | null;
+  const analysis = (trade.strategyExecutionSnapshot as unknown as { analysis?: ValidationShieldReviewDTO["analysis"] } | null)
+    ?.analysis;
+  const intended = analysis?.plannedScenario;
+  const instruments = snapshot?.plan?.instruments;
+  const minimum = snapshot?.plan?.executionPlan.minRiskReward;
   const dailyBias = (trade.dailyBiasSnapshot as DailyAssetAnalysisDTO["finalBias"]) ?? null;
 
   return {
@@ -199,6 +214,15 @@ export async function getTradeReviewData(userId: string, tradeId: string): Promi
     },
     validationShield: {
       setupTypeName: snapshot?.setupType.name ?? null,
+      analysis,
+      matchesPlan: intended ? snapshot?.scenario.id === intended.id && snapshot.strategyVersion === intended.revision : null,
+      instrumentFits: instruments?.length ? instruments.some((i) => i.toUpperCase() === trade.assetSymbol.toUpperCase()) : null,
+      riskFits:snapshot?.plan?.executionPlan.maxRiskPercent!=null&&trade.performanceRiskSnapshot?trade.performanceRiskSnapshot.riskPercent.toNumber()<=snapshot.plan.executionPlan.maxRiskPercent:null,
+      rewardFits: minimum != null && planned.realizedR != null ? planned.realizedR >= minimum : null,
+      scenarioName: snapshot?.scenario.name ?? null,
+      revision: snapshot?.strategyVersion,
+      entryModel: snapshot?.entryModel,
+      plan: snapshot?.plan,
       scenarioDirection: snapshot?.scenario.direction ?? null,
       validationState: trade.validationState,
       score: snapshot?.score ?? null,

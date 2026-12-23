@@ -161,3 +161,23 @@ describe("best trade examples", () => {
     expect(examples[0].image.category).toBe("AFTER");
   });
 });
+
+it("captures the intended scenario independently of the actual trade and later changes to Today", async () => {
+  await runLive(async () => {
+    const plan = await prisma.strategySetupType.create({
+      data: { strategyId, userId, name: "Plan test", scenarios: { create: { name: "Range", direction: "NEUTRAL" } } },
+      include: { scenarios: true },
+    });
+    const scenarioId = plan.scenarios[0].id;
+    await expect(saveTimeframeAnalysis(userId, analysisId, { kind: "scenario", scenarioId: "missing" })).rejects.toThrow(
+      "no longer available",
+    );
+    const saved = await saveTimeframeAnalysis(userId, analysisId, { kind: "scenario", scenarioId });
+    expect(saved.plannedScenario?.name).toBe("Plan test / Range");
+    const trade = await createTrade(userId, DAY, tradeInput(strategyId, "LONG"));
+    await saveTimeframeAnalysis(userId, analysisId, { kind: "scenario", scenarioId: null });
+    const frozen = await prisma.trade.findFirstOrThrow({ where: { id: trade.id, userId } });
+    expect(frozen.strategyExecutionSnapshot).toMatchObject({ analysis: { plannedScenario: { id: scenarioId } } });
+    expect(frozen.setupScenarioId).toBeNull();
+  });
+});

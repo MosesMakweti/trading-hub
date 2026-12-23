@@ -1,4 +1,7 @@
 "use client";
+import { JournalDayPlan } from "./trade-setup-validation";
+import { inWindow } from "@/domain/strategies/strategy-evaluation";
+import { suggestedModels } from "@/domain/strategies/scenario-playbook";
 
 import { useEffect, useState } from "react";
 import type { TradeIdeaPrefill } from "@/domain/native-replay/drawings/trade-idea";
@@ -132,6 +135,7 @@ const emptyDefaults: TradeFormValues = {
   selectedEntryModel: null,
   psychologyAnswers: {},
   setupTypeId: null,
+  setupScenarioId: null,
   selectedSetupConditions: [],
   setupOverrideReason: null,
   setupOverrideNote: null,
@@ -311,6 +315,16 @@ export function TradeForm({
   // the trade saves exactly as before and Expected RR stays unset until the
   // plan is confirmed later in the workspace. Reuses the same domain math
   // TradePlanSection uses — no parallel distance/R/validation logic.
+  const clock = Number(useWatch({ control, name: "executionMinutes" }));
+  const timed = strategyReference?.sessions.filter((x) => x.startMinutes != null && x.endMinutes != null) ?? [];
+  const matching = timed.filter((x) => inWindow(clock, x.startMinutes!, x.endMinutes!));
+  const scopedSetup = useWatch({ control, name: "setupTypeId" });
+  const models = suggestedModels(
+    strategyReference,
+    scopedSetup,
+    useWatch({ control, name: "setupScenarioId" }),
+    watchedDirection,
+  );
   const watchedAsset = useWatch({ control, name: "assetSymbol" });
   const [planTimeframe, setPlanTimeframe] = useState(initialPlan?.timeframe ?? "");
   const [planEntry, setPlanEntry] = useState(initialPlan?.entry ?? "");
@@ -514,7 +528,9 @@ export function TradeForm({
         {/* Strategy is the gateway: its markets, sessions, confluences & execution
             load the fields below. A trade is always taken under a strategy (SOT). */}
         <div className="space-y-1.5" data-field="strategyId">
-          <Label className="text-xs">Strategy <span className="text-muted-foreground">(optional)</span></Label>
+          <Label className="text-xs">
+            Strategy <span className="text-muted-foreground">(optional)</span>
+          </Label>
           <Controller
             control={control}
             name="strategyId"
@@ -544,9 +560,8 @@ export function TradeForm({
           />
           {errors.strategyId && <p className="text-xs text-danger">{errors.strategyId.message}</p>}
           <p className="text-xs text-muted-foreground">
-            Pick a strategy to load its markets, sessions, confluences &amp; execution below (its
-            name &amp; version are snapshotted at save time). Leave it on <em>freeform</em> to log a
-            one-off trade with no strategy attached.
+            Pick a strategy to load its markets, sessions, confluences &amp; execution below (its name &amp; version are
+            snapshotted at save time). Leave it on <em>freeform</em> to log a one-off trade with no strategy attached.
           </p>
         </div>
 
@@ -556,7 +571,9 @@ export function TradeForm({
               suggestions, but the trader can type any symbol (freeform trades,
               or a market the strategy doesn't list yet). */}
           <div className="space-y-1.5" data-field="assetSymbol">
-            <Label className="text-xs" htmlFor="assetSymbol">Asset / symbol</Label>
+            <Label className="text-xs" htmlFor="assetSymbol">
+              Asset / symbol
+            </Label>
             <Controller
               control={control}
               name="assetSymbol"
@@ -611,11 +628,7 @@ export function TradeForm({
               control={control}
               name="direction"
               render={({ field }) => (
-                <Select
-                  items={{ LONG: "Long", SHORT: "Short" }}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
+                <Select items={{ LONG: "Long", SHORT: "Short" }} value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -630,6 +643,21 @@ export function TradeForm({
 
           <div className="space-y-1.5">
             <Label className="text-xs">Session</Label>
+            {timed.length > 0 && (
+              <div className="text-xs text-muted-foreground">
+                {matching.length ? "At entry time · " : "Outside configured windows"}
+                {matching.map((x) => (
+                  <button
+                    type="button"
+                    key={x.name}
+                    className="mr-2 text-primary underline"
+                    onClick={() => setValue("selectedSession", x.name, { shouldDirty: true })}
+                  >
+                    {x.name}
+                  </button>
+                ))}
+              </div>
+            )}
             <Controller
               control={control}
               name="selectedSession"
@@ -640,10 +668,7 @@ export function TradeForm({
                 );
                 return (
                   <Select
-                    items={[
-                      { value: NO_SESSION, label: "None" },
-                      ...names.map((n) => ({ value: n, label: n })),
-                    ]}
+                    items={[{ value: NO_SESSION, label: "None" }, ...names.map((n) => ({ value: n, label: n }))]}
                     value={field.value ?? NO_SESSION}
                     onValueChange={(v) => field.onChange(v === NO_SESSION ? null : v)}
                   >
@@ -670,11 +695,7 @@ export function TradeForm({
               control={control}
               name="higherTimeframeBias"
               render={({ field }) => (
-                <Select
-                  items={{ BULLISH: "Bullish", BEARISH: "Bearish" }}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
+                <Select items={{ BULLISH: "Bullish", BEARISH: "Bearish" }} value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -700,11 +721,10 @@ export function TradeForm({
         )}
       </section>
 
-      <TradeSetupValidationSection
-        control={control}
-        setValue={setValue}
-        setupTypes={strategyReference?.setupTypes ?? []}
-      />
+      {!performanceRiskLocked && selectedStrategyId && (
+        <JournalDayPlan control={control} setValue={setValue} dateKey={dateKey} reference={strategyReference} />
+      )}
+      {performanceRiskLocked && scopedSetup ? <p className="text-sm text-muted-foreground">The recorded scenario and checks are locked after entry. Open trade review to see the original plan.</p> : <TradeSetupValidationSection control={control} setValue={setValue} setupTypes={strategyReference?.setupTypes ?? []} />}
 
       <section className="glass space-y-2 rounded-2xl p-4">
         <h2 className="text-[15px] font-semibold text-foreground">Entry Model</h2>
@@ -719,21 +739,18 @@ export function TradeForm({
                 </p>
               );
             }
-            const names = withSelected(strategyReference?.entryModels, field.value);
+            const names = withSelected(models, field.value);
             if (names.length === 0) {
               return (
                 <p className="text-sm text-muted-foreground">
-                  This strategy has no entry models yet — add them in Strategy Lab, inside the
-                  strategy&apos;s Entry Models section.
+                  This strategy has no entry models yet — add them in Strategy Lab, inside the strategy&apos;s Entry Models
+                  section.
                 </p>
               );
             }
             return (
               <Select
-                items={[
-                  { value: NO_ENTRY_MODEL, label: "None" },
-                  ...names.map((n) => ({ value: n, label: n })),
-                ]}
+                items={[{ value: NO_ENTRY_MODEL, label: "None" }, ...names.map((n) => ({ value: n, label: n }))]}
                 value={field.value ?? NO_ENTRY_MODEL}
                 onValueChange={(v) => field.onChange(v === NO_ENTRY_MODEL ? null : v)}
               >
@@ -754,44 +771,44 @@ export function TradeForm({
         />
       </section>
 
-      <section className="glass space-y-2 rounded-2xl p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-foreground">Confluences</h2>
-          <span className="text-xs text-muted-foreground/60">
-            Showing the confluences that apply to a {watchedDirection === "LONG" ? "long" : "short"}{" "}
-            trade
-          </span>
-        </div>
-        <StrategyTagSelect
-          control={control}
-          name="selectedConfluences"
-          options={strategyReference?.confluences ?? []}
-          direction={watchedDirection}
-          emptyLabel={
-            selectedStrategyId
-              ? "This strategy has no confluences yet — add them in Strategy Lab > Confluences."
-              : "Freeform trade — no strategy selected. Pick a strategy above to score confluences."
-          }
-        />
-      </section>
+      {!scopedSetup && (
+        <>
+          <section className="glass space-y-2 rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-foreground">Confluences</h2>
+              <span className="text-xs text-muted-foreground/60">
+                Showing the confluences that apply to a {watchedDirection === "LONG" ? "long" : "short"} trade
+              </span>
+            </div>
+            <StrategyTagSelect
+              control={control}
+              name="selectedConfluences"
+              options={strategyReference?.confluences ?? []}
+              direction={watchedDirection}
+              emptyLabel={
+                selectedStrategyId
+                  ? "This strategy has no confluences yet — add them in Strategy Lab > Confluences."
+                  : "Freeform trade — no strategy selected. Pick a strategy above to score confluences."
+              }
+            />
+          </section>
 
-      {selectedStrategyId && (
-        <section className="glass space-y-2 rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-foreground">Setup Quality</h2>
-            <span className="text-xs text-muted-foreground/60">
-              Weighted probability from your confluences — a discipline score, not a prediction
-            </span>
-          </div>
-          <SetupScoreCard
-            score={liveSetup.setupScore}
-            rating={liveSetup.setupRating}
-            valid={liveSetup.setupValid}
-            missingMandatory={liveSetup.missingMandatory}
-          />
-        </section>
+          {selectedStrategyId && (
+            <section className="glass space-y-2 rounded-2xl p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[15px] font-semibold text-foreground">Setup Quality</h2>
+                <span className="text-xs text-muted-foreground/60">Share of eligible confluence weight confirmed</span>
+              </div>
+              <SetupScoreCard
+                score={liveSetup.setupScore}
+                rating={liveSetup.setupRating}
+                valid={liveSetup.setupValid}
+                missingMandatory={liveSetup.missingMandatory}
+              />
+            </section>
+          )}
+        </>
       )}
-
       {mode === "create" && (
         <section className="glass space-y-3 rounded-2xl p-4">
           <div className="flex items-center justify-between">
@@ -927,15 +944,13 @@ export function TradeForm({
           )}
 
           <p className="text-xs text-muted-foreground/70">
-            Leave this blank to plan later — Expected RR then stays unset until you confirm a plan
-            in the trade workspace. A TradingView screenshot can be attached there too, after saving.
+            Leave this blank to plan later — Expected RR then stays unset until you confirm a plan in the trade workspace. A
+            TradingView screenshot can be attached there too, after saving.
           </p>
         </section>
       )}
 
-      {mode === "create" && (
-        <PendingBeforeScreenshots files={pendingScreenshots} onChange={setPendingScreenshots} />
-      )}
+      {mode === "create" && <PendingBeforeScreenshots files={pendingScreenshots} onChange={setPendingScreenshots} />}
 
       <PreTradeMood control={control} />
 
@@ -968,31 +983,21 @@ export function TradeForm({
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-4">
-            <h2 className="text-[15px] font-semibold text-foreground">
-              Other Participating Accounts &amp; Risk
-            </h2>
+            <h2 className="text-[15px] font-semibold text-foreground">Other Participating Accounts &amp; Risk</h2>
             <p className="text-xs text-muted-foreground">
-              Optional — select any prop-firm/brokerage accounts this trade also affects. Each has its
-              own risk% and its own PnL, entered independently of the Performance Account.
+              Optional — select any prop-firm/brokerage accounts this trade also affects. Each has its own risk% and its own PnL,
+              entered independently of the Performance Account.
             </p>
             <div className="flex flex-wrap gap-2">
               {accounts.map((a) => (
-                <label
-                  key={a.id}
-                  className="flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-sm"
-                >
-                  <Checkbox
-                    checked={isAccountSelected(a.id)}
-                    onCheckedChange={() => toggleAccount(a.id)}
-                  />
+                <label key={a.id} className="flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-sm">
+                  <Checkbox checked={isAccountSelected(a.id)} onCheckedChange={() => toggleAccount(a.id)} />
                   {a.name}
                 </label>
               ))}
             </div>
             {errors.allocations && (
-              <p className="text-xs text-danger">
-                {errors.allocations.message ?? errors.allocations.root?.message}
-              </p>
+              <p className="text-xs text-danger">{errors.allocations.message ?? errors.allocations.root?.message}</p>
             )}
             <div className="space-y-2">
               {fields.map((field, index) => (
@@ -1009,21 +1014,23 @@ export function TradeForm({
         </>
       )}
 
-      <section className="glass space-y-2 rounded-2xl p-4">
-        <h2 className="text-[15px] font-semibold text-foreground">Execution Confirmation</h2>
-        <StrategyTagSelect
-          control={control}
-          name="selectedExecution"
-          options={strategyReference?.execution ?? []}
-          emptyLabel={
-            selectedStrategyId
-              ? "This strategy has no execution confirmations yet — add them in Strategy Lab > Execution."
-              : "Freeform trade — no strategy selected. Pick a strategy above to track execution confirmations."
-          }
-        />
-      </section>
+      {!scopedSetup && (
+        <section className="glass space-y-2 rounded-2xl p-4">
+          <h2 className="text-[15px] font-semibold text-foreground">Execution Confirmation</h2>
+          <StrategyTagSelect
+            control={control}
+            name="selectedExecution"
+            options={strategyReference?.execution ?? []}
+            emptyLabel={
+              selectedStrategyId
+                ? "This strategy has no execution confirmations yet — add them in Strategy Lab > Execution."
+                : "Freeform trade — no strategy selected. Pick a strategy above to track execution confirmations."
+            }
+          />
+        </section>
+      )}
 
-      {liveScores.tradeQualityPercent != null && (
+      {!scopedSetup && liveScores.tradeQualityPercent != null && (
         <section className="glass space-y-3 rounded-2xl p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold text-foreground">Strategy adherence</h2>
@@ -1056,82 +1063,62 @@ export function TradeForm({
           existing trade — a new trade is logged as an idea, and its review +
           reflections are filled later in the Trade Review tab. */}
       {mode === "edit" && (
-      <>
-      <div className="space-y-1 pt-2">
-        <h1 className="text-base font-semibold tracking-tight">Trade Review</h1>
-        <p className="text-xs text-muted-foreground">What I learned.</p>
-      </div>
+        <>
+          <div className="space-y-1 pt-2">
+            <h1 className="text-base font-semibold tracking-tight">Trade Review</h1>
+            <p className="text-xs text-muted-foreground">What I learned.</p>
+          </div>
 
-      <section className="glass space-y-4 rounded-2xl p-4">
-        <h2 className="text-[15px] font-semibold text-foreground">Psychology</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label className="text-xs">Pre-trade mindset</Label>
-            <Controller
-              control={control}
-              name="psychPreTradeMindset"
-              render={({ field }) => (
-                <Textarea
-                  rows={3}
-                  value={field.value ?? ""}
-                  onChange={(e) => field.onChange(e.target.value)}
+          <section className="glass space-y-4 rounded-2xl p-4">
+            <h2 className="text-[15px] font-semibold text-foreground">Psychology</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Pre-trade mindset</Label>
+                <Controller
+                  control={control}
+                  name="psychPreTradeMindset"
+                  render={({ field }) => (
+                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                  )}
                 />
-              )}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">Post-trade reflection</Label>
-            <Controller
-              control={control}
-              name="psychPostTradeReflection"
-              render={({ field }) => (
-                <Textarea
-                  rows={3}
-                  value={field.value ?? ""}
-                  onChange={(e) => field.onChange(e.target.value)}
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Post-trade reflection</Label>
+                <Controller
+                  control={control}
+                  name="psychPostTradeReflection"
+                  render={({ field }) => (
+                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                  )}
                 />
-              )}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">Lessons learned</Label>
-            <Controller
-              control={control}
-              name="psychLessonsLearned"
-              render={({ field }) => (
-                <Textarea
-                  rows={3}
-                  value={field.value ?? ""}
-                  onChange={(e) => field.onChange(e.target.value)}
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Lessons learned</Label>
+                <Controller
+                  control={control}
+                  name="psychLessonsLearned"
+                  render={({ field }) => (
+                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                  )}
                 />
-              )}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">What to work on next</Label>
-            <Controller
-              control={control}
-              name="psychWhatToWorkOn"
-              render={({ field }) => (
-                <Textarea
-                  rows={3}
-                  value={field.value ?? ""}
-                  onChange={(e) => field.onChange(e.target.value)}
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">What to work on next</Label>
+                <Controller
+                  control={control}
+                  name="psychWhatToWorkOn"
+                  render={({ field }) => (
+                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                  )}
                 />
-              )}
-            />
-          </div>
-        </div>
-      </section>
-      </>
+              </div>
+            </div>
+          </section>
+        </>
       )}
 
       {errorList.length > 0 && (
-        <div
-          id="trade-form-errors"
-          className="rounded-2xl border border-danger/30 bg-danger/10 p-4"
-          role="alert"
-        >
+        <div id="trade-form-errors" className="rounded-2xl border border-danger/30 bg-danger/10 p-4" role="alert">
           <p className="text-sm font-medium text-danger">This trade can&apos;t be saved yet</p>
           <ul className="mt-2 space-y-1 text-xs text-danger/90">
             {errorList.slice(0, 6).map((e) => (
@@ -1156,12 +1143,7 @@ export function TradeForm({
             Cancel
           </Button>
         ) : (
-          <Button
-            type="button"
-            variant="outline"
-            nativeButton={false}
-            render={<a href={`/journal/${dateKey}`} />}
-          >
+          <Button type="button" variant="outline" nativeButton={false} render={<a href={`/journal/${dateKey}`} />}>
             Cancel
           </Button>
         )}

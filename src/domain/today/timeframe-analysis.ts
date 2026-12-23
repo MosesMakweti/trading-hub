@@ -30,7 +30,15 @@ export interface TimeframeAnalysisEntry {
   notes: string;
 }
 
+export interface PlannedScenario {
+  id: string;
+  setupTypeId: string;
+  name: string;
+  direction: "BULLISH" | "BEARISH" | "NEUTRAL";
+  revision: number;
+}
 export interface TimeframeAnalysisSnapshot {
+  plannedScenario?: PlannedScenario | null;
   version: 1;
   strategyId: string;
   strategyName: string;
@@ -88,6 +96,7 @@ export function resyncTimeframeAnalysis(
   const prior = new Map(existing.timeframes.map((t) => [t.timeframeId, t]));
   return {
     ...fresh,
+    plannedScenario: existing.plannedScenario ?? null,
     timeframes: fresh.timeframes.map((t) => {
       const old = prior.get(t.timeframeId);
       if (!old) return t;

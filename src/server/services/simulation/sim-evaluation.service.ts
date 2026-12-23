@@ -12,6 +12,7 @@ import type { StrategyVersionSnapshot } from "@/types/strategies";
 const MINUTES_PER_DAY = 1440;
 
 export interface StrategyCheckRequest {
+  scenarioIndex?: number | null;
   setupTypeName?: string | null;
   checkedNames: string[];
 }
@@ -55,6 +56,7 @@ export async function evaluateOrderDecision(
   return evaluateStrategyDecision({
     snapshot,
     direction: input.side === "BUY" ? "LONG" : "SHORT",
+    scenarioIndex: input.check.scenarioIndex,
     setupTypeName: input.check.setupTypeName ?? null,
     checkedNames: input.check.checkedNames,
     context: {

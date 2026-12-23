@@ -62,6 +62,14 @@ export async function createOrGetDailyAssetAnalysis(
  * day's own bias for context. Never blocks saving; no day-edit guard needed
  * since nothing is written.
  */
+export async function getDailyAssetPlan(day: WorkspaceDayRef, symbol: string) {
+  const user = await requireUser();
+  const result = await runInDayScope(user.id, day, "read", async (dateKey) => ({
+    plan: await dailyAssetAnalysisService.getAssetPlan(user.id, dateKey, symbol),
+  }));
+  return "plan" in result ? result.plan : null;
+}
+
 export async function getDailyAssetAnalysisBias(
   day: WorkspaceDayRef,
   assetSymbol: string,

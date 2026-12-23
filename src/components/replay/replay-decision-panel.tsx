@@ -143,6 +143,7 @@ function ReplayNewDecisionForm({
   const [strategyId, setStrategyId] = useState<string | null>(null);
   const [historicalContext, setHistoricalContext] = useState<HistoricalStrategyContextDTO | null | undefined>(undefined);
   const [loadingContext, setLoadingContext] = useState(false);
+  const [scenarioIndex, setScenarioIndex] = useState<number | null>(null);
   const [setupTypeName, setSetupTypeName] = useState<string | null>(null);
   const [selectedConditionIds, setSelectedConditionIds] = useState<string[]>([]);
   const [overrideReason, setOverrideReason] = useState<string | null>(null);
@@ -195,6 +196,10 @@ function ReplayNewDecisionForm({
       if (!strategyId) {
         if (active) {
           setHistoricalContext(undefined);
+          setScenarioIndex(null);
+          setSelectedConditionIds([]);
+          setOverrideReason(null);
+          setOverrideNote("");
           setSetupTypeName(null);
         }
         return;
@@ -214,7 +219,7 @@ function ReplayNewDecisionForm({
   }, [strategyId]);
 
   const setupTypes = historicalContext?.snapshot.setupTypes ?? [];
-  const found = setupTypeName ? findHistoricalScenario(setupTypes, setupTypeName, direction) : null;
+  const found = setupTypeName ? findHistoricalScenario(setupTypes, setupTypeName, direction, scenarioIndex) : null;
   const conditions = found ? toReplayResolvedConditions(found.scenario) : [];
   const mandatory = conditions.filter((c) => c.mandatory);
   const optional = conditions.filter((c) => !c.mandatory);
@@ -224,7 +229,11 @@ function ReplayNewDecisionForm({
         strategyName: historicalContext!.strategyName,
         strategyVersion: historicalContext!.version,
         setupType: { id: found.setupType.name, name: found.setupType.name },
-        scenario: { id: `${found.setupType.name}:${found.scenario.direction}`, direction: found.scenario.direction, name: found.scenario.name },
+        scenario: {
+          id: `${found.setupType.name}:${found.scenario.direction}:${found.setupType.scenarios.indexOf(found.scenario)}`,
+          direction: found.scenario.direction,
+          name: found.scenario.name,
+        },
         tradeDirection: direction,
         conditions,
         selectedChecklistItemIds: selectedConditionIds,
@@ -282,6 +291,8 @@ function ReplayNewDecisionForm({
         decisionType: "TAKEN",
         strategyId,
         setupTypeName,
+        scenarioIndex,
+        scenarioRevision:historicalContext?.version,
         selectedConditionIds,
         overrideReason: preview?.validationState === "OVERRIDDEN" ? overrideReason : null,
         overrideNote: preview?.validationState === "OVERRIDDEN" ? overrideNote || null : null,
@@ -308,6 +319,8 @@ function ReplayNewDecisionForm({
         decisionType: "SKIPPED",
         strategyId,
         setupTypeName,
+        scenarioIndex,
+        scenarioRevision:historicalContext?.version,
         selectedConditionIds,
         notes: skipReason.trim() ? { skipReason: skipReason.trim() } : null,
       });
@@ -339,7 +352,14 @@ function ReplayNewDecisionForm({
           type="button"
           variant={direction === "LONG" ? "default" : "outline"}
           className={cn("gap-1.5", direction === "LONG" && "bg-success text-white hover:bg-success/90")}
-          onClick={() => setDirection("LONG")}
+          onClick={() => {
+            setDirection("LONG");
+            setScenarioIndex(null);
+            setSelectedConditionIds([]);
+            setOverrideReason(null);
+            setOverrideNote("");
+            setShowOverride(false);
+          }}
         >
           <ArrowUpRight className="size-4" /> Long
         </Button>
@@ -347,7 +367,14 @@ function ReplayNewDecisionForm({
           type="button"
           variant={direction === "SHORT" ? "default" : "outline"}
           className={cn("gap-1.5", direction === "SHORT" && "bg-danger text-white hover:bg-danger/90")}
-          onClick={() => setDirection("SHORT")}
+          onClick={() => {
+            setDirection("SHORT");
+            setScenarioIndex(null);
+            setSelectedConditionIds([]);
+            setOverrideReason(null);
+            setOverrideNote("");
+            setShowOverride(false);
+          }}
         >
           <ArrowDownRight className="size-4" /> Short
         </Button>
@@ -360,8 +387,11 @@ function ReplayNewDecisionForm({
           value={strategyId ?? NO_STRATEGY}
           onValueChange={(v) => {
             setStrategyId(v === NO_STRATEGY ? null : v);
-            setSetupTypeName(null);
+            setScenarioIndex(null);
             setSelectedConditionIds([]);
+            setOverrideReason(null);
+            setOverrideNote("");
+            setSetupTypeName(null);
             setShowOverride(false);
           }}
         >
@@ -378,7 +408,9 @@ function ReplayNewDecisionForm({
           </SelectContent>
         </Select>
 
-        {strategyId && loadingContext && <p className="text-xs text-muted-foreground">Resolving the historical Strategy version…</p>}
+        {strategyId && loadingContext && (
+          <p className="text-xs text-muted-foreground">Resolving the historical Strategy version…</p>
+        )}
 
         {strategyId && !loadingContext && historicalContext === null && (
           <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-2.5 py-2 text-xs text-warning">
@@ -393,8 +425,11 @@ function ReplayNewDecisionForm({
             items={[{ value: NO_SETUP, label: "No Setup Type" }, ...setupTypes.map((s) => ({ value: s.name, label: s.name }))]}
             value={setupTypeName ?? NO_SETUP}
             onValueChange={(v) => {
-              setSetupTypeName(v === NO_SETUP ? null : v);
+              setScenarioIndex(null);
               setSelectedConditionIds([]);
+              setOverrideReason(null);
+              setOverrideNote("");
+              setSetupTypeName(v === NO_SETUP ? null : v);
               setShowOverride(false);
             }}
           >
@@ -412,10 +447,36 @@ function ReplayNewDecisionForm({
           </Select>
         )}
 
+        {found && (
+          <select
+            aria-label="Historical scenario"
+            className="w-full rounded-md border bg-background p-2 text-xs"
+            value={found.setupType.scenarios.indexOf(found.scenario)}
+            onChange={(e) => {
+              setScenarioIndex(Number(e.target.value));
+              setSelectedConditionIds([]);
+              setOverrideReason(null);
+              setOverrideNote("");
+              setShowOverride(false);
+            }}
+          >
+            {found.setupType.scenarios.map((s, i) =>
+              s.direction === "NEUTRAL" || s.direction === (direction === "LONG" ? "BULLISH" : "BEARISH") ? (
+                <option key={i} value={i}>
+                  {s.name || s.direction}
+                </option>
+              ) : null,
+            )}
+          </select>
+        )}
         {found && conditions.length > 0 && (
           <div className="space-y-2 rounded-lg border border-border/60 bg-background/40 p-2.5">
-            {mandatory.length > 0 && <ConditionGroup label="Mandatory" items={mandatory} checked={selectedConditionIds} onToggle={toggleCondition} />}
-            {optional.length > 0 && <ConditionGroup label="Optional" items={optional} checked={selectedConditionIds} onToggle={toggleCondition} />}
+            {mandatory.length > 0 && (
+              <ConditionGroup label="Mandatory" items={mandatory} checked={selectedConditionIds} onToggle={toggleCondition} />
+            )}
+            {optional.length > 0 && (
+              <ConditionGroup label="Optional" items={optional} checked={selectedConditionIds} onToggle={toggleCondition} />
+            )}
             {preview && <ValidationBanner state={preview.validationState} score={preview.snapshot.score} />}
             {preview?.validationState === "NOT_VALIDATED" && (
               <div>
@@ -425,7 +486,11 @@ function ReplayNewDecisionForm({
                   </Button>
                 ) : (
                   <div className="space-y-1.5">
-                    <Select items={OVERRIDE_REASONS} value={overrideReason ?? ""} onValueChange={(v) => setOverrideReason(v || null)}>
+                    <Select
+                      items={OVERRIDE_REASONS}
+                      value={overrideReason ?? ""}
+                      onValueChange={(v) => setOverrideReason(v || null)}
+                    >
                       <SelectTrigger className="h-8 w-full text-xs">
                         <SelectValue placeholder="Why are you taking it anyway?" />
                       </SelectTrigger>
@@ -437,7 +502,12 @@ function ReplayNewDecisionForm({
                         ))}
                       </SelectContent>
                     </Select>
-                    <Textarea rows={2} placeholder="Optional note…" value={overrideNote} onChange={(e) => setOverrideNote(e.target.value)} />
+                    <Textarea
+                      rows={2}
+                      placeholder="Optional note…"
+                      value={overrideNote}
+                      onChange={(e) => setOverrideNote(e.target.value)}
+                    />
                   </div>
                 )}
               </div>
@@ -449,10 +519,20 @@ function ReplayNewDecisionForm({
       {/* Trade Plan */}
       <div className="space-y-2 border-t border-border/60 pt-3">
         <div className="grid grid-cols-2 gap-1.5">
-          <Button type="button" size="sm" variant={orderType === "MARKET" ? "default" : "outline"} onClick={() => setOrderType("MARKET")}>
+          <Button
+            type="button"
+            size="sm"
+            variant={orderType === "MARKET" ? "default" : "outline"}
+            onClick={() => setOrderType("MARKET")}
+          >
             Market
           </Button>
-          <Button type="button" size="sm" variant={orderType === "PENDING" ? "default" : "outline"} onClick={() => setOrderType("PENDING")}>
+          <Button
+            type="button"
+            size="sm"
+            variant={orderType === "PENDING" ? "default" : "outline"}
+            onClick={() => setOrderType("PENDING")}
+          >
             Pending
           </Button>
         </div>
@@ -482,7 +562,13 @@ function ReplayNewDecisionForm({
           <label className="space-y-1 text-xs text-muted-foreground">
             Stop Loss
             <div className="flex items-center gap-1">
-              <Input type="number" step="any" value={stopLoss} onChange={(e) => setStopLoss(e.target.value)} className="h-8 text-xs" />
+              <Input
+                type="number"
+                step="any"
+                value={stopLoss}
+                onChange={(e) => setStopLoss(e.target.value)}
+                className="h-8 text-xs"
+              />
               <ChartSelectButton
                 active={priceSelection.armedField === "stop"}
                 onClick={() => onArmField(priceSelection.armedField === "stop" ? null : "stop")}
@@ -495,7 +581,9 @@ function ReplayNewDecisionForm({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">Targets</span>
-            <span className={cn("text-[11px]", totalPercent > 100 ? "text-danger" : "text-muted-foreground/70")}>{totalPercent}% allocated</span>
+            <span className={cn("text-[11px]", totalPercent > 100 ? "text-danger" : "text-muted-foreground/70")}>
+              {totalPercent}% allocated
+            </span>
           </div>
           {targets.map((t, i) => {
             const r = targetR(t.price);
@@ -522,7 +610,9 @@ function ReplayNewDecisionForm({
                   onChange={(e) => updateTarget(i, "percent", e.target.value)}
                   className="h-8 w-16 text-xs"
                 />
-                <span className="w-12 shrink-0 text-[11px] tabular-nums text-muted-foreground">{r != null ? `${r.toFixed(2)}R` : "—"}</span>
+                <span className="w-12 shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                  {r != null ? `${r.toFixed(2)}R` : "—"}
+                </span>
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove target" onClick={() => removeTarget(i)}>
                   <Trash2 className="size-3.5" />
                 </Button>
@@ -547,7 +637,12 @@ function ReplayNewDecisionForm({
         </div>
       ) : (
         <div className="space-y-2 border-t border-border/60 pt-3">
-          <Textarea rows={2} placeholder="Why skip this? (optional)" value={skipReason} onChange={(e) => setSkipReason(e.target.value)} />
+          <Textarea
+            rows={2}
+            placeholder="Why skip this? (optional)"
+            value={skipReason}
+            onChange={(e) => setSkipReason(e.target.value)}
+          />
           <div className="grid grid-cols-2 gap-1.5">
             <Button type="button" variant="ghost" onClick={() => setSkipping(false)}>
               Cancel

@@ -370,3 +370,14 @@ export async function getDailyMarketContextForAsset(
     evidenceSummary: summarizeDirectionalEvidence(analysis.directionalEvidenceItems.map(toEvidenceItemDTO)),
   };
 }
+
+export async function getAssetPlan(userId: string, dateKey: string, symbol: string) {
+  const day = await getTradingDay(userId, dateKey);
+  if (!day) return null;
+  const row = await prisma.dailyAssetAnalysis.findFirst({
+    where: { userId, tradingDayId: day.id, assetSymbol: symbol.trim().toUpperCase(), deletedAt: null },
+    select: { activeStrategyId: true, timeframeAnalysis: true },
+  });
+  const plan = parseTimeframeAnalysis(row?.timeframeAnalysis);
+  return plan && plan.strategyId === row?.activeStrategyId ? plan : null;
+}

@@ -54,6 +54,7 @@ import {
 import { useDebouncedAutosave } from "@/hooks/use-debounced-autosave";
 import { SaveDot } from "@/components/today/today-ui";
 import type { StrategyChecklistItemDTO } from "@/components/strategy-lab/sot/strategy-checklist-section";
+import { ScenarioPlan } from "./scenario-plan";
 import type { StrategySetupConditionDTO, StrategySetupScenarioDTO } from "@/types/strategies";
 
 type Direction = StrategySetupScenarioDTO["direction"];
@@ -219,6 +220,7 @@ export function SetupTypeScenarioPanel({
         className="h-8 bg-background/50 text-xs"
       />
 
+      <ScenarioPlan strategyId={strategyId} scenario={scenario} />
       {conditions.length === 0 ? (
         <p className="text-xs text-muted-foreground/70 italic">
           No conditions yet — intentionally empty is fine if you don&apos;t trade this side.
@@ -228,11 +230,7 @@ export function SetupTypeScenarioPanel({
           <SortableContext items={conditions.map((c) => c.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-1.5">
               {conditions.map((condition) => (
-                <SortableConditionRow
-                  key={condition.id}
-                  strategyId={strategyId}
-                  condition={condition}
-                />
+                <SortableConditionRow key={condition.id} strategyId={strategyId} condition={condition} />
               ))}
             </div>
           </SortableContext>
@@ -241,7 +239,10 @@ export function SetupTypeScenarioPanel({
 
       {pickable.length > 0 && (
         <Select value="" onValueChange={handleAdd} disabled={isPending}>
-          <SelectTrigger className="h-8 text-xs" aria-label={`Add condition to ${scenario.name || DIRECTION_LABEL[scenario.direction]}`}>
+          <SelectTrigger
+            className="h-8 text-xs"
+            aria-label={`Add condition to ${scenario.name || DIRECTION_LABEL[scenario.direction]}`}
+          >
             <span className="flex items-center gap-1 text-muted-foreground">
               <Plus className="size-3" />
               <SelectValue placeholder="Add a confluence or execution confirmation…" />

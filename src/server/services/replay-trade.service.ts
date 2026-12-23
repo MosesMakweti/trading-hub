@@ -319,15 +319,20 @@ export async function createReplayDecision(
     strategyVersionSnapshot = historical.version;
 
     if (input.setupTypeName) {
+      if(input.scenarioRevision!=null && input.scenarioRevision!==historical.version)throw new Error("The replay crossed a strategy revision. Select the strategy again to refresh the scenario.");
       const setupTypes = historical.snapshot.setupTypes ?? [];
-      const found = findHistoricalScenario(setupTypes, input.setupTypeName, input.direction);
+      const found = findHistoricalScenario(setupTypes, input.setupTypeName, input.direction, input.scenarioIndex);
       if (!found) throw new Error("This Setup Type/scenario was not part of the historical Strategy version.");
 
       const built = buildSetupValidationSnapshot({
         strategyName: strategyNameSnapshot,
         strategyVersion: strategyVersionSnapshot,
         setupType: { id: found.setupType.name, name: found.setupType.name },
-        scenario: { id: `${found.setupType.name}:${found.scenario.direction}`, direction: found.scenario.direction, name: found.scenario.name },
+        scenario: {
+          id: `${found.setupType.name}:${found.scenario.direction}:${found.setupType.scenarios.indexOf(found.scenario)}`,
+          direction: found.scenario.direction,
+          name: found.scenario.name,
+        },
         tradeDirection: input.direction,
         conditions: toReplayResolvedConditions(found.scenario),
         selectedChecklistItemIds: input.selectedConditionIds,

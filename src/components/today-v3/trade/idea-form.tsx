@@ -1,4 +1,6 @@
 "use client";
+import { DayPlan } from "@/components/journal/trade-setup-validation";
+import { suggestedModels } from "@/domain/strategies/scenario-playbook";
 
 import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -40,6 +42,7 @@ export interface IdeaFormDefaults {
   selectedEntryModel?: string | null;
   selectedConfluences?: string[];
   setupTypeId?: string | null;
+  setupScenarioId?: string | null;
   selectedSetupConditions?: string[];
   setupOverrideReason?: TradeFormValues["setupOverrideReason"];
   setupOverrideNote?: string | null;
@@ -114,6 +117,7 @@ export function IdeaForm({
       selectedConfluences: defaults.selectedConfluences ?? [],
       selectedExecution: [],
       setupTypeId: defaults.setupTypeId ?? null,
+      setupScenarioId: defaults.setupScenarioId ?? null,
       selectedSetupConditions: defaults.selectedSetupConditions ?? [],
       setupOverrideReason: defaults.setupOverrideReason ?? null,
       setupOverrideNote: defaults.setupOverrideNote ?? null,
@@ -172,7 +176,8 @@ export function IdeaForm({
   const sessions = Array.from(
     new Set([...(reference?.sessions.map((s) => s.name) ?? []), ...(defaults.session ? [defaults.session] : [])]),
   );
-  const entryModels = reference?.entryModels ?? [];
+  const scopedSetup = useWatch({ control, name: "setupTypeId" });
+  const entryModels = suggestedModels(reference, scopedSetup, useWatch({ control, name: "setupScenarioId" }), formDirection);
   const assetSuggestions = Array.from(new Set([...assetOptions, ...(reference?.applicableAssets ?? [])]));
   const analysis = assetSymbol ? analysisFor(assetSymbol.toUpperCase()) : null;
 
@@ -190,6 +195,7 @@ export function IdeaForm({
       direction,
       selectedSession: v.selectedSession ?? null,
       setupTypeId: v.setupTypeId ?? null,
+      setupScenarioId: v.setupScenarioId ?? null,
       selectedSetupConditions: v.selectedSetupConditions ?? [],
       setupOverrideReason: v.setupOverrideReason ?? null,
       setupOverrideNote: v.setupOverrideNote ?? null,
@@ -255,13 +261,19 @@ export function IdeaForm({
           )}
         </Field>
 
-        <Field label="Strategy" hint={defaults.strategyId && strategyId === defaults.strategyId ? "From this asset's plan" : undefined}>
+        <Field
+          label="Strategy"
+          hint={defaults.strategyId && strategyId === defaults.strategyId ? "From this asset's plan" : undefined}
+        >
           <Controller
             control={control}
             name="strategyId"
             render={({ field }) => (
               <Select
-                items={[{ value: NO_STRATEGY, label: "No strategy (freeform)" }, ...strategies.map((s) => ({ value: s.id, label: s.name }))]}
+                items={[
+                  { value: NO_STRATEGY, label: "No strategy (freeform)" },
+                  ...strategies.map((s) => ({ value: s.id, label: s.name })),
+                ]}
                 value={field.value || NO_STRATEGY}
                 onValueChange={(v) => field.onChange(v === NO_STRATEGY ? "" : v)}
               >
@@ -338,6 +350,7 @@ export function IdeaForm({
 
       {direction ? (
         <>
+          <DayPlan control={control} setValue={setValue} reference={reference} plan={analysis?.timeframeAnalysis} />
           <TradeSetupValidationSection control={control} setValue={setValue} setupTypes={reference?.setupTypes ?? []} />
 
           {strategyId && (
@@ -371,30 +384,34 @@ export function IdeaForm({
                   }
                 />
               </Field>
-              <Field label="Setup quality">
-                <SetupScoreCard
-                  score={setup.setupScore}
-                  rating={setup.setupRating}
-                  valid={setup.setupValid}
-                  missingMandatory={setup.missingMandatory}
-                />
-              </Field>
+              {!scopedSetup && (
+                <Field label="Setup quality">
+                  <SetupScoreCard
+                    score={setup.setupScore}
+                    rating={setup.setupRating}
+                    valid={setup.setupValid}
+                    missingMandatory={setup.missingMandatory}
+                  />
+                </Field>
+              )}
             </div>
           )}
 
-          <Field label="Confluences">
-            <StrategyTagSelect
-              control={control}
-              name="selectedConfluences"
-              options={reference?.confluences ?? []}
-              direction={direction}
-              emptyLabel={
-                strategyId
-                  ? "This strategy has no confluences — add them in Strategy Lab."
-                  : "Freeform idea — pick a strategy to score confluences."
-              }
-            />
-          </Field>
+          {!scopedSetup && (
+            <Field label="Confluences">
+              <StrategyTagSelect
+                control={control}
+                name="selectedConfluences"
+                options={reference?.confluences ?? []}
+                direction={direction}
+                emptyLabel={
+                  strategyId
+                    ? "This strategy has no confluences — add them in Strategy Lab."
+                    : "Freeform idea — pick a strategy to score confluences."
+                }
+              />
+            </Field>
+          )}
         </>
       ) : (
         <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
@@ -403,7 +420,12 @@ export function IdeaForm({
       )}
 
       <Field label="Why this trade?">
-        <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What you see, in one or two lines." />
+        <Textarea
+          rows={2}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="What you see, in one or two lines."
+        />
       </Field>
 
       <div className="rounded-lg border border-border">
@@ -425,7 +447,12 @@ export function IdeaForm({
       </div>
 
       {mode === "create" && (
-        <LimitOverrideField id="v3-idea-override" messages={overrideMessages} value={overrideReason} onChange={setOverrideReason} />
+        <LimitOverrideField
+          id="v3-idea-override"
+          messages={overrideMessages}
+          value={overrideReason}
+          onChange={setOverrideReason}
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">

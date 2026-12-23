@@ -51,6 +51,7 @@ export function tradeToFormValues(trade: TradeWithWorkspaceRelations): TradeForm
     // Setup Validation shield — re-validated server-side on save until the
     // trade has an actual entry, then ignored (frozen).
     setupTypeId: trade.setupTypeId,
+    setupScenarioId: trade.setupScenarioId,
     selectedSetupConditions: (trade.selectedSetupConditions as string[] | null) ?? [],
     setupOverrideReason: trade.overrideReason,
     setupOverrideNote: trade.overrideNote,

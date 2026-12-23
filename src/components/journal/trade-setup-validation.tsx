@@ -8,17 +8,14 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buildSetupValidationSnapshot } from "@/domain/trades/setup-validation";
 import { loadEffectiveScenario } from "@/actions/strategy-setup-types.actions";
-import { getDailyAssetAnalysisBias } from "@/actions/daily-asset-analysis.actions";
+import { getDailyAssetPlan, getDailyAssetAnalysisBias } from "@/actions/daily-asset-analysis.actions";
 import { ContextualCommitmentReminder } from "@/components/journal/contextual-commitment-reminder";
+import { scenarioFitsTrade } from "@/domain/strategies/scenario-playbook";
+import { PlanSummary } from "@/components/strategy-lab/scenario-plan";
+import type { StrategyReferenceDTO } from "@/types/strategies";
 import type { EffectiveSetupScenario } from "@/server/services/strategy-setup-types.service";
 import type { TradeFormValues } from "@/lib/validation/trades";
 import { useDayRef } from "@/components/workspace/workspace-context";
@@ -47,7 +44,7 @@ export function TradeSetupValidationSection({
 }: {
   control: Control<TradeFormValues>;
   setValue: UseFormSetValue<TradeFormValues>;
-  setupTypes: { id: string; name: string }[];
+  setupTypes: StrategyReferenceDTO["setupTypes"];
 }) {
   const strategyId = useWatch({ control, name: "strategyId" });
   const direction = useWatch({ control, name: "direction" });
@@ -55,20 +52,26 @@ export function TradeSetupValidationSection({
   const selectedConditions = (useWatch({ control, name: "selectedSetupConditions" }) ?? []) as string[];
   const overrideReason = useWatch({ control, name: "setupOverrideReason" }) as string | null | undefined;
 
-  const [scenario, setScenario] = useState<EffectiveSetupScenario | null>(null);
+  const symbol = useWatch({ control, name: "assetSymbol" });
+  const choice = useWatch({ control, name: "setupScenarioId" });
+  const options =
+    setupTypes.find((t) => t.id === setupTypeId)?.scenarios?.filter((s) => scenarioFitsTrade(s.direction, direction)) ?? [];
+  const selected = choice ?? (options.length === 1 ? options[0].id : null);
+  const [loaded, setScenario] = useState<EffectiveSetupScenario | null>(null);
+  const scenario = loaded?.setupType.id === setupTypeId && loaded?.scenario.id === selected ? loaded : null;
   const [loading, setLoading] = useState(false);
   const [showOverride, setShowOverride] = useState(false);
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      if (!setupTypeId) {
+      if (!setupTypeId || !selected) {
         setScenario(null);
         setLoading(false);
         return;
       }
       setLoading(true);
-      const result = await loadEffectiveScenario(setupTypeId, direction);
+      const result = await loadEffectiveScenario(setupTypeId, direction, selected).catch(() => null);
       if (!active) return;
       setScenario(result);
       setLoading(false);
@@ -76,14 +79,17 @@ export function TradeSetupValidationSection({
     return () => {
       active = false;
     };
-  }, [setupTypeId, direction]);
+  }, [setupTypeId, direction, selected]);
 
   // The checklist is scoped to one Setup Type + direction — reset checked
   // state and any pending override whenever either changes so incompatible
   // selections never carry over (spec §8). Skip the very first run so an
   // edit-mode trade keeps its saved selection on load.
   const initialised = useRef(false);
-  const resetKey = `${setupTypeId ?? ""}:${direction}`;
+  const scope = [setupTypeId, direction].join("/");
+  const previousScope = useRef(scope);
+  const prevChoice = useRef(choice);
+  const resetKey = `${setupTypeId ?? ""}:${direction}:${choice ?? ""}`;
   const prevResetKey = useRef(resetKey);
   useEffect(() => {
     if (!initialised.current) {
@@ -93,31 +99,41 @@ export function TradeSetupValidationSection({
     }
     if (prevResetKey.current === resetKey) return;
     prevResetKey.current = resetKey;
+    if (scope !== previousScope.current) {
+      previousScope.current = scope;
+      if (!choice || prevChoice.current === choice) setValue("setupScenarioId", null);
+    }
+    prevChoice.current = choice;
+    setValue("selectedEntryModel", null);
     setShowOverride(false);
     setValue("selectedSetupConditions", [], { shouldDirty: true });
     setValue("setupOverrideReason", null, { shouldDirty: true });
     setValue("setupOverrideNote", null, { shouldDirty: true });
-  }, [resetKey, setValue]);
+  }, [resetKey, setValue, scope, choice]);
 
   if (!strategyId || setupTypes.length === 0) return null;
 
-  const conditions = scenario?.conditions ?? [];
+  const conditions =
+    scenario?.conditions.filter(
+      (c) => c.directionApplicability === "BOTH" || c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH"),
+    ) ?? [];
   const mandatory = conditions.filter((c) => c.mandatory);
   const optional = conditions.filter((c) => !c.mandatory);
 
-  const preview = scenario
-    ? buildSetupValidationSnapshot({
-        strategyName: null,
-        strategyVersion: null,
-        setupType: scenario.setupType,
-        scenario: { id: scenario.scenario.id, direction: scenario.scenario.direction, name: scenario.scenario.name },
-        tradeDirection: direction,
-        conditions: scenario.conditions,
-        selectedChecklistItemIds: selectedConditions,
-        overrideReason: (overrideReason as never) ?? null,
-        overrideNote: null,
-      })
-    : null;
+  const preview =
+    scenario && conditions.length
+      ? buildSetupValidationSnapshot({
+          strategyName: null,
+          strategyVersion: null,
+          setupType: scenario.setupType,
+          scenario: { id: scenario.scenario.id, direction: scenario.scenario.direction, name: scenario.scenario.name },
+          tradeDirection: direction,
+          conditions: scenario.conditions,
+          selectedChecklistItemIds: selectedConditions,
+          overrideReason: (overrideReason as never) ?? null,
+          overrideNote: null,
+        })
+      : null;
 
   return (
     <section className="glass space-y-3 rounded-2xl p-4">
@@ -155,13 +171,40 @@ export function TradeSetupValidationSection({
         )}
       />
 
+      {setupTypeId && (
+        <label className="block space-y-1 text-sm">
+          Scenario
+          <select
+            className="block w-full rounded-md border bg-background p-2"
+            value={selected ?? ""}
+            onChange={(e) => setValue("setupScenarioId", e.target.value || null, { shouldDirty: true })}
+          >
+            <option disabled value="">
+              {options.length ? "Choose a scenario" : "No matching scenario"}
+            </option>
+            {options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name} · {o.direction}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {selected && !loading && !scenario && <p role="alert">Scenario unavailable. Recheck your selection.</p>}
+      {scenario && <PlanSummary plan={scenario.plan} />}
+      {scenario &&
+        symbol &&
+        scenario.plan.instruments.length > 0 &&
+        !scenario.plan.instruments.some((a) => a.toUpperCase() === symbol.trim().toUpperCase()) && (
+          <p className="text-sm text-warning">This instrument is outside the scenario plan.</p>
+        )}
       {setupTypeId && loading && (
         <p className="text-xs text-muted-foreground">Loading the {direction === "LONG" ? "Bullish" : "Bearish"} checklist…</p>
       )}
 
       {setupTypeId && !loading && scenario && conditions.length === 0 && (
         <p className="text-xs text-muted-foreground/70 italic">
-          {scenario.setupType.name} has no {direction === "LONG" ? "Bullish" : "Bearish"} conditions defined yet —
+          Unassessed · {scenario.setupType.name} has no {direction === "LONG" ? "Bullish" : "Bearish"} conditions defined yet —
           add them in Strategy Lab.
         </p>
       )}
@@ -183,9 +226,7 @@ export function TradeSetupValidationSection({
                 {mandatory.length > 0 && (
                   <ConditionGroup label="Mandatory" checked={checked} onToggle={toggle} items={mandatory} />
                 )}
-                {optional.length > 0 && (
-                  <ConditionGroup label="Optional" checked={checked} onToggle={toggle} items={optional} />
-                )}
+                {optional.length > 0 && <ConditionGroup label="Optional" checked={checked} onToggle={toggle} items={optional} />}
               </div>
             );
           }}
@@ -193,17 +234,23 @@ export function TradeSetupValidationSection({
       )}
 
       {setupTypeId && !loading && scenario && preview && (
-        <ValidationBanner
-          state={preview.validationState}
-          score={preview.snapshot.score}
-          mandatoryTotal={mandatory.length}
-          mandatoryMet={mandatory.length - preview.snapshot.missingMandatoryConditionNames.length}
-          overrideReasonLabel={
-            preview.overrideReason
-              ? OVERRIDE_REASONS.find((r) => r.value === preview.overrideReason)?.label ?? preview.overrideReason
-              : null
-          }
-        />
+        <>
+          <p className="text-xs text-muted-foreground">
+            Setup quality · {preview.snapshot.selectedEligibleWeight} of {preview.snapshot.totalEligibleWeight} eligible points.
+            Required confirmations are checked separately.
+          </p>
+          <ValidationBanner
+            state={preview.validationState}
+            score={preview.snapshot.score}
+            mandatoryTotal={mandatory.length}
+            mandatoryMet={mandatory.length - preview.snapshot.missingMandatoryConditionNames.length}
+            overrideReasonLabel={
+              preview.overrideReason
+                ? (OVERRIDE_REASONS.find((r) => r.value === preview.overrideReason)?.label ?? preview.overrideReason)
+                : null
+            }
+          />
+        </>
       )}
 
       {setupTypeId && !loading && scenario && preview?.validationState === "NOT_VALIDATED" && (
@@ -246,8 +293,12 @@ function ConditionGroup({
             className="flex cursor-pointer items-center gap-2 rounded-lg border border-border/60 bg-background/40 px-2.5 py-1.5 text-sm"
           >
             <Checkbox checked={checked.has(c.checklistItemId)} onCheckedChange={() => onToggle(c.checklistItemId)} />
-            <span>{c.name}</span>
-            {c.weight != null && <span className="ml-auto text-[10px] text-muted-foreground">w{c.weight}</span>}
+            <span>
+              {c.name} · {c.kind === "EXECUTION" ? "Execution" : "Confluence"}
+            </span>
+            {c.kind === "CONFLUENCE" && c.weight != null && (
+              <span className="ml-auto text-[10px] text-muted-foreground">w{c.weight}</span>
+            )}
           </label>
         ))}
       </div>
@@ -309,13 +360,7 @@ function ValidationBanner({
   );
 }
 
-function OverridePanel({
-  control,
-  onCancel,
-}: {
-  control: Control<TradeFormValues>;
-  onCancel: () => void;
-}) {
+function OverridePanel({ control, onCancel }: { control: Control<TradeFormValues>; onCancel: () => void }) {
   const reason = useWatch({ control, name: "setupOverrideReason" });
   return (
     <div className="space-y-2 rounded-xl border border-border p-3">
@@ -327,11 +372,7 @@ function OverridePanel({
         control={control}
         name="setupOverrideReason"
         render={({ field }) => (
-          <Select
-            items={OVERRIDE_REASONS}
-            value={field.value ?? ""}
-            onValueChange={(v) => field.onChange(v || null)}
-          >
+          <Select items={OVERRIDE_REASONS} value={field.value ?? ""} onValueChange={(v) => field.onChange(v || null)}>
             <SelectTrigger className="h-8 w-full text-xs">
               <SelectValue placeholder="Select a reason…" />
             </SelectTrigger>
@@ -392,13 +433,7 @@ function OverridePanel({
  * for the trade's asset, and a small non-blocking conflict note if it
  * disagrees with the trade's direction. Independent of Setup Type selection.
  */
-export function DailyBiasBadge({
-  control,
-  dateKey,
-}: {
-  control: Control<TradeFormValues>;
-  dateKey: string;
-}) {
+export function DailyBiasBadge({ control, dateKey }: { control: Control<TradeFormValues>; dateKey: string }) {
   const dayRef = useDayRef(dateKey);
   const assetSymbol = useWatch({ control, name: "assetSymbol" });
   const direction = useWatch({ control, name: "direction" });
@@ -434,5 +469,108 @@ export function DailyBiasBadge({
       Daily Bias: {finalBias}
       {!aligned && <span className="opacity-80">· Bias Conflict</span>}
     </div>
+  );
+}
+
+export function JournalDayPlan({
+  control,
+  setValue,
+  dateKey,
+  reference,
+}: {
+  control: Control<TradeFormValues>;
+  setValue: UseFormSetValue<TradeFormValues>;
+  dateKey: string;
+  reference: StrategyReferenceDTO | null;
+}) {
+  const day = useDayRef(dateKey);
+  const asset = useWatch({ control, name: "assetSymbol" });
+  const [result, setResult] = useState<{ asset: string; plan: Awaited<ReturnType<typeof getDailyAssetPlan>> } | null>(null);
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      if (asset)
+        void getDailyAssetPlan(day, asset)
+          .then((plan) => {
+            if (active) setResult({ asset, plan });
+          })
+          .catch(() => {
+            if (active) setResult(null);
+          });
+    }, 350);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [asset, day]);
+  return (
+    <DayPlan control={control} setValue={setValue} reference={reference} plan={result?.asset === asset ? result?.plan : null} />
+  );
+}
+
+export function DayPlan({
+  control,
+  setValue,
+  reference,
+  plan,
+}: {
+  control: Control<TradeFormValues>;
+  setValue: UseFormSetValue<TradeFormValues>;
+  reference: StrategyReferenceDTO | null;
+  plan?: import("@/domain/today/timeframe-analysis").TimeframeAnalysisSnapshot | null;
+}) {
+  const direction = useWatch({ control, name: "direction" });
+  const strategy = useWatch({ control, name: "strategyId" });
+  const current = useWatch({ control, name: "setupScenarioId" });
+  if (!plan || plan.strategyId !== strategy) return null;
+  const choice = plan.plannedScenario;
+  const available =
+    choice &&
+    reference?.version === choice.revision &&
+    reference.setupTypes
+      .find((t) => t.id === choice.setupTypeId)
+      ?.scenarios?.some((s) => s.id === choice.id && scenarioFitsTrade(s.direction, direction));
+  return (
+    <section className="space-y-2 rounded-xl border p-3 text-sm">
+      <h3 className="font-semibold">
+        Today’s analysis · {plan.strategyName} v{plan.strategyVersion}
+      </h3>
+      {choice && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Planned · {choice.name} · v{choice.revision}
+          </span>
+          {available ? (
+            <Button
+              size="sm"
+              variant="outline"
+              type="button"
+              disabled={choice.id === current}
+              onClick={() => {
+                setValue("setupTypeId", choice.setupTypeId, { shouldDirty: true });
+                setValue("setupScenarioId", choice.id, { shouldDirty: true });
+              }}
+            >
+              {choice.id === current ? "Plan selected" : "Use planned scenario"}
+            </Button>
+          ) : (
+            <span className="text-warning">Check direction and strategy revision</span>
+          )}
+        </div>
+      )}
+      {plan.timeframes.map((t) => (
+        <details key={t.timeframeId}>
+          <summary>
+            {t.name} · {t.checked.length}/{t.checkpoints.length} checkpoints
+          </summary>
+          <p className="whitespace-pre-wrap">{t.notes}</p>
+          {t.checkpoints.map((c) => (
+            <p key={c.id}>
+              {t.checked.includes(c.id) ? "Confirmed" : "Unchecked"} · {c.title}
+            </p>
+          ))}
+        </details>
+      ))}
+    </section>
   );
 }

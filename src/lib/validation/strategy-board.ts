@@ -2,6 +2,7 @@ import { z } from "zod";
 
 /** One answer on the Plan's strategy analysis board (Redesign Phase 4). */
 export const timeframeAnalysisPatchSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("scenario"), scenarioId: z.string().min(1).nullable() }),
   z.object({
     kind: z.literal("checkpoint"),
     timeframeId: z.string().min(1),

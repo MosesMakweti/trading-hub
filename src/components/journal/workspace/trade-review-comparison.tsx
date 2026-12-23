@@ -67,9 +67,7 @@ export function TradeReviewComparisonPanel({ tradeId, assetSymbol }: { tradeId: 
               value={`${fmtPrice(e.exitPrice, precision)}${e.percentClosed != null ? ` · ${e.percentClosed}%` : ""}`}
             />
           ))}
-          {actual.exits.length === 0 && (
-            <Row label="Final exit" value={fmtPrice(actual.finalExit, precision)} />
-          )}
+          {actual.exits.length === 0 && <Row label="Final exit" value={fmtPrice(actual.finalExit, precision)} />}
           <Row
             label={actual.isFullyClosed ? "Realized R" : "Realized R so far"}
             value={actual.realizedRSoFar != null ? formatRR(actual.realizedRSoFar) : "—"}
@@ -94,21 +92,30 @@ export function TradeReviewComparisonPanel({ tradeId, assetSymbol }: { tradeId: 
       {data.performance.settled && (
         <div className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3 text-sm">
           <span className="text-muted-foreground">Performance PnL</span>
-          <span
-            className={cn(
-              "font-semibold tabular-nums",
-              (data.performance.pnl ?? 0) >= 0 ? "text-success" : "text-danger",
-            )}
-          >
+          <span className={cn("font-semibold tabular-nums", (data.performance.pnl ?? 0) >= 0 ? "text-success" : "text-danger")}>
             {data.performance.pnl != null ? formatSignedCurrency(data.performance.pnl) : "—"}
           </span>
         </div>
       )}
 
-      {/* Validation Shield — read-only, frozen at Stage 4 time. */}
-      {data.validationShield.setupTypeName && (
-        <ValidationShieldReadout shield={data.validationShield} />
+      {data.validationShield.analysis && (
+        <details className="rounded-lg border p-3 text-sm">
+          <summary>Analysis at trade · {data.validationShield.analysis.strategyName}</summary>
+          {data.validationShield.analysis.plannedScenario && (
+            <p>
+              Planned · {data.validationShield.analysis.plannedScenario.name} ·{" "}
+              {data.validationShield.matchesPlan ? "Matched" : "Different scenario or revision"}
+            </p>
+          )}
+          {data.validationShield.analysis.timeframes.map((t) => (
+            <p key={t.timeframeId}>
+              {t.name} · {t.checked.length}/{t.checkpoints.length} · {t.notes}
+            </p>
+          ))}
+        </details>
       )}
+      {/* Validation Shield — read-only, frozen at Stage 4 time. */}
+      {data.validationShield.setupTypeName && <ValidationShieldReadout shield={data.validationShield} />}
     </div>
   );
 }
@@ -122,6 +129,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   );
 }
 
+import { PlanSummary } from "@/components/strategy-lab/scenario-plan";
 function ValidationShieldReadout({ shield }: { shield: TradeReviewDataDTO["validationShield"] }) {
   const meta = {
     VALIDATED: { icon: ShieldCheck, className: "border-success/30 bg-success/10 text-success", label: "VALIDATED" },
@@ -138,13 +146,35 @@ function ValidationShieldReadout({ shield }: { shield: TradeReviewDataDTO["valid
     <div className="space-y-2 rounded-xl border border-border bg-background/40 p-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-muted-foreground">Setup Validation</span>
-        <span className="text-xs text-muted-foreground/60">{shield.setupTypeName}</span>
+        <span className="text-xs text-muted-foreground/60">
+          {[
+            shield.setupTypeName,
+            shield.scenarioName ?? shield.scenarioDirection,
+            shield.entryModel,
+            shield.revision != null ? "v" + shield.revision : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
       </div>
       <div className={cn("flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium", meta.className)}>
         <Icon className="size-3.5" />
-        {meta.label}
+        {shield.conditions.length ? meta.label : "UNASSESSED"}
         {shield.score != null && <span className="opacity-80">· Score {shield.score}%</span>}
       </div>
+      {shield.instrumentFits != null && (
+        <p className="text-xs">Instrument · {shield.instrumentFits ? "In plan" : "Outside plan"}</p>
+      )}
+      {shield.riskFits!=null&&<p className="text-xs">Recorded risk · {shield.riskFits?"Within limit":"Above limit"}</p>}
+      {shield.rewardFits != null && (
+        <p className="text-xs">Planned reward / risk · {shield.rewardFits ? "Meets minimum" : "Below minimum"}</p>
+      )}
+      {shield.plan && (
+        <details>
+          <summary>Recorded scenario guidance</summary>
+          <PlanSummary plan={shield.plan} />
+        </details>
+      )}
       {shield.conditions.length > 0 && (
         <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
           {shield.conditions.map((c) => (
@@ -170,9 +200,7 @@ function ValidationShieldReadout({ shield }: { shield: TradeReviewDataDTO["valid
         <div
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-            shield.biasAligned
-              ? "border-success/30 bg-success/10 text-success"
-              : "border-warning/30 bg-warning/10 text-warning",
+            shield.biasAligned ? "border-success/30 bg-success/10 text-success" : "border-warning/30 bg-warning/10 text-warning",
           )}
         >
           {shield.biasAligned ? <CheckCircle2 className="size-3.5" /> : <AlertTriangle className="size-3.5" />}

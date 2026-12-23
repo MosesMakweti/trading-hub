@@ -58,6 +58,7 @@ export function IdeaStage({
         selectedEntryModel: r.data.selectedEntryModel,
         selectedConfluences: r.data.selectedConfluences,
         setupTypeId: r.data.setupTypeId,
+        setupScenarioId: r.data.setupScenarioId,
         selectedSetupConditions: r.data.selectedSetupConditions,
         setupOverrideReason: r.data.setupOverrideReason,
         setupOverrideNote: r.data.setupOverrideNote,

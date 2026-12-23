@@ -174,6 +174,7 @@ export async function loadIdeaForEditAction(tradeId: string) {
         selectedEntryModel: trade.selectedEntryModel,
         selectedConfluences: (v.selectedConfluences ?? []) as string[],
         setupTypeId: v.setupTypeId ?? null,
+        setupScenarioId: v.setupScenarioId ?? null,
         selectedSetupConditions: (v.selectedSetupConditions ?? []) as string[],
         setupOverrideReason: v.setupOverrideReason ?? null,
         setupOverrideNote: v.setupOverrideNote ?? null,

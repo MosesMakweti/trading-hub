@@ -135,7 +135,7 @@ export interface StrategyReferenceDTO {
   frameworkSteps: string[]; // step titles, in order
   // SOT: the strategy's enabled sessions / confluences / execution confirmations —
   // what the trade form offers to multi-select, and the "expected" set for adherence.
-  sessions: StrategyTagRef[];
+  sessions: (StrategyTagRef & { startMinutes?: number | null; endMinutes?: number | null })[];
   confluences: StrategyChecklistRef[];
   execution: StrategyChecklistRef[];
   tradeManagement: {
@@ -146,7 +146,11 @@ export interface StrategyReferenceDTO {
   } | null;
   /** Trade Idea Validation Shield (Stage 4) — the strategy's live Setup
    *  Types, name only. Empty when the strategy has none (legacy flow). */
-  setupTypes: { id: string; name: string }[];
+  setupTypes: {
+    id: string;
+    name: string;
+    scenarios?: Pick<StrategySetupScenarioDTO, "id" | "name" | "direction" | "context">[];
+  }[];
 }
 
 // ── Setup Types (Today ↔ Journal refinement, Stage 3) ────────────────────────

@@ -25,7 +25,7 @@ import {
   type TradeValidationStateValue,
 } from "@/domain/trades/setup-validation";
 import { getEffectiveScenario } from "@/server/services/strategy-setup-types.service";
-import { getFinalBiasForAsset } from "@/server/services/daily-asset-analysis.service";
+import { getAssetPlan, getFinalBiasForAsset } from "@/server/services/daily-asset-analysis.service";
 import { syncExecutionsWithinTx } from "@/server/services/trade-executions.service";
 import { listActivePropFirmAccountsForSelector } from "@/server/services/prop-firms.service";
 import { lockPlanIfConfirmedAndUnlocked } from "@/server/services/trade-plan.service";
@@ -279,6 +279,7 @@ async function buildTradeSnapshots(
 }
 
 interface FrozenExpected {
+  analysis?: import("@/domain/today/timeframe-analysis").TimeframeAnalysisSnapshot;
   sessions: { name: string; color: string }[];
   confluences: {
     id?: string;
@@ -305,22 +306,51 @@ interface FrozenExpected {
 async function buildStrategyExecution(
   userId: string,
   data: TradeInput,
-  existing?: { strategyId: string | null; strategyExecutionSnapshot: Prisma.JsonValue | null },
+  validation: SetupValidationResult,
+  dateKey: string,
+  existing?: {
+    strategyId: string | null;
+    strategyExecutionSnapshot: Prisma.JsonValue | null;
+    actualEntry: Prisma.Decimal | null;
+    setupTypeId: string | null;
+  },
 ) {
   let expected: FrozenExpected | null = null;
-  if (existing && data.strategyId === existing.strategyId && existing.strategyExecutionSnapshot) {
+  const scoped = validation.setupValidationSnapshot as unknown as
+    import("@/domain/trades/setup-validation").SetupValidationSnapshot | null;
+  const assembling = existing?.actualEntry == null;
+  if (
+    existing &&
+    data.strategyId === existing.strategyId &&
+    existing.strategyExecutionSnapshot &&
+    !(assembling && (existing.setupTypeId || validation.setupTypeId))
+  ) {
     expected = existing.strategyExecutionSnapshot as unknown as FrozenExpected;
   } else if (data.strategyId) {
     const ref = await getStrategyReference(userId, data.strategyId);
     expected = ref ? { sessions: ref.sessions, confluences: ref.confluences, execution: ref.execution } : null;
   }
 
-  const scores = scoreStrategyAdherence(
-    expected,
-    data.selectedConfluences,
-    data.selectedExecution,
-    data.direction,
-  );
+  // A scenario replaces the generic checklist before entry. Freeze the
+  // resolved expectations so edits to the strategy cannot move the goalposts.
+  if (expected && assembling && scoped?.scoringPolicy === "confluence-only-v2") {
+    const rows = scoped.conditions.map((c) => ({ ...c, id: c.checklistItemId, color: c.color ?? "GRAY", category: null }));
+    expected = {
+      ...expected,
+      confluences: rows.filter((c) => c.kind === "CONFLUENCE"),
+      execution: rows.filter((c) => c.kind === "EXECUTION"),
+    };
+    data = {
+      ...data,
+      selectedConfluences: rows.filter((c) => c.kind === "CONFLUENCE" && c.checked).map((c) => c.name),
+      selectedExecution: rows.filter((c) => c.kind === "EXECUTION" && c.checked).map((c) => c.name),
+    };
+  }
+  if (expected && assembling) {
+    const plan = await getAssetPlan(userId, dateKey, data.assetSymbol);
+    expected = { ...expected, analysis: plan?.strategyId === data.strategyId ? plan : undefined };
+  }
+  const scores = scoreStrategyAdherence(expected, data.selectedConfluences, data.selectedExecution, data.direction);
 
   // Weighted confluence "setup score" — the probability/quality engine. Frozen
   // from the expected confluences' weights + mandatory flags vs what was present.
@@ -353,9 +383,7 @@ async function buildStrategyExecution(
     setupScore: setup.setupScore,
     setupRating: expected ? setup.setupRating : null,
     setupValid: expected ? setup.setupValid : null,
-    missingConfluences: (expected
-      ? setup.missingConfluences
-      : []) as unknown as Prisma.InputJsonValue,
+    missingConfluences: (expected ? setup.missingConfluences : []) as unknown as Prisma.InputJsonValue,
   };
 }
 
@@ -411,7 +439,11 @@ interface ExistingSetupValidation {
 async function buildSetupValidation(
   userId: string,
   data: TradeInput,
-  strategySnapshot: { strategyNameSnapshot: string | null; strategyVersionSnapshot: number | null },
+  strategySnapshot: {
+    strategyNameSnapshot: string | null;
+    strategyVersionSnapshot: number | null;
+    selectedEntryModel: string | null;
+  },
   existing?: ExistingSetupValidation,
 ): Promise<SetupValidationResult> {
   if (existing && existing.actualEntry != null) {
@@ -435,16 +467,24 @@ async function buildSetupValidation(
     throw new Error("A strategy must be selected to use a Setup Type.");
   }
   const owns = await prisma.strategySetupType.findFirst({
-    where: { id: data.setupTypeId, userId, strategyId: data.strategyId },
-    select: { id: true },
+    where: { id: data.setupTypeId, userId, strategyId: data.strategyId, deletedAt: null },
+    select: {
+      id: true,
+      scenarios: {
+        where: { deletedAt: null, direction: { in: ["NEUTRAL", data.direction === "LONG" ? "BULLISH" : "BEARISH"] } },
+        select: { id: true },
+      },
+    },
   });
   if (!owns) throw new Error("Setup type not found for the selected strategy.");
 
-  // The scenario is the first one of the trade's direction (LONG -> Bullish,
-  // SHORT -> Bearish), else a Neutral one — see pickScenarioForTrade.
-  // getEffectiveScenario is also the userId-scoped read path, so a
-  // cross-user setupTypeId resolves to null here.
-  const effective = await getEffectiveScenario(userId, data.setupTypeId, data.direction);
+  if (!data.setupScenarioId && owns.scenarios.length > 1) throw new Error("Choose a scenario before saving this setup.");
+  const effective = await getEffectiveScenario(
+    userId,
+    data.setupTypeId,
+    data.direction,
+    data.setupScenarioId || owns.scenarios[0]?.id,
+  );
   if (!effective) throw new Error("Setup type scenario not found.");
 
   const { snapshot, validationState, overrideReason, overrideNote } = buildSetupValidationSnapshot({
@@ -463,7 +503,11 @@ async function buildSetupValidation(
     setupTypeId: effective.setupType.id,
     setupScenarioId: effective.scenario.id,
     selectedSetupConditions: data.selectedSetupConditions as unknown as Prisma.InputJsonValue,
-    setupValidationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
+    setupValidationSnapshot: {
+      ...snapshot,
+      plan: effective.plan,
+      entryModel: strategySnapshot.selectedEntryModel,
+    } as unknown as Prisma.InputJsonValue,
     validationState,
     overrideReason,
     overrideNote,
@@ -553,8 +597,8 @@ export async function createTrade(userId: string, dateKey: string, data: TradeIn
   const psychology = scorePsychologyAnswers(data.psychologyAnswers);
   const allocations = await buildAllocations(userId, data);
   const snapshots = await buildTradeSnapshots(userId, data);
-  const strategyExec = await buildStrategyExecution(userId, data);
   const setupValidation = await buildSetupValidation(userId, data, snapshots);
+  const strategyExec = await buildStrategyExecution(userId, data, setupValidation, dateKey);
   const dailyBiasSnapshot = await getFinalBiasForAsset(userId, dateKey, data.assetSymbol);
   const assetLink = tradeMarketData(data);
   if (isBacktestScope() && data.propFirmExecutions.length > 0) {
@@ -611,15 +655,17 @@ export async function updateTrade(userId: string, tradeId: string, data: TradeIn
     if (!existing) throw new Error("Trade not found.");
 
     // Pass the existing snapshot so an unchanged strategy selection stays frozen.
-    const snapshots = await buildTradeSnapshots(userId, data, {
-      strategyId: existing.strategyId,
-      strategyNameSnapshot: existing.strategyNameSnapshot,
-      strategyVersionSnapshot: existing.strategyVersionSnapshot,
-    });
-    const strategyExec = await buildStrategyExecution(userId, data, {
-      strategyId: existing.strategyId,
-      strategyExecutionSnapshot: existing.strategyExecutionSnapshot,
-    });
+    const snapshots = await buildTradeSnapshots(
+      userId,
+      data,
+      existing.actualEntry == null && data.setupTypeId
+        ? undefined
+        : {
+            strategyId: existing.strategyId,
+            strategyNameSnapshot: existing.strategyNameSnapshot,
+            strategyVersionSnapshot: existing.strategyVersionSnapshot,
+          },
+    );
     const setupValidation = await buildSetupValidation(userId, data, snapshots, {
       setupTypeId: existing.setupTypeId,
       setupScenarioId: existing.setupScenarioId,
@@ -630,6 +676,7 @@ export async function updateTrade(userId: string, tradeId: string, data: TradeIn
       overrideNote: existing.overrideNote,
       actualEntry: existing.actualEntry,
     });
+    const strategyExec = await buildStrategyExecution(userId, data, setupValidation, utcDateToKey(existing.tradeDate), existing);
     // Contextual daily-bias snapshot (Stage 4 §10) — frozen the same way as
     // the setup validation above: recomputed while the idea is still in
     // flight, then locked once the trade has an actual entry.

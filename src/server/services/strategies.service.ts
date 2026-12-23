@@ -11,6 +11,7 @@ import {
   type MaterializeReport,
 } from "@/server/services/strategy-tree";
 import { StrategyLabError } from "@/server/services/strategy-errors";
+import { readScenarioContext } from "@/domain/strategies/scenario-playbook";
 import { summarizeStrategyVersionSnapshot } from "@/domain/strategies/version-snapshot";
 import { diffStrategyVersions } from "@/domain/strategies/version-diff";
 import type {
@@ -251,7 +252,7 @@ export async function getStrategyReference(userId: string, id: string) {
       sessions: {
         where: { deletedAt: null, enabled: true },
         orderBy: { sortOrder: "asc" },
-        select: { name: true, color: true },
+        select: { name: true, color: true, startMinutes: true, endMinutes: true },
       },
       checklistItems: {
         where: { deletedAt: null, enabled: true },
@@ -288,7 +289,15 @@ export async function getStrategyReference(userId: string, id: string) {
       setupTypes: {
         where: { deletedAt: null },
         orderBy: { sortOrder: "asc" },
-        select: { id: true, name: true },
+        select: {
+          id: true,
+          name: true,
+          scenarios: {
+            where: { deletedAt: null },
+            orderBy: { sortOrder: "asc" },
+            select: { id: true, name: true, direction: true, context: true },
+          },
+        },
       },
     },
   });
@@ -301,7 +310,7 @@ export async function getStrategyReference(userId: string, id: string) {
     applicableAssets: s.applicableAssets,
     entryModels: s.entryModels.map((e) => e.name),
     frameworkSteps: s.frameworkSteps.map((f) => f.title),
-    sessions: s.sessions.map((x) => ({ name: x.name, color: x.color })),
+    sessions: s.sessions,
     confluences: s.checklistItems
       .filter((c) => c.kind === "CONFLUENCE")
       .map((c) => ({
@@ -339,7 +348,7 @@ export async function getStrategyReference(userId: string, id: string) {
           })),
         }
       : null,
-    setupTypes: s.setupTypes.map((t) => ({ id: t.id, name: t.name })),
+    setupTypes: s.setupTypes.map(t => ({ ...t, scenarios: t.scenarios.map(sc => ({...sc, context: readScenarioContext(sc.context)})) })),
   };
 }
 

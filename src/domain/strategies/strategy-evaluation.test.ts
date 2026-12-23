@@ -118,6 +118,61 @@ describe("evaluateStrategyDecision", () => {
     expect(e.checks.find((c) => c.rule === "SESSION")?.status).toBe("NOT_EVALUATED");
     expect(e.checks.find((c) => c.rule === "MAX_RISK_PER_TRADE")?.status).toBe("NOT_EVALUATED");
     expect(e.manualOnly).toEqual(["Framework", "Entry models"]);
-    expect(e.followedRules).toBe(true); // NOT_EVALUATED never counts as a failure
+    expect(e.followedRules).toBeNull(); // No evidence of compliance or failure
   });
+});
+
+it("selects the second frozen scenario and separates execution from quality", () => {
+  const setupTypes = [
+    {
+      name: "Continuation",
+      description: null,
+      scenarios: ["Break", "Retest"].map((name) => ({
+        name,
+        direction: "BULLISH" as const,
+        description: null,
+        conditions: [
+          {
+            checklistItemId: "a",
+            kind: "CONFLUENCE" as const,
+            name: "Bias",
+            directionApplicability: "BOTH" as const,
+            mandatory: false,
+            weight: 9,
+            sortOrder: 0,
+          },
+          {
+            checklistItemId: "b",
+            kind: "EXECUTION" as const,
+            name,
+            directionApplicability: "BOTH" as const,
+            mandatory: true,
+            weight: 1,
+            sortOrder: 1,
+          },
+        ],
+      })),
+    },
+  ];
+  const result = evaluateStrategyDecision({
+    snapshot: snap({ setupTypes }),
+    direction: "LONG",
+    checkedNames: ["Bias"],
+    scenarioIndex: 1,
+    setupTypeName: "Continuation",
+    context: ctx(),
+  });
+  expect(result.setupType?.scenario).toBe("Retest");
+  expect(result.missingMandatory).toEqual(["Retest"]);
+  expect(result.score).toBe(100);
+  expect(result.followedRules).toBe(false);
+});
+
+it("applies the tighter risk ceiling to the selected scenario",()=>{
+ const assess=(maxRiskPercent:number)=>evaluateStrategyDecision({
+  snapshot:snap({tradeManagement:tm({maxRiskPercent:1}),setupTypes:[{name:"A",description:null,scenarios:[{name:"Buy",direction:"BULLISH",description:null,conditions:[],executionPlan:{maxRiskPercent}}]}]}),
+  setupTypeName:"A",direction:"LONG",checkedNames:[],context:ctx({riskPercent:0.75})
+ });
+ expect(assess(0.5).followedRules).toBe(false);
+ expect(assess(2).checks.find(c=>c.rule==="MAX_RISK_PER_TRADE")?.detail).toContain("limit 1%");
 });

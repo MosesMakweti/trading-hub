@@ -23,6 +23,8 @@ export type OverrideReasonValue =
 export type ScenarioDirectionValue = "BULLISH" | "BEARISH" | "NEUTRAL";
 
 export interface SetupValidationSnapshotCondition {
+  kind?: "EXECUTION" | "CONFLUENCE";
+  color?: string;
   checklistItemId: string;
   name: string;
   mandatory: boolean;
@@ -34,6 +36,9 @@ export interface SetupValidationSnapshotCondition {
 
 /** The frozen, self-contained historical record — see Trade.setupValidationSnapshot. */
 export interface SetupValidationSnapshot {
+  plan?: Pick<import("@/types/strategies").StrategySetupScenarioDTO, "context" | "executionPlan" | "instruments" | "timeframes">;
+  entryModel?: string | null;
+  scoringPolicy?: "confluence-only-v2";
   strategyName: string | null;
   strategyVersion: number | null;
   setupType: { id: string; name: string };
@@ -114,19 +119,21 @@ export function buildSetupValidationSnapshot(
     input.scenario.direction === "NEUTRAL"
       ? input.conditions.filter((c) => isConfluenceEligible(c.directionApplicability, direction))
       : input.conditions;
-  const selectedNames = conditions.filter((c) => selected.has(c.checklistItemId)).map((c) => c.name);
+  const selectedNames = conditions.filter((c) => selected.has(c.checklistItemId)).map((c) => c.checklistItemId);
 
   const result = scoreConfluences({
-    confluences: toScorableConfluences(conditions),
+    confluences: toScorableConfluences(conditions).map((c) => ({ ...c, name: c.id })),
     selectedNames,
     direction,
   });
 
-  const validationState = resolveValidationState(result.mandatoryRequirementsMet, input.overrideReason != null);
+  const gate = conditions.length > 0 && result.mandatoryRequirementsMet;
+  const validationState = resolveValidationState(gate, conditions.length > 0 && input.overrideReason != null);
   const overrideReason = validationState === "OVERRIDDEN" ? input.overrideReason : null;
   const overrideNote = validationState === "OVERRIDDEN" ? input.overrideNote : null;
 
   const snapshot: SetupValidationSnapshot = {
+    scoringPolicy: "confluence-only-v2",
     strategyName: input.strategyName,
     strategyVersion: input.strategyVersion,
     setupType: input.setupType,
@@ -136,6 +143,8 @@ export function buildSetupValidationSnapshot(
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((c) => ({
         checklistItemId: c.checklistItemId,
+        kind: c.kind,
+        color: c.color,
         name: c.name,
         mandatory: c.mandatory,
         weight: c.weight,
@@ -146,8 +155,10 @@ export function buildSetupValidationSnapshot(
     score: result.score,
     totalEligibleWeight: result.totalEligibleWeight,
     selectedEligibleWeight: result.selectedEligibleWeight,
-    mandatoryGateMet: result.mandatoryRequirementsMet,
-    missingMandatoryConditionNames: result.missingMandatoryConfluenceNames,
+    mandatoryGateMet: gate,
+    missingMandatoryConditionNames: conditions
+      .filter((c) => result.missingMandatoryConfluenceIds.includes(c.checklistItemId))
+      .map((c) => c.name),
     validationState,
     overrideReason,
     overrideNote,

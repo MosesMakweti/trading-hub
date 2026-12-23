@@ -62,6 +62,8 @@ export const createReplayDecisionSchema = z
     direction: z.enum(["LONG", "SHORT"]),
     decisionType: z.enum(["TAKEN", "SKIPPED"]),
     strategyId: z.string().min(1).nullable().optional(),
+    scenarioRevision:z.number().int().positive().nullish(),
+    scenarioIndex: z.number().int().nonnegative().nullish(),
     setupTypeName: z.string().trim().max(80).nullable().optional(),
     selectedConditionIds: z.array(z.string()).max(200).default([]),
     overrideReason: setupOverrideReasonSchema.nullable().optional(),
@@ -77,7 +79,8 @@ export const createReplayDecisionSchema = z
     if (data.decisionType !== "TAKEN") return;
     if (data.orderType == null) ctx.addIssue({ code: "custom", message: "Order type is required.", path: ["orderType"] });
     if (data.entryPrice == null) ctx.addIssue({ code: "custom", message: "Entry price is required.", path: ["entryPrice"] });
-    if (data.initialStopLoss == null) ctx.addIssue({ code: "custom", message: "Stop loss is required.", path: ["initialStopLoss"] });
+    if (data.initialStopLoss == null)
+      ctx.addIssue({ code: "custom", message: "Stop loss is required.", path: ["initialStopLoss"] });
   });
 
 export const moveReplayStopLossSchema = z.object({

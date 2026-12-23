@@ -43,6 +43,7 @@ export function useStrategyScopedSelections({
     }
     setValue("selectedEntryModel", null);
     setValue("setupTypeId", null);
+    setValue("setupScenarioId", null);
     setValue("selectedSetupConditions", []);
     setValue("setupOverrideReason", null);
     setValue("setupOverrideNote", null);

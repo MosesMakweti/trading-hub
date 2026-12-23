@@ -169,7 +169,7 @@ export function StrategyChecklistSection({
           </span>
           {totalWeight !== 100 && (
             <span className="text-muted-foreground/60">
-              Tip: weights totalling 100 make the probability score read as a clean percentage.
+              Setup score measures confirmed eligible weight. It does not predict win probability.
             </span>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { effectiveRiskLimit } from "@/domain/strategies/scenario-playbook";
 import { Prisma, type SetupScenarioDirection } from "@prisma/client";
 
 import { prisma } from "@/server/db";
@@ -6,7 +7,7 @@ import {
   resolveScenarioConditions,
   type ResolvedSetupCondition,
 } from "@/domain/strategies/setup-type-scoring";
-import { pickScenarioForTrade, scenarioDirectionLabel } from "@/domain/strategies/scenario-playbook";
+import { readScenarioContext, readExecutionPlan, pickScenarioForTrade, scenarioDirectionLabel } from "@/domain/strategies/scenario-playbook";
 import type {
   SetupScenarioConditionAddInput,
   SetupScenarioConditionUpdateInput,
@@ -413,6 +414,12 @@ export async function reorderScenarioConditions(
 // ── The Stage 4 read path ────────────────────────────────────────────────────
 
 export interface EffectiveSetupScenario {
+  plan: {
+    context: ReturnType<typeof readScenarioContext>;
+    executionPlan: ReturnType<typeof readExecutionPlan>;
+    instruments: string[];
+    timeframes: string[];
+  };
   setupType: { id: string; name: string; description: string | null };
   scenario: { id: string; name: string; direction: SetupScenarioDirection; description: string | null };
   conditions: ResolvedSetupCondition[];
@@ -436,8 +443,9 @@ export async function getEffectiveScenario(
   const setupType = await prisma.strategySetupType.findFirst({
     // The parent strategy must still exist: a deleted strategy's setup types
     // never validate a trade idea (audit #8).
-    where: { id: setupTypeId, userId, strategy: { deletedAt: null } },
+    where: { id: setupTypeId, userId, deletedAt:null,strategy: { deletedAt: null } },
     select: {
+      strategy:{select:{tradeManagement:{select:{maxRiskPercent:true}}}},
       id: true,
       name: true,
       description: true,
@@ -480,6 +488,15 @@ export async function getEffectiveScenario(
 
   return {
     setupType: { id: setupType.id, name: setupType.name, description: setupType.description },
+    plan: {
+      context: readScenarioContext(scenario.context),
+      executionPlan: {
+        ...readExecutionPlan(scenario.executionPlan),
+        maxRiskPercent:effectiveRiskLimit(setupType.strategy.tradeManagement?.maxRiskPercent?.toNumber(),readExecutionPlan(scenario.executionPlan).maxRiskPercent)
+      },
+      instruments: scenario.instruments,
+      timeframes: scenario.timeframes,
+    },
     scenario: { id: scenario.id, name: scenario.name, direction: scenario.direction, description: scenario.description },
     conditions,
   };

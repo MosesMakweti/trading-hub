@@ -142,45 +142,63 @@ export function toCanonicalRow(
 }
 
 export async function getCanonicalAnalyticsDataset(
-userId: string,
-filters: CanonicalAnalyticsFilters,
+  userId: string,
+  filters: CanonicalAnalyticsFilters,
 ): Promise<CanonicalAnalyticsTradeRow[]> {
-const tradeDate =
-  filters.from != null || filters.to != null
-    ? {
-        ...(filters.from != null ? { gte: dateKeyToUtcDate(filters.from) } : {}),
-        ...(filters.to != null ? { lte: dateKeyToUtcDate(filters.to) } : {}),
-      }
-    : undefined;
+  return loadPlanRows(userId, filters);
+}
 
-const trades = await withLedgerProjections(
-  await prisma.trade.findMany({
-    where: {
-      userId,
-      ...(tradeDate ? { tradeDate } : {}),
-      ...(filters.accountId ? { allocations: { some: { tradingAccountId: filters.accountId } } } : {}),
-    },
-    include: canonicalTradeInclude,
-    orderBy: [{ tradeDate: "asc" }, { executionMinutes: "asc" }],
-  }),
-);
+export async function loadPlanRows(userId: string, filters: CanonicalAnalyticsFilters) {
+  const tradeDate =
+    filters.from != null || filters.to != null
+      ? {
+          ...(filters.from != null ? { gte: dateKeyToUtcDate(filters.from) } : {}),
+          ...(filters.to != null ? { lte: dateKeyToUtcDate(filters.to) } : {}),
+        }
+      : undefined;
 
-// LIVE: Performance-Account settlement (unchanged). BACKTEST: price-derived
-// settlement — see settlement-basis.ts.
-const basis = currentSettlementBasis();
-const rows = trades.map((t) => toCanonicalRow(t, basis));
+  const trades = await withLedgerProjections(
+    await prisma.trade.findMany({
+      where: {
+        userId,
+        ...(tradeDate ? { tradeDate } : {}),
+        ...(filters.accountId ? { allocations: { some: { tradingAccountId: filters.accountId } } } : {}),
+      },
+      include: canonicalTradeInclude,
+      orderBy: [{ tradeDate: "asc" }, { executionMinutes: "asc" }],
+    }),
+  );
 
-return rows.filter(
-  (r) =>
-    (!filters.strategyId || r.strategyId === filters.strategyId) &&
-    (!filters.setupTypeName || r.setupTypeName === filters.setupTypeName) &&
-    (!filters.asset || r.assetSymbol === filters.asset) &&
-    (!filters.direction || r.direction === filters.direction) &&
-    (!filters.session || r.session === filters.session) &&
-    (!filters.validationState || r.validationState === filters.validationState) &&
-    (!filters.behaviourLabel || r.behaviourLabels.some((l) => l.name === filters.behaviourLabel)) &&
-    (!filters.moodTag || r.preTradeMoodTags.includes(filters.moodTag)),
-);
+  // LIVE: Performance-Account settlement (unchanged). BACKTEST: price-derived
+  // settlement — see settlement-basis.ts.
+  const basis = currentSettlementBasis();
+  const rows = trades.map((t) => {
+    const row = toCanonicalRow(t, basis);
+    const snap = t.setupValidationSnapshot as unknown as (SetupValidationSnapshot & { entryModel?: string | null }) | null;
+    const model = snap && "entryModel" in snap ? snap.entryModel : t.selectedEntryModel;
+    return {
+      ...row,
+      planLabel: [
+        "v" + (t.strategyVersionSnapshot ?? "?"),
+        row.setupTypeName ?? "General",
+        snap?.scenario?.name ?? snap?.scenario?.direction ?? "—",
+        model ?? "No model",
+        t.selectedSession ?? "No session",
+      ].join(" / "),
+    };
+  });
+
+  return rows.filter(
+    (r) =>
+      (!filters.strategyId || r.strategyId === filters.strategyId) &&
+      (!filters.setupTypeName || r.setupTypeName === filters.setupTypeName) &&
+      (!filters.asset || r.assetSymbol === filters.asset) &&
+      (!filters.direction || r.direction === filters.direction) &&
+      (!filters.session || r.session === filters.session) &&
+      (!filters.validationState || r.validationState === filters.validationState) &&
+      (!filters.behaviourLabel || r.behaviourLabels.some((l) => l.name === filters.behaviourLabel)) &&
+      (!filters.moodTag || r.preTradeMoodTags.includes(filters.moodTag)),
+  );
 }
 
 export interface CanonicalFilterOptionsDTO {

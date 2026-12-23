@@ -97,11 +97,51 @@ export function StrategyBoard({
   return (
     <div className="space-y-5">
       <Refresher board={board} />
+      {(board.scenarios.length > 0 || view.plannedScenario) && (
+        <label className="block text-sm font-medium">
+          Planned scenario
+          <select
+            className="mt-2 block w-full rounded-lg border bg-background p-2"
+            disabled={readOnly || resyncing}
+            value={view.plannedScenario?.id ?? ""}
+            onChange={(e) => {
+              const scenarioId = e.target.value || null;
+              startResync(async () => {
+                const r = await updateTimeframeAnalysisAction(dateKey, analysisId, { kind: "scenario", scenarioId });
+                if (r.success) setSnapshot(r.snapshot);
+                else toast.error(r.error);
+              });
+            }}
+          >
+            <option value="">No planned scenario</option>
+            {view.plannedScenario && !board.scenarios.some((s) => s.id === view.plannedScenario?.id) && (
+              <option disabled value={view.plannedScenario.id}>
+                {view.plannedScenario.name} · archived
+              </option>
+            )}
+            {board.scenarios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} · {s.direction}
+              </option>
+            ))}
+          </select>
+          {view.plannedScenario && (
+            <span className="text-xs text-muted-foreground">
+              Recorded plan · {view.plannedScenario.name} · v{view.plannedScenario.revision}
+            </span>
+          )}
+        </label>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-muted-foreground">
           Top-down analysis · {view.strategyName}
-          {snapshot && <span className="ml-1 normal-case tracking-normal">(v{snapshot.strategyVersion} as of {new Date(snapshot.capturedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})</span>}
+          {snapshot && (
+            <span className="ml-1 normal-case tracking-normal">
+              (v{snapshot.strategyVersion} as of{" "}
+              {new Date(snapshot.capturedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})
+            </span>
+          )}
         </h4>
         {progress.total > 0 && (
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -112,7 +152,10 @@ export function StrategyBoard({
 
       {outdated && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          <span>The strategy&apos;s timeframes or checkpoints changed after you started. This analysis keeps the version you worked from.</span>
+          <span>
+            The strategy&apos;s timeframes or checkpoints changed after you started. This analysis keeps the version you worked
+            from.
+          </span>
           {!readOnly && (
             <Button
               type="button"

@@ -33,6 +33,7 @@ export interface BestTradeExampleDTO {
 }
 
 export interface StrategyBoardDTO {
+  scenarios: import("@/domain/today/timeframe-analysis").PlannedScenario[];
   strategy: { id: string; name: string; version: number };
   /** Live structure, ordered top-down (HTF → MTF → LTF → custom → uncategorised). */
   timeframes: StrategyStructure["timeframes"];
@@ -138,7 +139,7 @@ export async function listBestTradeExamples(userId: string, strategyId: string, 
 export async function getStrategyBoard(userId: string, strategyId: string): Promise<StrategyBoardDTO | null> {
   const structure = await loadStructure(userId, strategyId);
   if (!structure) return null;
-  const [frameworkSteps, entryModels, management, bestExamples] = await Promise.all([
+  const [frameworkSteps, entryModels, management, bestExamples, scenarios] = await Promise.all([
     prisma.strategyFrameworkStep.findMany({
       where: { strategyId, deletedAt: null },
       orderBy: { sortOrder: "asc" },
@@ -147,12 +148,32 @@ export async function getStrategyBoard(userId: string, strategyId: string): Prom
     prisma.strategyEntryModel.findMany({
       where: { strategyId, deletedAt: null },
       orderBy: { sortOrder: "asc" },
-      select: { id: true, name: true, conditions: true, confirmationChecklist: true, invalidation: true, stopPlacement: true, targetLogic: true },
+      select: {
+        id: true,
+        name: true,
+        conditions: true,
+        confirmationChecklist: true,
+        invalidation: true,
+        stopPlacement: true,
+        targetLogic: true,
+      },
     }),
     prisma.strategyTradeManagement.findUnique({ where: { strategyId } }),
     listBestTradeExamples(userId, strategyId),
+    prisma.strategySetupScenario.findMany({
+      where: { deletedAt: null, setupType: { strategyId, userId, deletedAt: null } },
+      select: { id: true, name: true, direction: true, setupTypeId: true, setupType: { select: { name: true } } },
+      orderBy: { sortOrder: "asc" },
+    }),
   ]);
   return {
+    scenarios: scenarios.map((s) => ({
+      id: s.id,
+      setupTypeId: s.setupTypeId,
+      direction: s.direction,
+      name: s.setupType.name + " / " + s.name,
+      revision: structure.version,
+    })),
     strategy: { id: structure.id, name: structure.name, version: structure.version },
     timeframes: orderTimeframes(structure.timeframes),
     frameworkSteps,
@@ -172,7 +193,7 @@ export async function getStrategyBoard(userId: string, strategyId: string): Prom
   };
 }
 
-type Db = Pick<typeof prisma, "dailyAssetAnalysis" | "strategy">;
+type Db = Pick<typeof prisma, "dailyAssetAnalysis" | "strategy" | "strategySetupScenario">;
 
 async function loadOwnedAnalysis(db: Db, userId: string, analysisId: string) {
   const row = await db.dailyAssetAnalysis.findFirst({
@@ -199,7 +220,7 @@ async function write(db: Db, analysisId: string, userId: string, snapshot: Timef
 export async function saveTimeframeAnalysis(
   userId: string,
   analysisId: string,
-  patch: TimeframeAnalysisPatch,
+  patch: TimeframeAnalysisPatch | { kind: "scenario"; scenarioId: string | null },
   now = new Date(),
 ): Promise<TimeframeAnalysisSnapshot> {
   return withAnalysisLock(analysisId, async (db) => {
@@ -210,6 +231,39 @@ export async function saveTimeframeAnalysis(
       const structure = await loadStructure(userId, row.activeStrategyId, db);
       if (!structure) throw new Error("Strategy not found.");
       snapshot = buildTimeframeAnalysis(structure, now);
+    }
+    if (patch.kind === "scenario") {
+      const s = patch.scenarioId
+        ? await db.strategySetupScenario.findFirst({
+            where: {
+              id: patch.scenarioId,
+              deletedAt: null,
+              setupType: { userId, strategyId: row.activeStrategyId, deletedAt: null, strategy: { deletedAt: null } },
+            },
+            select: {
+              id: true,
+              name: true,
+              direction: true,
+              setupTypeId: true,
+              setupType: { select: { name: true, strategy: { select: { version: true } } } },
+            },
+          })
+        : null;
+      if (patch.scenarioId && !s) throw new Error("This scenario is no longer available in the active strategy.");
+      const next = {
+        ...snapshot,
+        plannedScenario: s
+          ? {
+              id: s.id,
+              name: s.setupType.name + " / " + s.name,
+              direction: s.direction,
+              setupTypeId: s.setupTypeId,
+              revision: s.setupType.strategy.version,
+            }
+          : null,
+      };
+      await write(db, analysisId, userId, next);
+      return next;
     }
     const next = applyTimeframeAnalysisPatch(snapshot, patch);
     if (!next) throw new Error("That timeframe or checkpoint is no longer part of this analysis. Reload and try again.");

@@ -8,6 +8,7 @@ import { evaluateStrategyDecision, evaluationCandidates } from "@/domain/strateg
 import type { StrategyVersionSnapshot } from "@/types/strategies";
 
 export interface StrategyCheckState {
+  scenarioIndex?: number | null;
   setupTypeName: string | null;
   checked: string[];
 }
@@ -32,13 +33,17 @@ export function StrategyChecklist({
 }) {
   const direction = side === "BUY" ? "LONG" : "SHORT";
   const setupTypes = snapshot.setupTypes ?? [];
-  const candidates = useMemo(() => evaluationCandidates(snapshot, direction, value.setupTypeName), [snapshot, direction, value.setupTypeName]);
+  const candidates = useMemo(
+    () => evaluationCandidates(snapshot, direction, value.setupTypeName, value.scenarioIndex),
+    [snapshot, direction, value.setupTypeName, value.scenarioIndex],
+  );
   const preview = useMemo(
     () =>
       evaluateStrategyDecision({
         snapshot,
         direction,
         setupTypeName: value.setupTypeName,
+        scenarioIndex: value.scenarioIndex,
         checkedNames: value.checked,
         context: { localMinuteOfDay: null, timezoneLabel: "", tradesTodayBefore: 0, riskPercent: null, dayRiskPercentBefore: 0 },
       }),
@@ -80,7 +85,30 @@ export function StrategyChecklist({
             ))}
           </select>
         )}
-        {value.setupTypeName && !candidates.scenario && <p className="text-warning">This setup type has no {direction === "LONG" ? "long" : "short"} scenario.</p>}
+        {value.setupTypeName && (
+          <select
+            aria-label="Scenario"
+            className="w-full rounded-md border bg-background p-1"
+            value={value.scenarioIndex ?? ""}
+            onChange={(e) =>
+              onChange({ ...value, scenarioIndex: e.target.value === "" ? null : Number(e.target.value), checked: [] })
+            }
+          >
+            <option value="">Default · {candidates.scenario ?? "No match"}</option>
+            {setupTypes
+              .find((t) => t.name === value.setupTypeName)
+              ?.scenarios.map((s, i) =>
+                s.direction === "NEUTRAL" || s.direction === (direction === "LONG" ? "BULLISH" : "BEARISH") ? (
+                  <option key={i} value={i}>
+                    {s.name || s.direction}
+                  </option>
+                ) : null,
+              )}
+          </select>
+        )}
+        {value.setupTypeName && !candidates.scenario && (
+          <p className="text-warning">This setup type has no {direction === "LONG" ? "long" : "short"} scenario.</p>
+        )}
         {items.length === 0 ? (
           <p className="text-muted-foreground">No conditions to confirm for a {direction === "LONG" ? "long" : "short"} trade.</p>
         ) : (
@@ -88,7 +116,12 @@ export function StrategyChecklist({
             {items.map((c) => (
               <li key={`${c.group}-${c.id}`}>
                 <label className="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" className="size-3.5" checked={value.checked.includes(c.name)} onChange={() => toggle(c.name)} />
+                  <input
+                    type="checkbox"
+                    className="size-3.5"
+                    checked={value.checked.includes(c.name)}
+                    onChange={() => toggle(c.name)}
+                  />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   {c.mandatory && <span className="text-[10px] text-warning">required</span>}
                   {c.weight != null && <span className="tabular-nums text-muted-foreground">w{c.weight}</span>}
@@ -97,10 +130,12 @@ export function StrategyChecklist({
             ))}
           </ul>
         )}
-        {preview.missingMandatory.length > 0 && <p className="text-warning">Missing required: {preview.missingMandatory.join(", ")}</p>}
+        {preview.missingMandatory.length > 0 && (
+          <p className="text-warning">Missing required: {preview.missingMandatory.join(", ")}</p>
+        )}
         <p className="text-[11px] text-muted-foreground">
-          Session, trades-per-day and risk limits are checked by the server at the replay time when you place the order. Nothing here blocks the order —
-          it records whether you followed the strategy.
+          Session, trades-per-day and risk limits are checked by the server at the replay time when you place the order. Nothing
+          here blocks the order — it records whether you followed the strategy.
           {preview.manualOnly.length > 0 && ` Not auto-checked: ${preview.manualOnly.join(", ")}.`}
         </p>
       </div>

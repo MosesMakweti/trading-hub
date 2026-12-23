@@ -1,3 +1,4 @@
+import { effectiveRiskLimit } from "./scenario-playbook";
 import { findHistoricalScenario, toReplayResolvedConditions } from "@/domain/replay/replay-validation";
 import { toScorableConfluences } from "@/domain/strategies/setup-type-scoring";
 import { scoreConfluences, type ScorableConfluence, type SetupRating } from "@/domain/trades/confluence-score";
@@ -59,7 +60,7 @@ export interface StrategyEvaluation {
   session: string | null;
   checks: EvaluationCheck[];
   /** Every evaluated check passed (NOT_EVALUATED checks don't count either way). */
-  followedRules: boolean;
+  followedRules: boolean|null;
   /** Descriptive sections present in the strategy that were NOT auto-evaluated. */
   manualOnly: string[];
 }
@@ -79,6 +80,7 @@ export interface EvaluationContext {
 export interface EvaluationInput {
   snapshot: StrategyVersionSnapshot;
   direction: "LONG" | "SHORT";
+  scenarioIndex?: number | null;
   setupTypeName?: string | null;
   /** Names of the conditions the trader confirmed on the chart. */
   checkedNames: string[];
@@ -101,12 +103,25 @@ export function inWindow(minute: number, start: number, end: number): boolean {
 }
 
 /** The conditions a trader can confirm for this direction / setup type. */
-export function evaluationCandidates(snapshot: StrategyVersionSnapshot, direction: "LONG" | "SHORT", setupTypeName?: string | null) {
+export function evaluationCandidates(
+  snapshot: StrategyVersionSnapshot,
+  direction: "LONG" | "SHORT",
+  setupTypeName?: string | null,
+  scenarioIndex?: number | null,
+) {
   if (setupTypeName) {
-    const found = findHistoricalScenario(snapshot.setupTypes ?? [], setupTypeName, direction);
+    const found = findHistoricalScenario(snapshot.setupTypes ?? [], setupTypeName, direction, scenarioIndex);
     if (!found) return { scenario: null, confluences: [] as ScorableConfluence[], execution: [] as ScorableConfluence[] };
-    const scorable = toScorableConfluences(toReplayResolvedConditions(found.scenario));
-    return { scenario: found.scenario.name || found.scenario.direction, confluences: scorable, execution: [] as ScorableConfluence[] };
+    const resolved = toReplayResolvedConditions(found.scenario);
+    const scorable = toScorableConfluences(resolved.filter((c) => c.kind === "CONFLUENCE"));
+    const execution = toScorableConfluences(
+      resolved.filter(
+        (c) =>
+          c.kind === "EXECUTION" &&
+          (c.directionApplicability === "BOTH" || c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH")),
+      ),
+    );
+    return { risk:found.scenario.executionPlan?.maxRiskPercent, scenario: found.scenario.name || found.scenario.direction, confluences: scorable, execution };
   }
   const toScorable = (c: NonNullable<StrategyVersionSnapshot["confluences"]>[number]): ScorableConfluence => ({
     id: c.id ?? c.name,
@@ -124,7 +139,7 @@ export function evaluationCandidates(snapshot: StrategyVersionSnapshot, directio
 
 export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvaluation {
   const { snapshot, direction, context } = input;
-  const candidates = evaluationCandidates(snapshot, direction, input.setupTypeName);
+  const candidates = evaluationCandidates(snapshot, direction, input.setupTypeName, input.scenarioIndex);
   const setupType =
     input.setupTypeName && candidates.scenario != null ? { name: input.setupTypeName, scenario: candidates.scenario } : null;
 
@@ -134,7 +149,7 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
   const checkedSet = new Set(input.checkedNames.map((n) => n.trim().toLowerCase()));
   const missingExecution = candidates.execution.filter((e) => e.mandatory && !checkedSet.has(e.name.trim().toLowerCase())).map((e) => e.name);
   const missingMandatory = [...scored.missingMandatoryConfluenceNames, ...missingExecution];
-  const anyConditions = candidates.confluences.length + candidates.execution.length > 0;
+  const anyConditions = scored.eligibleConfluenceIds.length + candidates.execution.length > 0;
 
   const checks: EvaluationCheck[] = [];
   if (input.setupTypeName && !setupType) {
@@ -178,15 +193,16 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
       detail: `Trade ${n} today (limit ${tm.maxTradesPerDay}).`,
     });
   }
-  if (tm?.maxRiskPercent != null) {
+  const limit=effectiveRiskLimit(tm?.maxRiskPercent,candidates.risk);
+  if (limit != null) {
     checks.push(
       context.riskPercent == null
         ? { rule: "MAX_RISK_PER_TRADE", label: "Risk per trade", status: "NOT_EVALUATED", detail: "No stop loss — risk unknown." }
         : {
             rule: "MAX_RISK_PER_TRADE",
             label: "Risk per trade",
-            status: context.riskPercent <= tm.maxRiskPercent + 1e-9 ? "PASS" : "FAIL",
-            detail: `${pct(context.riskPercent)} (limit ${pct(tm.maxRiskPercent)}).`,
+            status: context.riskPercent <= limit + 1e-9 ? "PASS" : "FAIL",
+            detail: `${pct(context.riskPercent)} (limit ${pct(limit)}).`,
           },
     );
   }
@@ -226,7 +242,7 @@ export function evaluateStrategyDecision(input: EvaluationInput): StrategyEvalua
     ineligibleChecked: scored.ineligibleSelectedConfluenceNames,
     session,
     checks,
-    followedRules: checks.every((c) => c.status !== "FAIL"),
+    followedRules: checks.every((c) => c.status === "NOT_EVALUATED") ? null : checks.every((c) => c.status !== "FAIL"),
     manualOnly,
   };
 }

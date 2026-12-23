@@ -1,3 +1,4 @@
+import { PlanSummary } from "./scenario-plan";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
@@ -6,10 +7,7 @@ import { Tag } from "@/components/ui/tag";
 import { StrategyStatusBadge } from "@/components/strategy-lab/strategy-status-badge";
 import { tiptapToPlainText } from "@/lib/tiptap-text";
 import { minutesToTimeString } from "@/lib/date";
-import type {
-  StrategyVersionConfluenceSnapshot,
-  StrategyVersionSnapshot,
-} from "@/types/strategies";
+import type { StrategyVersionConfluenceSnapshot, StrategyVersionSnapshot } from "@/types/strategies";
 
 const FULL = 100_000; // effectively no truncation for the full read-only view
 
@@ -29,13 +27,7 @@ function Field({ label, value }: { label: string; value: unknown }) {
   );
 }
 
-function Card({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="glass space-y-2 rounded-2xl p-4">
       <h3 className="font-medium">{title}</h3>
@@ -44,18 +36,10 @@ function Card({
   );
 }
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-sm font-semibold tracking-tight text-muted-foreground">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold tracking-tight text-muted-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -92,13 +76,7 @@ const TM_FIELDS = [
 ] as const;
 
 /** Read-only colored list of frozen confluences / execution confirmations. */
-function ChecklistCard({
-  title,
-  items,
-}: {
-  title: string;
-  items: StrategyVersionConfluenceSnapshot[];
-}) {
+function ChecklistCard({ title, items }: { title: string; items: StrategyVersionConfluenceSnapshot[] }) {
   return (
     <Card title={title}>
       <div className="space-y-1.5">
@@ -112,16 +90,8 @@ function ChecklistCard({
                 Core
               </span>
             )}
-            {c.weight != null && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                w{c.weight}
-              </span>
-            )}
-            {c.category && (
-              <span className="text-xs text-muted-foreground">
-                {c.category}
-              </span>
-            )}
+            {c.weight != null && <span className="text-xs text-muted-foreground tabular-nums">w{c.weight}</span>}
+            {c.category && <span className="text-xs text-muted-foreground">{c.category}</span>}
           </div>
         ))}
       </div>
@@ -184,9 +154,7 @@ export function StrategyVersionSnapshotView({
 
       {(s.description || s.applicableAssets.length > 0) && (
         <Card title="Overview">
-          {s.description && (
-            <p className="text-sm whitespace-pre-wrap">{s.description}</p>
-          )}
+          {s.description && <p className="text-sm whitespace-pre-wrap">{s.description}</p>}
           {s.applicableAssets.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {s.applicableAssets.map((a) => (
@@ -207,8 +175,7 @@ export function StrategyVersionSnapshotView({
                 {sess.name}
                 {sess.startMinutes != null && sess.endMinutes != null && (
                   <span className="ml-1 opacity-70 tabular-nums">
-                    {minutesToTimeString(sess.startMinutes)}–
-                    {minutesToTimeString(sess.endMinutes)}
+                    {minutesToTimeString(sess.startMinutes)}–{minutesToTimeString(sess.endMinutes)}
                   </span>
                 )}
               </Tag>
@@ -226,6 +193,32 @@ export function StrategyVersionSnapshotView({
       {execution.length > 0 && (
         <Section title="Execution confirmations">
           <ChecklistCard title="Execution confirmations" items={execution} />
+        </Section>
+      )}
+
+      {!!s.setupTypes?.length && (
+        <Section title="Setups & scenarios">
+          {s.setupTypes.flatMap((t) =>
+            t.scenarios.map((sc, i) => (
+              <Card key={t.name + i} title={[t.name, sc.name, sc.direction].filter(Boolean).join(" · ")}>
+                {sc.description && <p>{sc.description}</p>}
+                <PlanSummary
+                  plan={{
+                    context: sc.context ?? {},
+                    executionPlan: sc.executionPlan ?? {},
+                    instruments: sc.instruments ?? [],
+                    timeframes: sc.timeframes ?? [],
+                  }}
+                />
+                {sc.conditions.map((c) => (
+                  <p key={c.checklistItemId} className="text-sm">
+                    {c.name} · {c.enabled === false ? "Disabled" : c.mandatory ? "Required" : "Optional"} ·{" "}
+                    {c.kind === "EXECUTION" ? "Execution" : (c.weight ?? 0) + " pts"}
+                  </p>
+                ))}
+              </Card>
+            )),
+          )}
         </Section>
       )}
 
@@ -247,10 +240,7 @@ export function StrategyVersionSnapshotView({
             {s.frameworkSteps.map((step, i) => (
               <li key={step.id} className="glass space-y-1 rounded-2xl p-4">
                 <h3 className="font-medium">
-                  <span className="text-muted-foreground tabular-nums">
-                    {i + 1}.
-                  </span>{" "}
-                  {step.title}
+                  <span className="text-muted-foreground tabular-nums">{i + 1}.</span> {step.title}
                 </h3>
                 <Field label="Description" value={step.description} />
                 <Field label="Notes" value={step.notes} />
@@ -265,16 +255,11 @@ export function StrategyVersionSnapshotView({
           {s.timeframes.map((tf) => (
             <Card key={tf.id} title={tf.name}>
               {tf.checkpoints.length === 0 ? (
-                <p className="text-xs text-muted-foreground/50 italic">
-                  No checkpoints.
-                </p>
+                <p className="text-xs text-muted-foreground/50 italic">No checkpoints.</p>
               ) : (
                 <ul className="space-y-2">
                   {tf.checkpoints.map((cp) => (
-                    <li
-                      key={cp.id}
-                      className="rounded-lg border border-border bg-background/40 p-2"
-                    >
+                    <li key={cp.id} className="rounded-lg border border-border bg-background/40 p-2">
                       <div className="text-sm font-medium">{cp.title}</div>
                       <Field label="Description" value={cp.description} />
                       <Field label="Notes" value={cp.notes} />
@@ -308,16 +293,12 @@ export function StrategyVersionSnapshotView({
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {tm.maxRiskPercent != null && (
                 <span>
-                  Max risk:{" "}
-                  <span className="text-foreground tabular-nums">
-                    {tm.maxRiskPercent}%
-                  </span>
+                  Max risk: <span className="text-foreground tabular-nums">{tm.maxRiskPercent}%</span>
                 </span>
               )}
               {tm.maxHoldingTime && (
                 <span>
-                  Max hold:{" "}
-                  <span className="text-foreground">{tm.maxHoldingTime}</span>
+                  Max hold: <span className="text-foreground">{tm.maxHoldingTime}</span>
                 </span>
               )}
             </div>
