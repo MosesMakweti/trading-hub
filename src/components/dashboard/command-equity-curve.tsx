@@ -1,5 +1,6 @@
 "use client";
 
+import { useDashboardPrivacy } from "./privacy-mode";
 import { useMemo, useState } from "react";
 import { TrendingUp } from "lucide-react";
 
@@ -46,7 +47,9 @@ export function CommandEquityCurve({
   startingBalance: number;
   expectedVsActual: ExpectedVsActualPoint[];
 }) {
-  const [mode, setMode] = useState<Mode>("percent");
+  const [choice, setMode] = useState<Mode>("percent");
+  const hidden = useDashboardPrivacy();
+  const mode = hidden && choice === "dollar" ? "percent" : choice;
   const isComparison = mode === "comparison";
 
   const unit: ValueUnit = mode === "dollar" ? "money" : mode === "percent" ? "percent" : "r";
@@ -76,6 +79,7 @@ export function CommandEquityCurve({
 
   return (
     <ChartCard
+      className={mode === "dollar" ? "dash-dollar" : undefined}
       title="Equity Curve"
       icon={TrendingUp}
       plotHeight={280}
@@ -83,7 +87,7 @@ export function CommandEquityCurve({
         <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
           <TabsList aria-label="Equity mode">
             {(["percent", "r", "dollar", "comparison"] as const).map((m) => (
-              <TabsTrigger key={m} value={m}>
+              <TabsTrigger disabled={hidden && m === "dollar"} key={m} value={m}>
                 {MODE_LABEL[m]}
               </TabsTrigger>
             ))}
@@ -123,7 +127,11 @@ export function CommandEquityCurve({
           <ChartStatRow cols={3}>
             {isComparison && lastExpected != null ? (
               <>
-                <ChartStat label="Actual" value={formatValue(summary.end, "r", { signed: true })} tone={polarityOf(summary.end)} />
+                <ChartStat
+                  label="Actual"
+                  value={formatValue(summary.end, "r", { signed: true })}
+                  tone={polarityOf(summary.end)}
+                />
                 <ChartStat label="Expected" value={formatValue(lastExpected, "r", { signed: true })} />
                 <ChartStat
                   label="Gap"
@@ -140,7 +148,11 @@ export function CommandEquityCurve({
                   value={summary.maxDrawdown ? formatValue(-summary.maxDrawdown.amount, unit, { signed: true }) : "None"}
                   tone={summary.maxDrawdown ? "loss" : undefined}
                 />
-                <ChartStat label="Up / down" value={`${summary.ups} / ${summary.downs}`} hint={mode === "percent" || mode === "r" || mode === "dollar" ? "days" : undefined} />
+                <ChartStat
+                  label="Up / down"
+                  value={`${summary.ups} / ${summary.downs}`}
+                  hint={mode === "percent" || mode === "r" || mode === "dollar" ? "days" : undefined}
+                />
               </>
             )}
           </ChartStatRow>

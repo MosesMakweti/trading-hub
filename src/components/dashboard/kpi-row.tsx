@@ -1,14 +1,6 @@
 import { KpiCard } from "@/components/analytics/kpi-card";
 import { directionOf } from "@/components/analytics/delta-chip";
 
-function currency(n: number) {
-  return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-}
-
-function signedCurrency(n: number) {
-  return `${n >= 0 ? "+" : ""}${currency(n)}`;
-}
-
 function signedR(n: number) {
   return `${n >= 0 ? "+" : ""}${n.toFixed(2)}R`;
 }
@@ -40,16 +32,7 @@ export function KpiRow({
   const p = previousAnalytics.trading;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-      <KpiCard
-        label="Net Performance"
-        variant="featured"
-        value={signedCurrency(t.netPnl)}
-        tone={t.netPnl >= 0 ? "success" : "danger"}
-        delta={delta(t.netPnl, p.netPnl, signedCurrency)}
-        deltaCaption="vs prev. period"
-        sparkBars={t.dailyPercents.map((d) => d.percent)}
-      />
+    <div className="dash-metrics">
       <KpiCard
         label="Expectancy"
         value={t.expectancy == null ? "—" : signedR(t.expectancy)}
@@ -94,7 +77,9 @@ export function KpiRow({
           (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}R`,
           true,
         )}
-        spark={t.counterfactual.curve.some((c) => c.avoidableGap > 0) ? t.counterfactual.curve.map((c) => -c.avoidableGap) : undefined}
+        spark={
+          t.counterfactual.curve.some((c) => c.avoidableGap > 0) ? t.counterfactual.curve.map((c) => -c.avoidableGap) : undefined
+        }
         sparkTone="danger"
       />
     </div>

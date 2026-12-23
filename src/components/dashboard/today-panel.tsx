@@ -27,11 +27,11 @@ export function TodayPanel({
   const overBudget = risk.riskRemainingPercent != null && risk.riskRemainingPercent < 0;
 
   return (
-    <div className="glass space-y-3 rounded-xl p-4">
+    <div className="glass dash-today">
       <div className="flex items-center justify-between">
         <h3 className="text-[15px] font-semibold text-foreground">Today</h3>
         <Link href="/today" className="text-xs font-medium text-primary hover:underline">
-          Open Today workspace →
+          Open Today →
         </Link>
       </div>
 
@@ -69,7 +69,8 @@ export function TodayPanel({
         <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">Daily risk</span>
           <span className="tabular-nums font-medium">
-            {risk.riskUsedTodayPercent.toFixed(2)}% / {risk.riskBudgetPercent == null ? "—" : `${risk.riskBudgetPercent.toFixed(2)}%`}
+            {risk.riskUsedTodayPercent.toFixed(2)}% /{" "}
+            {risk.riskBudgetPercent == null ? "—" : `${risk.riskBudgetPercent.toFixed(2)}%`}
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">

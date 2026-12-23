@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
 import type { DayButton } from "react-day-picker";
 
+import { useDashboardPrivacy } from "./privacy-mode";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -33,7 +34,7 @@ function MiniDayButton({
   const router = useRouter();
   const dateKey = localDateToKey(day.date);
   const entry = classified.get(dateKey);
-  const label = describe(entry, executed.get(dateKey) ?? 0);
+  const label = useDashboardPrivacy() ? undefined : describe(entry, executed.get(dateKey) ?? 0);
 
   return (
     <Button
@@ -83,7 +84,7 @@ export function MiniJournalCalendar({ days }: { days: DailyPerformanceSummaryDTO
         onMonthChange={setMonth}
         onDayClick={(date) => router.push(`/journal/${localDateToKey(date)}`)}
         className="w-full max-w-none p-0 [--cell-size:2rem]"
-        classNames={{ months: "w-full", month: "w-full", month_grid: "w-full" }}
+        classNames={{ months: "relative w-full", month: "w-full", month_grid: "w-full" }}
         components={{
           DayButton: (props) => <MiniDayButton {...props} classified={classified} executed={executed} />,
         }}

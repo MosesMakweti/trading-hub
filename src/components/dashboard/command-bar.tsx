@@ -6,12 +6,7 @@ import { Bell, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SessionCountdown } from "@/components/dashboard/session-countdown";
 import { PrivacyModeToggle } from "@/components/dashboard/privacy-mode";
 import { DATE_RANGE_PRESET_LABELS, type DateRangePreset } from "@/lib/date-ranges";
@@ -59,7 +54,7 @@ export function CommandBar({
   const currentAccount = searchParams.get("account") ?? ALL;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="dash-toolbar">
       <div className="min-w-[220px] flex-1">
         <SessionCountdown sessions={sessions} />
       </div>
@@ -87,7 +82,13 @@ export function CommandBar({
         </Select>
 
         {PRESETS.map((p) => (
-          <Button key={p} size="sm" variant={preset === p ? "default" : "outline"} onClick={() => setPreset(p)}>
+          <Button
+            aria-pressed={preset === p}
+            key={p}
+            size="sm"
+            variant={preset === p ? "default" : "outline"}
+            onClick={() => setPreset(p)}
+          >
             {DATE_RANGE_PRESET_LABELS[p]}
           </Button>
         ))}
@@ -129,13 +130,7 @@ export function CommandBar({
             for opportunity-linked creation from the Journal — this button
             is specifically "add a trade right now," so it should never
             compete with Today's own canonical live path. */}
-        <Button
-          type="button"
-          size="sm"
-          className="gap-1.5"
-          nativeButton={false}
-          render={<Link href="/today" />}
-        >
+        <Button type="button" size="sm" className="dash-primary gap-1.5" nativeButton={false} render={<Link href="/today" />}>
           <Plus className="size-3.5" />
           Add Trade
         </Button>

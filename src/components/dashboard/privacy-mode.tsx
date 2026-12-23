@@ -47,6 +47,10 @@ export function PrivacyModeProvider({ children }: { children: React.ReactNode })
   );
 }
 
+export function useDashboardPrivacy() {
+  return useContext(PrivacyModeContext)?.enabled ?? false;
+}
+
 export function PrivacyModeToggle() {
   const ctx = useContext(PrivacyModeContext);
   if (!ctx) return null;
