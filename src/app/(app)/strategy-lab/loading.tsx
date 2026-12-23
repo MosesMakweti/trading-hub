@@ -1,20 +1,17 @@
-import { HeroSkeleton } from "@/components/brand/loaders";
 import { Skeleton } from "@/components/ui/skeleton";
-
 export default function StrategyLabLoading() {
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex items-end justify-between gap-3">
-        <HeroSkeleton size="md" />
-        <Skeleton className="h-9 w-36" />
+    <div aria-label="Loading strategies" aria-busy="true" className="dark -m-6 min-h-screen bg-background p-6">
+      <div className="flex justify-between mb-8">
+        <Skeleton className="h-10 w-44" />
+        <Skeleton className="h-10 w-28" />
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-9 w-full max-w-xs" />
-        <Skeleton className="h-7 w-64" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-44 rounded-2xl" />
+      <Skeleton className="h-10 w-full mb-5" />
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
+        <Skeleton className="h-80 rounded-2xl" />
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-56 rounded-2xl" />
         ))}
       </div>
     </div>

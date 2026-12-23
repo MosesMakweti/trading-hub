@@ -1,27 +1,53 @@
 import { requireUser } from "@/server/guards";
-import { listStrategies } from "@/server/services/strategies.service";
-import { FadeIn } from "@/components/shared/motion";
+import { prisma } from "@/server/db";
+import { loadPlanRows } from "@/server/services/analytics-canonical.service";
+import { toStrategyPerformanceSummary } from "@/domain/analytics/canonical-aggregations";
 import { StrategyLabView } from "@/components/strategy-lab/strategy-lab-view";
-import type { StrategyDTO } from "@/types/strategies";
 
 export default async function StrategyLabPage() {
   const user = await requireUser();
-  const rows = await listStrategies(user.id);
-
-  const strategies: StrategyDTO[] = rows.map((s) => ({
-    id: s.id,
-    name: s.name,
-    description: s.description,
-    applicableAssets: s.applicableAssets,
-    status: s.status,
-    version: s.version,
-    createdAt: s.createdAt.toISOString(),
-    updatedAt: s.updatedAt.toISOString(),
-  }));
-
+  const [strategies, rows] = await Promise.all([
+    prisma.strategy.findMany({
+      where: { userId: user.id, isExperiment: false, deletedAt: null },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        applicableAssets: true,
+        status: true,
+        version: true,
+        createdAt: true,
+        updatedAt: true,
+        setupTypes: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" }, select: { name: true } },
+        timeframes: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" }, select: { name: true } },
+      },
+    }),
+    loadPlanRows(user.id, {}),
+  ]);
+  const byStrategy = Map.groupBy(rows, (r) => r.strategyId);
   return (
-    <FadeIn className="mx-auto max-w-6xl">
-      <StrategyLabView strategies={strategies} />
-    </FadeIn>
+    <StrategyLabView
+      strategies={strategies.map(({ setupTypes, timeframes, ...s }) => {
+        const trades = byStrategy.get(s.id) ?? [];
+        const setups = Map.groupBy(
+          trades.filter((r) => r.isExecuted && r.setupTypeName),
+          (r) => r.setupTypeName!,
+        );
+        return {
+          ...s,
+          createdAt: s.createdAt.toISOString(),
+          updatedAt: s.updatedAt.toISOString(),
+          models: setupTypes.map((t) => t.name),
+          frames: timeframes.map((t) => t.name),
+          stats: toStrategyPerformanceSummary(trades),
+          results: Array.from(setups, ([name, group]) => ({
+            name,
+            average: toStrategyPerformanceSummary(group).averageRR,
+            count: group.length,
+          })).sort((a, b) => b.count - a.count),
+        };
+      })}
+    />
   );
 }

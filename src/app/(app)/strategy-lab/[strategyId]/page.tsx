@@ -1,3 +1,4 @@
+import { getCelebrationPreferences } from "@/server/services/achievements.service";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/server/guards";
@@ -10,15 +11,18 @@ import { StrategyWorkspace } from "@/components/strategy-lab/strategy-workspace"
 
 export default async function StrategyWorkspacePage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ section?: string }>;
   params: Promise<{ strategyId: string }>;
 }) {
   const { strategyId } = await params;
   const user = await requireUser();
-  const [data, rows, liveExpectancy] = await Promise.all([
+  const [data, rows, liveExpectancy, prefs] = await Promise.all([
     loadStrategyWorkspace(user.id, strategyId),
-    loadPlanRows(user.id, {strategyId}),
+    loadPlanRows(user.id, { strategyId }),
     getStrategyExpectancy(user.id, strategyId),
+    getCelebrationPreferences(user.id).catch(() => ({ animations: false })),
   ]);
   if (!data) notFound();
   const performance = toStrategyPerformanceSummary(rows);
@@ -42,7 +46,14 @@ export default async function StrategyWorkspacePage({
 
   return (
     <FadeIn>
-      <StrategyWorkspace {...data} breakdown={breakdown} performance={performance} liveExpectancy={liveExpectancy} />
+      <StrategyWorkspace
+        celebrate={prefs.animations}
+        initialSection={(await searchParams).section}
+        {...data}
+        breakdown={breakdown}
+        performance={performance}
+        liveExpectancy={liveExpectancy}
+      />
     </FadeIn>
   );
 }

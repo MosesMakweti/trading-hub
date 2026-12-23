@@ -1,148 +1,126 @@
 "use client";
-
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { FlaskConical, Library, Search } from "lucide-react";
-
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Library, Search, ArrowDownWideNarrow } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { EmptyState } from "@/components/shared/empty-state";
-import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
-import { EntryModelDiagram } from "@/components/brand/diagrams";
-import { ConceptLibrary } from "@/components/strategy-lab/concept-library";
+import { ConceptLibrary } from "./concept-library";
 import { StaggerList, StaggerItem } from "@/components/shared/motion";
-import { CreateStrategyDialog } from "@/components/strategy-lab/create-strategy-dialog";
-import { StrategyCard } from "@/components/strategy-lab/strategy-card";
-import {
-  STRATEGY_STATUS_META,
-  STRATEGY_STATUS_ORDER,
-} from "@/components/strategy-lab/strategy-status-badge";
-import type { StrategyStatusValue } from "@/lib/validation/strategies";
-import type { StrategyDTO } from "@/types/strategies";
+import { CreateStrategyDialog } from "./create-strategy-dialog";
+import { StrategyCard } from "./strategy-card";
+import { LabSnapshot, Research, type LabStrategy } from "./lab-insights";
+import { STRATEGY_STATUS_META, STRATEGY_STATUS_ORDER } from "./strategy-status-badge";
+import "./studio.css";
 
-type Filter = "ALL" | StrategyStatusValue;
-
-export function StrategyLabView({ strategies }: { strategies: StrategyDTO[] }) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("ALL");
-
-  const counts = useMemo(() => {
-    const c: Record<Filter, number> = { ALL: strategies.length, DRAFT: 0, TESTING: 0, LIVE: 0, ARCHIVED: 0 };
-    for (const s of strategies) c[s.status] += 1;
-    return c;
-  }, [strategies]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return strategies.filter((s) => {
-      if (filter !== "ALL" && s.status !== filter) return false;
-      if (!q) return true;
-      return (
-        s.name.toLowerCase().includes(q) ||
-        (s.description ?? "").toLowerCase().includes(q) ||
-        s.applicableAssets.some((a) => a.toLowerCase().includes(q))
-      );
-    });
-  }, [strategies, query, filter]);
-
-  const filters: Filter[] = ["ALL", ...STRATEGY_STATUS_ORDER];
-
+export function StrategyLabView({ strategies }: { strategies: LabStrategy[] }) {
+  const [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("ALL"),
+    [order, setOrder] = useState("Recent");
+  const list = strategies.filter(
+    (s) =>
+      (filter === "ALL" || s.status === filter) &&
+      [s.name, s.description, ...s.applicableAssets, ...s.models, ...s.frames]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  if (order === "Name") list.sort((a, b) => a.name.localeCompare(b.name));
+  if (order === "Most traded") list.sort((a, b) => b.stats.totalTrades - a.stats.totalTrades);
+  const [first, ...others] = list;
   return (
-    <div className="space-y-6">
-      <ModuleHero
-        scene="research"
-        eyebrow="Market research environment"
-        icon={FlaskConical}
-        title="Strategy Lab"
-        description="Design, document and refine your strategies as complete visual playbooks — structure, entries, risk and rules."
-        aside={
-          <div className="dark surface-midnight w-[22rem] rounded-xl p-3">
-            <div className="px-1 pb-1 text-xs text-muted-foreground">Entry model · illustration</div>
-            <EntryModelDiagram />
+    <div className="dark lab-studio">
+      <header className="lab-heading">
+        <div>
+          <h1>
+            Strategy Lab <sup>{strategies.length}</sup>
+          </h1>
+          <p>Develop your setups and review how they trade.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link className="lab-link" href="/strategy-lab/patterns">
+            <Library size={16} />
+            Pattern library
+          </Link>
+          <CreateStrategyDialog />
+        </div>
+      </header>
+      {strategies.length > 0 && (
+        <div className="lab-tools">
+          <div className="flex flex-wrap gap-1">
+            {["ALL", ...STRATEGY_STATUS_ORDER].map((f) => (
+              <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                {f === "ALL" ? "All" : STRATEGY_STATUS_META[f as LabStrategy["status"]].label}{" "}
+                <small>{f === "ALL" ? strategies.length : strategies.filter((s) => s.status === f).length}</small>
+              </button>
+            ))}
           </div>
-        }
-        actions={
-          <>
-            <CreateStrategyDialog />
-            <Button
-              variant="outline"
-              className="gap-1.5 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-              nativeButton={false}
-              render={<Link href="/strategy-lab/patterns" />}
-            >
-              <Library className="size-4" />
-              Pattern library
-            </Button>
-          </>
-        }
-      >
-        <HeroStatGrid>
-          <HeroStat label="Strategies" value={counts.ALL} size="lg" />
-          <HeroStat label="Live" value={counts.LIVE} tone={counts.LIVE > 0 ? "highlight" : "muted"} />
-          <HeroStat label="Testing" value={counts.TESTING} tone="muted" />
-          <HeroStat label="Drafts" value={counts.DRAFT} tone="muted" />
-        </HeroStatGrid>
-      </ModuleHero>
-
-      {strategies.length === 0 ? (
-        <EmptyState
-          icon={FlaskConical}
-          title="No strategies yet"
-          description="Create your first strategy — think ICT London Model, NASDAQ Trend Continuation, or a Gold Reversal playbook."
-        />
-      ) : (
-        <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-xs">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex flex-1 gap-2 items-center min-w-0">
+            <label className="relative flex-1">
+              <Search size={15} className="absolute top-2.5 left-3 text-muted-foreground" />
               <Input
+                aria-label="Search strategies"
+                placeholder="Search strategies, markets…"
+                className="pl-9"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search strategies, assets…"
-                className="pl-9"
               />
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {filters.map((f) => {
-                const label = f === "ALL" ? "All" : STRATEGY_STATUS_META[f].label;
-                const active = filter === f;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setFilter(f)}
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                      active
-                        ? "border-primary/40 bg-primary/15 text-primary"
-                        : "border-border text-muted-foreground hover:bg-muted",
-                    )}
-                  >
-                    {label}
-                    <span className="ml-1 text-[10px] opacity-70">{counts[f]}</span>
-                  </button>
-                );
-              })}
-            </div>
+            </label>
+            <label className="lab-sort">
+              <ArrowDownWideNarrow size={15} />
+              <select aria-label="Sort strategies" value={order} onChange={(e) => setOrder(e.target.value)}>
+                <option>Recent</option>
+                <option>Name</option>
+                <option>Most traded</option>
+              </select>
+            </label>
           </div>
-
-          {filtered.length === 0 ? (
-            <div className="glass rounded-2xl px-6 py-12 text-center text-sm text-muted-foreground">
-              No strategies match your search.
-            </div>
-          ) : (
-            <StaggerList className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((strategy) => (
-                <StaggerItem key={strategy.id} className="h-full">
-                  <StrategyCard strategy={strategy} />
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          )}
-        </>
+        </div>
       )}
-      <ConceptLibrary />
+      {first ? (
+        <div className="lab-grid">
+          <StrategyCard key={first.id} strategy={first} featured />
+          <aside className="lab-insights">
+            <LabSnapshot strategy={first} />
+            <Research items={strategies} />
+          </aside>
+          <div className="min-w-0">
+            {others.length > 0 && (
+              <>
+                <h2 className="lab-kicker my-5">More strategies · {others.length}</h2>
+                <StaggerList className="lab-collection">
+                  {others.map((s) => (
+                    <StaggerItem key={s.id}>
+                      <StrategyCard strategy={s} />
+                    </StaggerItem>
+                  ))}
+                </StaggerList>
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="lab-feature lab-sheet py-16">
+          <h2 className="text-2xl">{strategies.length ? "No matching strategies" : "Build your first playbook"}</h2>
+          {strategies.length ? (
+            <button
+              className="lab-link"
+              onClick={() => {
+                setFilter("ALL");
+                setQuery("");
+              }}
+            >
+              Clear filters
+            </button>
+          ) : (
+            <p>Choose New strategy to start with a market, a setup and your entry rules.</p>
+          )}
+        </div>
+      )}
+      <details className="lab-sheet mx-auto mt-6 max-w-[1540px]">
+        <summary className="cursor-pointer text-sm font-medium">Concept library · Illustrated reference</summary>
+        <div className="mt-5">
+          <ConceptLibrary />
+        </div>
+      </details>
     </div>
   );
 }

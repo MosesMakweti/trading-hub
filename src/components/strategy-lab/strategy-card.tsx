@@ -4,14 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  Archive,
-  ArchiveRestore,
-  Copy,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Archive, ArchiveRestore, Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,22 +19,15 @@ import { TAG_STYLES, colorForName } from "@/components/ui/tag";
 import { cn } from "@/lib/utils";
 import { StrategyStatusBadge } from "@/components/strategy-lab/strategy-status-badge";
 import { RenameStrategyDialog } from "@/components/strategy-lab/rename-strategy-dialog";
-import {
-  deleteStrategy,
-  duplicateStrategy,
-  setStrategyStatus,
-} from "@/actions/strategies.actions";
-import type { StrategyDTO } from "@/types/strategies";
+import { deleteStrategy, duplicateStrategy, setStrategyStatus } from "@/actions/strategies.actions";
+import type { LabStrategy } from "./lab-insights";
+import { ArrowUpRight } from "lucide-react";
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return new Date(iso).toLocaleDateString("en-GB", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 }
 
-export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
+export function StrategyCard({ strategy, featured = false }: { strategy: LabStrategy; featured?: boolean }) {
   const router = useRouter();
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -87,15 +73,31 @@ export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
   }
 
   return (
-    <div
-      className="glass flex h-full flex-col gap-3 rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated data-[archived=true]:opacity-70"
-      data-archived={isArchived}
-    >
+    <div className={cn("lab-sheet lab-card", featured && "lab-feature")} data-archived={isArchived}>
+      {featured && (
+        <>
+          <svg aria-hidden="true" className="lab-contours" viewBox="0 0 540 340" fill="none">
+            {Array.from({ length: 40 }, (_, i) => (
+              <path
+                key={i}
+                d={`M -10 ${275 + i * 2} C 190 ${375 - i * 7}, 188 ${-44 + i * 12}, 330 ${121 + i * 4} S 502 ${180 - i * 6}, 580 ${-10 + i * 6}`}
+                stroke={i === 15 ? "var(--tdm-lime)" : "#4786ff"}
+                strokeWidth={i === 15 ? 2 : 1}
+                opacity={i === 15 ? 1 : 0.42 + i * 0.012}
+              />
+            ))}
+          </svg>
+          <div className="lab-kicker">
+            <span className="lab-dot" />
+            Featured strategy
+          </div>
+        </>
+      )}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <Link
             href={`/strategy-lab/${strategy.id}`}
-            className="block truncate font-display text-lg font-semibold tracking-[-0.02em] hover:underline"
+            className="lab-title block truncate font-display text-lg font-semibold tracking-[-0.02em] hover:underline"
           >
             {strategy.name}
           </Link>
@@ -135,11 +137,22 @@ export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
         </DropdownMenu>
       </div>
 
+      <div className="lab-meta">
+        <span>
+          {strategy.models.length} {strategy.models.length === 1 ? "setup" : "setups"}
+        </span>
+        {strategy.frames.length > 0 && <span>{strategy.frames.join(" → ")}</span>}
+      </div>
+      {strategy.models.length > 0 && (
+        <p className="text-sm truncate" title={strategy.models.join(" · ")}>
+          {strategy.models.join(" · ")}
+        </p>
+      )}
       {strategy.description ? (
         <p className="line-clamp-2 text-sm text-muted-foreground">{strategy.description}</p>
       ) : (
         <Link
-          href={`/strategy-lab/${strategy.id}`}
+          href={`/strategy-lab/${strategy.id}?section=settings`}
           className="text-sm text-muted-foreground underline decoration-dashed decoration-muted-foreground/40 underline-offset-4 hover:text-foreground"
         >
           Add a one-line summary of when you trade this
@@ -161,33 +174,32 @@ export function StrategyCard({ strategy }: { strategy: StrategyDTO }) {
             </span>
           ))}
           {strategy.applicableAssets.length > 6 && (
-            <span className="px-1 py-0.5 text-[11px] text-muted-foreground">
-              +{strategy.applicableAssets.length - 6}
-            </span>
+            <span className="px-1 py-0.5 text-[11px] text-muted-foreground">+{strategy.applicableAssets.length - 6}</span>
           )}
         </div>
       )}
 
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
-        <span className="text-xs text-muted-foreground">
-          Version {strategy.version} · updated {formatDate(strategy.updatedAt)}
-        </span>
-        <Button
-          size="sm"
-          variant="outline"
-          nativeButton={false}
-          render={<Link href={`/strategy-lab/${strategy.id}`} />}
+        <div className="lab-preview text-xs text-muted-foreground">
+          <span>
+            Version {strategy.version} · updated {formatDate(strategy.updatedAt)}
+          </span>
+          {!featured && (
+            <span>
+              {strategy.stats.totalTrades} trades ·{" "}
+              {strategy.stats.averageRR == null ? "Average R unavailable" : strategy.stats.averageRR.toFixed(2) + "R average"}
+            </span>
+          )}
+        </div>
+        <Link
+          className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium hover:brightness-110"
+          href={`/strategy-lab/${strategy.id}`}
         >
-          Open
-        </Button>
+          {featured ? "Open workspace" : "Open"} <ArrowUpRight size={15} />
+        </Link>
       </div>
 
-      <RenameStrategyDialog
-        strategyId={strategy.id}
-        currentName={strategy.name}
-        open={renameOpen}
-        onOpenChange={setRenameOpen}
-      />
+      <RenameStrategyDialog strategyId={strategy.id} currentName={strategy.name} open={renameOpen} onOpenChange={setRenameOpen} />
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

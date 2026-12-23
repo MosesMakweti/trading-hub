@@ -1,5 +1,7 @@
 "use client";
 
+import { ParticleBurst } from "@/components/celebrations/particle-burst";
+import { useReducedMotion } from "motion/react";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,13 +20,7 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-function VersionCard({
-  version,
-  strategyId,
-}: {
-  version: StrategyVersionDTO;
-  strategyId: string;
-}) {
+function VersionCard({ version, strategyId }: { version: StrategyVersionDTO; strategyId: string }) {
   const router = useRouter();
   const [restoring, startRestore] = useTransition();
   const s = version.summary;
@@ -108,13 +104,7 @@ function VersionCard({
           <Eye className="size-3.5" />
           View
         </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
-          onClick={restore}
-          disabled={restoring}
-        >
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={restore} disabled={restoring}>
           {restoring ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
           Restore as new
         </Button>
@@ -124,15 +114,19 @@ function VersionCard({
 }
 
 export function StrategyVersionsSection({
+  celebrate,
   strategyId,
   currentVersion,
   initialVersions,
 }: {
   strategyId: string;
   currentVersion: number;
+  celebrate: boolean;
   initialVersions: StrategyVersionDTO[];
 }) {
   const router = useRouter();
+  const [published, setPublished] = useState(0);
+  const reduced = useReducedMotion();
   const [note, setNote] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -151,6 +145,7 @@ export function StrategyVersionsSection({
         return;
       }
       toast.success(`Published version ${currentVersion}.`);
+      setPublished(currentVersion);
       setNote("");
       router.refresh();
     });
@@ -159,15 +154,15 @@ export function StrategyVersionsSection({
   return (
     <div className="space-y-5">
       {/* Publish the current working version */}
-      <div className="glass space-y-3 rounded-2xl p-4">
+      <div className="glass relative space-y-3 rounded-2xl p-4">
+        {celebrate && !reduced && published > 0 && <ParticleBurst key={published} />}
         <div>
           <h3 className="text-sm font-medium">
             Publish version <span className="tabular-nums">{currentVersion}</span>
           </h3>
           <p className="text-xs text-muted-foreground">
-            Snapshots the strategy exactly as it is now as version {currentVersion}, then starts a
-            fresh working version {currentVersion + 1}. Trades keep the version they were taken
-            under.
+            Snapshots the strategy exactly as it is now as version {currentVersion}, then starts a fresh working version{" "}
+            {currentVersion + 1}. Trades keep the version they were taken under.
           </p>
         </div>
         <Textarea
@@ -187,11 +182,7 @@ export function StrategyVersionsSection({
 
       {/* Compare (only meaningful once something is published) */}
       {initialVersions.length > 0 && (
-        <StrategyVersionCompare
-          strategyId={strategyId}
-          currentVersion={currentVersion}
-          versions={initialVersions}
-        />
+        <StrategyVersionCompare strategyId={strategyId} currentVersion={currentVersion} versions={initialVersions} />
       )}
 
       {/* History */}
@@ -200,15 +191,13 @@ export function StrategyVersionsSection({
           <History className="size-7 text-muted-foreground" />
           <p className="text-sm font-medium">No versions published yet</p>
           <p className="max-w-sm text-xs text-muted-foreground">
-            Publish a version to capture how this strategy looks today. Each snapshot is kept
-            permanently so you can see how the strategy evolved.
+            Publish a version to capture how this strategy looks today. Each snapshot is kept permanently so you can see how the
+            strategy evolved.
           </p>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="text-xs font-medium text-muted-foreground">
-            Published history ({initialVersions.length})
-          </div>
+          <div className="text-xs font-medium text-muted-foreground">Published history ({initialVersions.length})</div>
           <ul className="space-y-3">
             {initialVersions.map((v) => (
               <VersionCard key={v.id} version={v} strategyId={strategyId} />
