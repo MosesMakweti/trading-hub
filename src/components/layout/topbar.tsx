@@ -29,13 +29,15 @@ function initialsFrom(name?: string | null, email?: string | null) {
 }
 
 export function Topbar({ user }: { user: { name?: string | null; email?: string | null } }) {
-  const today = usePathname() === "/today";
+  const pathname = usePathname();
+  const current = pathname.startsWith("/strategy-lab") ? "/strategy-lab" : pathname;
+  const desk = current === "/today" || current === "/strategy-lab";
   return (
     <header
-      data-desk={today}
+      data-desk={desk}
       className="glass sticky top-0 z-10 flex h-14 items-center gap-2 rounded-none border-x-0 border-t-0 px-4"
     >
-      {today ? (
+      {desk ? (
         <>
           <Link href="/dashboard" className="flex items-center gap-2 font-semibold" aria-label="Traditorium dashboard">
             <span className="brand-chip grid size-8 place-items-center rounded-lg">
@@ -51,7 +53,7 @@ export function Topbar({ user }: { user: { name?: string | null; email?: string 
                 <Link
                   key={i.href}
                   href={i.href}
-                  aria-current={i.href === "/today" ? "page" : undefined}
+                  aria-current={i.href === current ? "page" : undefined}
                   className="whitespace-nowrap rounded-lg px-3 py-2 text-sm hover:bg-accent aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
                 >
                   {i.label}

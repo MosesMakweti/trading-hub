@@ -27,13 +27,24 @@ export function StrategyLabView({ strategies }: { strategies: LabStrategy[] }) {
   if (order === "Most traded") list.sort((a, b) => b.stats.totalTrades - a.stats.totalTrades);
   const [first, ...others] = list;
   return (
-    <div className="dark lab-studio">
+    <div className="lab-studio lab-index">
       <header className="lab-heading">
         <div>
+          <span className="lab-eyebrow">Research / Portfolio</span>
           <h1>
             Strategy Lab <sup>{strategies.length}</sup>
           </h1>
-          <p>Develop your setups and review how they trade.</p>
+          <p>
+            {strategies.length ? (
+              <>
+                {strategies.filter((s) => s.status === "LIVE").length} live ·{" "}
+                {strategies.filter((s) => s.status === "TESTING" || s.status === "DRAFT").length} in development ·{" "}
+                {strategies.filter((s) => s.status === "ARCHIVED").length} archived
+              </>
+            ) : (
+              "Define your methodology, document setups and track results."
+            )}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <Link className="lab-link" href="/strategy-lab/patterns">
@@ -76,29 +87,35 @@ export function StrategyLabView({ strategies }: { strategies: LabStrategy[] }) {
         </div>
       )}
       {first ? (
-        <div className="lab-grid">
-          <StrategyCard key={first.id} strategy={first} featured />
-          <aside className="lab-insights">
-            <LabSnapshot strategy={first} />
-            <Research items={strategies} />
-          </aside>
-          <div className="min-w-0">
-            {others.length > 0 && (
-              <>
-                <h2 className="lab-kicker my-5">More strategies · {others.length}</h2>
-                <StaggerList className="lab-collection">
-                  {others.map((s) => (
-                    <StaggerItem key={s.id}>
-                      <StrategyCard strategy={s} />
-                    </StaggerItem>
-                  ))}
-                </StaggerList>
-              </>
-            )}
+        <>
+          <div className="lab-sort-title" role="status">
+            {order === "Recent" ? "Recently updated" : order === "Name" ? "By name" : "Most traded"} · {list.length}{" "}
+            {list.length === 1 ? "strategy" : "strategies"}
           </div>
-        </div>
+          <div className="lab-grid">
+            <StrategyCard key={first.id} strategy={first} featured />
+            <aside className="lab-insights">
+              <LabSnapshot strategy={first} />
+              <Research items={strategies} />
+            </aside>
+            <div className="min-w-0">
+              {others.length > 0 && (
+                <>
+                  <h2 className="lab-kicker my-5">More strategies · {others.length}</h2>
+                  <StaggerList className="lab-collection">
+                    {others.map((s) => (
+                      <StaggerItem key={s.id}>
+                        <StrategyCard strategy={s} />
+                      </StaggerItem>
+                    ))}
+                  </StaggerList>
+                </>
+              )}
+            </div>
+          </div>
+        </>
       ) : (
-        <div className="lab-feature lab-sheet py-16">
+        <div className="dark lab-feature lab-sheet lab-start">
           <h2 className="text-2xl">{strategies.length ? "No matching strategies" : "Build your first playbook"}</h2>
           {strategies.length ? (
             <button
@@ -111,7 +128,23 @@ export function StrategyLabView({ strategies }: { strategies: LabStrategy[] }) {
               Clear filters
             </button>
           ) : (
-            <p>Choose New strategy to start with a market, a setup and your entry rules.</p>
+            <>
+              <p>Choose New Strategy to begin. You can build the plan in stages.</p>
+              <ol>
+                {[
+                  ["Context", "Markets, sessions and timeframes"],
+                  ["Trade logic", "Setups, confirmation and invalidation"],
+                  ["Risk", "Stops, targets and management"],
+                  ["Research", "Trade results and version history"],
+                ].map(([title, line], i) => (
+                  <li key={title}>
+                    <small>0{i + 1}</small>
+                    <strong>{title}</strong>
+                    {line}
+                  </li>
+                ))}
+              </ol>
+            </>
           )}
         </div>
       )}

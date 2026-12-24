@@ -81,7 +81,7 @@ export const navGroups = [
 
 export function AppSidebar() {
   const pathname = usePathname();
-  if (pathname === "/today") return null;
+  if (pathname === "/today" || pathname.startsWith("/strategy-lab")) return null;
 
   return (
     <Sidebar collapsible="icon">

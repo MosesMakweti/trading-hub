@@ -198,7 +198,7 @@ export function StrategyVersionsSection({
       ) : (
         <div className="space-y-2">
           <div className="text-xs font-medium text-muted-foreground">Published history ({initialVersions.length})</div>
-          <ul className="space-y-3">
+          <ul className="lab-history space-y-3">
             {initialVersions.map((v) => (
               <VersionCard key={v.id} version={v} strategyId={strategyId} />
             ))}

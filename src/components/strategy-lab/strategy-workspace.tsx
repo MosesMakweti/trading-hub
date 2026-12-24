@@ -1,9 +1,9 @@
 "use client";
 
 import { ScenarioPractice } from "./scenario-practice";
-import { useIsMobile } from "@/hooks/use-mobile";
+
 import { describeRequirements } from "@/domain/strategies/requirements";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -44,9 +44,12 @@ import {
   StrategyChecklistSection,
   type StrategyChecklistItemDTO,
 } from "@/components/strategy-lab/sot/strategy-checklist-section";
-import { StrategySessionsSection, type StrategySessionDTO } from "@/components/strategy-lab/sot/strategy-sessions-section";
+import {
+  StrategySessionsSection,
+  type StrategySessionDTO,
+} from "@/components/strategy-lab/sot/strategy-sessions-section";
 import { SetupTypesSection } from "@/components/strategy-lab/setup-types-section";
-import { useDebouncedAutosave } from "@/hooks/use-debounced-autosave";
+import { useDebouncedAutosave, flushPendingAutosaves } from "@/hooks/use-debounced-autosave";
 import { updateStrategySettings } from "@/actions/strategies.actions";
 import type { StrategyPerformanceSummary } from "@/domain/performance/strategy-performance";
 import type { ExpectancyStats } from "@/domain/performance/expectancy";
@@ -87,6 +90,9 @@ export function StrategyWorkspace({
   entryModels,
   tradeManagement,
   performance,
+  curve,
+  drawdown,
+  hasRealized,
   breakdown,
   liveExpectancy,
   versions,
@@ -104,10 +110,13 @@ export function StrategyWorkspace({
   entryModels: EntryModelDTO[];
   tradeManagement: TradeManagementDTO;
   performance: StrategyPerformanceSummary;
+  curve: { dateKey: string; cumulativeR: number }[];
+  drawdown: number | null;
+  hasRealized: boolean;
   breakdown: {
     label: string;
     trades: number;
-    total: number;
+    total: number | null;
     wins: number | null;
     adherence: number | null;
     expectancy: number | null;
@@ -119,15 +128,17 @@ export function StrategyWorkspace({
   execution: StrategyChecklistItemDTO[];
   setupTypes: StrategySetupTypeDTO[];
 }) {
-  const [tab, setTab] = useState(groups.find((g) => g.value === initialSection)?.value ?? "playbook");
+  const [tab, selectTab] = useState(groups.find((g) => g.value === initialSection)?.value ?? "playbook");
   const [compact, collapse] = useState(false),
     [infoChoice, toggleInfo] = useState<boolean | null>(null);
-  const mobile = useIsMobile();
-  const showInfo = infoChoice ?? !mobile;
+
+  const showInfo = infoChoice ?? false;
   const [direction, setDirection] = useState<"LONG" | "SHORT">("LONG");
   const [scenarioId, selectScenario] = useState("");
   const choices = setupTypes.flatMap((t) =>
-    t.scenarios.filter((s) => scenarioFitsTrade(s.direction, direction)).map((s) => ({ s, label: t.name + " / " + s.name })),
+    t.scenarios
+      .filter((s) => scenarioFitsTrade(s.direction, direction))
+      .map((s) => ({ s, label: t.name + " / " + s.name })),
   );
   const chosen = choices.find((o) => o.s.id === scenarioId)?.s;
   const enabled = [...confluences, ...execution].filter((c) => c.enabled);
@@ -137,7 +148,9 @@ export function StrategyWorkspace({
         .map((c) => ({ ...c, weight: c.effectiveWeight, mandatory: c.effectiveMandatory }))
     : enabled.map((c) => ({ ...c, kind: execution.includes(c) ? "EXECUTION" : "CONFLUENCE" }));
   const eligible = checks.filter(
-    (c) => c.directionApplicability === "BOTH" || c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH"),
+    (c) =>
+      c.directionApplicability === "BOTH" ||
+      c.directionApplicability === (direction === "LONG" ? "BULLISH" : "BEARISH"),
   );
   const descriptions = chosen?.context.requirements
     ? (kind: "CONFLUENCE" | "EXECUTION") =>
@@ -182,8 +195,48 @@ export function StrategyWorkspace({
     },
   });
 
+  const section = useRef<HTMLHeadingElement>(null);
+  const busy = useRef(false);
+  async function setTab(value: string) {
+    if (busy.current || value === tab) return;
+    busy.current = true;
+    try {
+      if (!settings.name.trim() || !(await flushPendingAutosaves())) {
+        toast.error("Resolve unsaved changes before switching sections.");
+        return;
+      }
+      selectTab(value);
+      const url = new URL(window.location.href);
+      url.searchParams.set("section", value);
+      window.history.replaceState(null, "", url);
+      requestAnimationFrame(() => {
+        section.current?.focus({ preventScroll: true });
+        section.current?.scrollIntoView({ block: "nearest" });
+      });
+    } finally {
+      busy.current = false;
+    }
+  }
+  const counts: Record<string, number> = {
+    framework: frameworkSteps.length,
+    timeframes: timeframes.length,
+    sessions: sessions.filter((s) => s.enabled).length,
+    arsenal: arsenalConcepts.length,
+    "setup-types": setupTypes.length,
+    confluences: confluences.filter((c) => c.enabled).length,
+    "entry-models": entryModels.length,
+    execution: execution.filter((c) => c.enabled).length,
+    performance: performance.totalTrades,
+    versions: versions.length,
+  };
+  const categories: Record<string, string> = {
+    playbook: "System",
+    framework: "Market context",
+    "setup-types": "Trade logic",
+    performance: "Research",
+  };
   return (
-    <div className="dark lab-studio">
+    <div className="lab-studio lab-method">
       <header className="lab-heading">
         <div className="min-w-0">
           <Link href="/strategy-lab" className="lab-link mb-2">
@@ -206,6 +259,30 @@ export function StrategyWorkspace({
           </Button>
         </div>
       </header>
+      <div className="lab-path" aria-label="Methodology">
+        {[
+          [
+            "framework",
+            "Analysis",
+            (chosen?.timeframes.length ? chosen.timeframes : timeframes.map((t) => t.name)).join(" → ") ||
+              "Timeframes & context",
+          ],
+          [
+            "setup-types",
+            "Setup",
+            chosen?.name ?? setupTypes.length + (setupTypes.length === 1 ? " setup model" : " setup models"),
+          ],
+          ["entry-models", "Entry", (chosen?.context.entryModels?.length || entryModels.length) + " entry models"],
+          ["trade-management", "Risk & exits", limit == null ? "Ceiling not set" : limit + "% per trade"],
+          ["performance", "Evaluation", performance.totalTrades + " executed"],
+        ].map(([key, label, detail], i) => (
+          <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
+            <small>0{i + 1}</small>
+            <strong>{label}</strong>
+            <span title={detail}>{detail}</span>
+          </button>
+        ))}
+      </div>
       <div className="lab-desk" data-compact={compact} data-info={showInfo}>
         <nav className="lab-rail" aria-label="Strategy workspace">
           <button
@@ -217,33 +294,50 @@ export function StrategyWorkspace({
             <PanelLeft size={16} />
             <span>Sections</span>
           </button>
+          <select aria-label="Strategy section" value={tab} onChange={(e) => setTab(e.target.value)}>
+            {groups.map((g) => (
+              <option key={g.value} value={g.value}>
+                {g.label}
+              </option>
+            ))}
+          </select>
           {groups.map((g) => (
-            <button
-              key={g.value}
-              aria-label={g.label}
-              title={g.label}
-              aria-pressed={tab === g.value}
-              onClick={() => setTab(g.value)}
-            >
-              <g.icon size={16} />
-              <span>{g.label}</span>
-            </button>
+            <div key={g.value}>
+              {categories[g.value] && <small>{categories[g.value]}</small>}
+              <button
+                key={g.value}
+                aria-label={g.label}
+                title={g.label}
+                aria-pressed={tab === g.value}
+                onClick={() => setTab(g.value)}
+              >
+                <g.icon size={16} />
+                <span>{g.label}</span>
+                <em>{counts[g.value]}</em>
+              </button>
+            </div>
           ))}
         </nav>
         <div className="lab-center">
-          <div className="lab-kicker mb-4">{groups.find((g) => g.value === tab)?.label}</div>
+          <h2 className="lab-section" ref={section} tabIndex={-1}>
+            {groups.find((g) => g.value === tab)?.label}
+          </h2>
           <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
             {tab === "playbook" && (
               <div className="space-y-4 text-sm">
-                <section className="glass space-y-4 rounded-2xl p-5">
+                <section className="glass lab-plan space-y-4 rounded-2xl p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-lg font-semibold">Trading plan · v{strategy.version}</h2>
+                    <h2 className="text-lg font-semibold">
+                      {chosen ? "Scenario plan" : "Strategy-wide plan"} · v{strategy.version}
+                    </h2>
                     <Button variant="outline" size="sm" onClick={() => setTab("setup-types")}>
                       {setupTypes.length ? "Edit setups" : "Create first setup"}
                     </Button>
                   </div>
-                  {settings.description && <p className="whitespace-pre-wrap text-muted-foreground">{settings.description}</p>}
-                  <div className="flex flex-wrap gap-3">
+                  {settings.description && (
+                    <p className="whitespace-pre-wrap text-muted-foreground">{settings.description}</p>
+                  )}
+                  <div className="lab-selectors flex flex-wrap gap-3">
                     <select
                       aria-label="Trade direction"
                       className="rounded-lg border bg-background p-2"
@@ -281,21 +375,69 @@ export function StrategyWorkspace({
                     <>
                       <p>{chosen.description}</p>
                       <ScenarioPractice key={direction + chosen.id} direction={direction} scenario={chosen} />
-                      <PlanSummary plan={{ ...chosen, executionPlan: { ...chosen.executionPlan, maxRiskPercent: limit } }} />
+                      <PlanSummary
+                        plan={{ ...chosen, executionPlan: { ...chosen.executionPlan, maxRiskPercent: limit } }}
+                      />
                     </>
                   )}
                 </section>
-                <div className="lab-pair">
+                <div className="lab-pair lab-sequence">
                   {[
                     {
                       empty: "Outline your analysis steps and timeframe checkpoints.",
                       title: "01   Analyse the market",
                       target: "framework",
                       items: [
-                        ...frameworkSteps.map((s, i) => i + 1 + ". " + s.title),
-                        ...timeframes.map((t) =>
-                          [t.name, t.roleLabel || t.role, ...t.checkpoints.map((c) => c.title)].filter(Boolean).join(" · "),
-                        ),
+                        ...frameworkSteps.map((s, i) => {
+                          const body = [s.description, s.notes]
+                            .map((n) => tiptapToPlainText(n, Infinity))
+                            .filter(Boolean);
+                          return body.length ? (
+                            <details key={s.id}>
+                              <summary>
+                                {i + 1}. {s.title}
+                              </summary>
+                              {body.map((v, k) => (
+                                <p key={k} className="mt-2 text-muted-foreground">
+                                  {v}
+                                </p>
+                              ))}
+                            </details>
+                          ) : (
+                            i + 1 + ". " + s.title
+                          );
+                        }),
+                        ...timeframes.map((t) => (
+                          <div className="lab-frame" key={t.id}>
+                            <strong>{t.name}</strong>
+                            <span>
+                              {t.roleLabel ||
+                                (
+                                  { HTF: "Higher timeframe", MTF: "Mid timeframe", LTF: "Lower timeframe" } as Record<
+                                    string,
+                                    string
+                                  >
+                                )[t.role ?? ""] ||
+                                t.role ||
+                                "Uncategorized"}
+                            </span>
+                            {t.checkpoints.map((c) => {
+                              const notes = [c.description, c.notes]
+                                .map((v) => tiptapToPlainText(v, Infinity))
+                                .filter(Boolean);
+                              return notes.length ? (
+                                <details key={c.id}>
+                                  <summary>{c.title}</summary>
+                                  {notes.map((v, i) => (
+                                    <p key={i}>{v}</p>
+                                  ))}
+                                </details>
+                              ) : (
+                                <p key={c.id}>{c.title}</p>
+                              );
+                            })}
+                          </div>
+                        )),
                       ],
                     },
                     {
@@ -307,7 +449,13 @@ export function StrategyWorkspace({
                         : eligible
                             .filter((c) => c.kind === "CONFLUENCE")
                             .map(
-                              (c) => c.name + " · " + (c.mandatory ? "Required" : "Optional") + " · " + (c.weight ?? 0) + " pts",
+                              (c) =>
+                                c.name +
+                                " · " +
+                                (c.mandatory ? "Required" : "Optional") +
+                                " · " +
+                                (c.weight ?? 0) +
+                                " pts",
                             ),
                     },
                     {
@@ -341,20 +489,41 @@ export function StrategyWorkspace({
                           ["Trail", tm.trailingStopRules],
                           ["Scale in", tm.scalingInRules],
                           ["Scale out", tm.scalingOutRules],
-                        ].map(([k, v]) => (tiptapToPlainText(v) ? k + " · " + tiptapToPlainText(v) : "")),
+                        ].map(([k, v]) => (tiptapToPlainText(v) ? k + " · " + tiptapToPlainText(v, Infinity) : "")),
                         ...tm.customRules.map((r) => r.text),
                         ...tm.partialTakeProfits.map((p) =>
-                          [p.trigger, p.percentToClose != null ? p.percentToClose + "%" : ""].filter(Boolean).join(" · "),
+                          [p.trigger, p.percentToClose != null ? p.percentToClose + "%" : ""]
+                            .filter(Boolean)
+                            .join(" · "),
                         ),
                       ].filter(Boolean),
                     },
                   ].map((g) => (
-                    <section key={g.title} className="glass rounded-2xl p-5">
+                    <section key={g.title} className="lab-rule">
                       <div className="mb-3 flex items-center justify-between">
-                        <h3 className="font-semibold">{g.title}</h3>
-                        <button className="lab-link" onClick={() => setTab(g.target)}>
-                          Edit
-                        </button>
+                        <h3>
+                          <small>{g.title.slice(0, 2)}</small>
+                          {g.title.slice(5)}
+                        </h3>
+                        <div className="flex flex-wrap justify-end gap-x-4">
+                          {g.target === "framework" && (
+                            <button className="lab-link" onClick={() => setTab("timeframes")}>
+                              Timeframes
+                            </button>
+                          )}
+                          {g.target === "entry-models" && (
+                            <button className="lab-link" onClick={() => setTab(chosen ? "setup-types" : "execution")}>
+                              Checks
+                            </button>
+                          )}
+                          <button
+                            className="lab-link"
+                            aria-label={"Edit " + g.title.slice(5)}
+                            onClick={() => setTab(g.target)}
+                          >
+                            Edit
+                          </button>
+                        </div>
                       </div>
                       {g.items.length ? (
                         <ul className="divide-y">
@@ -372,6 +541,11 @@ export function StrategyWorkspace({
                 </div>
                 <section className="glass space-y-3 rounded-2xl p-5">
                   <h3 className="font-semibold">Entry model reference</h3>
+                  {!entryModels.length && (
+                    <p className="text-muted-foreground">
+                      Document the conditions, invalidation, stop and target for each entry.
+                    </p>
+                  )}
                   {entryModels
                     .filter((m) => !chosen?.context.entryModels?.length || chosen.context.entryModels.includes(m.name))
                     .map((m) => (
@@ -388,7 +562,7 @@ export function StrategyWorkspace({
                             tiptapToPlainText(v) && (
                               <p className="mt-2" key={String(k)}>
                                 <strong>{String(k)} · </strong>
-                                {tiptapToPlainText(v, 2000)}
+                                {tiptapToPlainText(v, Infinity)}
                               </p>
                             ),
                         )}
@@ -399,8 +573,8 @@ export function StrategyWorkspace({
                   </button>
                 </section>
                 <p className="text-xs text-muted-foreground">
-                  Setup quality measures confirmed weight. Required checks determine compliance. Manual instructions need your
-                  review.
+                  Setup quality measures confirmed weight. Required checks determine compliance. Manual instructions
+                  need your review.
                 </p>
               </div>
             )}
@@ -416,7 +590,12 @@ export function StrategyWorkspace({
             </TabsContent>
 
             <TabsContent value="performance" className="mt-4">
-              <StrategyPerformanceSection performance={performance} />
+              <StrategyPerformanceSection
+                performance={performance}
+                curve={curve}
+                drawdown={drawdown}
+                hasRealized={hasRealized}
+              />
               {breakdown.length > 0 && (
                 <section className="glass mt-4 overflow-auto rounded-xl p-4">
                   <h3 className="font-semibold">Results by recorded plan</h3>
@@ -439,7 +618,7 @@ export function StrategyWorkspace({
                           {[
                             b.label,
                             b.trades,
-                            b.total.toFixed(2) + "R",
+                            b.total == null ? "—" : b.total.toFixed(2) + "R",
                             b.wins == null ? "—" : b.wins.toFixed(1) + "%",
                             b.expectancy == null ? "—" : b.expectancy.toFixed(2) + "R",
                             b.adherence == null ? "—" : b.adherence.toFixed(1) + "%",

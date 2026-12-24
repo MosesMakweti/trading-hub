@@ -73,7 +73,7 @@ export function StrategyCard({ strategy, featured = false }: { strategy: LabStra
   }
 
   return (
-    <div className={cn("lab-sheet lab-card", featured && "lab-feature")} data-archived={isArchived}>
+    <div className={cn("lab-sheet lab-card", featured && "dark lab-feature")} data-archived={isArchived}>
       {featured && (
         <>
           <svg aria-hidden="true" className="lab-contours" viewBox="0 0 540 340" fill="none">
@@ -89,7 +89,7 @@ export function StrategyCard({ strategy, featured = false }: { strategy: LabStra
           </svg>
           <div className="lab-kicker">
             <span className="lab-dot" />
-            Featured strategy
+            Strategy focus
           </div>
         </>
       )}
@@ -97,7 +97,7 @@ export function StrategyCard({ strategy, featured = false }: { strategy: LabStra
         <div className="min-w-0 space-y-1">
           <Link
             href={`/strategy-lab/${strategy.id}`}
-            className="lab-title block truncate font-display text-lg font-semibold tracking-[-0.02em] hover:underline"
+            className="lab-title block font-display text-lg font-semibold tracking-[-0.02em] hover:underline"
           >
             {strategy.name}
           </Link>
@@ -144,7 +144,7 @@ export function StrategyCard({ strategy, featured = false }: { strategy: LabStra
         {strategy.frames.length > 0 && <span>{strategy.frames.join(" → ")}</span>}
       </div>
       {strategy.models.length > 0 && (
-        <p className="text-sm truncate" title={strategy.models.join(" · ")}>
+        <p className="text-sm line-clamp-2" title={strategy.models.join(" · ")}>
           {strategy.models.join(" · ")}
         </p>
       )}

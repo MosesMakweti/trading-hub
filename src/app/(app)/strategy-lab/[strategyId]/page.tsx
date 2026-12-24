@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 
 import { requireUser } from "@/server/guards";
 import { loadPlanRows } from "@/server/services/analytics-canonical.service";
-import { toStrategyPerformanceSummary } from "@/domain/analytics/canonical-aggregations";
+import {
+  buildFinalizedRCurve,
+  summarizeRDrawdown,
+  toStrategyPerformanceSummary,
+} from "@/domain/analytics/canonical-aggregations";
 import { getStrategyExpectancy } from "@/server/services/analytics.service";
 import { loadStrategyWorkspace } from "@/server/services/strategy-workspace.service";
 import { FadeIn } from "@/components/shared/motion";
@@ -26,6 +30,7 @@ export default async function StrategyWorkspacePage({
   ]);
   if (!data) notFound();
   const performance = toStrategyPerformanceSummary(rows);
+  const curve = buildFinalizedRCurve(rows);
   const groups = new Map<string, typeof rows>();
   for (const row of rows) {
     if (!row.isExecuted) continue;
@@ -37,7 +42,7 @@ export default async function StrategyWorkspacePage({
     return {
       label,
       trades: s.totalTrades,
-      total: s.totalRR,
+      total: group.some((r) => r.realizedR != null) ? s.totalRR : null,
       wins: s.winRate,
       adherence: s.averageAdherencePercent,
       expectancy: s.expectancy,
@@ -52,6 +57,9 @@ export default async function StrategyWorkspacePage({
         {...data}
         breakdown={breakdown}
         performance={performance}
+        curve={curve.map(({ dateKey, cumulativeR }) => ({ dateKey, cumulativeR }))}
+        drawdown={summarizeRDrawdown(curve)?.maxDrawdownR ?? null}
+        hasRealized={rows.some((r) => r.isExecuted && r.realizedR != null)}
         liveExpectancy={liveExpectancy}
       />
     </FadeIn>
