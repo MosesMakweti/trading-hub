@@ -51,12 +51,14 @@ const tradeLabel = (n: number | null, asset: string) => `${n != null ? `#${n} ` 
  * open positions warn and confirm — they never block the close.
  */
 export function ClosePhase({
+  refining, onRefine,
   data,
   onOpenTrade,
   onOpenSetups,
   onReopen,
   reopening,
 }: {
+  refining:boolean; onRefine:()=>void;
   data: CloseDayV3DTO;
   onOpenTrade: (tradeId: string, stage: TradeStageKey) => void;
   onOpenSetups: () => void;
@@ -96,11 +98,15 @@ export function ClosePhase({
     <div className="space-y-4">
       {archived && <ClosedBanner data={data} onReopen={onReopen} reopening={reopening} />}
 
+      <div hidden={refining} className="space-y-4">
       <Performance data={data} />
       <Process data={data} />
       <NeedsAttention items={data.needsAttention} archived={archived} onOpenTrade={onOpenTrade} />
       <DayLists data={data} archived={archived} onOpenTrade={onOpenTrade} onOpenSetups={onOpenSetups} />
 
+      <Button onClick={onRefine}>View reflection and next session <ArrowRight/></Button>
+      </div>
+      <div hidden={!refining} className="space-y-4">
       <Section title="Reflection">
         <div className="grid gap-3 sm:grid-cols-2">
           <ReflectionField dateKey={data.dateKey} field="dayWentWell" label="What went well today?" initial={data.reflection.dayWentWell} readOnly={archived} onEdit={onEdit} />
@@ -129,6 +135,7 @@ export function ClosePhase({
         />
       </Section>
 
+      </div>
       {!archived && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
           <div className="space-y-0.5 text-sm">
@@ -262,9 +269,9 @@ function Performance({ data }: { data: CloseDayV3DTO }) {
         <Stat label="Cancelled" value={String(p.cancelled)} tone="muted" />
         <Stat label="Missed" value={String(p.missed)} tone="muted" hint={`${p.missedValid} scored valid`} />
         <Stat label="W / L / BE" value={`${p.wins} / ${p.losses} / ${p.breakevens}`} hint="Settled trades only" />
-        <Stat label="Win rate" value={pct(p.winRatePercent)} hint="Wins ÷ settled trades" />
-        <Stat label="Settled R" value={formatRR(p.settledR)} tone={p.settled === 0 ? "muted" : p.settledR >= 0 ? "success" : "danger"} />
-        <Stat label="Settled PnL" value={formatSignedCurrency(p.settledPnl)} tone={p.settled === 0 ? "muted" : p.settledPnl >= 0 ? "success" : "danger"} />
+        <Stat label="Win rate" value={p.settled ? pct(p.winRatePercent) : "No sample"} hint="Wins ÷ settled trades" />
+        <Stat label="Settled R" value={p.settled ? formatRR(p.settledR) : "No settlement"} tone={p.settled === 0 ? "muted" : p.settledR >= 0 ? "success" : "danger"} />
+        <Stat label="Settled PnL" value={p.settled ? formatSignedCurrency(p.settledPnl) : "No settlement"} tone={p.settled === 0 ? "muted" : p.settledPnl >= 0 ? "success" : "danger"} />
         <Stat
           label="Risk used"
           value={`${Math.round(p.riskUsedPercent * 100) / 100}%${p.riskComplete ? "" : "+"}`}

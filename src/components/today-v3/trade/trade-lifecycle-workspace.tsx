@@ -25,7 +25,7 @@ import type { AccountAllocationSelectorDTO, ExecutionDTO } from "@/types/prop-fi
 
 const STAGES: { key: TradeStageKey; label: string }[] = [
   { key: "idea", label: "Idea" },
-  { key: "plan", label: "Plan" },
+  { key: "plan", label: "Levels" },
   { key: "execution", label: "Execution" },
   { key: "review", label: "Review" },
 ];
@@ -81,7 +81,7 @@ export function TradeLifecycleWorkspace({
   facts,
   carried,
   loggedBeforeReady,
-  initialStage,
+  initialStage, onStage,
   strategies,
   analysisFor,
   plan,
@@ -95,7 +95,7 @@ export function TradeLifecycleWorkspace({
   facts: TradeLifecycleFactsDTO | undefined;
   carried: boolean;
   loggedBeforeReady: boolean;
-  initialStage?: TradeStageKey;
+  initialStage?: TradeStageKey; onStage:(stage:TradeStageKey)=>void;
   strategies: { id: string; name: string; version: number }[];
   analysisFor: (symbol: string) => DailyAssetAnalysisDTO | null;
   plan: Pick<TodaysPlanDTO, "lookingFor" | "stayOutConditions">;
@@ -106,8 +106,7 @@ export function TradeLifecycleWorkspace({
 }) {
   const editable = useWorkspaceEditable();
   const requested = initialStage && lifecycle.stages[initialStage].available ? initialStage : lifecycle.primaryStage;
-  const [open, setOpen] = useState<TradeStageKey>(requested);
-  const active = lifecycle.stages[open].available ? open : lifecycle.primaryStage;
+  const active = requested;
   const [cancelling, setCancelling] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [pending, start] = useTransition();
@@ -190,7 +189,7 @@ export function TradeLifecycleWorkspace({
                 <button
                   type="button"
                   disabled={!st.available}
-                  onClick={() => setOpen(s.key)}
+                  onClick={() => onStage(s.key)}
                   aria-current={isActive ? "step" : undefined}
                   title={st.lockedReason ?? undefined}
                   className={cn(

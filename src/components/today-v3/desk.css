@@ -1,0 +1,619 @@
+/* Live Today owns the scrollport. App navigation and trading status stay outside the working area. */
+body:has(.live-desk) header[data-desk="true"] {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 31;
+  padding-inline: clamp(12px, 2vw, 36px);
+  background: var(--card);
+}
+header[data-desk="true"] button[aria-label="Account menu"] span.hidden {
+  max-width: 130px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.live-desk {
+  --base: #eef3fa;
+  --panel: #ffffffec;
+  --rim: #0d3b751e;
+  --haze: #ccdefb;
+  --ink: #4e617c;
+  --accent: #154dc7;
+  --shadow: 0 12px 38px #263e6909, inset 0 1px #ffffffa0;
+  --foot: 48px;
+  --rail: 90px;
+  position: fixed;
+  inset: 56px 0 calc(var(--foot) + env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--rail) 40px;
+  background: radial-gradient(ellipse 92% 490px at 48% 0, var(--haze), transparent), var(--base);
+}
+.dark .live-desk {
+  --base: #060b14;
+  --panel: #101928ef;
+  --rim: #b3d2ff22;
+  --haze: #122e68;
+  --ink: #acbbd2;
+  --accent: #95bcff;
+  --shadow: 0 16px 32px #0002, inset 0 1px #fff1;
+}
+.desk-body {
+  max-width: 1510px;
+  margin: auto;
+  padding: 22px clamp(18px, 3.4vw, 58px) 56px;
+}
+.desk-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px clamp(22px, 3vw, 50px);
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse 47% 130% at 48% 112%, #255bff 2%, transparent 92%),
+    linear-gradient(120deg, #07132c 6%, #112e83 58%, #0c1832);
+  box-shadow:
+    inset 0 0 0 1px #a3ccff40,
+    0 18px 48px #071d651a;
+}
+.desk-banner > svg {
+  position: absolute;
+  z-index: -1;
+  left: 10%;
+  width: 76%;
+  height: 100%;
+  fill: none;
+  stroke: #85dfff;
+  stroke-width: 0.75;
+  opacity: 0.55;
+  mask-image: linear-gradient(90deg, transparent, #000 44%, transparent);
+}
+.desk-intro {
+  flex-shrink: 0;
+}
+.desk-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font: 600 11px var(--font-mono);
+  color: var(--accent);
+}
+.desk-intro .desk-label {
+  color: #c4deff;
+}
+.desk-intro h1 {
+  font: 600 clamp(42px, 4vw, 70px)/1.1 var(--font-display);
+  letter-spacing: -0.065em;
+  margin: 10px 0 4px;
+}
+.desk-intro p {
+  font-size: 14px;
+  color: #d1e3ff;
+}
+.desk-action {
+  background: #d4ff24;
+  color: #101925;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.desk-sessions {
+  width: min(45%, 475px);
+}
+.desk-mobile-clock {
+  display: none;
+}
+.desk-banner .desk-clock {
+  width: 100%;
+  border-radius: 16px;
+  background: #06143763;
+}
+.desk-steps {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--rim);
+  border-radius: 17px;
+  padding: 6px;
+  gap: 4px;
+  margin: 16px 0 24px;
+  box-shadow: var(--shadow);
+}
+.desk-steps button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  text-align: left;
+  column-gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.desk-steps button > span {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  font: 500 11px var(--font-mono);
+}
+.desk-steps strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.desk-steps small {
+  font-size: 12px;
+  color: var(--ink);
+}
+.desk-steps button[data-done="true"] > span {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+.desk-steps button:hover {
+  background: var(--rim);
+}
+.desk-steps button[aria-current] {
+  background: linear-gradient(125deg, #1643bb, #1e5cea);
+  color: white;
+  box-shadow:
+    inset 0 1px #fff4,
+    0 4px 10px #144db526;
+}
+.desk-steps button[aria-current] span {
+  color: white;
+  border-color: #fff5;
+  background: #ffffff12;
+}
+.desk-steps button[aria-current] small {
+  color: #eaf2ff;
+}
+.desk-steps button[aria-disabled="true"] {
+  cursor: help;
+  color: var(--ink);
+}
+.live-desk :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.desk-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 2px 20px;
+}
+.desk-heading h2 {
+  font: 600 clamp(27px, 2.35vw, 42px)/1.14 var(--font-display);
+  letter-spacing: -0.045em;
+  margin: 6px 0;
+  scroll-margin-top: 22px;
+  outline: none;
+}
+.desk-heading p,
+.desk-brief p {
+  color: var(--ink);
+  font-size: 14px;
+}
+.desk-heading strong {
+  font-size: 14px;
+  color: var(--danger);
+}
+.desk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(282px, 26%);
+  align-items: start;
+  gap: 20px;
+}
+.desk-main,
+.desk-context {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desk-context {
+  display: grid;
+  gap: 16px;
+}
+.desk-context > .grid {
+  display: flex;
+  flex-direction: column;
+}
+.desk-brief,
+.desk-main > .space-y-8,
+.desk-main > .space-y-4 > .glass,
+.desk-main section.rounded-2xl,
+.desk-context section,
+.desk-main aside > div {
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--rim);
+  border-radius: 18px;
+  padding: clamp(16px, 1.6vw, 28px);
+}
+.desk-brief {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--panel) 78%, var(--haze)), var(--panel) 65%);
+}
+.desk-brief h3,
+.desk-main section[aria-label] > div:first-child > h2,
+.desk-main section[aria-label="Markets"] > h3 {
+  font: 600 19px var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+.desk-brief dl {
+  margin-top: 12px;
+}
+.desk-brief dl > div,
+.desk-brief button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  border-top: 1px solid var(--rim);
+  font-size: 13px;
+}
+.desk-brief dt,
+.desk-totals span,
+.desk-totals small,
+.execution-levels dt {
+  color: var(--ink);
+  font-size: 13px;
+}
+.desk-brief dd,
+.execution-levels dd {
+  font: 500 13px var(--font-mono);
+  text-align: right;
+}
+.desk-brief progress {
+  width: 100%;
+  height: 7px;
+  display: block;
+  accent-color: var(--primary);
+  margin-bottom: 12px;
+}
+.desk-brief button {
+  width: 100%;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 500;
+  min-height: 44px;
+}
+.desk-totals {
+  display: grid;
+  gap: 4px;
+  padding-block: 16px;
+  border-top: 1px solid var(--rim);
+}
+.desk-totals b {
+  font: 500 18px var(--font-mono);
+  letter-spacing: -0.04em;
+}
+.desk-totals b[data-sign="1"] {
+  color: var(--success);
+}
+.desk-totals b[data-sign="-1"] {
+  color: var(--danger);
+}
+.desk-main [aria-label="Today's performance"] .tabular-nums {
+  font: 500 clamp(15px, 1.4vw, 22px) var(--font-mono);
+  letter-spacing: -0.05em;
+}
+.desk-main [aria-label="Today's performance"] > .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 10px;
+}
+.desk-main [aria-label="Today's performance"] .text-\[11px\] {
+  font-size: 12px;
+}
+.desk-layout[data-phase="trade"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.desk-layout[data-phase="trade"] .desk-context {
+  grid-template-columns: 1fr 2fr;
+}
+.desk-main aside > div {
+  padding: 14px;
+}
+.desk-main [aria-label="Trade stages"] ol {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.desk-main [aria-label="Trade stages"] button {
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+}
+.execution-levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  background: var(--base);
+  border-radius: 14px;
+  padding: 16px;
+}
+.execution-levels dd {
+  font-size: 17px;
+  margin-top: 5px;
+  text-align: left;
+}
+.desk-status {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  background: var(--card);
+  border-top: 1px solid var(--rim);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.desk-status > div {
+  max-width: 1500px;
+  margin: auto;
+  min-height: var(--foot);
+  padding-inline: 3vw;
+  flex-wrap: nowrap;
+}
+.desk-status > div > span {
+  white-space: nowrap;
+}
+.desk-status > div > span:nth-child(4) {
+  min-width: 0;
+  overflow: hidden;
+}
+.desk-status ul {
+  position: absolute;
+  right: 2vw;
+  bottom: 100%;
+  max-height: 50dvh;
+  overflow: auto;
+  max-width: 96vw;
+  border-radius: 16px 16px 0 0;
+  border: 1px solid var(--rim);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+@media (max-width: 1120px) {
+  .desk-body {
+    padding: 16px 20px 48px;
+  }
+  .desk-steps button {
+    padding: 10px 6px;
+    column-gap: 5px;
+  }
+  .desk-steps button > span {
+    width: 24px;
+    height: 24px;
+  }
+  .desk-steps small {
+    font-size: 11px;
+  }
+  .desk-layout {
+    grid-template-columns: minmax(0, 1fr) 265px;
+    gap: 14px;
+  }
+  .desk-main [aria-label="Today's performance"] > .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .desk-status > div {
+    gap: 10px;
+  }
+}
+@media (max-width: 960px) {
+  .desk-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-layout .desk-context,
+  .desk-layout[data-phase="trade"] .desk-context {
+    grid-template-columns: 1fr 1fr;
+  }
+  .desk-steps {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .desk-steps button {
+    flex: 1 0 102px;
+  }
+  .desk-status > div > span:nth-child(4) {
+    display: none;
+  }
+  .desk-sessions {
+    width: 55%;
+  }
+  .desk-main aside ul {
+    display: flex;
+    overflow: auto;
+    gap: 8px;
+  }
+  .desk-main aside li {
+    flex: 0 0 min(288px, 100%);
+  }
+}
+@media (max-width: 740px) {
+  header[data-desk="true"] {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  header[data-desk="true"] button.group {
+    max-width: 145px;
+    padding: 0 8px;
+  }
+  .live-desk {
+    --foot: 52px;
+    --rail: 78px;
+  }
+  .desk-body {
+    padding: 12px 12px 45px;
+  }
+  .desk-banner {
+    padding: 18px 20px;
+    border-radius: 18px;
+  }
+  .desk-banner > svg {
+    left: 25%;
+    width: 130%;
+  }
+  .desk-intro h1 {
+    font-size: 38px;
+    margin-top: 6px;
+  }
+  .desk-action {
+    margin-top: 14px;
+  }
+  .desk-banner .desk-clock {
+    display: none;
+  }
+  .desk-banner {
+    display: block;
+    padding-bottom: 6px;
+  }
+  .desk-sessions {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .desk-mobile-clock {
+    display: block;
+    font-size: 13px;
+  }
+  .desk-mobile-clock summary {
+    cursor: pointer;
+    padding: 12px 0;
+  }
+  .desk-mobile-clock[open] {
+    margin-bottom: 12px;
+  }
+  .desk-steps {
+    margin: 10px 0 16px;
+    padding: 4px;
+    gap: 2px;
+    border-radius: 12px;
+    scrollbar-width: none;
+  }
+  .desk-steps button {
+    flex-basis: 105px;
+    padding: 9px 6px;
+  }
+  .desk-steps strong {
+    font-size: 13px;
+  }
+  .desk-steps button > span {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+  .desk-heading p {
+    font-size: 13px;
+  }
+  .desk-heading {
+    margin-bottom: 14px;
+  }
+  .desk-layout .desk-context,
+  .desk-layout[data-phase="trade"] .desk-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-main > .space-y-4 > .glass > div.flex,
+  .desk-main > .space-y-4 > .glass > div.flex > div.flex {
+    flex-wrap: wrap;
+  }
+  .desk-main [aria-label="Today's performance"] > .grid,
+  .execution-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desk-main [aria-label="Trade stages"] button {
+    padding: 10px 5px;
+  }
+  .desk-main [aria-label="Trade stages"] button > span:first-child {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .desk-main [aria-label="Trade stages"] button > span:first-child span,
+  .desk-main [aria-label="Trade stages"] button > span:nth-child(2) {
+    display: none;
+  }
+  .desk-main :is(input, textarea) {
+    font-size: 16px;
+  }
+  .desk-main :is(button:not([role="checkbox"], [role="radio"], [role="switch"]), summary) {
+    min-height: 40px;
+  }
+  .desk-status > div {
+    font-size: 12px;
+    justify-content: space-between;
+    padding: 4px 12px;
+    gap: 4px;
+  }
+  .desk-status > div > span:first-child,
+  .desk-status button span,
+  .desk-status > div > span:nth-child(3) .text-muted-foreground:last-child {
+    display: none;
+  }
+  .desk-status > div > span:last-child {
+    margin: 0;
+  }
+  .desk-status button {
+    min-height: 40px;
+  }
+  .desk-status > div > span:nth-child(2) > span:last-child.text-muted-foreground {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-steps button,
+  .desk-action {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      box-shadow 0.16s;
+  }
+  .desk-action:hover {
+    background: #e4ff72;
+    box-shadow: 0 4px 20px #caff2338;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-desk * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.page-enter:has(.live-desk) {
+  animation: none !important;
+}
+
+/* Seven four-hour labels need enough room for locales with AM/PM. */
+.desk-sessions {
+  container-type: inline-size;
+}
+@container (max-width: 490px) {
+  .desk-sessions .justify-between:has(> span.tabular-nums) > span:nth-child(even) {
+    display: none;
+  }
+}
+@container (max-width: 350px) {
+  .desk-sessions .justify-between:has(> span.tabular-nums) > span:not(:first-child, :last-child) {
+    display: none;
+  }
+}

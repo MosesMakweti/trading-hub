@@ -350,7 +350,10 @@ export function IdeaForm({
 
       {direction ? (
         <>
+          <details className="rounded-xl border border-border px-3 py-2 space-y-3">
+          <summary className="cursor-pointer text-sm font-medium">Market context and directional evidence</summary>
           <DayPlan control={control} setValue={setValue} reference={reference} plan={analysis?.timeframeAnalysis} />
+          </details>
           <TradeSetupValidationSection control={control} setValue={setValue} setupTypes={reference?.setupTypes ?? []} />
 
           {strategyId && (

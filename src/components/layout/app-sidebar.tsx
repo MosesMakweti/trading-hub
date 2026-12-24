@@ -37,7 +37,7 @@ import {
 
 // Navigation is grouped by what the trader is doing, not alphabetically:
 // run the day → read performance → research → manage capital → grow.
-const navGroups = [
+export const navGroups = [
   {
     label: "Command",
     items: [
@@ -81,6 +81,7 @@ const navGroups = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  if (pathname === "/today") return null;
 
   return (
     <Sidebar collapsible="icon">

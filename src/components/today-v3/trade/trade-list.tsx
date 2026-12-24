@@ -90,15 +90,15 @@ export function TradeList({
                         selected ? "border-primary/50 bg-primary/5" : "border-border bg-card hover:bg-accent",
                       )}
                     >
-                      <div className="flex items-center gap-2 text-sm">
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
                         <span className="font-mono text-[11px] text-muted-foreground">#{trade.tradeNumber}</span>
-                        <span className="font-mono font-semibold">{trade.assetSymbol}</span>
+                        <span className="font-mono font-semibold break-all">{trade.assetSymbol}</span>
                         <span className={trade.direction === "LONG" ? "text-success" : "text-danger"}>
                           {trade.direction === "LONG" ? "Long" : "Short"}
                         </span>
                         <span
                           className={cn(
-                            "ml-auto rounded border px-1.5 py-px text-[11px]",
+                            "ml-auto whitespace-nowrap rounded border px-1.5 py-px text-[11px]",
                             STATE_TONE[lifecycle.state],
                           )}
                         >

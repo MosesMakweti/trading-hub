@@ -1,6 +1,7 @@
 import { requireUser } from "@/server/guards";
 import { loadTradingWorkspace } from "@/server/services/trading-workspace.service";
 import { getTraderTodayKey } from "@/server/services/trader-time.service";
+import "@/components/today-v3/desk.css";
 import { FadeIn } from "@/components/shared/motion";
 import { TodayWorkspace } from "@/components/today/today-workspace";
 import { TodayV3Workspace } from "@/components/today-v3/today-v3-workspace";
@@ -20,11 +21,11 @@ export default async function TodayPage() {
   if (useV3) {
     const data = await loadTradingWorkspace(user.id, todayKey, { environment: "LIVE" }, "V3");
     return (
-      <FadeIn className="mx-auto max-w-6xl">
+      <div className="live-desk">
         <WorkspaceProvider value={LIVE_WORKSPACE}>
           <TodayV3Workspace {...data} />
         </WorkspaceProvider>
-      </FadeIn>
+      </div>
     );
   }
 

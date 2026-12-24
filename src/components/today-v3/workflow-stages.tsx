@@ -1,56 +1,70 @@
 "use client";
 
-import { Check, Lock } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Check, LockKeyhole } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-import type { PhaseKey, PhaseRailItem } from "@/domain/today/day-phase";
-
-const LABEL: Record<PhaseKey, string> = { prepare: "Prepare", plan: "Plan", trade: "Trade", close: "Close" };
-
-/**
- * The day's four stages as a progress track in the Today hero: done stages
- * are filled, the open stage glows lime, locked stages show why. Each stage
- * is a button (same behaviour as the PhaseRail below it — no new flow).
- */
-export function WorkflowStages({ rail, active, onSelect }: { rail: PhaseRailItem[]; active: PhaseKey; onSelect: (k: PhaseKey) => void }) {
-  const done = rail.filter((r) => r.done).length;
+export const steps = [
+  [
+    "prepare",
+    "Prepare",
+    "Pre-session preparation",
+    "Complete your required routine and confirm readiness before entering a new position.",
+  ],
+  ["plan", "Plan", "Trading plan", "Choose your markets, establish your bias and confirm the limits for today."],
+  ["idea", "Idea", "Trade idea", "Identify the setup, record your reasoning and set the trade’s levels."],
+  ["execution", "Execute", "Execution", "Check your entry and risk, then manage the position as it develops."],
+  ["review", "Review", "Trade review", "Compare your decisions with the plan. Open trades support interim reviews."],
+  ["summary", "Summary", "Daily summary", "Check settled results and outstanding work before closing your session."],
+  ["refine", "Refine", "Refinement", "Capture the lesson you want to see when you next sit down to trade."],
+] as const;
+export type Step = (typeof steps)[number][0];
+export type StepStatus = { done?: boolean; locked?: string; note: string };
+export function WorkflowStages({
+  active,
+  status,
+  onSelect,
+}: {
+  active: Step;
+  status: Record<Step, StepStatus>;
+  onSelect: (step: Step) => void;
+}) {
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const current = nav.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    const rail = nav.current;
+    if (!current || !rail) return;
+    const center = () => {
+      rail.scrollLeft = current.offsetLeft - (rail.clientWidth - current.clientWidth) / 2;
+    };
+    center();
+    const resize = new ResizeObserver(center);
+    resize.observe(rail);
+    return () => resize.disconnect();
+  }, [active]);
   return (
-    <div className="max-w-xl">
-      <div className="mb-2 flex items-baseline justify-between text-xs text-white/65">
-        <span>Day progress</span>
-        <span className="tracking-normal tabular-nums normal-case">
-          {done} of {rail.length} stages
-        </span>
-      </div>
-      <ol className="grid grid-cols-4 gap-1.5">
-        {rail.map((item, i) => {
-          const isActive = item.key === active;
-          return (
-            <li key={item.key}>
-              <button
-                type="button"
-                onClick={() => onSelect(item.key)}
-                aria-current={isActive ? "step" : undefined}
-                className="group w-full text-left focus-visible:outline-none"
-              >
-                <span
-                  className={cn(
-                    "block h-1.5 rounded-full transition-colors",
-                    item.done ? "bg-white" : isActive ? "bg-brand-lime" : "bg-white/20 group-hover:bg-white/35",
-                  )}
-                />
-                <span className={cn("mt-1.5 flex items-center gap-1 text-xs font-medium", isActive ? "text-white" : "text-white/65 group-hover:text-white/90", "group-focus-visible:underline")}>
-                  <span className="text-[10px] text-white/45 tabular-nums">{i + 1}</span>
-                  {LABEL[item.key]}
-                  {item.done && <Check className="size-3 text-white" aria-label="done" />}
-                  {item.locked && <Lock className="size-3 text-white/55" aria-label="locked" />}
-                  {item.attention && !item.done && <span className="size-1.5 rounded-full bg-brand-lime" aria-label="needs attention" />}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <nav className="desk-steps" ref={nav} aria-label="Trading day progress">
+      {steps.map(([key, label, title], i) => {
+        const { done, locked, note } = status[key];
+        return (
+          <button
+            type="button"
+            key={key}
+            data-step={key}
+            aria-label={title + " · " + (locked ?? note)}
+            title={locked ?? title}
+            aria-current={active === key ? "step" : undefined}
+            data-done={done}
+            aria-disabled={!!locked}
+            onClick={() => onSelect(key)}
+          >
+            <span>
+              {locked ? <LockKeyhole size={14} /> : done ? <Check size={16} /> : String(i + 1).padStart(2, "0")}
+            </span>
+            <strong>{label}</strong>
+            <small>{note}</small>
+          </button>
+        );
+      })}
+    </nav>
   );
 }

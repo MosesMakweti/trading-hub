@@ -53,6 +53,9 @@ export function ExecutionStage({
   const entered = trade.actualEntry != null;
   return (
     <div className="space-y-4">
+      <dl className="execution-levels">
+      {[[entered?"Entry":"Planned entry",entered?trade.actualEntry:trade.plannedEntry],[entered?"Current stop":"Planned stop",entered?trade.actualStopLoss:trade.plannedStopLoss],["First target",trade.targets[0]?.targetPrice??trade.plannedTarget],["Planned R",trade.expectedRR==null?null:trade.expectedRR.toFixed(2)+"R"]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"Unset"}</dd></div>)}
+      </dl>
       {entered ? <EnteredPosition trade={trade} /> : <RecordEntry trade={trade} facts={facts} usage={usage} limits={limits} />}
 
       <ExecutionConfirmations

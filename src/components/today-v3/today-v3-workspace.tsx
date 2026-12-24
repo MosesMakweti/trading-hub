@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowRight, FlagOff, Loader2, Sun } from "lucide-react";
+import { ArrowRight, FlagOff, Sun } from "lucide-react";
 
 import { formatDateKeyLong } from "@/lib/date";
-import { Button } from "@/components/ui/button";
 import { reopenDay } from "@/actions/today.actions";
 import { acknowledgePreparationNoticeAction } from "@/actions/preparation.actions";
 import { useDayRef } from "@/components/workspace/workspace-context";
@@ -17,18 +16,17 @@ import {
   buildStatusWarnings,
   defaultPhase,
   deriveDayPhase,
-  derivePhaseRail,
   loggedBeforeReadiness,
   type PhaseKey,
 } from "@/domain/today/day-phase";
-import { DayStatusStrip } from "@/components/today-v3/day-status-strip";
+import { DayStatusStrip, fmtPercent } from "@/components/today-v3/day-status-strip";
 import { CarryForwardStrip } from "@/components/today-v3/carry-forward-strip";
-import { PhaseRail } from "@/components/today-v3/phase-rail";
-import { WorkflowStages } from "@/components/today-v3/workflow-stages";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { flushPendingAutosaves } from "@/hooks/use-debounced-autosave";
+import { WorkflowStages, steps, type Step, type StepStatus } from "@/components/today-v3/workflow-stages";
+import { formatSignedCurrency } from "@/components/journal/workspace/workspace-ui";
 import { MarketSessionsTimeline } from "@/components/brand/market-sessions";
 import { PlanPhase } from "@/components/today-v3/plan-phase";
-import { TradePhase } from "@/components/today-v3/trade-phase";
+import { TradePhase, orderRows } from "@/components/today-v3/trade-phase";
 import { ClosePhase } from "@/components/today-v3/close-phase";
 import { PreparationSummary } from "@/components/today-v3/preparation-summary";
 import { PreparationBreakNotice } from "@/components/today-v3/preparation-notice";
@@ -156,7 +154,8 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
   // (an interim or text-only review doesn't clear it).
   const reviewPendingCount = rows.filter((r) => !r.carried && r.lifecycle.state === "REVIEW_NEEDED").length;
 
-  const analysisFor = (symbol: string) => dailyAssetAnalyses.find((a) => a.assetSymbol === symbol.toUpperCase()) ?? null;
+  const analysisFor = (symbol: string) =>
+    dailyAssetAnalyses.find((a) => a.assetSymbol === symbol.toUpperCase()) ?? null;
   const planContext = { lookingFor: todaysPlan.lookingFor, stayOutConditions: todaysPlan.stayOutConditions };
   const projectedRiskPercent = todaysRules?.performance.defaultRiskPercent ?? null;
 
@@ -177,7 +176,12 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
   function openQuickIdea(analysis: DailyAssetAnalysisDTO | null) {
     const d = ideaDefaults(
       analysis
-        ? { assetSymbol: analysis.assetSymbol, activeStrategyId: analysis.activeStrategyId, finalBias: analysis.finalBias, htfBias: analysis.htfBias }
+        ? {
+            assetSymbol: analysis.assetSymbol,
+            activeStrategyId: analysis.activeStrategyId,
+            finalBias: analysis.finalBias,
+            htfBias: analysis.htfBias,
+          }
         : null,
       { activeSessions: todaysPlan.activeSessions, sessionWindows, nowMinutes: nowMinutes() },
     );
@@ -194,7 +198,11 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
         // The direction was decided when the setup was spotted.
         direction: o.direction,
         directionFromFinalBias: false,
-        session: ideaDefaults(null, { activeSessions: todaysPlan.activeSessions, sessionWindows, nowMinutes: nowMinutes() }).session,
+        session: ideaDefaults(null, {
+          activeSessions: todaysPlan.activeSessions,
+          sessionWindows,
+          nowMinutes: nowMinutes(),
+        }).session,
         selectedConfluences: o.confluenceLabels.map((c) => c.name),
       },
     });
@@ -212,19 +220,144 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
     carriedOpenCount: carriedTrades.length,
   });
   const phase = deriveDayPhase(facts);
-  const rail = derivePhaseRail({ ...facts, tradesNeedingAttention: reviewPendingCount + carriedTrades.length });
-
-  // The one thing to do next — named in the hero so it is never hunted for.
-  const nextAction: { phase: PhaseKey; label: string } | null = archived
-    ? null
-    : !ready
-      ? { phase: "prepare", label: mandatoryRemaining > 0 ? `Finish preparation · ${mandatoryRemaining} left` : "Confirm readiness" }
-      : !todaysPlan.planComplete && trades.length === 0
-        ? { phase: "plan", label: "Set today's plan" }
-        : reviewPendingCount > 0
-          ? { phase: "trade", label: `Review ${reviewPendingCount} trade${reviewPendingCount === 1 ? "" : "s"}` }
-          : { phase: "trade", label: trades.length ? "Manage trades" : "Log a trade idea" };
-
+  const [refining, setRefining] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const ordered = orderRows(rows);
+  const selected = ordered.find((r) => r.trade.id === selectedTradeId) ?? ordered[0];
+  const requested = requestedStage?.tradeId === selected?.trade.id ? requestedStage?.stage : null;
+  const tradeStep =
+    requested && selected?.lifecycle.stages[requested].available ? requested : selected?.lifecycle.primaryStage;
+  const step: Step =
+    active === "close"
+      ? refining
+        ? "refine"
+        : "summary"
+      : active === "trade"
+        ? tradeStep === "execution" || tradeStep === "review"
+          ? tradeStep
+          : "idea"
+        : active;
+  const index = steps.findIndex(([key]) => key === step);
+  const [, , title, description] = steps[index];
+  const openRows = ordered.filter((r) => r.lifecycle.state === "OPEN" || r.lifecycle.state === "PARTIALLY_CLOSED");
+  const pendingReviews = ordered.filter((r) => r.lifecycle.state === "REVIEW_NEEDED");
+  const reviewed = rows.filter((r) => r.lifecycle.state === "REVIEWED").length;
+  const execution =
+    openRows.find((r) => r === selected) ??
+    openRows[0] ??
+    ordered.find((r) => r.lifecycle.stages.execution.available && !r.lifecycle.closed) ??
+    ordered.find((r) => r.lifecycle.stages.execution.available);
+  const review =
+    pendingReviews.find((r) => r === selected) ??
+    pendingReviews[0] ??
+    ordered.find((r) => r.lifecycle.stages.review.available);
+  const recorded = !!closeDay && Object.values(closeDay.reflection).some((v) => v?.trim());
+  const status: Record<Step, StepStatus> = {
+    prepare: {
+      done: ready,
+      note: ready ? "Confirmed" : mandatoryRemaining ? mandatoryRemaining + " required" : "Confirm",
+    },
+    plan: {
+      done: todaysPlan.planComplete,
+      note: todaysPlan.planComplete ? "Plan set" : dailyAssetAnalyses.length + " markets",
+    },
+    idea: {
+      locked: !ready && !archived && !rows.length ? "Confirm readiness before logging an idea" : undefined,
+      done: trades.length > 0,
+      note: trades.length
+        ? trades.length + " logged"
+        : ready && !archived
+          ? "New idea"
+          : rows.length
+            ? "View list"
+            : "No ideas",
+    },
+    execution: {
+      locked: !execution
+        ? rows.length
+          ? "Confirm readiness or select a valid idea"
+          : "Log a trade idea first"
+        : undefined,
+      done: usage.executedCount > 0 && !openRows.length,
+      note: openRows.length ? openRows.length + " open" : usage.executedCount + " entered",
+    },
+    review: {
+      locked: !review ? "Enter a trade before reviewing it" : undefined,
+      done: !!reviewed && !pendingReviews.length && !openRows.length,
+      note: pendingReviews.length ? pendingReviews.length + " pending" : reviewed + " reviewed",
+    },
+    summary: {
+      done: archived,
+      note: archived ? "Archived" : closeDay ? closeDay.performance.settled + " settled" : "Unavailable",
+    },
+    refine: { done: recorded, note: recorded ? "Notes saved" : "Reflection" },
+  };
+  function focusStage() {
+    requestAnimationFrame(() => {
+      const h = heading.current;
+      h?.focus({ preventScroll: true });
+      h?.scrollIntoView({ block: "start" });
+    });
+  }
+  async function navigate(key: Step) {
+    if (status[key].locked) {
+      toast.info(status[key].locked);
+      return;
+    }
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (!(await flushPendingAutosaves())) {
+        toast.error("Resolve the unsaved changes before switching stages.");
+        return;
+      }
+      if (key === "summary" || key === "refine") {
+        setRefining(key === "refine");
+        setActive("close");
+      } else if (key === "prepare" || key === "plan") setActive(key);
+      else {
+        setShowSetups(false);
+        const row =
+          key === "execution"
+            ? execution
+            : key === "review"
+              ? review
+              : (ordered.find((r) => r.lifecycle.state === "IDEA" || r.lifecycle.state === "PLANNED") ?? selected);
+        if (row) openTrade(row.trade.id, key);
+        else setActive("trade");
+      }
+      focusStage();
+    } finally {
+      setSaving(false);
+    }
+  }
+  const next: Step = archived
+    ? "summary"
+    : openRows.length
+      ? "execution"
+      : !ready
+        ? "prepare"
+        : pendingReviews.length
+          ? "review"
+          : !todaysPlan.planComplete
+            ? "plan"
+            : usage.pendingIdeaCount
+              ? "execution"
+              : usage.executedCount
+                ? "summary"
+                : "idea";
+  const nextLabel: Record<Step, string> = {
+    prepare: "Check readiness",
+    plan: "Set today’s plan",
+    idea: "Log trade idea",
+    execution: openRows.length ? "Manage position" : "Check execution",
+    review: "Review trade",
+    summary: "View summary",
+    refine: "Reflect",
+  };
+  const performance = closeDay?.performance;
+  const risk = limits.riskLimitPercent;
   const [reopening, startReopen] = useTransition();
   function reopen() {
     startReopen(async () => {
@@ -238,34 +371,57 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
-      <ModuleHero
-        scene="dawn"
-        eyebrow={archived ? "Day closed" : "Trader command centre"}
-        icon={Sun}
-        title="Today"
-        description={formatDateKeyLong(day.dateKey)}
-        size="md"
-        aside={<MarketSessionsTimeline variant="hero" className="w-[26rem]" />}
-        actions={
-          <>
-            {nextAction && (
-              <Button type="button" onClick={() => setActive(nextAction.phase)} className="bg-white text-[#0e3f94] hover:bg-white/90 dark:bg-white dark:text-brand-midnight">
-                <ArrowRight /> {nextAction.label}
-              </Button>
-            )}
-            {archived && (
-              <Button type="button" variant="outline" size="sm" className="gap-1.5 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={reopen} disabled={reopening}>
-                {reopening ? <Loader2 className="size-3.5 animate-spin" /> : <FlagOff className="size-3.5" />}
-                Reopen day
-              </Button>
-            )}
-          </>
-        }
-      >
-        <WorkflowStages rail={rail} active={active} onSelect={setActive} />
-      </ModuleHero>
-
+    <div className="desk-body">
+      <header className="desk-banner">
+        <svg viewBox="0 0 720 220" preserveAspectRatio="none" aria-hidden="true">
+          {Array.from({ length: 52 }, (_, i) => (
+            <path
+              key={i}
+              d={`M-20 ${162 + i * 1.5} C180 ${260 - i * 3}, 184 ${-120 + i * 6}, 360 ${72 + i * 3} S600 ${210 - i * 6}, 740 ${5 + i * 2}`}
+            />
+          ))}
+        </svg>
+        <div className="desk-intro">
+          <span className="desk-label">
+            <Sun size={14} /> {archived ? "Archived session" : "Live workspace"}
+          </span>
+          <h1>Today</h1>
+          <p>{formatDateKeyLong(day.dateKey)}</p>
+          {archived ? (
+            <button className="desk-action" onClick={reopen} disabled={reopening}>
+              <FlagOff size={15} />
+              {reopening ? "Reopening…" : "Reopen day"}
+            </button>
+          ) : (
+            <button
+              className="desk-action"
+              onClick={() => (next === "idea" && ready ? openQuickIdea(null) : navigate(next))}
+            >
+              {nextLabel[next]} <ArrowRight size={16} />
+            </button>
+          )}
+        </div>
+        <div className="desk-sessions">
+          <MarketSessionsTimeline variant="hero" className="desk-clock" />
+          <details className="desk-mobile-clock">
+            <summary>Market sessions</summary>
+            <MarketSessionsTimeline variant="hero" />
+          </details>
+        </div>
+      </header>
+      <WorkflowStages active={step} status={status} onSelect={navigate} />
+      <div className="desk-heading">
+        <div>
+          <span className="desk-label">
+            Stage 0{index + 1} / 07 {saving ? " · Saving…" : ""}
+          </span>
+          <h2 tabIndex={-1} ref={heading}>
+            {title}
+          </h2>
+          <p>{description}</p>
+        </div>
+        {limitState.overrideRequiredForNewTrade && !archived && <strong role="alert">{warnings[0]?.message}</strong>}
+      </div>
       <DayStatusStrip
         phase={phase}
         usage={usage}
@@ -274,14 +430,6 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
         warnings={warnings}
         sessionWindows={sessionWindows}
         activeSessions={todaysPlan.activeSessions}
-      />
-
-      <CarryForwardStrip
-        lastSession={carryForward}
-        commitments={reviewCommitments}
-        todayKey={day.dateKey}
-        commitmentDailyStates={commitmentDailyStates}
-        commitmentAdherence={commitmentAdherence}
       />
 
       {notice && preparation && (
@@ -293,90 +441,161 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
         />
       )}
 
-      <PhaseRail
-        items={rail}
-        active={active}
-        onSelect={setActive}
-        counts={{ trade: trades.length + carriedTrades.length }}
-        lockReason="Trading unlocks once you confirm readiness in Prepare"
-      />
+      <div className="desk-layout" data-phase={active}>
+        <div className="desk-main">
+          {active === "prepare" && (
+            <PreSessionRoutineSection
+              dateKey={day.dateKey}
+              routine={routine}
+              variant="v3"
+              summary={
+                preparation ? (
+                  <PreparationSummary view={preparation} onCutoffPassed={() => router.refresh()} />
+                ) : undefined
+              }
+              onMandatoryRemainingChange={onMandatoryRemainingChange}
+              onReadyChange={(next) => {
+                setOptimisticReady(next);
+                awaitingReadinessFeedback.current = next && preparation != null;
+                if (next) {
+                  setActive(todaysPlan.planComplete ? "trade" : "plan");
+                  focusStage();
+                }
+              }}
+            />
+          )}
+          {active === "plan" && (
+            <PlanPhase
+              dateKey={day.dateKey}
+              plan={todaysPlan}
+              rules={todaysRules}
+              analyses={dailyAssetAnalyses}
+              strategies={data.tradeFormStrategies}
+              tradeFormAccounts={data.tradeFormAccounts}
+              sessionWindows={sessionWindows}
+              ready={ready}
+              readOnly={archived}
+              onStartIdea={(analysis) => {
+                setActive("trade");
+                openQuickIdea(analysis);
+              }}
+              onContinue={(p) => {
+                setActive(p);
+                focusStage();
+              }}
+            />
+          )}
+          {active === "trade" && (
+            <TradePhase
+              ready={ready}
+              archived={archived}
+              dateKey={day.dateKey}
+              rows={rows}
+              lifecycleFacts={lifecycleFacts}
+              routineReadyAt={routine.readyAt}
+              selectedId={selectedTradeId}
+              onSelect={(id) => {
+                setSelectedTradeId(id);
+                setRequestedStage(null);
+              }}
+              onStage={openTrade}
+              requestedStage={requestedStage}
+              onNewIdea={() => openQuickIdea(null)}
+              onTakeOpportunity={takeOpportunity}
+              onGoToPrepare={() => navigate("prepare")}
+              strategies={data.tradeFormStrategies}
+              analysisFor={analysisFor}
+              plan={planContext}
+              usage={usage}
+              limits={limits}
+              propFirmAccounts={data.propFirmAccounts}
+              executionsByTradeId={data.executionsByTradeId}
+              opportunities={data.opportunities}
+              linkableTrades={data.linkableTrades}
+              showSetups={showSetups}
+              onShowSetupsChange={setShowSetups}
+              analyses={dailyAssetAnalyses}
+            />
+          )}
+          {active === "close" && closeDay && (
+            <ClosePhase
+              refining={refining}
+              onRefine={() => navigate("refine")}
+              data={closeDay}
+              onOpenTrade={(id, stage) => {
+                openTrade(id, stage);
+                focusStage();
+              }}
+              onOpenSetups={() => {
+                setActive("trade");
+                setShowSetups(true);
+                focusStage();
+              }}
+              onReopen={reopen}
+              reopening={reopening}
+            />
+          )}
+        </div>
 
-      {/* Every phase stays mounted-on-demand; Prepare keeps its own save chain. */}
-      <div>
-        {active === "prepare" && (
-          <PreSessionRoutineSection
-            dateKey={day.dateKey}
-            routine={routine}
-            variant="v3"
-            summary={preparation ? <PreparationSummary view={preparation} onCutoffPassed={() => router.refresh()} /> : undefined}
-            onMandatoryRemainingChange={onMandatoryRemainingChange}
-            onReadyChange={(next) => {
-              setOptimisticReady(next);
-              awaitingReadinessFeedback.current = next && preparation != null;
-              if (next) setActive(todaysPlan.planComplete ? "trade" : "plan");
-            }}
+        <aside className="desk-context">
+          <section className="desk-brief">
+            <h3>Session brief</h3>
+            <dl>
+              <div>
+                <dt>Readiness</dt>
+                <dd>{status.prepare.note}</dd>
+              </div>
+              <div>
+                <dt>Trading plan</dt>
+                <dd>{status.plan.note}</dd>
+              </div>
+              <div>
+                <dt>Risk used</dt>
+                <dd>
+                  {!usage.riskComplete ? "≥ " : ""}
+                  {fmtPercent(usage.riskUsedPercent)}%
+                </dd>
+              </div>
+              <div>
+                <dt>Daily limit</dt>
+                <dd>{risk != null ? fmtPercent(risk) + "%" : "Not set"}</dd>
+              </div>
+            </dl>
+            {risk != null && risk > 0 && usage.riskComplete && (
+              <progress aria-label="Daily risk consumed" max={risk} value={Math.min(usage.riskUsedPercent, risk)} />
+            )}
+            {!usage.riskComplete && <p>Some entry snapshots are missing. Risk shown is a lower bound.</p>}
+            {performance && (
+              <div className="desk-totals">
+                <span>Settled result</span>
+                <b data-sign={Math.sign(performance.settledPnl)}>
+                  {performance.settled ? formatSignedCurrency(performance.settledPnl) : "No settlements"}
+                </b>
+                <small>
+                  {performance.executed} executed · {performance.open} open
+                </small>
+              </div>
+            )}
+            {pendingReviews.length > 0 && (
+              <button onClick={() => navigate("review")}>
+                {pendingReviews.length} awaiting review <ArrowRight size={14} />
+              </button>
+            )}
+            {active !== "plan" && !archived && (
+              <button onClick={() => navigate("plan")}>
+                Review plan and limits <ArrowRight size={14} />
+              </button>
+            )}
+          </section>
+          <CarryForwardStrip
+            lastSession={carryForward}
+            commitments={reviewCommitments}
+            todayKey={day.dateKey}
+            commitmentDailyStates={commitmentDailyStates}
+            commitmentAdherence={commitmentAdherence}
           />
-        )}
-        {active === "plan" && (
-          <PlanPhase
-            dateKey={day.dateKey}
-            plan={todaysPlan}
-            rules={todaysRules}
-            analyses={dailyAssetAnalyses}
-            strategies={data.tradeFormStrategies}
-            tradeFormAccounts={data.tradeFormAccounts}
-            sessionWindows={sessionWindows}
-            ready={ready}
-            readOnly={archived}
-            onStartIdea={(analysis) => {
-              setActive("trade");
-              openQuickIdea(analysis);
-            }}
-            onContinue={setActive}
-          />
-        )}
-        {active === "trade" && (
-          <TradePhase
-            ready={ready}
-            archived={archived}
-            dateKey={day.dateKey}
-            rows={rows}
-            lifecycleFacts={lifecycleFacts}
-            routineReadyAt={routine.readyAt}
-            selectedId={selectedTradeId}
-            onSelect={setSelectedTradeId}
-            requestedStage={requestedStage}
-            onNewIdea={() => openQuickIdea(null)}
-            onTakeOpportunity={takeOpportunity}
-            onGoToPrepare={() => setActive("prepare")}
-            strategies={data.tradeFormStrategies}
-            analysisFor={analysisFor}
-            plan={planContext}
-            usage={usage}
-            limits={limits}
-            propFirmAccounts={data.propFirmAccounts}
-            executionsByTradeId={data.executionsByTradeId}
-            opportunities={data.opportunities}
-            linkableTrades={data.linkableTrades}
-            showSetups={showSetups}
-            onShowSetupsChange={setShowSetups}
-            analyses={dailyAssetAnalyses}
-          />
-        )}
-        {active === "close" && closeDay && (
-          <ClosePhase
-            data={closeDay}
-            onOpenTrade={openTrade}
-            onOpenSetups={() => {
-              setActive("trade");
-              setShowSetups(true);
-            }}
-            onReopen={reopen}
-            reopening={reopening}
-          />
-        )}
+        </aside>
       </div>
-
       <QuickIdeaSheet
         request={quickIdea}
         onClose={() => setQuickIdea(null)}

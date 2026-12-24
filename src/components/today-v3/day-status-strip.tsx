@@ -9,9 +9,9 @@ import type { DayPhase, StatusWarning } from "@/domain/today/day-phase";
 import type { DayUsage, LimitState } from "@/domain/today/limit-state";
 
 const PHASE_LABEL: Record<DayPhase, string> = {
-  PREPARING: "Prepare",
-  PLANNING: "Plan",
-  TRADING: "Trade",
+  PREPARING: "Readiness pending",
+  PLANNING: "Plan pending",
+  TRADING: "Trading",
   CLOSED: "Closed",
 };
 
@@ -102,11 +102,11 @@ export function DayStatusStrip({
         : null;
 
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="desk-status" role="region" aria-label="Trading status">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2 text-[13px] tabular-nums">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-          {PHASE_LABEL[phase]} phase
+          {PHASE_LABEL[phase]}
         </span>
 
         <span className="flex items-baseline gap-1.5" title="Risk used today (frozen Performance risk of executed trades) / confirmed daily limit">
@@ -142,7 +142,7 @@ export function DayStatusStrip({
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
+              aria-expanded={open} aria-label={warnings.length+" trading notices"}
               className={cn(
                 "flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-sans transition-colors hover:bg-accent",
                 worst === "danger" ? "text-danger" : worst === "warning" ? "text-warning" : "text-muted-foreground",
@@ -155,7 +155,7 @@ export function DayStatusStrip({
               ) : (
                 <Info className="size-3.5" />
               )}
-              {warnings.length} {warnings.length === 1 ? "notice" : "notices"}
+              {warnings.length} <span>{warnings.length === 1 ? "notice" : "notices"}</span>
               <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
             </button>
           ) : (

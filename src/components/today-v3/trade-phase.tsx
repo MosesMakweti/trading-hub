@@ -17,6 +17,15 @@ import type { DailyAssetAnalysisDTO, TodaysPlanDTO } from "@/types/today";
 import type { AccountAllocationSelectorDTO, ExecutionDTO } from "@/types/prop-firms";
 import type { OpportunityListItemDTO } from "@/types/opportunity";
 
+export function orderRows(rows: TradeListRow[]){
+  return [...rows].sort((a, b) => {
+    const order = ["CARRIED", "ACTIVE", "IDEAS", "DONE"];
+    return (
+      order.indexOf(listGroupFor(a.lifecycle.state, a.carried)) - order.indexOf(listGroupFor(b.lifecycle.state, b.carried)) ||
+      STATE_SORT[a.lifecycle.state] - STATE_SORT[b.lifecycle.state]
+    );
+  });
+}
 /**
  * Today V3 — Trade phase: TRADE LIST → TRADE WORKSPACE. Readiness gates
  * starting/taking a trade only; entered positions (today's and carried)
@@ -31,7 +40,7 @@ export function TradePhase({
   routineReadyAt,
   selectedId,
   onSelect,
-  requestedStage,
+  requestedStage,onStage,
   onNewIdea,
   onTakeOpportunity,
   onGoToPrepare,
@@ -56,6 +65,7 @@ export function TradePhase({
   routineReadyAt: string | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onStage:(id:string,stage:TradeStageKey)=>void;
   requestedStage: { tradeId: string; stage: TradeStageKey } | null;
   onNewIdea: () => void;
   onTakeOpportunity: (o: OpportunityListItemDTO) => void;
@@ -78,13 +88,7 @@ export function TradePhase({
   const canCreate = ready && !archived;
 
   // Default selection: the first row in display order (needs-action first).
-  const ordered = [...rows].sort((a, b) => {
-    const order = ["CARRIED", "ACTIVE", "IDEAS", "DONE"];
-    return (
-      order.indexOf(listGroupFor(a.lifecycle.state, a.carried)) - order.indexOf(listGroupFor(b.lifecycle.state, b.carried)) ||
-      STATE_SORT[a.lifecycle.state] - STATE_SORT[b.lifecycle.state]
-    );
-  });
+  const ordered=orderRows(rows);
   const selected = rows.find((r) => r.trade.id === selectedId) ?? ordered[0] ?? null;
   const missed = opportunities.filter((o) => o.status === "MISSED").length;
 
@@ -149,7 +153,7 @@ export function TradePhase({
 
           {selected ? (
             <TradeLifecycleWorkspace
-              key={`${selected.trade.id}:${requestedStage?.tradeId === selected.trade.id ? requestedStage.stage : ""}`}
+              key={selected.trade.id} onStage={stage=>onStage(selected.trade.id,stage)}
               trade={selected.trade}
               lifecycle={selected.lifecycle}
               facts={lifecycleFacts[selected.trade.id]}
