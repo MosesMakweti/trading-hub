@@ -68,6 +68,7 @@ export function EquityInstrument({
   baseline = 0,
   baselineLabel = "Start",
   reference,
+  animate,
   height = 300,
   drawdownPane = false,
   drawdownHeight = 88,
@@ -81,6 +82,7 @@ export function EquityInstrument({
   baseline?: number;
   baselineLabel?: string;
   reference?: EquityReference;
+  animate?: boolean;
   height?: number;
   drawdownPane?: boolean;
   drawdownHeight?: number;
@@ -282,7 +284,7 @@ export function EquityInstrument({
             fill={`url(#${uid}-fill)`}
             dot={false}
             activeDot={{ r: 4, stroke: VIZ.surface, strokeWidth: 2, fill: lineColorFor(0) }}
-            animationDuration={CHART.animationMs}
+            {...(animate===false?{isAnimationActive:false}:{})} animationDuration={CHART.animationMs}
           />
           {reference && (
             <Line
@@ -294,7 +296,7 @@ export function EquityInstrument({
               dot={false}
               activeDot={{ r: 3, stroke: VIZ.surface, strokeWidth: 2, fill: VIZ.reference }}
               connectNulls
-              animationDuration={CHART.animationMs}
+              {...(animate===false?{isAnimationActive:false}:{})} animationDuration={CHART.animationMs}
             />
           )}
           {high && high.value > baseline && high.index !== last?.index && (
@@ -357,7 +359,7 @@ export function EquityInstrument({
                 fill={`url(#${uid}-under)`}
                 dot={false}
                 activeDot={{ r: 3, stroke: VIZ.surface, strokeWidth: 2, fill: dd ? VIZ.loss : VIZ.neutral }}
-                animationDuration={CHART.animationMs}
+                {...(animate===false?{isAnimationActive:false}:{})} animationDuration={CHART.animationMs}
               />
             </AreaChart>
           </ResponsiveContainer>

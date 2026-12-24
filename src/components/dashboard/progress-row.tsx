@@ -59,11 +59,11 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Next milestone</dt>
-                  <dd className="font-medium tabular-nums">{g.nextMilestone ? `${g.nextMilestone.days} days` : "—"}</dd>
+                  <dd className="font-medium tabular-nums">{g.nextMilestone ? `${g.nextMilestone.days} days` : "No target"}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Finish</dt>
-                  <dd className="font-medium">{g.projectedCompletion ? formatDateKeyLong(g.projectedCompletion) : "—"}</dd>
+                  <dd className="font-medium">{g.projectedCompletion ? formatDateKeyLong(g.projectedCompletion) : "No target"}</dd>
                 </div>
               </dl>
             </div>
@@ -88,7 +88,7 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
           <div className="flex h-full flex-col items-start justify-center gap-2">
             <Flag className="size-5 text-muted-foreground" aria-hidden />
             <h2 className="font-medium">Set your goal</h2>
-            <p className="text-sm text-muted-foreground">Commit to a number of trading days in a row — Traditorium tracks it from what you already record.</p>
+            <p className="text-sm text-muted-foreground">Choose a consistency target. Your journal tracks qualifying days.</p>
             <NewGoalButton todayKey={goals.todayKey} size="sm" />
           </div>
         )}
@@ -112,10 +112,10 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">This week</dt>
-            <dd className="font-medium tabular-nums">{g && g.thisWeek.owed > 0 ? `${g.thisWeek.qualified}/${g.thisWeek.owed}` : "—"}</dd>
+            <dd className="font-medium tabular-nums">{g && g.thisWeek.owed > 0 ? `${g.thisWeek.qualified}/${g.thisWeek.owed}` : "No target"}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-[11px] text-muted-foreground">Current resets on a missed trading day; successful days never do.</p>
+        <p className="mt-3 text-[11px] text-muted-foreground">A missed trading day resets your streak. Successful days stay recorded.</p>
       </div>
 
       {/* Achievements */}

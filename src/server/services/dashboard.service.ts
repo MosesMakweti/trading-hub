@@ -1,9 +1,19 @@
+import { getTradeLifecycleFacts } from "./today-trade.service";
+import { toTradeWorkspaceDTO } from "./trade-workspace.mapper";
+import { deriveLifecycleWithReview } from "@/domain/trades/trade-lifecycle";
 import { prisma } from "@/server/db";
 import { getDailyNote } from "@/server/services/journal.service";
 import { listDailyPnl, listRecentTrades, listTradesForDay } from "@/server/services/trades.service";
 import { listDailyPerformanceSummaries } from "@/server/services/close-day.service";
-import { getAnalyticsData, getAnalyticsFilterOptions, type AnalyticsFilters } from "@/server/services/analytics.service";
-import { getCanonicalAnalyticsDataset, summarizeCanonicalAnalytics } from "@/server/services/analytics-canonical.service";
+import {
+  getAnalyticsData,
+  getAnalyticsFilterOptions,
+  type AnalyticsFilters,
+} from "@/server/services/analytics.service";
+import {
+  getCanonicalAnalyticsDataset,
+  summarizeCanonicalAnalytics,
+} from "@/server/services/analytics-canonical.service";
 import { cumulativeWinRateSeries } from "@/domain/analytics/canonical-aggregations";
 import { getAccountBalance, listTradingAccounts } from "@/server/services/accounts.service";
 import { listStrategySessionWindows } from "@/server/services/strategy-sot.service";
@@ -90,9 +100,7 @@ async function getPropFirmHealthSummaries(userId: string): Promise<PropFirmHealt
     activeAccounts.map(async ({ firm, account }) => {
       const activeStage = account.stages.find((s) => s.status === "ACTIVE") ?? null;
       const ruleResults = await getCurrentStageRuleHealth(userId, account.id);
-      const ruleById = new Map(
-        (activeStage?.rules ?? []).map((r) => [r.id, r] as const),
-      );
+      const ruleById = new Map((activeStage?.rules ?? []).map((r) => [r.id, r] as const));
 
       let targetRule: RuleHealthDTO | null = null;
       let drawdownRule: RuleHealthDTO | null = null;
@@ -145,27 +153,33 @@ export interface TodayRiskSummary {
   riskBudgetPercent: number | null;
   riskUsedTodayPercent: number;
   riskRemainingPercent: number | null;
-  openExposurePercent: number;
+  openExposurePercent: number | null;
   openTradeCount: number;
 }
 
 /** Real, direct derivations from `PerformanceRiskSnapshot` (locked-at-entry
  *  risk, see [[project-performance-account-benchmark]]) — never a second,
  *  parallel risk-tracking system. */
-async function getTodayRiskSummary(userId: string, todayKey: string, riskBudgetPercent: number | null): Promise<TodayRiskSummary> {
+async function getTodayRiskSummary(
+  userId: string,
+  todayKey: string,
+  riskBudgetPercent: number | null,
+): Promise<TodayRiskSummary> {
   const [todaySnapshots, openSnapshots] = await Promise.all([
     prisma.performanceRiskSnapshot.findMany({
       where: { userId, trade: { tradeDate: dateKeyToUtcDate(todayKey) } },
       select: { riskPercent: true },
     }),
-    prisma.performanceRiskSnapshot.findMany({
-      where: { userId, trade: { status: "OPEN" } },
-      select: { riskPercent: true },
+    prisma.trade.findMany({
+      where: { userId, status: "OPEN", actualEntry: { not: null } },
+      select: { performanceRiskSnapshot: { select: { riskPercent: true } } },
     }),
   ]);
 
   const riskUsedTodayPercent = todaySnapshots.reduce((s, r) => s + r.riskPercent.toNumber(), 0);
-  const openExposurePercent = openSnapshots.reduce((s, r) => s + r.riskPercent.toNumber(), 0);
+  const openExposurePercent = openSnapshots.some((t) => !t.performanceRiskSnapshot)
+    ? null
+    : openSnapshots.reduce((s, t) => s + t.performanceRiskSnapshot!.riskPercent.toNumber(), 0);
 
   return {
     riskBudgetPercent,
@@ -176,10 +190,7 @@ async function getTodayRiskSummary(userId: string, todayKey: string, riskBudgetP
   };
 }
 
-export async function getDashboardData(
-  userId: string,
-  params: { from: string; to: string; accountId?: string },
-) {
+export async function getDashboardData(userId: string, params: { from: string; to: string; accountId?: string }) {
   const todayKey = await getTraderTodayKey(userId);
   const filters: AnalyticsFilters | undefined = params.accountId ? { accountId: params.accountId } : undefined;
   const prevRange = previousPeriod(params.from, params.to);
@@ -225,9 +236,48 @@ export async function getDashboardData(
     getCanonicalAnalyticsDataset(userId, { from: prevRange.from, to: prevRange.to, accountId: params.accountId }),
   ]);
 
+  // Resolve final vs interim reviews with the same lifecycle facts as Today.
+  const visible = [...new Map([...todayTrades, ...recentTrades].map((t) => [t.id, t])).values()];
+  const facts = await getTradeLifecycleFacts(
+    userId,
+    visible.map((t) => t.id),
+  );
+  const tradeStates = Object.fromEntries(
+    visible.map((trade) => {
+      const t = toTradeWorkspaceDTO(trade);
+      const f = facts[t.id];
+      const closed = f?.closedMoment ?? t.closedAt;
+      const { lifecycle } = deriveLifecycleWithReview(
+        {
+          cancelled: t.reviewLifecycleStatus === "CANCELLED_NEVER_TRIGGERED",
+          hasConfirmedPlan: f?.hasConfirmedPlan ?? t.plannedEntry != null,
+          planLocked: f?.planLocked ?? false,
+          hasActualEntry: t.actualEntry != null,
+          exitedPercent: f?.exitedPercent ?? null,
+          hasLegacyResult: t.actualEntry == null && t.actualRR != null,
+          settled: t.performanceRisk?.settled === true,
+          tradingReady: !!tradingDay?.routineReadyAt,
+        },
+        {
+          closedMoment: closed ? new Date(closed) : null,
+          reviewedAt: trade.reviewedAt,
+          answers: {
+            tradeIntent: t.tradeIntent,
+            adherenceAnswers: t.adherenceAnswers,
+            wouldTakeAgain: t.wouldTakeAgain,
+          },
+        },
+      );
+      return [t.id, lifecycle.state] as const;
+    }),
+  );
   const canonical = summarizeCanonicalAnalytics(canonicalRows);
   const previousCanonical = summarizeCanonicalAnalytics(previousCanonicalRows);
-  const withCanonicalR = <T extends typeof analytics>(source: T, summary: typeof canonical, rows: typeof canonicalRows): T => ({
+  const withCanonicalR = <T extends typeof analytics>(
+    source: T,
+    summary: typeof canonical,
+    rows: typeof canonicalRows,
+  ): T => ({
     ...source,
     trading: {
       ...source.trading,
@@ -278,6 +328,7 @@ export async function getDashboardData(
     todayKey,
     todayNote,
     todayTrades,
+    tradeStates,
     recentTrades,
     sessions,
     bestAccount,

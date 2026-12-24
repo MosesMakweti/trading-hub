@@ -4,7 +4,7 @@ import { Sparkles, History, ArrowUpRight } from "lucide-react";
 import { requireUser } from "@/server/guards";
 import { getDashboardData } from "@/server/services/dashboard.service";
 import { getProgressSummary } from "@/server/services/goals.service";
-import { formatDateKeyLong } from "@/lib/date";
+import { formatDateKeyLong, minutesToTimeString } from "@/lib/date";
 import { presetToRangeForKey, type DateRangePreset } from "@/lib/date-ranges";
 import { getTraderTodayKey } from "@/server/services/trader-time.service";
 import { CommandBar, DayTools, type UnreviewedTradeSummary } from "@/components/dashboard/command-bar";
@@ -53,8 +53,14 @@ export default async function DashboardPage({
   const today = data.todayKey;
 
   const unreviewedTrades: UnreviewedTradeSummary[] = data.todayTrades
-    .filter((t) => t.reviewedAt == null)
-    .map((t) => ({ id: t.id, dateKey: today, assetSymbol: t.assetSymbol }));
+    .filter((t) => data.tradeStates[t.id] === "REVIEW_NEEDED")
+    .map((t) => ({
+      id: t.id,
+      dateKey: today,
+      assetSymbol: t.assetSymbol,
+      direction: t.direction === "LONG" ? "Long" : "Short",
+      time: minutesToTimeString(t.executionMinutes),
+    }));
 
   const recentReflections = data.recentTrades
     .filter((t) => t.psychPostTradeReflection || t.psychLessonsLearned)
@@ -68,6 +74,9 @@ export default async function DashboardPage({
   const query = new URLSearchParams({ range: preset });
   if (accountId) query.set("account", accountId);
 
+  const firstUse = !data.recentTrades.length && !t.totalTrades && !accountId && !t.opportunity.hasData;
+  const change = t.equityCurve.at(-1)?.cumulativeCompounding;
+  const dayResult = data.dailyPerformance.find((d) => d.dateKey === today);
   return (
     <PrivacyModeProvider>
       <div className="dash-root">
@@ -82,48 +91,87 @@ export default async function DashboardPage({
             </div>
             <DayTools sessions={data.sessions} unreviewedTrades={unreviewedTrades} />
           </header>
-          <TodayPanel data={data} reviews={unreviewedTrades.length} />
+          <TodayPanel data={data} reviews={unreviewedTrades.length} reviewId={unreviewedTrades[0]?.id} />
+          {!firstUse && (
+            <div className="day-result glass">
+              <span>Today · All accounts</span>
+              {dayResult?.settledPnl != null && dayResult.settledCount > 0 ? (
+                <b className="money">{money(dayResult.settledPnl)}</b>
+              ) : (
+                <span>{data.todayTrades.length ? "No settlement" : "No trades"}</span>
+              )}
+            </div>
+          )}
+          {firstUse && (
+            <section className="dash-start glass p-5">
+              <h2>Build your trading workspace</h2>
+              <p>Start with your setup, then record your first execution.</p>
+              <div>
+                <Link href="/strategy-lab">Strategy Lab →</Link>
+                <Link href="/today">Routine and risk →</Link>
+                <Link href={`/journal/${today}/trades/new`}>Log first trade →</Link>
+              </div>
+            </section>
+          )}
           <section id="performance" aria-label="Performance">
             <div className="dash-section">
               <h2>Performance</h2>
               <CommandBar accounts={data.accounts} preset={preset} />
             </div>
-            <div className="dash-summary">
-              <div>
-                <span>Net P&amp;L · {scope}</span>
-                <strong className="money dash-amount" data-sign={Math.sign(t.netPnl)}>
-                  {t.closedTrades ? money(t.netPnl) : "—"}
-                </strong>
-                {t.closedTrades > 0 && previous.closedTrades > 0 && (
+            {!firstUse && (
+              <div className="dash-summary" key={query.toString()}>
+                <div>
+                  <span>Net P&amp;L · {scope}</span>
+                  <strong className={t.closedTrades ? "money dash-amount" : "text-sm"} data-sign={Math.sign(t.netPnl)}>
+                    {t.closedTrades
+                      ? (t.netPnl > 0 ? "+" : "") + money(t.netPnl)
+                      : t.totalTrades
+                        ? "Awaiting settlement"
+                        : "No trades in range"}
+                  </strong>
+                  {t.closedTrades > 0 && previous.closedTrades > 0 && (
+                    <small>
+                      <span className="money">{money(t.netPnl - previous.netPnl)}</span> vs previous period
+                    </small>
+                  )}
+                </div>
+                <div>
+                  <span>Return · {scope}</span>
+                  <b>
+                    {t.closedTrades && change != null
+                      ? (change > 0 ? "+" : "") + change.toFixed(2) + "%"
+                      : "Unavailable"}
+                  </b>
+                  <small>{formatDateRange(from, to)}</small>
                   <small>
-                    <span className="money">{money(t.netPnl - previous.netPnl)}</span> vs previous period
+                    {t.totalTrades} recorded · {t.closedTrades} settled
                   </small>
+                </div>
+                <Link href="/accounts">
+                  <span>Virtual balance · All accounts</span>
+                  <b className="money">{money(t.currentBalance)}</b>
+                  <small>
+                    Performance Account <ArrowUpRight className="inline" aria-hidden size={14} />
+                  </small>
+                </Link>
+                <Link href={"/analytics?" + query.toString()}>
+                  Full analytics <ArrowUpRight size={15} />
+                </Link>
+              </div>
+            )}
+            {firstUse && <Link href={"/analytics?" + query.toString()}>Explore analytics →</Link>}
+            {!firstUse && (
+              <div className="dash-analysis" data-empty={!t.totalTrades && !t.opportunity.hasData}>
+                <CommandEquityCurve
+                  data={t.closedTrades ? t.equityCurve : []}
+                  startingBalance={t.startingBalance}
+                  series={t.rSeries}
+                />
+                {(t.totalTrades > 0 || t.opportunity.hasData) && (
+                  <KpiRow analytics={data.analytics} previousAnalytics={data.previousAnalytics} />
                 )}
               </div>
-              <div>
-                <span>Selected period</span>
-                <b>{formatDateRange(from, to)}</b>
-                <small>
-                  {t.totalTrades} recorded · {t.closedTrades} settled
-                </small>
-              </div>
-              <Link href="/accounts">
-                <span>Virtual balance · all accounts</span>
-                <b className="money">{money(t.currentBalance)}</b>
-                <small>Performance Account ↗</small>
-              </Link>
-              <Link href={"/analytics?" + query.toString()}>
-                Full analytics <ArrowUpRight size={15} />
-              </Link>
-            </div>
-            <div className="dash-analysis" data-empty={!t.totalTrades && !t.opportunity.hasData}>
-              <CommandEquityCurve
-                data={t.closedTrades ? t.equityCurve : []}
-                startingBalance={t.startingBalance}
-                expectedVsActual={t.expectedVsActualCurve}
-              />
-              <KpiRow analytics={data.analytics} previousAnalytics={data.previousAnalytics} />
-            </div>
+            )}
             {accountId && t.opportunity.hasData && (
               <p className="mt-2 text-xs text-muted-foreground">
                 Avoidable discrepancy includes missed opportunities across accounts.
@@ -141,7 +189,9 @@ export default async function DashboardPage({
                 <section className="glass space-y-2 p-4 text-sm">
                   <div className="dash-section">
                     <h3>Opportunities</h3>
-                    <Link href={`/analytics?range=${preset}`}>Explore ↗</Link>
+                    <Link href={`/analytics?range=${preset}`}>
+                      Explore <ArrowUpRight className="inline" aria-hidden size={14} />
+                    </Link>
                   </div>
                   <small>All accounts · {formatDateRange(from, to)}</small>
                   <p>
@@ -150,30 +200,43 @@ export default async function DashboardPage({
                   </p>
                 </section>
               )}
-              <section className="glass p-4 space-y-3">
-                <div className="dash-section">
-                  <h3 className="flex gap-2 items-center">
-                    <History size={16} />
-                    Recent trades
-                  </h3>
-                  <Link href="/trades-album">Trades Album ↗</Link>
-                </div>
-                {data.recentTrades.length ? (
-                  <RecentTradesTable trades={data.recentTrades} />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No trades logged yet. <Link href="/today">Open Today ↗</Link>
-                  </p>
-                )}
-                <Link className="inline-block text-sm" href={`/journal/${today}/trades/new`}>
-                  Log a trade for {today} ↗
-                </Link>
-              </section>
             </div>
             <MiniJournalCalendar days={data.dailyPerformance} />
           </div>
+          <section className="glass dash-recent p-4 space-y-3" hidden={firstUse}>
+            <div className="dash-section">
+              <h3 className="flex gap-2 items-center">
+                <History size={16} />
+                Recent trades · All accounts
+              </h3>
+              <Link href="/trades-album">
+                Trades Album <ArrowUpRight className="inline" aria-hidden size={14} />
+              </Link>
+            </div>
+            {data.recentTrades.length ? (
+              <RecentTradesTable states={data.tradeStates} trades={data.recentTrades} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No trades logged yet.{" "}
+                <Link href="/today">
+                  Open Today <ArrowUpRight className="inline" aria-hidden size={14} />
+                </Link>
+              </p>
+            )}
+            <Link className="inline-block text-sm" href={`/journal/${today}/trades/new`}>
+              Log a trade for {today} <ArrowUpRight className="inline" aria-hidden size={14} />
+            </Link>
+          </section>
           <section id="notes" className="glass space-y-3 rounded-xl p-4 scroll-mt-20">
-            <h2 className="text-[15px] font-semibold text-foreground">Today&apos;s Notes</h2>
+            <div className="dash-section">
+              <h2>Today’s notes</h2>
+              <Link href={"/journal/" + today}>Full journal →</Link>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {data.todayTrades.length
+                ? "What would you repeat or change next session?"
+                : "Which market conditions are you waiting for?"}
+            </p>
             {/* The Dashboard's quick note is the LIVE Journal's note for today. */}
             <WorkspaceProvider value={LIVE_WORKSPACE}>
               <DailyNoteEditor dateKey={today} initialContent={data.todayNote?.content ?? null} />
@@ -207,12 +270,13 @@ export default async function DashboardPage({
           <div className="dash-section">
             <h2>Accounts</h2>
             <Link href="/accounts">
-              {data.accounts.length ? data.accounts.length + " linked · Manage" : "Connect an account"} ↗
+              {data.accounts.length ? data.accounts.length + " linked · Manage" : "Connect an account"}{" "}
+              <ArrowUpRight className="inline" aria-hidden size={14} />
             </Link>
           </div>
           {data.propFirmHealth.length === 0 ? (
             <div className="glass flex items-center rounded-lg p-3 text-xs text-muted-foreground">
-              No active prop-firm accounts.{" "}
+              Track prop-firm limits and targets.{" "}
               <Link href="/prop-firms" className="ml-1 font-medium text-primary hover:underline">
                 Add one →
               </Link>
@@ -227,7 +291,9 @@ export default async function DashboardPage({
 
           <div className="dash-section">
             <h2>Trader development</h2>
-            <Link href="/discipline">Discipline ↗</Link>
+            <Link href="/discipline">
+              Discipline <ArrowUpRight className="inline" aria-hidden size={14} />
+            </Link>
           </div>
           {progress ? (
             <ProgressRow goals={progress.goals} achievements={progress.achievements} />

@@ -13,11 +13,7 @@ import { annotateSeries } from "@/components/viz/series";
 import { polarityOf, VIZ } from "@/components/viz/tokens";
 import type { EquityCurvePoint } from "@/domain/performance/rr";
 
-export interface ExpectedVsActualPoint {
-  dateKey: string;
-  cumulativeExpectedR: number;
-  cumulativeActualR: number;
-}
+import type { dashboardR } from "@/domain/performance/dashboard-r";
 
 type Mode = "percent" | "r" | "dollar" | "comparison";
 
@@ -28,25 +24,16 @@ const MODE_LABEL: Record<Mode, string> = {
   comparison: "Expected vs Actual",
 };
 
-/**
- * Command-center equity curve: %/R/$ value modes (all three derived from the
- * SAME real Performance-Account $ P&L pipeline `analytics.service.ts` already
- * builds — "R" here is the app's existing additive-return convention, matching
- * how Expectancy/Profit-Factor are already labeled elsewhere, not a second,
- * separately-computed R-multiple system) plus an Expected-vs-Actual R
- * comparison mode built from each trade's real `expectedRR`/`actualRR`.
- * Rendered by the shared EquityInstrument — the series mapping below is
- * unchanged; only the presentation moved to the viz kit.
- */
 export function CommandEquityCurve({
   data,
   startingBalance,
-  expectedVsActual,
+  series,
 }: {
   data: EquityCurvePoint[];
   startingBalance: number;
-  expectedVsActual: ExpectedVsActualPoint[];
+  series: ReturnType<typeof dashboardR>;
 }) {
+  const { comparison: expectedVsActual, actualCurve, matched, recorded, settled } = series;
   const [choice, setMode] = useState<Mode>("percent");
   const hidden = useDashboardPrivacy();
   const mode = hidden && choice === "dollar" ? "percent" : choice;
@@ -57,16 +44,12 @@ export function CommandEquityCurve({
 
   const points: EquityPoint[] = useMemo(() => {
     if (isComparison) return expectedVsActual.map((p) => ({ x: p.dateKey, value: p.cumulativeActualR }));
+    if (mode === "r") return actualCurve;
     return data.map((d) => ({
       x: d.dateKey,
-      value:
-        mode === "dollar"
-          ? startingBalance * (1 + d.cumulativeCompounding / 100)
-          : mode === "r"
-            ? d.cumulativeAdditive
-            : d.cumulativeCompounding,
+      value: mode === "dollar" ? startingBalance * (1 + d.cumulativeCompounding / 100) : d.cumulativeCompounding,
     }));
-  }, [data, mode, startingBalance, expectedVsActual, isComparison]);
+  }, [actualCurve, data, mode, startingBalance, expectedVsActual, isComparison]);
 
   const reference = useMemo(
     () =>
@@ -81,7 +64,22 @@ export function CommandEquityCurve({
   return (
     <ChartCard
       className={mode === "dollar" ? "dash-dollar" : undefined}
-      title="Equity Curve"
+      title={
+        isComparison
+          ? `Paired R · ${matched} of ${settled} settled trades`
+          : mode === "r"
+            ? `Actual R · ${recorded} of ${settled} settled trades`
+            : "Equity curve"
+      }
+      hint={
+        isComparison && !matched && recorded
+          ? "All recorded actuals: " +
+            formatValue(actualCurve.at(-1)!.value, "r", { signed: true }) +
+            " · " +
+            recorded +
+            " trades"
+          : undefined
+      }
       icon={TrendingUp}
       plotHeight={points.length ? 260 : 148}
       actions={
@@ -105,7 +103,7 @@ export function CommandEquityCurve({
           : undefined
       }
       legend={
-        isComparison ? (
+        isComparison && matched > 0 ? (
           <ChartLegend
             items={[
               {
@@ -123,13 +121,21 @@ export function CommandEquityCurve({
         isEmpty
           ? {
               hint:
-                !isComparison && !points.length ? "Choose another period or return after a trade settles." : undefined,
+                isComparison && !points.length
+                  ? "Record planned and actual R on the same trade to compare execution."
+                  : isComparison && points.length === 1
+                    ? `Expected ${formatValue(lastExpected!, "r")} · Actual ${formatValue(points[0].value, "r")}`
+                    : !points.length
+                      ? "Choose another period or return after a trade settles."
+                      : undefined,
               title:
                 points.length === 1
                   ? `${points[0].x} · ${formatValue(points[0].value, unit)} · One observation. A trend needs at least two.`
                   : isComparison
-                    ? "No planned trades with a confirmed plan in this range yet"
-                    : "No closed trades in this range yet",
+                    ? "No settled trades with both planned and actual R"
+                    : mode === "r"
+                      ? "No settled trades with recorded R"
+                      : "No closed trades in this range yet",
             }
           : null
       }
@@ -177,6 +183,7 @@ export function CommandEquityCurve({
       }
     >
       <EquityInstrument
+        animate={false}
         points={points}
         unit={unit}
         baseline={baseline}

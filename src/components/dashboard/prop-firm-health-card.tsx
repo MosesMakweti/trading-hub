@@ -9,8 +9,8 @@ function currency(n: number) {
 }
 
 export function PropFirmHealthCard({ summary }: { summary: PropFirmHealthSummary }) {
-  const balance = summary.currentEquity ?? summary.currentBalance ?? summary.startingBalance;
-  const netPnl = balance - summary.startingBalance;
+  const balance = summary.currentEquity ?? summary.currentBalance;
+  const netPnl = balance == null ? null : balance - summary.startingBalance;
 
   return (
     <Link
@@ -25,25 +25,31 @@ export function PropFirmHealthCard({ summary }: { summary: PropFirmHealthSummary
             {summary.stageName ? ` · ${summary.stageName}` : ""}
           </div>
         </div>
-        <span className="money font-medium tabular-nums">
-          <span className={netPnl >= 0 ? "text-success" : "text-danger"}>
-            {netPnl >= 0 ? "+" : ""}
-            {currency(netPnl)}
+        {netPnl == null ? (
+          <small>P&amp;L unavailable</small>
+        ) : (
+          <span className="money font-medium tabular-nums">
+            <span className={netPnl >= 0 ? "text-success" : "text-danger"}>
+              {netPnl >= 0 ? "+" : ""}
+              {currency(netPnl)}
+            </span>
           </span>
-        </span>
+        )}
       </div>
 
       {(summary.targetRule || summary.drawdownRule) && (
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="dash-rules grid gap-2.5">
           {summary.targetRule && <RuleMeter health={summary.targetRule} />}
           {summary.drawdownRule && <RuleMeter health={summary.drawdownRule} />}
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-2 text-xs">
+      <div className="flex gap-3 flex-wrap justify-between text-xs">
         <div>
           <div className="text-muted-foreground">Balance</div>
-          <div className="money tabular-nums font-medium">{currency(balance)}</div>
+          <div className={balance == null ? "" : "money tabular-nums font-medium"}>
+            {balance == null ? "Unavailable" : currency(balance)}
+          </div>
         </div>
         <div>
           <div className="text-muted-foreground">Payouts</div>
@@ -51,8 +57,15 @@ export function PropFirmHealthCard({ summary }: { summary: PropFirmHealthSummary
         </div>
         <div>
           <div className="text-muted-foreground">ROI</div>
-          <div className={cn("tabular-nums font-medium", summary.roiPercent != null && (summary.roiPercent >= 0 ? "text-success" : "text-danger"))}>
-            {summary.roiPercent == null ? "—" : `${summary.roiPercent >= 0 ? "+" : ""}${summary.roiPercent.toFixed(1)}%`}
+          <div
+            className={cn(
+              "tabular-nums font-medium",
+              summary.roiPercent != null && (summary.roiPercent >= 0 ? "text-success" : "text-danger"),
+            )}
+          >
+            {summary.roiPercent == null
+              ? "Unavailable"
+              : `${summary.roiPercent >= 0 ? "+" : ""}${summary.roiPercent.toFixed(1)}%`}
           </div>
         </div>
       </div>

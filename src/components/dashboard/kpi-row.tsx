@@ -35,27 +35,27 @@ export function KpiRow({
     <div className="dash-metrics">
       <KpiCard
         label="Expectancy"
-        value={t.expectancy == null ? "—" : signedR(t.expectancy)}
+        value={t.expectancy == null ? "No eligible R" : signedR(t.expectancy)}
         tone={t.expectancy == null ? "neutral" : t.expectancy >= 0 ? "success" : "danger"}
         delta={delta(t.expectancy, p.expectancy, signedR)}
       />
       <KpiCard
         label="Profit Factor"
-        value={t.profitFactor == null ? "—" : t.profitFactor.toFixed(2)}
+        value={t.profitFactor == null ? "No ratio" : t.profitFactor.toFixed(2)}
         tone={t.profitFactor == null ? "neutral" : t.profitFactor >= 1 ? "success" : "danger"}
         delta={delta(t.profitFactor, p.profitFactor, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`)}
       />
       <KpiCard
         label="Win Rate"
-        value={t.winRate == null ? "—" : `${t.winRate.toFixed(0)}%`}
+        value={t.winRate == null ? "No sample" : `${t.winRate.toFixed(0)}%`}
         delta={delta(t.winRate, p.winRate, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(0)}%`)}
-        meter={{ value: t.winRate, reference: 50 }}
+        meter={t.winRate == null ? undefined : { value: t.winRate, reference: 50 }}
         spark={t.winRateSeries}
         sparkTone="brand"
       />
       <KpiCard
         label="Max Drawdown"
-        value={!t.closedTrades ? "—" : `${t.maxDrawdownPercent.toFixed(1)}%`}
+        value={!t.closedTrades ? "No closes" : `${(-t.maxDrawdownPercent).toFixed(2)}%`}
         tone={t.maxDrawdownPercent > 0 ? "danger" : "neutral"}
         delta={
           t.closedTrades && p.closedTrades
@@ -71,13 +71,15 @@ export function KpiRow({
       />
       <KpiCard
         label="Strategy Adherence"
-        value={t.ruleAdherenceAverage == null ? "—" : `${t.ruleAdherenceAverage.toFixed(0)}%`}
+        value={t.ruleAdherenceAverage == null ? "Unscored" : `${t.ruleAdherenceAverage.toFixed(0)}%`}
         delta={delta(t.ruleAdherenceAverage, p.ruleAdherenceAverage, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(0)}%`)}
-        meter={{ value: t.ruleAdherenceAverage }}
+        meter={t.ruleAdherenceAverage == null ? undefined : { value: t.ruleAdherenceAverage }}
       />
       <KpiCard
         label="Avoidable Discrepancy"
-        value={!t.counterfactual.curve.length ? "—" : `${t.counterfactual.summary.totalAvoidableGapR.toFixed(2)}R`}
+        value={
+          !t.counterfactual.curve.length ? "No sample" : `${t.counterfactual.summary.totalAvoidableGapR.toFixed(2)}R`
+        }
         tone={t.counterfactual.summary.totalAvoidableGapR > 0 ? "danger" : "neutral"}
         delta={
           t.counterfactual.curve.length && p.counterfactual.curve.length

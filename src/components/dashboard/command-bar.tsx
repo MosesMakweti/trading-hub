@@ -25,6 +25,8 @@ export interface UnreviewedTradeSummary {
   id: string;
   dateKey: string;
   assetSymbol: string;
+  direction: string;
+  time: string;
 }
 
 export function CommandBar({
@@ -70,7 +72,8 @@ export function CommandBar({
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="min-w-48">
+          <div className="px-2 py-1.5 text-xs text-muted-foreground">Performance scope</div>
           <SelectItem value={ALL}>All accounts</SelectItem>
           {accounts.map((a) => (
             <SelectItem key={a.id} value={a.id}>
@@ -112,7 +115,7 @@ export function DayTools({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                aria-label="Notifications"
+                aria-label={`Trade reviews, ${unreviewedTrades.length} pending`}
                 title="Today’s trade reviews"
                 className="relative"
               />
@@ -125,14 +128,21 @@ export function DayTools({
               </span>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuContent align="end" className="w-72 max-w-[92vw]">
             {unreviewedTrades.length === 0 ? (
               <div className="px-2 py-3 text-center text-xs text-muted-foreground">No unreviewed trades today.</div>
             ) : (
               unreviewedTrades.map((t) => (
                 <DropdownMenuItem key={t.id} render={<Link href={`/journal/${t.dateKey}/trades/${t.id}`} />}>
-                  <span className="font-medium">{t.assetSymbol}</span>
-                  <span className="ml-auto text-xs text-muted-foreground">{t.dateKey}</span>
+                  <span className="font-medium">
+                    {t.assetSymbol} · {t.direction}
+                    <small className="block text-muted-foreground">Final review pending →</small>
+                  </span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {t.dateKey}
+                    <br />
+                    {t.time}
+                  </span>
                 </DropdownMenuItem>
               ))
             )}

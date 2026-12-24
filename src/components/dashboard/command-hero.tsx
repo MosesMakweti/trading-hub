@@ -41,8 +41,8 @@ export function LedgerSummary({
         ).map(([label, t, hasResult]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd className="money" data-loss={t.pnl < 0}>
-              {hasResult ? usd(t.pnl) : "—"}
+            <dd className={hasResult ? "money" : "text-xs"} data-loss={t.pnl < 0}>
+              {hasResult ? usd(t.pnl) : t.trades ? "Pending" : "No trades"}
             </dd>
             <small>
               {t.trades} trade{t.trades === 1 ? "" : "s"}

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { usePathname } from "next/navigation"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -72,10 +73,35 @@ function SidebarProvider({
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen)
-  const open = openProp ?? _open
+  const dashboard = usePathname() === "/dashboard"
+  const [tablet, setTablet] = React.useState(false)
+  const [peek, setPeek] = React.useState(false)
+  React.useEffect(() => {
+    const query = matchMedia("(min-width: 768px) and (max-width: 1099px)")
+    const sync = () => { setTablet(query.matches); setPeek(false) }
+    sync()
+    query.addEventListener("change", sync)
+    return () => query.removeEventListener("change", sync)
+  }, [dashboard])
+  const rail = dashboard && tablet && openProp == null
+  React.useEffect(() => {
+    if (!rail || !peek) return
+    const dismiss = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest('[data-slot="sidebar-container"],[data-slot="sidebar-trigger"]')) setPeek(false)
+    }
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setPeek(false) }
+    document.addEventListener("pointerdown", dismiss)
+    document.addEventListener("keydown", escape)
+    return () => {
+      document.removeEventListener("pointerdown", dismiss)
+      document.removeEventListener("keydown", escape)
+    }
+  }, [rail, peek])
+  const open = rail ? peek : openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
+      if (rail) return setPeek(openState)
       if (setOpenProp) {
         setOpenProp(openState)
       } else {
@@ -85,7 +111,7 @@ function SidebarProvider({
       // This sets the cookie to keep the sidebar state.
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
     },
-    [setOpenProp, open]
+    [setOpenProp, open, rail]
   )
 
   // Helper to toggle the sidebar.

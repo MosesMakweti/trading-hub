@@ -86,7 +86,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link
-          href="/dashboard"
+          href="/dashboard" aria-label="Traditorium Dashboard"
           className="flex items-center gap-2.5 px-1 py-1.5 text-sm font-semibold tracking-tight"
         >
           <span className="brand-chip flex size-8 shrink-0 items-center justify-center rounded-lg">
@@ -106,7 +106,7 @@ export function AppSidebar() {
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      render={<Link href={item.href} />}
+                      render={<Link href={item.href} aria-label={item.label} />}
                       isActive={pathname.startsWith(item.href)}
                       tooltip={item.label}
                     >
@@ -125,7 +125,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              render={<Link href="/settings" />}
+              render={<Link href="/settings" aria-label="Preferences" />}
               isActive={pathname.startsWith("/settings")}
               tooltip="Preferences"
             >
