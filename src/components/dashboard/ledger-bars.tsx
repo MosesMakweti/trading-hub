@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { DailyPnlLike } from "@/domain/performance/periods";
 
-export function LedgerBars({ days }: { days: DailyPnlLike[] }) {
+export function LedgerBars({ days }: { days: (DailyPnlLike & { settled: boolean })[] }) {
   const [span, setSpan] = useState(30);
   const [selection, select] = useState<string | null>(null);
   const series = days.slice(-span);
@@ -43,21 +43,25 @@ export function LedgerBars({ days }: { days: DailyPnlLike[] }) {
           >
             <span
               data-loss={d.pnl < 0}
-              data-flat={d.pnl === 0}
+              data-flat={!d.settled || d.pnl === 0}
               style={{
-                height: d.pnl === 0 ? 3 : Math.max(3, (Math.abs(d.pnl) / max) * 48) + "%",
+                height: !d.settled || d.pnl === 0 ? 3 : Math.max(3, (Math.abs(d.pnl) / max) * 48) + "%",
                 [d.pnl >= 0 ? "bottom" : "top"]: "50%",
               }}
             />
           </Link>
         ))}
       </div>
-      <div className="min-h-5 text-xs text-blue-100 tabular-nums">
+      <div className="min-h-5 text-xs text-muted-foreground tabular-nums">
         {active ? (
           <>
             {active.dateKey} ·{" "}
-            {active.tradeCount ? (
-              <span className="money">{active.pnl.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+            {active.tradeCount && !active.settled ? (
+              "Result pending or unavailable"
+            ) : active.tradeCount ? (
+              <span className="money">
+                {active.pnl.toLocaleString("en-US", { style: "currency", currency: "USD" })}
+              </span>
             ) : (
               "No trades"
             )}

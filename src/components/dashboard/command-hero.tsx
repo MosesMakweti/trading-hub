@@ -1,64 +1,48 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { periodTotals, recentDailySeries, type DailyPnlLike } from "@/domain/performance/periods";
+import type { DailyPerformanceSummaryDTO } from "@/server/services/close-day.service";
 import { LedgerBars } from "./ledger-bars";
 
 function usd(n: number, signed = true) {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD", signDisplay: signed ? "exceptZero" : "auto" });
 }
 
-export function CommandHero({
+export function LedgerSummary({
   todayKey,
-  balance,
-  rangeNetPnl,
-  previous,
-  rangeLabel,
   dailyPnl,
-  account,
+  days,
 }: {
   todayKey: string;
-  balance: number;
-  rangeNetPnl: number;
-  previous: number;
-  rangeLabel: string;
   dailyPnl: DailyPnlLike[];
-  account: string;
+  days: DailyPerformanceSummaryDTO[];
 }) {
   const totals = periodTotals(dailyPnl, todayKey);
+  // The ledger includes pending entries. Keep its totals, but only show a result where a settlement exists.
+  const settled = new Set(days.filter((d) => d.settledCount > 0 && d.settledPnl != null).map((d) => d.dateKey));
+  const available = periodTotals(
+    dailyPnl.filter((d) => settled.has(d.dateKey)),
+    todayKey,
+  );
   const counts = new Map(dailyPnl.map((d) => [d.dateKey, d.tradeCount]));
-  const series = recentDailySeries(dailyPnl, todayKey, 30).map((d) => ({ ...d, tradeCount: counts.get(d.dateKey) ?? 0 }));
-  const delta = rangeNetPnl - previous;
+  const series = recentDailySeries(dailyPnl, todayKey, 30).map((d) => ({
+    ...d,
+    settled: settled.has(d.dateKey),
+    tradeCount: counts.get(d.dateKey) ?? 0,
+  }));
   return (
-    <section className="dash-focus" aria-label="Performance overview">
-      <div className="dash-focus-top">
-        <div className="min-w-0">
-          <h2 className="dash-eyebrow">Net P&amp;L · {rangeLabel}</h2>
-          <div key={rangeLabel + account} className="money dash-amount" data-loss={rangeNetPnl < 0}>
-            {usd(rangeNetPnl)}
-          </div>
-          <p className="text-xs text-blue-100">
-            <span className="money">{usd(delta)}</span> vs previous period
-          </p>
-          <Link className="mt-6 block text-sm" href="/accounts">
-            <span className="text-blue-100">Performance balance</span> <strong className="money">{usd(balance, false)}</strong>{" "}
-            <ArrowUpRight className="inline size-4" />
-          </Link>
-          <p className="mt-1 text-xs text-blue-200">{account}</p>
-        </div>
-        <LedgerBars days={series} />
-      </div>
+    <section className="glass p-5">
+      <LedgerBars days={series} />
       <dl className="dash-periods" aria-label="All accounts, calendar periods">
         {(
           [
-            ["Today", totals.today],
-            ["This week", totals.week],
-            ["This month", totals.month],
+            ["Today", totals.today, available.today.trades],
+            ["This week", totals.week, available.week.trades],
+            ["This month", totals.month, available.month.trades],
           ] as const
-        ).map(([label, t]) => (
+        ).map(([label, t, hasResult]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd className="money" data-loss={t.pnl < 0}>
-              {t.trades ? usd(t.pnl) : "—"}
+              {hasResult ? usd(t.pnl) : "—"}
             </dd>
             <small>
               {t.trades} trade{t.trades === 1 ? "" : "s"}
@@ -67,7 +51,9 @@ export function CommandHero({
           </div>
         ))}
       </dl>
-      <p className="text-[11px] text-blue-200">Calendar totals across all accounts · Performance Account ledger</p>
+      <p className="text-[11px] text-muted-foreground">
+        Calendar totals across all accounts · Performance Account ledger
+      </p>
     </section>
   );
 }

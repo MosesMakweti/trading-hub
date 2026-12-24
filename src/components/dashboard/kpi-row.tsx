@@ -55,10 +55,18 @@ export function KpiRow({
       />
       <KpiCard
         label="Max Drawdown"
-        value={`${t.maxDrawdownPercent.toFixed(1)}%`}
+        value={!t.closedTrades ? "—" : `${t.maxDrawdownPercent.toFixed(1)}%`}
         tone={t.maxDrawdownPercent > 0 ? "danger" : "neutral"}
-        delta={delta(t.maxDrawdownPercent, p.maxDrawdownPercent, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`, true)}
-        spark={t.drawdownCurve.some((d) => d.drawdownPercent > 0) ? t.drawdownCurve.map((d) => -d.drawdownPercent) : undefined}
+        delta={
+          t.closedTrades && p.closedTrades
+            ? delta(t.maxDrawdownPercent, p.maxDrawdownPercent, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`, true)
+            : undefined
+        }
+        spark={
+          t.drawdownCurve.some((d) => d.drawdownPercent > 0)
+            ? t.drawdownCurve.map((d) => -d.drawdownPercent)
+            : undefined
+        }
         sparkTone="danger"
       />
       <KpiCard
@@ -69,16 +77,22 @@ export function KpiRow({
       />
       <KpiCard
         label="Avoidable Discrepancy"
-        value={`${t.counterfactual.summary.totalAvoidableGapR.toFixed(2)}R`}
+        value={!t.counterfactual.curve.length ? "—" : `${t.counterfactual.summary.totalAvoidableGapR.toFixed(2)}R`}
         tone={t.counterfactual.summary.totalAvoidableGapR > 0 ? "danger" : "neutral"}
-        delta={delta(
-          t.counterfactual.summary.totalAvoidableGapR,
-          p.counterfactual.summary.totalAvoidableGapR,
-          (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}R`,
-          true,
-        )}
+        delta={
+          t.counterfactual.curve.length && p.counterfactual.curve.length
+            ? delta(
+                t.counterfactual.summary.totalAvoidableGapR,
+                p.counterfactual.summary.totalAvoidableGapR,
+                (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}R`,
+                true,
+              )
+            : undefined
+        }
         spark={
-          t.counterfactual.curve.some((c) => c.avoidableGap > 0) ? t.counterfactual.curve.map((c) => -c.avoidableGap) : undefined
+          t.counterfactual.curve.some((c) => c.avoidableGap > 0)
+            ? t.counterfactual.curve.map((c) => -c.avoidableGap)
+            : undefined
         }
         sparkTone="danger"
       />
@@ -87,6 +101,7 @@ export function KpiRow({
 }
 
 interface KpiTradingData {
+  closedTrades: number;
   netPnl: number;
   expectancy: number | null;
   profitFactor: number | null;

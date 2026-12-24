@@ -9,12 +9,9 @@ const STORAGE_KEY = "traditorium-privacy-mode";
 
 const PrivacyModeContext = createContext<{ enabled: boolean; toggle: () => void } | null>(null);
 
-/** Wraps the command-center content; toggling adds a `.privacy-mode` class
- *  that blurs every `.money` figure inside it (see globals.css). Scoped to
- *  this subtree only — not a site-wide setting. Persisted per-browser via
- *  localStorage so a refresh doesn't un-blur a shared screen mid-share. */
+/** Mask before hydration so saved privacy mode never flashes a balance. */
 export function PrivacyModeProvider({ children }: { children: React.ReactNode }) {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(true);
 
   useEffect(() => {
     // One-time read from localStorage (an external system unreachable during
@@ -24,7 +21,7 @@ export function PrivacyModeProvider({ children }: { children: React.ReactNode })
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setEnabled(stored);
     } catch {
-      // ignore — private browsing / storage blocked, default off
+      // Keep amounts masked when storage is unavailable.
     }
   }, []);
 

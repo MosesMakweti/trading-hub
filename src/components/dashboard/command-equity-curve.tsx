@@ -69,7 +69,8 @@ export function CommandEquityCurve({
   }, [data, mode, startingBalance, expectedVsActual, isComparison]);
 
   const reference = useMemo(
-    () => (isComparison ? { label: "Expected R", values: expectedVsActual.map((p) => p.cumulativeExpectedR) } : undefined),
+    () =>
+      isComparison ? { label: "Expected R", values: expectedVsActual.map((p) => p.cumulativeExpectedR) } : undefined,
     [isComparison, expectedVsActual],
   );
 
@@ -82,7 +83,7 @@ export function CommandEquityCurve({
       className={mode === "dollar" ? "dash-dollar" : undefined}
       title="Equity Curve"
       icon={TrendingUp}
-      plotHeight={280}
+      plotHeight={points.length ? 260 : 148}
       actions={
         <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
           <TabsList aria-label="Equity mode">
@@ -107,7 +108,12 @@ export function CommandEquityCurve({
         isComparison ? (
           <ChartLegend
             items={[
-              { key: "actual", label: "Actual R", color: summary && summary.end < 0 ? VIZ.loss : VIZ.profit, mark: "line" },
+              {
+                key: "actual",
+                label: "Actual R",
+                color: summary && summary.end < 0 ? VIZ.loss : VIZ.profit,
+                mark: "line",
+              },
               { key: "expected", label: "Expected R", color: VIZ.reference, mark: "dash" },
             ]}
           />
@@ -116,14 +122,20 @@ export function CommandEquityCurve({
       empty={
         isEmpty
           ? {
-              title: isComparison
-                ? "No planned trades with a confirmed plan in this range yet"
-                : "No closed trades in this range yet",
+              hint:
+                !isComparison && !points.length ? "Choose another period or return after a trade settles." : undefined,
+              title:
+                points.length === 1
+                  ? `${points[0].x} · ${formatValue(points[0].value, unit)} · One observation. A trend needs at least two.`
+                  : isComparison
+                    ? "No planned trades with a confirmed plan in this range yet"
+                    : "No closed trades in this range yet",
             }
           : null
       }
       footer={
-        summary && (
+        summary &&
+        !isEmpty && (
           <ChartStatRow cols={3}>
             {isComparison && lastExpected != null ? (
               <>
@@ -142,10 +154,15 @@ export function CommandEquityCurve({
               </>
             ) : (
               <>
-                <ChartStat label="Period high" value={formatValue(summary.high.value, unit, { signed: unit !== "money" })} />
+                <ChartStat
+                  label="Period high"
+                  value={formatValue(summary.high.value, unit, { signed: unit !== "money" })}
+                />
                 <ChartStat
                   label="Max drawdown"
-                  value={summary.maxDrawdown ? formatValue(-summary.maxDrawdown.amount, unit, { signed: true }) : "None"}
+                  value={
+                    summary.maxDrawdown ? formatValue(-summary.maxDrawdown.amount, unit, { signed: true }) : "None"
+                  }
                   tone={summary.maxDrawdown ? "loss" : undefined}
                 />
                 <ChartStat
@@ -164,7 +181,9 @@ export function CommandEquityCurve({
         unit={unit}
         baseline={baseline}
         baselineLabel={mode === "dollar" ? "Start balance" : "Start"}
-        valueLabel={isComparison ? "Actual R" : mode === "dollar" ? "Balance" : mode === "r" ? "Cumulative R" : "Return"}
+        valueLabel={
+          isComparison ? "Actual R" : mode === "dollar" ? "Balance" : mode === "r" ? "Cumulative R" : "Return"
+        }
         reference={reference}
         height={260}
       />
