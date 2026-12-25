@@ -48,7 +48,8 @@ export function EquityCurveChart({
     { key: "percent" as const, label: "%", available: true },
   ].filter((a) => a.available);
 
-  const [axis, setAxis] = useState<"r" | "dollar" | "percent">(axes[0].key);
+  const [selected, setAxis] = useState<"r" | "dollar" | "percent">(axes[0].key);
+  const axis = axes.some((a) => a.key === selected) ? selected : axes[0].key;
   const [percentMode, setPercentMode] = useState<"compounding" | "additive">("compounding");
 
   const unit: ValueUnit = axis === "r" ? "r" : axis === "dollar" ? "money" : "percent";
@@ -106,14 +107,19 @@ export function EquityCurveChart({
           ? {
               value: formatValue(summary.change, unit, { signed: true }),
               tone: polarityOf(summary.change),
-              caption: `${formatDateRange(points[0].x, points[points.length - 1].x)} · ${points.length} ${axis === "percent" ? "days" : "trades"}`,
+              caption: `${formatDateRange(points[0].x, points[points.length - 1].x)} · ${axis === "dollar" ? points.length - 1 : points.length} ${axis === "percent" ? "days" : "trades"}`,
             }
           : undefined
       }
       empty={
         points.length < 2
           ? {
-              title: points.length === 0 ? "No settled trades in this range yet" : "One settled trade so far",
+              title:
+                points.length === 0
+                  ? "No settled trades in this range yet"
+                  : axis === "percent"
+                    ? "One trading day so far"
+                    : "One settled trade so far",
               hint: points.length === 0 ? undefined : "The curve needs at least two points.",
             }
           : null
@@ -126,7 +132,10 @@ export function EquityCurveChart({
               value={formatValue(summary.end, unit, { signed: axis !== "dollar" })}
               tone={axis === "dollar" ? polarityOf(summary.end - baseline) : polarityOf(summary.end)}
             />
-            <ChartStat label="Period high" value={formatValue(summary.high.value, unit, { signed: axis !== "dollar" })} />
+            <ChartStat
+              label="Period high"
+              value={formatValue(summary.high.value, unit, { signed: axis !== "dollar" })}
+            />
             <ChartStat
               label="Max drawdown"
               value={summary.maxDrawdown ? formatValue(-summary.maxDrawdown.amount, unit, { signed: true }) : "None"}

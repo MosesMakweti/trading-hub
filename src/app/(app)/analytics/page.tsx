@@ -16,7 +16,6 @@ import { isValidDateKey } from "@/lib/date";
 import { presetToRangeForKey, type DateRangePreset } from "@/lib/date-ranges";
 import { getTraderTodayKey } from "@/server/services/trader-time.service";
 import { AnalyticsModule } from "@/components/analytics/analytics-module";
-import { FadeIn } from "@/components/shared/motion";
 
 const VALID_PRESETS: DateRangePreset[] = ["week", "month", "3months", "ytd", "year", "all", "custom"];
 
@@ -47,8 +46,7 @@ function parseFilters(p: Params): AnalyticsFilters {
     direction: p.direction === "LONG" || p.direction === "SHORT" ? p.direction : undefined,
     session: p.session || undefined,
     accountId: p.account || undefined,
-    status:
-      p.status === "OPEN" || p.status === "CLOSED" || p.status === "REVIEWED" ? p.status : undefined,
+    status: p.status === "OPEN" || p.status === "CLOSED" || p.status === "REVIEWED" ? p.status : undefined,
     winLoss: p.winLoss === "win" || p.winLoss === "loss" ? p.winLoss : undefined,
   };
 }
@@ -75,11 +73,7 @@ function parseCanonicalFilters(p: Params, from: string, to: string): CanonicalAn
   };
 }
 
-export default async function AnalyticsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Params>;
-}) {
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireUser();
   const params = await searchParams;
 
@@ -95,7 +89,15 @@ export default async function AnalyticsPage({
   const filters = parseFilters(params);
   const canonicalFilters = parseCanonicalFilters(params, from, to);
 
-  const [data, filterOptions, propFirmAnalytics, canonicalRows, canonicalFilterOptions, improvementWeekly, improvementMonthly] = await Promise.all([
+  const [
+    data,
+    filterOptions,
+    propFirmAnalytics,
+    canonicalRows,
+    canonicalFilterOptions,
+    improvementWeekly,
+    improvementMonthly,
+  ] = await Promise.all([
     getAnalyticsData(user.id, from, to, filters),
     getAnalyticsFilterOptions(user.id),
     getPropFirmAnalyticsSummary(user.id, {
@@ -110,19 +112,19 @@ export default async function AnalyticsPage({
   const canonical = summarizeCanonicalAnalytics(canonicalRows);
 
   return (
-    <FadeIn className="mx-auto max-w-6xl">
-      <AnalyticsModule
-        preset={preset}
-        from={from}
-        to={to}
-        trading={data.trading}
-        psychology={data.psychology}
-        filterOptions={filterOptions}
-        propFirmAnalytics={propFirmAnalytics}
-        canonical={canonical}
-        canonicalFilterOptions={canonicalFilterOptions}
-        improvement={{ weekly: improvementWeekly, monthly: improvementMonthly }}
-      />
-    </FadeIn>
+    <AnalyticsModule
+      preset={preset}
+      from={from}
+      to={to}
+      trading={data.trading}
+      psychology={data.psychology}
+      filterOptions={filterOptions}
+      propFirmAnalytics={propFirmAnalytics}
+      canonical={canonical}
+      hasR={canonicalRows.some((row) => row.isExecuted && row.realizedR != null)}
+      hasPnl={canonicalRows.some((row) => row.isExecuted && row.pnl != null)}
+      canonicalFilterOptions={canonicalFilterOptions}
+      improvement={{ weekly: improvementWeekly, monthly: improvementMonthly }}
+    />
   );
 }

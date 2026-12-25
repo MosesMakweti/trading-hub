@@ -27,7 +27,13 @@ function SectionHeading({ title, hint }: { title: string; hint?: string }) {
  * never labeled "R". The realized-R distribution histogram is REAL R
  * (finalizedR), not the legacy $ contribution-% this used to plot.
  */
-export function AnalyticsBreakdowns({ trading, canonical }: { trading: TradingData; canonical: CanonicalAnalyticsSummary }) {
+export function AnalyticsBreakdowns({
+  trading,
+  canonical,
+}: {
+  trading: TradingData;
+  canonical: CanonicalAnalyticsSummary;
+}) {
   const b = trading.breakdowns;
   const c = canonical;
 
@@ -84,12 +90,20 @@ export function AnalyticsBreakdowns({ trading, canonical }: { trading: TradingDa
             />
             <KpiCard
               label="Max Drawdown"
-              value={`${trading.maxDrawdownPercent.toFixed(1)}%`}
-              count={{ value: trading.maxDrawdownPercent, decimals: 1, suffix: "%" }}
+              value={trading.closedTrades ? `${trading.maxDrawdownPercent.toFixed(1)}%` : "—"}
+              count={trading.closedTrades ? { value: trading.maxDrawdownPercent, decimals: 1, suffix: "%" } : undefined}
               tone="danger"
             />
-            <KpiCard label="Consecutive Wins" value={String(c.overview.longestWinStreak)} tone="success" />
-            <KpiCard label="Consecutive Losses" value={String(c.overview.longestLossStreak)} tone="danger" />
+            <KpiCard
+              label="Consecutive Wins"
+              value={!c.overview.finalizedTrades ? "—" : String(c.overview.longestWinStreak)}
+              tone="success"
+            />
+            <KpiCard
+              label="Consecutive Losses"
+              value={!c.overview.finalizedTrades ? "—" : String(c.overview.longestLossStreak)}
+              tone="danger"
+            />
           </div>
         </div>
         <RDistributionCard buckets={c.rDistribution} expectancy={c.overview.expectancy} />

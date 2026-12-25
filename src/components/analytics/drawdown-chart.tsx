@@ -1,7 +1,17 @@
 "use client";
 
 import { useId, useMemo } from "react";
-import { Area, AreaChart, CartesianGrid, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceDot,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import { rechartsTooltip } from "@/components/viz/chart-tooltip";
 import { daySpan, formatDateLong, formatDateTick, formatMoney, formatPct, formatTick } from "@/components/viz/format";
@@ -62,7 +72,13 @@ export function DrawdownChart({ curve, height = 200 }: { curve: DrawdownCurvePoi
             { key: "amt", label: "Below peak", value: formatMoney(-r.drawdownAmount), tone: "loss", mark: "none" },
             { key: "bal", label: "Balance", value: formatMoney(r.balance), separated: true, mark: "none" },
             { key: "peak", label: "Peak", value: formatMoney(r.peak), mark: "none" },
-            { key: "state", label: "State", value: r.recovering ? "Recovering" : "Deepening / flat", tone: "muted", mark: "none" },
+            {
+              key: "state",
+              label: "State",
+              value: r.recovering ? "Recovering" : "Deepening / flat",
+              tone: "muted",
+              mark: "none",
+            },
           ]
         : [
             { key: "pct", label: "Drawdown", value: "At peak", tone: "profit", color: VIZ.profit },
@@ -107,7 +123,12 @@ export function DrawdownChart({ curve, height = 200 }: { curve: DrawdownCurvePoi
             y={-last.drawdownPercent}
             stroke={VIZ.reference}
             strokeDasharray={CHART.referenceDash}
-            label={{ value: `Now ${formatPct(-last.drawdownPercent, 1)}`, position: "insideBottomRight", fill: "var(--muted-foreground)", fontSize: 10 }}
+            label={{
+              value: `Now ${formatPct(-last.drawdownPercent, 1)}`,
+              position: "insideBottomRight",
+              fill: "var(--muted-foreground)",
+              fontSize: 10,
+            }}
           />
         )}
         <Tooltip content={tooltip} cursor={CHART.cursor} isAnimationActive={false} />
@@ -119,7 +140,7 @@ export function DrawdownChart({ curve, height = 200 }: { curve: DrawdownCurvePoi
           fill={`url(#${uid}-dd)`}
           dot={false}
           activeDot={{ r: 4, stroke: VIZ.surface, strokeWidth: 2, fill: VIZ.loss }}
-          animationDuration={CHART.animationMs}
+          isAnimationActive={false}
         />
         {worst && (
           <ReferenceDot
@@ -129,7 +150,12 @@ export function DrawdownChart({ curve, height = 200 }: { curve: DrawdownCurvePoi
             fill={VIZ.loss}
             stroke={VIZ.surface}
             strokeWidth={2}
-            label={{ value: `Max ${formatPct(-worst.drawdownPercent, 1)}`, position: "bottom", fill: "var(--muted-foreground)", fontSize: 10 }}
+            label={{
+              value: `Max ${formatPct(-worst.drawdownPercent, 1)}`,
+              position: "top",
+              fill: "var(--muted-foreground)",
+              fontSize: 10,
+            }}
           />
         )}
       </AreaChart>

@@ -31,7 +31,7 @@ function initialsFrom(name?: string | null, email?: string | null) {
 export function Topbar({ user }: { user: { name?: string | null; email?: string | null } }) {
   const pathname = usePathname();
   const current = pathname.startsWith("/journal") ? "/journal" : pathname.startsWith("/strategy-lab") ? "/strategy-lab" : pathname;
-  const desk = current === "/journal" || current === "/today" || current === "/strategy-lab";
+  const desk = current === "/analytics" || current === "/journal" || current === "/today" || current === "/strategy-lab";
   return (
     <header
       data-desk={desk}

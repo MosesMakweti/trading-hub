@@ -9,15 +9,7 @@ import { DATE_RANGE_PRESET_LABELS, type DateRangePreset } from "@/lib/date-range
 
 const PRESETS: Exclude<DateRangePreset, "custom">[] = ["week", "month", "3months", "ytd", "year", "all"];
 
-export function DateRangeFilter({
-  preset,
-  from,
-  to,
-}: {
-  preset: DateRangePreset;
-  from: string;
-  to: string;
-}) {
+export function DateRangeFilter({ preset, from, to }: { preset: DateRangePreset; from: string; to: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -31,6 +23,7 @@ export function DateRangeFilter({
   }
 
   function setCustom(nextFrom: string, nextTo: string) {
+    if (!nextFrom || !nextTo || nextFrom > nextTo) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("range", "custom");
     params.set("from", nextFrom);
@@ -39,9 +32,10 @@ export function DateRangeFilter({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="report-range">
       {PRESETS.map((p) => (
         <Button
+          aria-pressed={preset === p}
           key={p}
           size="sm"
           variant={preset === p ? "default" : "outline"}
@@ -58,6 +52,8 @@ export function DateRangeFilter({
       >
         <Input
           type="date"
+          aria-label="From date"
+          max={to}
           value={from}
           onChange={(e) => setCustom(e.target.value, to)}
           className="h-6 w-32 border-0 bg-transparent px-1 text-xs"
@@ -65,6 +61,8 @@ export function DateRangeFilter({
         <span className="text-xs text-muted-foreground">to</span>
         <Input
           type="date"
+          aria-label="To date"
+          min={from}
           value={to}
           onChange={(e) => setCustom(from, e.target.value)}
           className="h-6 w-32 border-0 bg-transparent px-1 text-xs"
