@@ -11,9 +11,9 @@ import { CountUp, type CountUpConfig } from "@/components/analytics/count-up";
  */
 export function MetricLedger({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="glass rounded-2xl p-4" aria-label={title}>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="text-[15px] font-semibold">{title}</h3>
+    <section className="glass panel" aria-label={title}>
+      <div className="section-row mb-2">
+        <h3 className="panel-title">{title}</h3>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </div>
       <dl className="divide-y divide-border/60">{children}</dl>

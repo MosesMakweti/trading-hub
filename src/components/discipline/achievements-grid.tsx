@@ -9,7 +9,7 @@ import type { AchievementDTO, DisciplineOverviewDTO, TrackKey } from "@/types/di
 export function AchievementsGrid({ achievements }: { achievements: AchievementDTO[] }) {
   const unlocked = achievements.filter((a) => a.unlocked).length;
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
+    <section className="panel border border-border bg-card">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-foreground">Achievements</h2>
         <span className="text-xs tabular-nums text-muted-foreground">
@@ -109,7 +109,7 @@ export function LifetimeStats({ overview }: { overview: DisciplineOverviewDTO })
   return (
     <section aria-label="Lifetime" className="grid grid-cols-1 gap-3 md:grid-cols-3">
       {tracks.map((x) => (
-        <div key={x.key} className="rounded-xl border border-border bg-card p-4">
+        <div key={x.key} className="panel border border-border bg-card">
           <div className="flex items-center gap-1.5 text-[15px] font-semibold">
             <span className="text-primary">
               <TrackIcon icon={x.icon} />

@@ -114,7 +114,7 @@ export function StrategyVersionCompare({
   }, [strategyId, base, target]);
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <h3 className="text-sm font-medium">Compare versions</h3>
       <div className="flex flex-wrap items-center gap-2">
         <Select items={options} value={base} onValueChange={(v) => setBase(v ?? "current")}>

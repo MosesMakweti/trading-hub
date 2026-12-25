@@ -350,7 +350,7 @@ function ReplayNewDecisionForm({
   }
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Replay Decision</h3>
         <span className="text-[11px] text-muted-foreground/70">Only what was known at this moment</span>
@@ -817,7 +817,7 @@ function ReplayPositionPanel({
   }
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-sm font-semibold">
           {trade.direction === "LONG" ? (

@@ -45,7 +45,7 @@ export function Topbar({ user }: { user: { name?: string | null; email?: string 
             </span>
             <span className="hidden xl:inline">Traditorium</span>
           </Link>
-          <nav className="hidden lg:flex gap-1 mx-3" aria-label="Workspaces">
+          <nav className="hidden lg:flex gap-1 mx-3 rounded-[var(--inset-radius)] border border-border bg-muted/40 p-0.5" aria-label="Workspaces">
             {navGroups
               .flatMap((g) => g.items)
               .filter((i) => ["/dashboard", "/today", "/journal", "/analytics", "/strategy-lab"].includes(i.href))
@@ -54,7 +54,7 @@ export function Topbar({ user }: { user: { name?: string | null; email?: string 
                   key={i.href}
                   href={i.href}
                   aria-current={i.href === current ? "page" : undefined}
-                  className="whitespace-nowrap rounded-lg px-3 py-2 text-sm hover:bg-accent aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+                  className="whitespace-nowrap rounded-lg px-2 py-2 text-sm hover:bg-accent aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
                 >
                   {i.label}
                 </Link>

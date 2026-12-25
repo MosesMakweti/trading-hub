@@ -137,7 +137,7 @@ export function PreSessionRoutineSection({
   return (
     <div className="space-y-4">
       {/* Progress */}
-      <div className="glass space-y-2 rounded-2xl p-4">
+      <div className="glass panel space-y-2">
         {summary}
         <div className="flex items-center justify-between gap-2 text-sm">
           <span className="font-medium">Pre-session routine</span>
@@ -206,7 +206,7 @@ export function PreSessionRoutineSection({
 
       {/* Sections */}
       {snapshot.sections.map((section) => (
-        <div key={section.id} className="glass space-y-3 rounded-2xl p-4">
+        <div key={section.id} className="glass panel space-y-3">
           <h3 className="text-[15px] font-semibold text-foreground">{section.title}</h3>
           <ul className="space-y-2.5">
             {section.items.map((item) => {

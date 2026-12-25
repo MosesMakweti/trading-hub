@@ -33,7 +33,7 @@ export function SampleTag({ count }: { count: number }) {
 
 export function Card({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
         {hint && <span className="text-xs text-muted-foreground/60">{hint}</span>}
@@ -181,7 +181,7 @@ export function BehaviourLists({ stats, showPnl = true }: { stats: BehaviourLabe
     return <p className="text-xs text-muted-foreground/60 italic">No behaviour labels recorded in this range yet.</p>;
   }
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="panel-grid grid-cols-1 sm:grid-cols-2">
       <div className="space-y-2">
         <span className="text-xs font-semibold text-success">Positive</span>
         <GroupList stats={positive} emptyLabel="None recorded." showPnl={showPnl} />

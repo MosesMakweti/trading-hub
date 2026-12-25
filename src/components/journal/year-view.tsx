@@ -176,7 +176,7 @@ export function YearView({
   );
 
   return (
-    <div className="glass space-y-5 rounded-2xl p-4">
+    <div className="glass panel space-y-5">
       <div className="flex items-center justify-center gap-4">
         <Button
           variant="ghost"
@@ -197,7 +197,7 @@ export function YearView({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {months.map((m) => (
           <div key={m.index} className="rounded-xl border border-foreground/10 bg-background/40 p-3">
             <button

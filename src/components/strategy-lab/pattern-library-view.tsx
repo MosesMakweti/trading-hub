@@ -16,7 +16,7 @@ import { ModuleHero } from "@/components/brand/module-hero";
 function PatternCard({ pattern }: { pattern: PatternDTO }) {
   const preview = pattern.conditionsPreview || pattern.descriptionPreview;
   return (
-    <div className="glass space-y-2 rounded-2xl p-4">
+    <div className="glass panel space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <span className="bg-brand-gradient inline-flex size-7 shrink-0 items-center justify-center rounded-full text-white shadow-glow">
@@ -99,7 +99,7 @@ export function PatternLibraryView({ patterns }: { patterns: PatternDTO[] }) {
               No patterns match &ldquo;{query}&rdquo;.
             </p>
           ) : (
-            <StaggerList className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2">
               {filtered.map((pattern) => (
                 <StaggerItem key={pattern.id}>
                   <PatternCard pattern={pattern} />

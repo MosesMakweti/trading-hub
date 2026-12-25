@@ -781,7 +781,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
         ) : (
           <span className="text-xs font-medium">{symbol}</span>
         )}
-        <div role="group" aria-label="Interval (active chart)" className="flex items-center rounded-md border border-border">
+        <div role="group" aria-label="Interval (active chart)" className="flex items-center rounded-[var(--inset-radius)] border border-border bg-muted/40">
           {ws.favoriteTimeframes.map((tf) => (
             <button key={tf} type="button" aria-pressed={timeframe === tf} onClick={() => updateWs((w) => applyToCharts(w, w.activeChart, { timeframe: tf }))} className={cn("h-6 px-1.5 font-mono text-[11px] first:rounded-l-md", timeframe === tf ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
               {tf}

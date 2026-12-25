@@ -41,7 +41,7 @@ export function TradeReviewComparisonPanel({ tradeId, assetSymbol }: { tradeId: 
   return (
     <div className="space-y-4">
       {/* Planned vs Actual */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2">
         <div className="space-y-1.5 rounded-xl border border-border bg-background/40 p-3">
           <div className="text-xs font-semibold text-muted-foreground">Planned</div>
           <Row label="Entry" value={fmtPrice(planned.entry, precision)} />

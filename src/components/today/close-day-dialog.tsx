@@ -112,7 +112,7 @@ export function CloseDayDialog({ dateKey }: { dateKey: string }) {
 
             <DayBehaviourRecap summary={summary} />
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="panel-grid grid-cols-1 sm:grid-cols-2">
               <ReflectionField
                 dateKey={dateKey}
                 field="dayWentWell"

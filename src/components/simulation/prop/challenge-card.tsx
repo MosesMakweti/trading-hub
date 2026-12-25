@@ -20,7 +20,7 @@ export function ChallengeCard({ challenge: c }: { challenge: ChallengeSummaryDTO
   const result = current ? Number(current.balance) - Number(current.startingBalance) : 0;
   return (
     <div className="relative">
-    <Link href={`/backtesting/prop/challenges/${c.id}`} className="block rounded-xl border border-border bg-card p-4 pb-10 shadow-sm transition-colors hover:border-foreground/20">
+    <Link href={`/backtesting/prop/challenges/${c.id}`} className="block panel border border-border bg-card pb-10 shadow-sm transition-colors hover:border-foreground/20">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate font-medium">{c.modelName} · {fmtMoney(c.accountSize, c.currency)}</h3>

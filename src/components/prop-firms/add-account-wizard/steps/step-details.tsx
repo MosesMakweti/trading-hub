@@ -13,7 +13,7 @@ export function StepDetails({
   onChange: (patch: Partial<AccountDraft>) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="panel-grid grid-cols-1 sm:grid-cols-2">
       <FormField label="Account nickname" className="col-span-2">
         <Input
           value={draft.displayName}

@@ -48,7 +48,7 @@ export function TodayFocusFromReview({
   if (all.length === 0) return null;
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-center gap-1.5">
         <ClipboardList className="size-4 text-primary" />
         <h2 className="text-sm font-semibold">Focus From Last Review</h2>

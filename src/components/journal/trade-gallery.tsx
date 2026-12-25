@@ -78,7 +78,7 @@ export function TradeGallery({ trades }: { trades: TradeWorkspaceDTO[] }) {
               No trades match these filters.
             </p>
           ) : (
-            <StaggerList className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((trade) => (
                 <StaggerItem key={trade.id}>
                   <TradeGalleryCard trade={trade} />

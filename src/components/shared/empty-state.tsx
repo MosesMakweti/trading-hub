@@ -28,7 +28,7 @@ export function EmptyState({
 }) {
   if (size === "compact") {
     return (
-      <div className={cn("flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border px-4 py-3.5", className)}>
+      <div className={cn("flex flex-wrap items-center gap-3 rounded-[var(--inset-radius)] bg-muted/30 border border-dashed border-border px-4 py-3.5", className)}>
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Icon className="size-4.5" />
         </span>
@@ -41,7 +41,7 @@ export function EmptyState({
     );
   }
   return (
-    <div className={cn("glass relative isolate flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl px-6 py-14 text-center", className)}>
+    <div className={cn("glass relative isolate flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl px-6 py-8 sm:py-12 text-center", className)}>
       <EmptyMotif />
       <div className="relative mb-1 flex size-16 items-center justify-center">
         <div aria-hidden className="absolute inset-0 rounded-2xl bg-primary/12 ring-1 ring-primary/25" />

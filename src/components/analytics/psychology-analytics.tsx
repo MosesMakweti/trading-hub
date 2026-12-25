@@ -50,7 +50,7 @@ export function PsychologyAnalytics({ data }: { data: PsychologyData }) {
 
       <PsychologyTrendChart byWeek={data.trendByWeek} byMonth={data.trendByMonth} />
 
-      <div className="glass space-y-3 rounded-2xl p-4">
+      <div className="glass panel space-y-3">
         <h3 className="text-[15px] font-semibold text-foreground">Psychology Heatmap</h3>
         <Heatmap
           points={data.byDay.map((p) => ({
@@ -62,20 +62,20 @@ export function PsychologyAnalytics({ data }: { data: PsychologyData }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2">
         <BreakdownList title="Psychology by Asset" points={data.byAsset} />
         <BreakdownList title="Psychology by Account" points={data.byAccount} />
         <BreakdownList title="Psychology by Session" points={data.bySession} />
         <BreakdownList title="Psychology by Day of Week" points={data.byDayOfWeek} />
       </div>
 
-      <div className="glass space-y-3 rounded-2xl p-4">
+      <div className="glass panel space-y-3">
         <h3 className="text-[15px] font-semibold text-foreground">Correlations</h3>
         <p className="text-xs text-muted-foreground">
           Correlation, not causation — this describes a pattern in your own data, not a proven
           cause-and-effect relationship.
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="panel-grid grid-cols-1 sm:grid-cols-3">
           <CorrelationStat label="vs Win Rate" value={data.correlationWithWinRate} />
           <CorrelationStat label="vs Profitability" value={data.correlationWithProfitability} />
           <CorrelationStat label="vs Rule Adherence" value={data.correlationWithRuleAdherence} />

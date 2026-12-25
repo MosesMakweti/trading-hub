@@ -179,73 +179,75 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
       </div>
       <div hidden={!calendar}>{children}</div>
       <div hidden={calendar}>
-        <div className="j-query">
-          <label>
-            <Search size={16} />
-            <input
-              type="search"
-              placeholder="Search asset or strategy"
-              aria-label="Search trades"
-              value={filters.search ?? ""}
-              onChange={(e) => change("search", e.target.value)}
-            />
-          </label>
-          <button aria-expanded={open} onClick={() => setOpen(!open)}>
-            <ListFilter size={16} />
-            Filters {active.length || ""}
-          </button>
-          <select
-            aria-label="Sort trades"
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="new">Newest first</option>
-            <option value="old">Oldest first</option>
-            <option value="high">Highest R</option>
-            <option value="low">Lowest R</option>
-          </select>
-        </div>
-        {open && (
-          <div className="j-filters">
-            {(["dateFrom", "dateTo"] as const).map((k) => (
-              <label key={k}>
-                {labels[k]}
-                <input type="date" value={filters[k] ?? ""} onChange={(e) => change(k, e.target.value)} />
-              </label>
-            ))}
-            {Object.entries(options).map(([name, items]) => {
-              const k = name as Key;
-              return (
+        <div className="j-search-panel" role="search" aria-label="Trade history">
+          <div className="j-query">
+            <label>
+              <Search size={16} />
+              <input
+                type="search"
+                placeholder="Search asset or strategy"
+                aria-label="Search trades"
+                value={filters.search ?? ""}
+                onChange={(e) => change("search", e.target.value)}
+              />
+            </label>
+            <button aria-expanded={open} onClick={() => setOpen(!open)}>
+              <ListFilter size={16} />
+              Filters {active.length || ""}
+            </button>
+            <select
+              aria-label="Sort trades"
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="high">Highest R</option>
+              <option value="low">Lowest R</option>
+            </select>
+          </div>
+          {open && (
+            <div className="j-filters">
+              {(["dateFrom", "dateTo"] as const).map((k) => (
                 <label key={k}>
                   {labels[k]}
-                  <select aria-label={labels[k]} value={filters[k] ?? ""} onChange={(e) => change(k, e.target.value)}>
-                    <option value="">All</option>
-                    {items.map(([value, title]) => (
-                      <option key={value} value={value}>
-                        {title}
-                      </option>
-                    ))}
-                  </select>
+                  <input type="date" value={filters[k] ?? ""} onChange={(e) => change(k, e.target.value)} />
                 </label>
-              );
-            })}
-          </div>
-        )}
-        {active.length > 0 && (
-          <div className="j-chips">
-            {active.map((k) => (
-              <button key={k} onClick={() => change(k, "")}>
-                {labels[k]} ·{" "}
-                {k in options ? options[k as keyof typeof options].find(([v]) => v === filters[k])?.[1] : filters[k]}{" "}
-                <X size={13} />
-              </button>
-            ))}
-            <button onClick={clear}>Clear all</button>
-          </div>
-        )}
+              ))}
+              {Object.entries(options).map(([name, items]) => {
+                const k = name as Key;
+                return (
+                  <label key={k}>
+                    {labels[k]}
+                    <select aria-label={labels[k]} value={filters[k] ?? ""} onChange={(e) => change(k, e.target.value)}>
+                      <option value="">All</option>
+                      {items.map(([value, title]) => (
+                        <option key={value} value={value}>
+                          {title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          {active.length > 0 && (
+            <div className="j-chips">
+              {active.map((k) => (
+                <button key={k} onClick={() => change(k, "")}>
+                  {labels[k]} ·{" "}
+                  {k in options ? options[k as keyof typeof options].find(([v]) => v === filters[k])?.[1] : filters[k]}{" "}
+                  <X size={13} />
+                </button>
+              ))}
+              <button onClick={clear}>Clear all</button>
+            </div>
+          )}
+        </div>
         <h2 id="history-title" tabIndex={-1} aria-live="polite">
           {results.length} {results.length === 1 ? "record" : "records"} ·{" "}
           {filters.dateFrom || filters.dateTo

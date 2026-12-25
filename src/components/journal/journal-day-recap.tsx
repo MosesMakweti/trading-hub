@@ -6,7 +6,7 @@ import type { JournalDayRecapDTO } from "@/types/today";
 
 function Card({ icon: Icon, title, children }: { icon: typeof ListChecks; title: string; children: React.ReactNode }) {
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <h3 className="flex items-center gap-1.5 text-sm font-medium">
         <Icon className="size-4 text-muted-foreground" />
         {title}

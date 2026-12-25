@@ -31,7 +31,7 @@ export function DiscrepancyGapCard({
   const measuredByCat = new Map(summary.byCategory.map((c) => [c.category, c] as const));
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-[15px] font-semibold text-foreground">Discrepancy Gap</h3>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">

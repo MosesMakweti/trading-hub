@@ -90,7 +90,7 @@ export function BacktestSessionShell({
         </p>
       )}
 
-      <section aria-label="Simulation date" className="glass rounded-2xl p-4 sm:p-5">
+      <section aria-label="Simulation date" className="glass panel sm:p-5">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div className="justify-self-start">
             {previousDateKey ? (

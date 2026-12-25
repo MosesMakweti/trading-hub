@@ -144,7 +144,7 @@ export function OverviewTab({ firm, metrics }: { firm: UserPropFirmDTO; metrics:
         </div>
       </div>
 
-      <div className="glass rounded-2xl p-4">
+      <div className="glass panel">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-medium">Recent activity</h2>
           <Target className="size-4 text-muted-foreground" />
@@ -167,7 +167,7 @@ export function OverviewTab({ firm, metrics }: { firm: UserPropFirmDTO; metrics:
       </div>
 
       {firm.notes && (
-        <div className="glass rounded-2xl p-4">
+        <div className="glass panel">
           <h2 className="mb-1.5 text-sm font-medium">Notes</h2>
           <p className="text-xs text-muted-foreground">{firm.notes}</p>
         </div>

@@ -27,9 +27,9 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
       .sort((a, b) => b.progress / b.target - a.progress / a.target)[0] ?? null;
 
   return (
-    <section aria-label="Goal and achievements" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <section aria-label="Goal and achievements" className="panel-grid grid-cols-1 lg:grid-cols-12">
       {/* Active goal */}
-      <div className="glass rounded-2xl p-4 lg:col-span-6">
+      <div className="glass panel lg:col-span-6">
         {g ? (
           <>
             <div className="flex items-start justify-between gap-2">
@@ -95,7 +95,7 @@ export function ProgressRow({ goals, achievements }: { goals: GoalsOverviewDTO; 
       </div>
 
       {/* Streaks */}
-      <div className="glass rounded-2xl p-4 lg:col-span-3">
+      <div className="glass panel lg:col-span-3">
         <div className="text-xs text-muted-foreground">Streaks</div>
         <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3">
           <div>

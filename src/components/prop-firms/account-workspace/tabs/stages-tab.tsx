@@ -39,7 +39,7 @@ export function StagesTab({
         const targetReached = stage.status === "ACTIVE" && profitTargetHealth?.state === "TARGET_REACHED";
 
         return (
-        <div key={stage.id} className="glass rounded-xl p-4">
+        <div key={stage.id} className="glass panel">
           {targetReached && (
             <button
               type="button"

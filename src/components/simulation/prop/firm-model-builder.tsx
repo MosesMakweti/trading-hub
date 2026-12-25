@@ -145,7 +145,7 @@ export function FirmModelBuilder() {
 
   return (
     <form onSubmit={save} className="space-y-6">
-      <section className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
+      <section className="grid gap-3 panel border border-border bg-card sm:grid-cols-2">
         <div className="space-y-1"><Label htmlFor="fm-firm">Firm name</Label><Input id="fm-firm" value={firmName} onChange={(e) => setFirmName(e.target.value)} required maxLength={80} placeholder="My prop model" /></div>
         <div className="space-y-1"><Label htmlFor="fm-model">Model name</Label><Input id="fm-model" value={modelName} onChange={(e) => setModelName(e.target.value)} required maxLength={80} placeholder="Two-step 25k" /></div>
         <div className="space-y-1 sm:col-span-2"><Label htmlFor="fm-desc">Description</Label><Input id="fm-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} /></div>
@@ -169,7 +169,7 @@ export function FirmModelBuilder() {
           </div>
         </div>
         {phases.map((p, i) => (
-          <div key={i} className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <div key={i} className="space-y-3 panel border border-border bg-card">
             <div className="grid gap-2 sm:grid-cols-5">
               <div className="space-y-1"><Label>Name</Label><Input value={p.name} onChange={(e) => setPhase(i, { name: e.target.value })} /></div>
               <div className="space-y-1"><Label>Target %</Label><Input inputMode="decimal" value={p.target} onChange={(e) => setPhase(i, { target: e.target.value })} required /></div>
@@ -182,7 +182,7 @@ export function FirmModelBuilder() {
         ))}
       </section>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+      <section className="space-y-3 panel border border-border bg-card">
         <h2 className="text-sm font-medium">Funded account</h2>
         <LossFields idPrefix="funded" value={funded} onChange={setFunded} />
         <div className="grid gap-2 sm:grid-cols-6">

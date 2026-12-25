@@ -56,12 +56,12 @@ export function ChartCard({
   const primary = variant === "primary";
   return (
     <section
-      className={cn("glass flex flex-col rounded-2xl", primary ? "gap-4 p-5" : "gap-3 p-4", className)}
+      className={cn("glass panel flex flex-col", primary ? "gap-4" : "gap-3", className)}
       aria-label={title}
     >
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <header className="section-row items-start">
         <div className="min-w-0 space-y-1">
-          <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-foreground">
+          <h3 className="panel-title text-foreground">
             {Icon && <Icon className="size-4 shrink-0 text-primary" aria-hidden />}
             {title}
           </h3>

@@ -72,7 +72,7 @@ export function AccountCard({ account }: { account: TradingAccountDTO }) {
     : null;
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate font-semibold">{account.name}</div>

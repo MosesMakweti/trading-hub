@@ -77,7 +77,7 @@ function toneClass(n: number | null): string {
 
 function SummaryPanel({ trackRecord, account, scopeLabel }: { trackRecord: TrackRecordDTO; account: PropFirmAccountDTO; scopeLabel: string }) {
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="glass panel">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-medium">Track record summary</h2>
         <span className="text-xs text-muted-foreground">{scopeLabel}</span>

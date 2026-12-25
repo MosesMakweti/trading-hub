@@ -80,7 +80,7 @@ export default async function JournalDayPage({
           Past days get the full historical record below. */}
       {isToday ? <TodayLiveCallout recap={recap} tradeCount={data.trades.length} /> : <JournalDayRecord data={data} />}
 
-      <section className="glass space-y-3 rounded-2xl p-4">
+      <section className="glass panel space-y-3">
         <h2 className="text-[15px] font-semibold text-foreground">Daily Notes</h2>
         <DailyNoteEditor
           dateKey={dateKey}

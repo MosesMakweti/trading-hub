@@ -125,7 +125,7 @@ export function DailyAnalyticsSection({
         />
       </div>
 
-      <div className="glass space-y-2 rounded-xl p-4">
+      <div className="glass panel space-y-2">
         <div className="text-xs font-medium text-muted-foreground">Today&apos;s outcomes</div>
         <CompositionBar
           parts={[

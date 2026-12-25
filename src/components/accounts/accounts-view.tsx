@@ -40,7 +40,7 @@ export function AccountsView({
             description="Add your first challenge or funded account to start tracking ROI."
           />
         ) : (
-          <StaggerList className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {propFirmAccounts.map((account) => (
               <StaggerItem key={account.id}>
                 <AccountCard account={account} />
@@ -71,7 +71,7 @@ export function AccountsView({
             description="Add a personal account to start tracking profit and return."
           />
         ) : (
-          <StaggerList className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {brokerageAccounts.map((account) => (
               <StaggerItem key={account.id}>
                 <AccountCard account={account} />

@@ -40,7 +40,7 @@ export function ActiveGoalPanel({ goal, todayKey }: { goal: ActiveGoalDTO; today
 
   return (
     <section aria-labelledby="active-goal-heading" className="space-y-4">
-      <div className="glass rounded-2xl p-5">
+      <div className="glass panel">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -115,7 +115,7 @@ export function ActiveGoalPanel({ goal, todayKey }: { goal: ActiveGoalDTO; today
         </div>
       </div>
 
-      <div className="glass rounded-2xl p-5">
+      <div className="glass panel">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-medium">Every day of this goal</h3>
           <span className="text-xs text-muted-foreground">A missed trading day resets the current streak — your successful days stay on record.</span>

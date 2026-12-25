@@ -5,7 +5,7 @@ export default function DisciplineLoading() {
   return (
     <div className="mx-auto max-w-[1600px] space-y-4">
       <HeroSkeleton size="md" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-3">
         <Skeleton className="h-44 rounded-xl" />
         <Skeleton className="h-44 rounded-xl" />
         <Skeleton className="h-44 rounded-xl" />

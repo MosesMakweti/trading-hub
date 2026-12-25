@@ -121,7 +121,7 @@ export function PurchaseChallenge({ models, datasets }: { models: ModelOption[];
       </section>
 
       {selected && (
-        <section aria-label="Review and start" className="space-y-5 rounded-xl border border-border bg-card p-4">
+        <section aria-label="Review and start" className="space-y-5 panel border border-border bg-card">
           <div className="space-y-2">
             <h2 className="text-sm font-medium">2 · Account size</h2>
             <div className="flex flex-wrap gap-2">

@@ -156,7 +156,7 @@ export function PropFirmsView({
               No accounts match these filters.
             </p>
           ) : (
-            <StaggerList className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
               {visibleFirms.map(({ firm, accounts }) => (
                 <StaggerItem key={firm.id}>
                   <PropFirmCard firm={{ ...firm, accounts }} />

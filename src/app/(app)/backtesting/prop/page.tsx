@@ -54,7 +54,7 @@ export default async function PropFirmPage() {
         </div>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 panel border border-border bg-card sm:grid-cols-3 lg:grid-cols-5">
             {kpis.map((k) => (
               <div key={k.label} title={k.hint}>
                 <dt className="text-[11px] font-medium text-muted-foreground">{k.label}</dt>

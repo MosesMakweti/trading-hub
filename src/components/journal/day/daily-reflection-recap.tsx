@@ -17,14 +17,14 @@ export function DailyReflectionRecap({ summary }: { summary: DayCloseSummaryDTO 
   if (!hasReflection && summary.behaviourLabels.length === 0) return null;
 
   return (
-    <div className="glass space-y-4 rounded-2xl p-4">
+    <div className="glass panel space-y-4">
       <h3 className="flex items-center gap-1.5 text-sm font-medium">
         <BookOpenCheck className="size-4 text-muted-foreground" />
         Daily Reflection
       </h3>
 
       {hasReflection && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="panel-grid grid-cols-1 sm:grid-cols-2">
           <NoteBlock label="What went well today?" text={reflection.dayWentWell} />
           <NoteBlock label="What needs improvement?" text={reflection.dayToImprove} />
           <NoteBlock label="Main lesson" text={reflection.dayMainLesson} />

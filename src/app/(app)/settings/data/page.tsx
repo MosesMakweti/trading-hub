@@ -9,7 +9,7 @@ export default function DataSettingsPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <ModuleHero scene="system" eyebrow="Settings" title="Data" description="Export your trade history, or restore it from a backup." size="sm" />
 
-      <section className="glass space-y-3 rounded-2xl p-4">
+      <section className="glass panel space-y-3">
         <h2 className="text-[15px] font-semibold text-foreground">Export</h2>
         <p className="text-xs text-muted-foreground">
           JSON is a full backup that can be re-imported below. CSV and Excel are flattened
@@ -31,7 +31,7 @@ export default function DataSettingsPage() {
         </div>
       </section>
 
-      <section className="glass space-y-3 rounded-2xl p-4">
+      <section className="glass panel space-y-3">
         <h2 className="text-[15px] font-semibold text-foreground">Import</h2>
         <p className="text-xs text-muted-foreground">
           Upload a JSON export from Traditorium. Trades matching an existing date/asset/time are

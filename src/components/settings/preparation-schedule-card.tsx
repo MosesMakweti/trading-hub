@@ -86,7 +86,7 @@ export function PreparationScheduleCard({ initial }: { initial: PreparationSetti
   }
 
   return (
-    <section className="glass space-y-5 rounded-2xl p-5" aria-labelledby="prep-schedule-title" data-testid="preparation-schedule-card">
+    <section className="glass panel space-y-5" aria-labelledby="prep-schedule-title" data-testid="preparation-schedule-card">
       <div className="flex items-start gap-3">
         <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/40 text-muted-foreground">
           <CalendarClock className="size-4.5" aria-hidden />

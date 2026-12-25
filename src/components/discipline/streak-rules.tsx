@@ -5,7 +5,7 @@ import { PLAN_ADHERENCE_RULES, STREAK_MILESTONES } from "@/domain/discipline/str
 /** The streak rules, in plain language. Transparency is part of the design. */
 export function StreakRules({ timezone }: { timezone: string }) {
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
+    <section className="panel border border-border bg-card">
       <h2 className="text-[15px] font-semibold text-foreground">How streaks work</h2>
       <p className="mt-1 text-sm">
         Consistency over intensity. Process over profits. Discipline over impulse.{" "}

@@ -28,7 +28,7 @@ export function SimAccountCard({ account }: { account: SimAccountSummaryDTO }) {
     <div className="relative">
     <Link
       href={`/backtesting/terminal/${account.id}`}
-      className="group block rounded-xl border border-border bg-card p-4 pb-10 shadow-sm transition-colors hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-primary"
+      className="group block panel border border-border bg-card pb-10 shadow-sm transition-colors hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-primary"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

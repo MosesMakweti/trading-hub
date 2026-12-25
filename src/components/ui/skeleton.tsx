@@ -6,7 +6,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("skeleton-sheen rounded-md bg-muted", className)}
+      className={cn("skeleton-sheen rounded-[var(--inset-radius)] bg-muted", className)}
       {...props}
     />
   )

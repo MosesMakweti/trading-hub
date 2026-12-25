@@ -10,7 +10,7 @@ import type { DayCloseSummaryDTO } from "@/server/services/close-day.service";
  */
 export function DayOverviewPanel({ summary, showPnl = true }: { summary: DayCloseSummaryDTO; showPnl?: boolean }) {
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-1.5 text-[15px] font-semibold">
           <CalendarDays className="size-4 text-primary" />

@@ -94,7 +94,7 @@ export function TradeCard({ dateKey, trade }: { dateKey: string; trade: TradeLis
   });
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <InstrumentGlyph symbol={trade.assetSymbol} />

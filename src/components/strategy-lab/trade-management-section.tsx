@@ -148,8 +148,8 @@ export function TradeManagementSection({
       </p>
 
       {/* Core rules + limits */}
-      <div className="glass space-y-5 rounded-2xl p-5">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="glass panel space-y-5">
+        <div className="panel-grid grid-cols-1 sm:grid-cols-2">
           {FIELDS.map((f) => (
             <div key={f.key} className="space-y-1.5">
               <Label className="text-xs">{f.label}</Label>
@@ -234,7 +234,7 @@ export function TradeManagementSection({
       </div>
 
       {/* Discrepancy-Gap benchmarks — the strategy's proven edge */}
-      <div className="glass space-y-4 rounded-2xl p-5">
+      <div className="glass panel space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-medium">Expected performance (statistical benchmark)</h3>
@@ -317,7 +317,7 @@ export function TradeManagementSection({
       </div>
 
       {/* Partial take-profit levels */}
-      <div className="glass space-y-3 rounded-2xl p-5">
+      <div className="glass panel space-y-3">
         <div>
           <h3 className="text-sm font-medium">Partial take-profit levels</h3>
           <p className="text-xs text-muted-foreground">
@@ -332,7 +332,7 @@ export function TradeManagementSection({
       </div>
 
       {/* Custom rules (reuses the plan SimpleListSection) */}
-      <div className="glass space-y-3 rounded-2xl p-5">
+      <div className="glass panel space-y-3">
         <div>
           <h3 className="text-sm font-medium">Custom rules</h3>
           <p className="text-xs text-muted-foreground">

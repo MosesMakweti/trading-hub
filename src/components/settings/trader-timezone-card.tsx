@@ -49,7 +49,7 @@ export function TraderTimezoneCard({ initial }: { initial: TraderTimezoneState }
   }
 
   return (
-    <div className="glass space-y-4 rounded-2xl p-5">
+    <div className="glass panel space-y-4">
       <div className="flex items-start gap-3">
         <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/40 text-muted-foreground">
           <Globe className="size-4.5" />

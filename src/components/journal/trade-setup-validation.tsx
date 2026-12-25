@@ -159,7 +159,7 @@ export function TradeSetupValidationSection({
       : null;
 
   return (
-    <section className="glass space-y-3 rounded-2xl p-4">
+    <section className="glass panel space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-semibold text-foreground">Setup Validation</h2>
         <span className="text-xs text-muted-foreground/60">

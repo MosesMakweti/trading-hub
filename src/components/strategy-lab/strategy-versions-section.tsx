@@ -50,7 +50,7 @@ function VersionCard({ version, strategyId }: { version: StrategyVersionDTO; str
   ];
 
   return (
-    <li className="glass space-y-2 rounded-2xl p-4">
+    <li className="glass panel space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="bg-brand-gradient inline-flex size-7 items-center justify-center rounded-full text-white shadow-glow">

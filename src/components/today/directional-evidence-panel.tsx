@@ -214,7 +214,7 @@ export function DirectionalEvidencePanel({
 
       {expanded && (
         <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="panel-grid grid-cols-1 sm:grid-cols-2">
             <EvidenceColumn direction="BULLISH" items={bullish} maxCount={maxCount} onToggle={toggleChecked} onRemove={removeItem} />
             <EvidenceColumn direction="BEARISH" items={bearish} maxCount={maxCount} onToggle={toggleChecked} onRemove={removeItem} />
           </div>

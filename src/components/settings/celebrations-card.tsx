@@ -28,7 +28,7 @@ export function CelebrationsCard({ initial }: { initial: CelebrationPreferencesD
   }
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-5" data-testid="celebrations-card">
+    <div className="glass panel space-y-3" data-testid="celebrations-card">
       <div className="flex items-start gap-3">
         <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/40 text-muted-foreground">
           <Award className="size-4.5" aria-hidden />

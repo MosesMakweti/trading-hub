@@ -36,7 +36,7 @@ export default async function StudiesPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((s) => (
-            <Link key={s.id} href={`/backtesting/lab/studies/${s.id}`} className="block rounded-xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-foreground/20">
+            <Link key={s.id} href={`/backtesting/lab/studies/${s.id}`} className="block panel border border-border bg-card shadow-sm transition-colors hover:border-foreground/20">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="truncate font-medium">{s.name}</h2>

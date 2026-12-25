@@ -42,7 +42,7 @@ export function WorkspaceSection({
           </div>
           {action}
         </div>
-        <div className="glass rounded-2xl p-4">{children}</div>
+        <div className="glass panel">{children}</div>
       </div>
     </section>
   );

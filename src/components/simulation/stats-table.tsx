@@ -40,7 +40,7 @@ export function StatsKpis({ stats }: { stats: SetupStats }) {
         <SampleBadge sample={stats.sample} />
         <span className="text-xs text-muted-foreground">{SAMPLE[stats.sample].hint}</span>
       </div>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 panel border border-border bg-card sm:grid-cols-3 lg:grid-cols-5">
         {items.map((i) => (
           <div key={i.label}>
             <dt className="text-[11px] font-medium text-muted-foreground">{i.label}</dt>

@@ -76,7 +76,7 @@ function AccountCard({
   }
 
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -197,7 +197,7 @@ export function AccountsTab({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="panel-grid grid-cols-1 sm:grid-cols-2">
       {firm.accounts.map((account) => (
         <AccountCard key={account.id} account={account} firmId={firm.id} mappingTemplates={mappingTemplates} />
       ))}

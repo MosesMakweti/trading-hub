@@ -83,7 +83,7 @@ export function OpportunityAnalytics({
       </div>
 
       {/* The funnel: valid setups → executed vs missed → what the misses were. */}
-      <div className="glass space-y-4 rounded-2xl p-4">
+      <div className="glass panel space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-[15px] font-semibold text-foreground">Opportunity funnel</h3>
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -127,7 +127,7 @@ const rrCost = (v: number) => (v > 0 ? `−${v.toFixed(2)}R` : "0.00R");
 function MissReasonsBlock({ agg }: { agg: MissReasonAggregate }) {
   const maxCost = Math.max(...agg.byReason.map((r) => r.missedCostR), 0.0001);
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-sm font-semibold tracking-tight">Why setups were missed</h3>
         <span className="text-xs text-muted-foreground/70">

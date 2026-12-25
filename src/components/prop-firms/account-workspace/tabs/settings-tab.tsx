@@ -74,7 +74,7 @@ export function SettingsTab({ account, firmId }: { account: PropFirmAccountDTO; 
 
   return (
     <div className="space-y-4">
-      <div className="glass space-y-3 rounded-2xl p-4">
+      <div className="glass panel space-y-3">
         <FormField label="Model name">
           <Input value={modelName} onChange={(e) => setModelName(e.target.value)} />
         </FormField>

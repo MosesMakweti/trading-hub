@@ -43,7 +43,7 @@ export function AchievementCabinet({ overview }: { overview: AchievementsOvervie
         ))}
       </div>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      <ul role="tabpanel" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul role="tabpanel" className="panel-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((a) => (
           <AchievementCard key={a.key} a={a} />
         ))}
@@ -55,7 +55,7 @@ export function AchievementCabinet({ overview }: { overview: AchievementsOvervie
 function AchievementCard({ a }: { a: AchievementDTO }) {
   const pct = Math.round((a.progress / a.target) * 100);
   return (
-    <li className={cn("glass flex gap-4 rounded-2xl p-4", !a.unlocked && "bg-card/60")}>
+    <li className={cn("glass panel flex gap-4", !a.unlocked && "bg-card/60")}>
       <AchievementBadge icon={a.icon} level={a.level} unlocked={a.unlocked} size="lg" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">

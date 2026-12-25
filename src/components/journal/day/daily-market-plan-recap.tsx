@@ -40,7 +40,7 @@ export function DailyMarketPlanRecap({
   const showLegacyWatchlist = assetSymbols.length === 0 && plan.watchlist.length > 0;
 
   return (
-    <div className="glass space-y-4 rounded-2xl p-4">
+    <div className="glass panel space-y-4">
       <h3 className="flex items-center gap-1.5 text-sm font-medium">
         <ListChecks className="size-4 text-muted-foreground" />
         Daily Market Plan

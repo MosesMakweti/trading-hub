@@ -66,21 +66,21 @@ export function KpiCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated",
+        "group relative flex flex-col overflow-hidden panel @container transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated",
         featured ? "dark surface-midnight shadow-elevated" : "glass",
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="text-xs font-medium text-muted-foreground">{label}</div>
+        <div className="metric-label">{label}</div>
         {Icon && <Icon className="size-3.5 text-muted-foreground/70" aria-hidden />}
       </div>
 
       <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <div
           className={cn(
-            "figure",
-            size === "lg" ? "text-[2.1rem]" : "text-[1.7rem]",
+            "figure metric-value",
+            size === "lg" ? "text-[clamp(1.25rem,16cqi,2.1rem)]" : "text-[clamp(1.125rem,15cqi,1.7rem)]",
             tone === "success" && (featured ? "text-highlight-ink" : "text-success"),
             tone === "danger" && "text-danger",
           )}

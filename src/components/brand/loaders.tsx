@@ -41,9 +41,9 @@ export function ModuleLoading() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <HeroSkeleton />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="panel-grid sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
+          <Skeleton key={i} className="h-28 rounded-[var(--panel-radius)]" />
         ))}
       </div>
       <Skeleton className="h-72 rounded-2xl" />

@@ -213,7 +213,7 @@ export function HistoricalDataPanel({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-      <section aria-labelledby="import-heading" className="space-y-4 rounded-xl border border-border bg-card/60 p-4">
+      <section aria-labelledby="import-heading" className="space-y-4 panel border border-border bg-card/60">
         <h2 id="import-heading" className="font-medium">Import MT5 M1 export</h2>
         <p className="text-xs text-muted-foreground">
           In MT5: View → Symbols → Bars → M1 → Export Bars. The file goes straight to private storage, is validated
@@ -259,7 +259,7 @@ export function HistoricalDataPanel({
         ) : (
           <ul className="space-y-3">
             {datasets.map((d) => (
-              <li key={d.id} className="space-y-2 rounded-xl border border-border bg-card/60 p-4">
+              <li key={d.id} className="space-y-2 panel border border-border bg-card/60">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">

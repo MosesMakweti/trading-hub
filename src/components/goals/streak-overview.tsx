@@ -23,7 +23,7 @@ export function StreakOverview({ stats, active, className }: { stats: PersonalSt
   return (
     <section aria-label="Streaks" className={cn("grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5", className)}>
       {items.map((s) => (
-        <div key={s.label} className="glass rounded-2xl p-4">
+        <div key={s.label} className="glass panel">
           <div className="text-xs text-muted-foreground">{s.label}</div>
           <div className="mt-1 text-2xl figure">{s.value}</div>
           <div className="text-xs text-muted-foreground">{s.unit}</div>

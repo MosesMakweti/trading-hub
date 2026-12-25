@@ -159,7 +159,7 @@ export function OpportunitySpotForm({
   };
 
   return (
-    <div className="glass space-y-4 rounded-2xl p-4">
+    <div className="glass panel space-y-4">
       <div className="space-y-1.5">
         <Label className="text-xs">Strategy</Label>
         <Select

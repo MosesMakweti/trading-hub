@@ -99,7 +99,7 @@ export function ReplayWorkspace({
   return (
     <div className="space-y-5">
       {/* Top bar */}
-      <div className="glass space-y-2 rounded-2xl p-4">
+      <div className="glass panel space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-semibold tracking-tight">{periodLabel}</h1>

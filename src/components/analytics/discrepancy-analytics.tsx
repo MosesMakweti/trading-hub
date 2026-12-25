@@ -27,7 +27,7 @@ export function DiscrepancyAnalytics({
   avgRuleAdherence: number | null;
 }) {
   return (
-    <div className="glass space-y-4 rounded-2xl p-4">
+    <div className="glass panel space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-[15px] font-semibold text-foreground">

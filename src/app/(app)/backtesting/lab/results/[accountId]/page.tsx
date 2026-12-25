@@ -36,11 +36,11 @@ export default async function BacktestResultsPage({ params }: { params: Promise<
         </div>
       </header>
       <section className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="panel border border-border bg-card">
           <h2 className="mb-2 text-sm font-medium">Balance after each trade</h2>
           <EquityCurve points={r.equityCurve} currency={r.currency} />
         </div>
-        <dl className="grid grid-cols-2 content-start gap-4 rounded-xl border border-border bg-card p-4">
+        <dl className="grid grid-cols-2 content-start gap-4 panel border border-border bg-card">
           <div><dt className="text-[11px] font-medium text-muted-foreground">Starting balance</dt><dd className="font-mono tabular-nums">{fmtMoney(r.startingBalance, r.currency)}</dd></div>
           <div><dt className="text-[11px] font-medium text-muted-foreground">Net result</dt><dd className={cn("font-mono tabular-nums", pnlTone(r.money.netPnl))}>{fmtMoney(r.money.netPnl, r.currency, { sign: true })}</dd></div>
           <div><dt className="text-[11px] font-medium text-muted-foreground">Commissions</dt><dd className="font-mono tabular-nums">{fmtMoney(r.money.commissions, r.currency)}</dd></div>

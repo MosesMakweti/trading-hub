@@ -4,6 +4,7 @@ import { Geist, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
+import "./structure.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

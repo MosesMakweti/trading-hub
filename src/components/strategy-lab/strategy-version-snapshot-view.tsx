@@ -30,7 +30,7 @@ function Field({ label, value }: { label: string; value: unknown }) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="glass space-y-2 rounded-2xl p-4">
+    <div className="glass panel space-y-2">
       <h3 className="font-medium">{title}</h3>
       {children}
     </div>
@@ -248,7 +248,7 @@ export function StrategyVersionSnapshotView({
         <Section title="Framework">
           <ol className="space-y-2">
             {s.frameworkSteps.map((step, i) => (
-              <li key={step.id} className="glass space-y-1 rounded-2xl p-4">
+              <li key={step.id} className="glass panel space-y-1">
                 <h3 className="font-medium">
                   <span className="text-muted-foreground tabular-nums">{i + 1}.</span> {step.title}
                 </h3>

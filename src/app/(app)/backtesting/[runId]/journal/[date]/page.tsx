@@ -79,7 +79,7 @@ export default async function BacktestJournalDayPage({ params }: { params: Promi
       <WorkspaceProvider value={{ environment: "BACKTEST", runId: run.id }}>
         <ReadOnlyDayBanner dateKey={dateKey} />
         <JournalDayRecord data={data} showPnl={false} />
-        <section className="glass space-y-3 rounded-2xl p-4" aria-labelledby="bt-notes-heading">
+        <section className="glass panel space-y-3" aria-labelledby="bt-notes-heading">
           <h3 id="bt-notes-heading" className="text-[15px] font-semibold text-foreground">
             Review notes
           </h3>

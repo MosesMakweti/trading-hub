@@ -22,7 +22,7 @@ export function AdherenceAnalytics({ data }: { data: AdherenceSummary }) {
   const board = data.confluenceLeaderboard;
 
   return (
-    <div className="glass space-y-4 rounded-2xl p-4">
+    <div className="glass panel space-y-4">
       <div>
         <h3 className="text-[15px] font-semibold text-foreground">Strategy Adherence</h3>
         <p className="text-xs text-muted-foreground/60">

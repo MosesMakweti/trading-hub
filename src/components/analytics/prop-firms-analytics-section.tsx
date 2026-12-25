@@ -29,7 +29,7 @@ function PerfTable({ title, rows }: { title: string; rows: { label: string; trad
   if (rows.length === 0) return null;
   const maxAbs = Math.max(...rows.map((r) => Math.abs(r.netPnl)), 1);
   return (
-    <div className="glass space-y-3 rounded-2xl p-4">
+    <div className="glass panel space-y-3">
       <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -104,7 +104,7 @@ export function PropFirmsAnalyticsSection({ data }: { data: PropFirmAnalyticsSum
       </div>
 
       {data.riskAllocationVsOutcome.length > 0 && (
-        <div className="glass space-y-3 rounded-2xl p-4">
+        <div className="glass panel space-y-3">
           <h3 className="text-[15px] font-semibold text-foreground">Risk allocation vs. outcome</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {data.riskAllocationVsOutcome.map((b) => (
@@ -122,7 +122,7 @@ export function PropFirmsAnalyticsSection({ data }: { data: PropFirmAnalyticsSum
       {(data.stageFailureReasons.length > 0 || data.ruleBreachFrequency.length > 0) && (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.stageFailureReasons.length > 0 && (
-            <div className="glass space-y-2 rounded-2xl p-4">
+            <div className="glass panel space-y-2">
               <h3 className="text-[15px] font-semibold text-foreground">Stage failure reasons</h3>
               {data.stageFailureReasons.map((r) => (
                 <div key={r.reason} className="flex items-center justify-between text-xs">

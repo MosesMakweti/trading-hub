@@ -95,7 +95,7 @@ export function WorkflowProgress({
   caption?: string;
 }) {
   return (
-    <section className="glass rounded-2xl p-4">
+    <section className="glass panel">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium">{title}</h2>
         {caption && <span className="text-xs text-muted-foreground">{caption}</span>}

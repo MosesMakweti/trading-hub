@@ -539,7 +539,7 @@ export function StrategyWorkspace({
                     </section>
                   ))}
                 </div>
-                <section className="glass space-y-3 rounded-2xl p-5">
+                <section className="glass panel space-y-3">
                   <h3 className="font-semibold">Entry model reference</h3>
                   {!entryModels.length && (
                     <p className="text-muted-foreground">
@@ -580,7 +580,7 @@ export function StrategyWorkspace({
             )}
             <TabsContent value="settings" className="mt-4 space-y-4">
               <StrategySettingsForm value={settings} onChange={setSettings} saveState={saveState} />
-              <div className="glass space-y-2 rounded-2xl p-4">
+              <div className="glass panel space-y-2">
                 <h3 className="text-[15px] font-semibold text-foreground">Documentation images</h3>
                 <p className="text-xs text-muted-foreground/60">
                   Screenshots and diagrams that document this strategy — models, examples, references.

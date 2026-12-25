@@ -19,7 +19,7 @@ export default function PropFirmsLoading() {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} className="h-56 rounded-2xl" />
         ))}

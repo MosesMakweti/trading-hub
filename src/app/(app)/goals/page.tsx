@@ -52,7 +52,7 @@ export default async function GoalsPage() {
 
       <StreakOverview stats={goals.stats} active={goals.active} />
 
-      <section aria-labelledby="goal-history-heading" className="glass rounded-2xl p-5">
+      <section aria-labelledby="goal-history-heading" className="glass panel">
         <h2 id="goal-history-heading" className="text-sm font-medium">
           Previous goals
         </h2>

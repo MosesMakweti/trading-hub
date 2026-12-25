@@ -544,7 +544,7 @@ export function TradeForm({
         <p className="text-xs text-muted-foreground">What I planned — before the trade.</p>
       </div>
 
-      <section className="glass space-y-4 rounded-2xl p-4">
+      <section className="glass panel space-y-4">
         <h2 className="text-[15px] font-semibold text-foreground">Strategy &amp; Market</h2>
 
         {/* Strategy is the gateway: its markets, sessions, confluences & execution
@@ -748,7 +748,7 @@ export function TradeForm({
       )}
       {performanceRiskLocked && scopedSetup ? <p className="text-sm text-muted-foreground">The recorded scenario and checks are locked after entry. Open trade review to see the original plan.</p> : <TradeSetupValidationSection control={control} setValue={setValue} setupTypes={strategyReference?.setupTypes ?? []} />}
 
-      <section className="glass space-y-2 rounded-2xl p-4">
+      <section className="glass panel space-y-2">
         <h2 className="text-[15px] font-semibold text-foreground">Entry Model</h2>
         <Controller
           control={control}
@@ -795,7 +795,7 @@ export function TradeForm({
 
       {!scopedSetup && (
         <>
-          <section className="glass space-y-2 rounded-2xl p-4">
+          <section className="glass panel space-y-2">
             <div className="flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-foreground">Confluences</h2>
               <span className="text-xs text-muted-foreground/60">
@@ -816,7 +816,7 @@ export function TradeForm({
           </section>
 
           {selectedStrategyId && (
-            <section className="glass space-y-2 rounded-2xl p-4">
+            <section className="glass panel space-y-2">
               <div className="flex items-center justify-between">
                 <h2 className="text-[15px] font-semibold text-foreground">Setup Quality</h2>
                 <span className="text-xs text-muted-foreground/60">Share of eligible confluence weight confirmed</span>
@@ -832,7 +832,7 @@ export function TradeForm({
         </>
       )}
       {mode === "create" && (
-        <section className="glass space-y-3 rounded-2xl p-4">
+        <section className="glass panel space-y-3">
           <div className="flex items-center justify-between">
             <h2 id={standalone?"j-Plan":undefined} tabIndex={-1} className="text-[15px] font-semibold text-foreground">TradingView Trade Plan</h2>
             <span className="text-xs text-muted-foreground/60">
@@ -984,7 +984,7 @@ export function TradeForm({
 
       {showAccountAllocation && (
         <>
-          <section className="glass space-y-3 rounded-2xl p-4">
+          <section className="glass panel space-y-3">
             <h2 className="text-[15px] font-semibold text-foreground">Performance Account — Risk</h2>
             <p className="text-xs text-muted-foreground">
               {performanceRiskLocked
@@ -1004,7 +1004,7 @@ export function TradeForm({
             </div>
           </section>
 
-          <section className="glass space-y-3 rounded-2xl p-4">
+          <section className="glass panel space-y-3">
             <h2 className="text-[15px] font-semibold text-foreground">Other Participating Accounts &amp; Risk</h2>
             <p className="text-xs text-muted-foreground">
               Optional — select any prop-firm/brokerage accounts this trade also affects. Each has its own risk% and its own PnL,
@@ -1037,7 +1037,7 @@ export function TradeForm({
       )}
 
       {!scopedSetup && (
-        <section className="glass space-y-2 rounded-2xl p-4">
+        <section className="glass panel space-y-2">
           <h2 className="text-[15px] font-semibold text-foreground">Execution Confirmation</h2>
           <StrategyTagSelect
             control={control}
@@ -1053,7 +1053,7 @@ export function TradeForm({
       )}
 
       {!scopedSetup && liveScores.tradeQualityPercent != null && (
-        <section className="glass space-y-3 rounded-2xl p-4">
+        <section className="glass panel space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold text-foreground">Strategy adherence</h2>
             <span className="text-xs text-muted-foreground/60">
@@ -1091,9 +1091,9 @@ export function TradeForm({
             <p className="text-xs text-muted-foreground">What I learned.</p>
           </div>
 
-          <section className="glass space-y-4 rounded-2xl p-4">
+          <section className="glass panel space-y-4">
             <h2 className="text-[15px] font-semibold text-foreground">Psychology</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="panel-grid grid-cols-1 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-xs">Pre-trade mindset</Label>
                 <Controller

@@ -45,7 +45,7 @@ export default async function StudyPage({ params }: { params: Promise<{ studyId:
       </header>
 
       {criteria.length > 0 && (
-        <dl className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
+        <dl className="grid gap-4 panel border border-border bg-card sm:grid-cols-2">
           {criteria.map((c) => (
             <div key={c.label}>
               <dt className="text-[11px] font-medium text-muted-foreground">{c.label}</dt>

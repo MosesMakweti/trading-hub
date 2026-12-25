@@ -147,7 +147,7 @@ export function WeeklyAuditWorkspace({
             <HeroStat label="Days reviewed" value={`${summary.days.completed}/${summary.days.total}`} tone="muted" />
           </HeroStatGrid>
         </ModuleHero>
-        <div className="glass space-y-3 rounded-2xl p-4">
+        <div className="glass panel space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="bg-brand-gradient inline-flex size-8 items-center justify-center rounded-lg text-white shadow-glow">

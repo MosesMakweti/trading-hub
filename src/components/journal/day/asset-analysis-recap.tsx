@@ -43,7 +43,7 @@ function BiasLine({ label, value }: { label: string; value: string | null }) {
  */
 export function AssetAnalysisRecap({ analyses }: { analyses: DailyAssetAnalysisDTO[] }) {
   return (
-    <div className="glass space-y-4 rounded-2xl p-4">
+    <div className="glass panel space-y-4">
       <h3 className="flex items-center gap-1.5 text-sm font-medium">
         <LineChart className="size-4 text-muted-foreground" />
         Asset Analysis

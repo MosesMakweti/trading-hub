@@ -25,7 +25,7 @@ function SummaryStrip({ title, summary }: { title: string; summary: PeriodSummar
     { label: "Missed", value: String(summary.missed) },
   ];
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="glass panel">
       <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
       <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {items.map((i) => (

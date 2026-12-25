@@ -68,7 +68,7 @@ export function AnalyticsImprovementSection({ weekly, monthly }: { weekly: Impro
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2">
         <div className="rounded-xl border border-border bg-background/40 p-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <ShieldAlert className="size-3.5" /> Most Frequently Breached Improvement

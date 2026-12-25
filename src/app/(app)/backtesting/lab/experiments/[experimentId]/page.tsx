@@ -104,7 +104,7 @@ export default async function ExperimentComparisonPage({ params }: { params: Pro
 
       <section aria-label="Configuration changes" className="space-y-2">
         <h2 className="text-sm font-medium">Configuration changes from the baseline</h2>
-        <div className="rounded-xl border border-border p-4">
+        <div className="panel border border-border">
           {e.changesFromBaseline ? (
             <DiffView diff={e.changesFromBaseline} emptyText="No configuration changes yet." />
           ) : (

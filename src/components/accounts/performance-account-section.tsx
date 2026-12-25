@@ -74,8 +74,9 @@ export function PerformanceAccountSection({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="panel-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
         <KpiCard
+          className="col-span-2 xl:col-span-1"
           label="Current Balance"
           value={currency(account.currentBalance)}
           count={{ value: account.currentBalance, prefix: "$", decimals: 2, grouping: true }}
@@ -108,7 +109,7 @@ export function PerformanceAccountSection({
 
       <EquityCurveChart data={equityCurve} />
 
-      <div className="glass space-y-3 rounded-2xl p-4">
+      <div className="glass panel space-y-3">
         <h3 className="text-[15px] font-semibold text-foreground">Recent Trade History</h3>
         <TrackRecordTable entries={account.trackRecord} limit={10} />
       </div>

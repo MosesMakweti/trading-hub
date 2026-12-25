@@ -56,7 +56,7 @@ function SectionHeading({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border/60 pb-2">
+    <div className="section-row border-b border-border/60 pb-2">
       <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
         {Icon && <Icon className="size-[18px] text-primary" aria-hidden />}
         {title}
@@ -130,7 +130,7 @@ export function AnalyticsModule({
   const summary = d.counterfactual.summary;
 
   return (
-    <div className="space-y-8">
+    <div className="section-stack">
       <AnalyticsHero overview={c.overview} rangeLabel={`${from} → ${to}`} />
 
       {/* Control deck: range + filters sit together, directly under the hero,
@@ -143,7 +143,7 @@ export function AnalyticsModule({
         <AnalyticsFilterBar options={filterOptions} canonicalOptions={canonicalFilterOptions} />
       </div>
 
-      <StaggerList className="space-y-8">
+      <StaggerList className="section-stack">
         {/* Prop Firms module (System B) — a separate data source from the
             Performance Account below, so it renders even when there are no
             closed System-A trades in range. */}
@@ -185,7 +185,7 @@ export function AnalyticsModule({
                 {/* The overview's figures as four ledgers — related numbers read
                     together instead of as a wall of identical tiles. Every metric
                     the tile grid showed is still here. */}
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <div className="panel-grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
                   <MetricLedger title="Result in R">
                     <LedgerRow label="Total realised R" sub={fmtUsd(c.overview.totalPnl)} value={fmtR(c.overview.totalRealizedR)} tone={rTone(c.overview.totalRealizedR)} count={{ value: c.overview.totalRealizedR, decimals: 2, suffix: "R", signed: true }} lead />
                     <LedgerRow label="Expectancy" sub="per trade" value={fmtR(c.overview.expectancy)} tone={rTone(c.overview.expectancy)} />
@@ -461,7 +461,7 @@ export function AnalyticsModule({
             <StaggerItem>
               <section id="section-daily" className="scroll-mt-24 space-y-3">
                 <SectionHeading title="Daily Account Return" hint="% of balance per day — account accounting, not R" icon={CalendarDays} />
-                <div className="glass rounded-2xl p-4">
+                <div className="glass panel">
                   <Heatmap
                     points={d.dailyPercents.map((p) => ({
                       dateKey: p.dateKey,

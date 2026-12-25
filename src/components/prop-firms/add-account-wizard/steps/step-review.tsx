@@ -27,7 +27,7 @@ export function StepReview({ draft }: { draft: AccountDraft }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-border p-4">
+      <div className="panel border border-border">
         <div className="text-sm font-medium">{draft.displayName || "Untitled account"}</div>
         <div className="mt-0.5 text-xs text-muted-foreground">
           {draft.companyName} · {draft.marketCategory} · {MODEL_LABELS[draft.modelType]}

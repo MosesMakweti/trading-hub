@@ -353,7 +353,7 @@ function WouldTakeAgainBlock({ data, dateKey, onChanged }: { data: V3ReviewDTO; 
 function LessonsBlock({ data, dateKey }: { data: V3ReviewDTO; dateKey: string }) {
   return (
     <Block title="Reflection" aside="Optional">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2">
         <ReflectionField data={data} dateKey={dateKey} field="whatWentWell" label="What did I do well?" placeholder="Process you'd repeat." />
         <ReflectionField data={data} dateKey={dateKey} field="whatCouldImprove" label="What needs improvement?" placeholder="One concrete thing." />
         <ReflectionField

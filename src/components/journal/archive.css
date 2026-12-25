@@ -185,7 +185,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
   background: #06163959;
 }
 .journal-ledger {
-  margin-top: 24px;
+  margin-top: var(--section-gap);
 }
 .j-top,
 .j-new,
@@ -310,7 +310,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
   box-shadow:
     inset 0 1px #ffffff0d,
     0 12px 36px #0013330b;
-  border-radius: 17px;
+  border-radius: var(--panel-radius);
 }
 .j-empty {
   padding: 42px 20px;
@@ -874,4 +874,37 @@ body:has(.journal-scroll) header[data-desk="true"] {
 }
 .j-sections > div {
   scroll-margin-top: 78px;
+}
+
+.j-search-panel {
+  padding: .75rem;
+  background: var(--j-panel);
+  border: 1px solid var(--j-line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+}
+.j-search-panel > :last-child { margin-bottom: 0; }
+.j-tabs {
+  border-radius: var(--inset-radius);
+  padding: 4px;
+  border: 1px solid var(--j-line);
+  background: var(--j-panel);
+  gap: 4px;
+}
+.j-tabs button {
+  border: 0;
+  padding: 9px 14px;
+  font-size: 15px;
+  border-radius: calc(var(--inset-radius) - 3px);
+}
+.j-tabs button[aria-pressed="true"] {
+  background: var(--j-wash);
+  color: var(--foreground);
+}
+
+@media (max-width: 370px) {
+  .j-new label { flex: 1; min-width: 0; padding-inline: 8px; }
+  .j-new label svg { display: none; }
+  .j-new input { width: 100%; }
+  .j-new a { padding-inline: 10px; gap: 4px; }
 }

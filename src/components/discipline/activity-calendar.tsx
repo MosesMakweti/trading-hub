@@ -115,7 +115,7 @@ export function ActivityCalendar({ days, todayKey }: { days: DisciplineCalendarD
   }, [days]);
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
+    <section className="panel border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-foreground">Activity</h2>
         <div role="radiogroup" aria-label="Show activity for" className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-0.5">

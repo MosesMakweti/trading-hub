@@ -15,7 +15,7 @@ import type { DisciplineOverviewDTO, StreakTrackDTO, TrackKey } from "@/types/di
  */
 export function StreakCards({ overview, compact = false }: { overview: DisciplineOverviewDTO; compact?: boolean }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="panel-grid grid-cols-1 sm:grid-cols-3">
       {(["routine", "review", "adherence"] as TrackKey[]).map((k) => (
         <StreakCard key={k} track={overview.tracks[k]} todayLine={todayLine(overview, k)} compact={compact} />
       ))}
@@ -57,12 +57,12 @@ function StreakCard({ track, todayLine: line, compact }: { track: StreakTrackDTO
     <section
       aria-label={`${meta.label} streak`}
       className={cn(
-        "relative overflow-hidden rounded-xl border bg-card p-4 transition-colors",
+        "relative overflow-hidden panel border bg-card transition-colors",
         track.milestoneReached ? "border-warning/50" : "border-border",
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-xs font-medium text-muted-foreground">{meta.label}</h3>
+        <h3 className="metric-label">{meta.label}</h3>
         <span className="text-xs tabular-nums text-muted-foreground">Best {track.longest}</span>
       </div>
 

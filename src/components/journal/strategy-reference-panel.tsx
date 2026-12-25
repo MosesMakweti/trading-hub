@@ -58,7 +58,7 @@ export function StrategyReferencePanel({
         <span className="text-[10px] text-muted-foreground/60">referenced, not copied</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2">
         <ChipRow label="Applicable assets" items={reference.applicableAssets} />
         <ChipRow label="Entry models" items={reference.entryModels} />
       </div>

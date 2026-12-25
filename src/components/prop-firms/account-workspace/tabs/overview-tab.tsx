@@ -151,7 +151,7 @@ export function OverviewTab({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2">
         <RuleHealthTile label="Profit target progress" health={profitTargetHealth} />
         <RuleHealthTile label="Drawdown room used" health={drawdownHealth} />
       </div>
@@ -166,7 +166,7 @@ export function OverviewTab({
         height={220}
       />
 
-      <div className="glass rounded-2xl p-4">
+      <div className="glass panel">
         <h2 className="mb-3 text-sm font-medium">Track record</h2>
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
           <div>
@@ -204,7 +204,7 @@ export function OverviewTab({
         </div>
       </div>
 
-      <div className="glass rounded-2xl p-4">
+      <div className="glass panel">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-medium">Timeline</h2>
           <Activity className="size-4 text-muted-foreground" />
@@ -224,7 +224,7 @@ export function OverviewTab({
       </div>
 
       {account.notes && (
-        <div className="glass rounded-2xl p-4">
+        <div className="glass panel">
           <h2 className="mb-1.5 text-sm font-medium">Notes</h2>
           <p className="text-xs text-muted-foreground">{account.notes}</p>
         </div>

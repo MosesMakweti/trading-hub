@@ -239,10 +239,25 @@ never decoration.
 
 ## Shapes
 
-Sharp, institutional radii from an 8px base: inputs ~6px, buttons 8px, cards ~10px; pills only for
+Use the shared 16px panel radius and 10px inset radius for controls. Reserve pills for
 chips, badges and status dots. Hairline 1px borders. Candlestick, grid and structure-level geometry
 (horizontal levels, dashed references) are the recurring motifs; the brand mark is a "T" beam over a
 single candlestick.
+
+## Shared layout contract
+
+Apply this standard to every route, overlay, and loading state. Geometry lives in
+`src/app/structure.css`. Theme colours stay in `globals.css` and the existing workspace palettes.
+
+- Use `glass panel` for padded content or `Card` with its own header and body for divided content.
+  Use `glass` alone for edge-to-edge lists with padded rows. Keep terminal canvases full bleed.
+- Use `panel-grid` with explicit responsive column utilities for peers and `section-stack` between groups.
+  Keep headings, filters and actions inside the region they affect. Use `section-row` for wrapping headers.
+- Reuse ChartCard, MetricLedger and KpiCard. Align each metric label, figure and context on a common grid.
+  Use `metric-label` and `metric-value` for custom measurements. Avoid stacked shadows inside a panel.
+- Preserve the same boundaries during loading and when data is absent. Allow tables to scroll locally.
+- Before shipping, inspect desktop and narrow mobile widths, both themes, keyboard focus,
+  expanded controls, long values, and empty states. Check that content clears persistent navigation.
 
 ## Components
 
@@ -257,7 +272,7 @@ brand layer in `src/components/brand/` and domain components per module. Reuse b
 a new primitive goes through shadcn conventions (`components.json`).
 
 ### Buttons
-- **Primary:** cobalt fill, white text, 8px radius; hover brightens with a low cobalt bloom.
+- **Primary:** cobalt fill, white text, inset radius, hover brightens with a low cobalt bloom.
 - **Outline / Ghost / Secondary:** neutral surfaces; on hero art use the white-on-translucent variant.
 - **Focus:** visible cobalt ring in both themes.
 

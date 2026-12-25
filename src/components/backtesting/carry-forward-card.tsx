@@ -18,7 +18,7 @@ export function CarryForwardCard({ carryForward }: { carryForward: CarryForwardD
   if (lines.length === 0) return null;
 
   return (
-    <section aria-label="Carried forward" className="glass rounded-2xl p-4">
+    <section aria-label="Carried forward" className="glass panel">
       <h2 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <CornerDownRight className="size-3.5" aria-hidden />
         Carried forward from {formatSimDate(carryForward.fromDateKey)}

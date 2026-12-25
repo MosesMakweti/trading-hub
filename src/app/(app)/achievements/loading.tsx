@@ -7,7 +7,7 @@ export default function AchievementsLoading() {
       <HeroSkeleton size="md" />
       <Skeleton className="h-32 rounded-2xl" />
       <Skeleton className="h-8 w-96 rounded-lg" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="panel-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 9 }, (_, i) => (
           <Skeleton key={i} className="h-28 rounded-2xl" />
         ))}

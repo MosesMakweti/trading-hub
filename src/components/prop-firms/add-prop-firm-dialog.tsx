@@ -262,7 +262,7 @@ export function AddPropFirmDialog({
 
           {step === "CONFIRM" && (
             <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-xl border border-border p-4">
+              <div className="flex items-center gap-3 panel border border-border">
                 <PropFirmLogo
                   name={identityKind === "DIRECTORY" ? (selectedEntry?.companyName ?? "") : customCompanyName || "?"}
                   logoUrl={identityKind === "DIRECTORY" ? selectedEntry?.logoUrl : undefined}
