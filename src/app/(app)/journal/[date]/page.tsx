@@ -66,7 +66,7 @@ export default async function JournalDayPage({
             <Button variant="outline" size="icon-sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" aria-label="Next day" nativeButton={false} render={<Link href={`/journal/${nextKey}`} />}>
               <ChevronRight />
             </Button>
-            <Button variant="outline" size="sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" nativeButton={false} render={<Link href="/journal" />}>
+            <Button variant="outline" size="sm" className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" nativeButton={false} render={<Link href="/journal?view=calendar" />}>
               Back to calendar
             </Button>
           </>

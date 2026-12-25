@@ -45,7 +45,7 @@ export default async function TradeWorkspacePage({
 
   return (
     <FadeIn>
-      <TradeWorkspace
+      <TradeWorkspace journal accountNames={Object.fromEntries(executionsRaw.map(e=>[e.propFirmAccountId,e.propFirmAccount.displayName]))}
         trade={toTradeWorkspaceDTO(trade)}
         editable={editable}
         carriedOpenOnArchivedDay={carriedOpenOnArchivedDay}

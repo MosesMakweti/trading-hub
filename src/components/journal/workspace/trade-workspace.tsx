@@ -1,13 +1,7 @@
+import { RecordSections } from "./record-sections";
+import { ExecutionBrief } from "./execution-brief";
 import Link from "next/link";
-import {
-  BookOpenCheck,
-  ChevronLeft,
-  ClipboardCheck,
-  History,
-  Lightbulb,
-  Pencil,
-  Zap,
-} from "lucide-react";
+import { BookOpenCheck, ChevronLeft, ClipboardCheck, History, Lightbulb, Pencil, Zap } from "lucide-react";
 
 import { formatDateKeyLong } from "@/lib/date";
 import { Button } from "@/components/ui/button";
@@ -31,6 +25,8 @@ export function TradeWorkspace({
   propFirmAccounts = [],
   executions = [],
   dailyMarketContext = null,
+  journal = false,
+  accountNames = {},
   backHref,
   editHref,
   reviewVariant = "v3",
@@ -48,6 +44,8 @@ export function TradeWorkspace({
    *  DailyAssetAnalysis; null when there is none for that day/asset. */
   dailyMarketContext?: DailyMarketContextDTO | null;
   /** Backtesting Journal (Stage 5) — the run's day page; defaults to the live Journal. */
+  journal?: boolean;
+  accountNames?: Record<string, string>;
   backHref?: string;
   /** Null hides "Edit trade" (the Backtesting Journal is review-only). */
   editHref?: string | null;
@@ -60,7 +58,7 @@ export function TradeWorkspace({
   const edit = editHref === undefined ? `/journal/${dateKey}/trades/${trade.id}/edit` : editHref;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className={journal ? "journal-record" : "mx-auto max-w-4xl space-y-6"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Button
@@ -73,16 +71,20 @@ export function TradeWorkspace({
             <ChevronLeft />
           </Button>
           <div>
-            <p className="text-xs text-muted-foreground">Trade workspace</p>
+            <p className="text-xs text-muted-foreground">
+              {journal ? (
+                <Link className="hover:underline" href="/journal">
+                  Trade history
+                </Link>
+              ) : (
+                "Trade workspace"
+              )}
+            </p>
             <p className="text-sm font-medium">{formatDateKeyLong(dateKey)}</p>
           </div>
         </div>
         {editable && edit && (
-          <Button
-            className="gap-1.5"
-            nativeButton={false}
-            render={<Link href={edit} />}
-          >
+          <Button className="gap-1.5" nativeButton={false} render={<Link href={edit} />}>
             <Pencil className="size-3.5" />
             Edit trade
           </Button>
@@ -94,57 +96,50 @@ export function TradeWorkspace({
         <div className="rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
           <p className="font-medium">This trading day is archived, but this trade is still open</p>
           <p className="text-xs text-muted-foreground">
-            Its execution and review fields stay editable until it&apos;s fully closed — the rest of
-            this day&apos;s historical record stays locked.
+            Its execution and review fields stay editable until it&apos;s fully closed — the rest of this day&apos;s
+            historical record stays locked.
           </p>
         </div>
       )}
 
-      <TradeHeader trade={trade} />
+      <TradeHeader trade={trade} journal={journal} />
+      {journal && <ExecutionBrief trade={trade} executions={executions} names={accountNames} />}
 
       <WorkspaceEditableProvider editable={editable}>
-      <div>
-        <WorkspaceSection
-          icon={Lightbulb}
-          title="Trade Idea"
-          description="What I planned — before the trade."
+        <RecordSections
+          key={trade.id}
+          live={journal}
+          start={trade.actualEntry != null || trade.actualRR != null ? 1 : 0}
         >
-          <TradeIdeaSection
-            trade={trade}
-            propFirmAccounts={propFirmAccounts}
-            executions={executions}
-            dailyMarketContext={dailyMarketContext}
-          />
-        </WorkspaceSection>
+          <WorkspaceSection icon={Lightbulb} title="Trade Idea" description="What I planned — before the trade.">
+            <TradeIdeaSection
+              trade={trade}
+              propFirmAccounts={propFirmAccounts}
+              executions={executions}
+              dailyMarketContext={dailyMarketContext}
+            />
+          </WorkspaceSection>
 
-        <WorkspaceSection
-          icon={Zap}
-          title="Trade Execution"
-          description="What I actually did."
-        >
-          <TradeExecutionSection trade={trade} />
-        </WorkspaceSection>
+          <WorkspaceSection icon={Zap} title="Trade Execution" description="What I actually did.">
+            <TradeExecutionSection trade={trade} />
+          </WorkspaceSection>
 
-        <WorkspaceSection
-          icon={BookOpenCheck}
-          title="Trade Review"
-          description="What I learned."
-        >
-          {reviewVariant === "v3" ? (
-            <ReviewStage tradeId={trade.id} dateKey={trade.dateKey} />
-          ) : (
-            <TradeReviewSection trade={trade} />
-          )}
-        </WorkspaceSection>
+          <WorkspaceSection icon={BookOpenCheck} title="Trade Review" description="What I learned.">
+            {reviewVariant === "v3" ? (
+              <ReviewStage tradeId={trade.id} dateKey={trade.dateKey} />
+            ) : (
+              <TradeReviewSection trade={trade} />
+            )}
+          </WorkspaceSection>
 
-        <WorkspaceSection icon={History} title="Timeline">
-          <TradeTimeline trade={trade} />
-        </WorkspaceSection>
+          <WorkspaceSection icon={History} title="Timeline">
+            <TradeTimeline trade={trade} />
+          </WorkspaceSection>
 
-        <WorkspaceSection icon={ClipboardCheck} title="Trade Summary" isLast>
-          <TradeSummary trade={trade} />
-        </WorkspaceSection>
-      </div>
+          <WorkspaceSection icon={ClipboardCheck} title="Trade Summary" isLast>
+            <TradeSummary trade={trade} />
+          </WorkspaceSection>
+        </RecordSections>
       </WorkspaceEditableProvider>
     </div>
   );

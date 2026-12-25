@@ -3,10 +3,11 @@ import { JournalDayPlan } from "./trade-setup-validation";
 import { inWindow } from "@/domain/strategies/strategy-evaluation";
 import { suggestedModels } from "@/domain/strategies/scenario-playbook";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TradeIdeaPrefill } from "@/domain/native-replay/drawings/trade-idea";
 import { Controller, useFieldArray, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { X } from "lucide-react";
@@ -225,7 +226,7 @@ export function TradeForm({
     control,
     setValue,
     getValues,
-    formState: { errors },
+    formState: { errors,isDirty },
   } = useForm<TradeFormValues, unknown, TradeInput>({
     resolver: zodResolver(tradeSchema),
     defaultValues:
@@ -258,7 +259,7 @@ export function TradeForm({
       `Can't save yet — ${count} thing${count === 1 ? "" : "s"} need${count === 1 ? "s" : ""} your attention.`,
     );
     requestAnimationFrame(() => {
-      document.getElementById("trade-form-errors")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("trade-form-errors")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
     });
   }
 
@@ -268,7 +269,7 @@ export function TradeForm({
       (document.getElementsByName(name)[0] as HTMLElement | null) ??
       document.querySelector<HTMLElement>(`[data-field="${name}"]`);
     if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
     el.focus?.({ preventScroll: true });
   }
 
@@ -441,6 +442,25 @@ export function TradeForm({
     }
   }
 
+  const standalone=!onSuccess&&!onCancel;
+  const persisted=useRef(false);
+  const dirty=standalone&&(isDirty||planHasAnyInput||pendingScreenshots.length>0||planTargets.some(t=>t.targetPrice||t.managementInstruction));
+  useEffect(()=>{
+    if(!dirty)return;
+    function unload(event:BeforeUnloadEvent){
+      if(!persisted.current){event.preventDefault();event.returnValue=true}
+    }
+    function leave(event:MouseEvent){
+      if(persisted.current||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.button!==0)return;
+      const link=event.target instanceof Element?event.target.closest("a"):null;
+      if(!link||!link.href||link.target==="_blank"||link.getAttribute("href")?.startsWith("#"))return;
+      if(!window.confirm("Discard unsaved trade changes?")){event.preventDefault();event.stopPropagation()}
+    }
+    window.addEventListener("beforeunload",unload);
+    document.addEventListener("click",leave,true);
+    return ()=>{window.removeEventListener("beforeunload",unload);document.removeEventListener("click",leave,true)};
+  },[dirty]);
+
   async function onSubmit(values: TradeInput) {
     if (mode === "create" && planHasAnyInput && planBlocking) {
       toast.error("Fix the TradingView Trade Plan errors before saving.");
@@ -494,13 +514,14 @@ export function TradeForm({
       }
     }
 
-    setIsSubmitting(false);
+    persisted.current=true;
     toast.success(mode === "create" ? "Trade added." : "Trade updated.");
 
     // Embedded (Today "Add trade" dialog): hand control back to the host — it
     // closes the dialog and refreshes in place, so the trader never leaves the
     // Today workflow.
     if (onSuccess) {
+      setIsSubmitting(false);
       onSuccess(result.tradeId);
       return;
     }
@@ -509,16 +530,17 @@ export function TradeForm({
     router.push(
       mode === "edit" && tradeId ? `/journal/${dateKey}/trades/${tradeId}` : `/journal/${dateKey}`,
     );
-    router.refresh();
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-8">
+    <form onSubmit={event => handleSubmit(onSubmit, onInvalid)(event)} className={standalone?"space-y-8 j-form":"space-y-8"}>
+      {standalone&&<div className="j-save"><nav aria-label="Trade form">{["Idea",mode==="create"?"Plan":"", "Execution", mode==="edit"?"Review":""].filter(Boolean).map(name=><button key={name} type="button" onClick={()=>{const target=document.getElementById("j-"+name);target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"})}}>{name}</button>)}</nav>
+      <small role="status">{isSubmitting?"Saving…":errorList.length?"Check fields":dirty?"Unsaved changes":"Manual save"}</small><Button type="submit" disabled={isSubmitting}>{isSubmitting?"Saving…":"Save trade"}</Button></div>}
       {/* Phase 1 — Trade Idea: what you're planning, before you take it. Mirrors
           the same three-phase structure (Idea / Execution / Review) used in the
           trade workspace, so the form and the case-file read as one workflow. */}
       <div className="space-y-1">
-        <h1 className="text-base font-semibold tracking-tight">Trade Idea</h1>
+        <h1 id={standalone?"j-Idea":undefined} tabIndex={-1} className="text-base font-semibold tracking-tight">Trade Idea</h1>
         <p className="text-xs text-muted-foreground">What I planned — before the trade.</p>
       </div>
 
@@ -812,7 +834,7 @@ export function TradeForm({
       {mode === "create" && (
         <section className="glass space-y-3 rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-foreground">TradingView Trade Plan</h2>
+            <h2 id={standalone?"j-Plan":undefined} tabIndex={-1} className="text-[15px] font-semibold text-foreground">TradingView Trade Plan</h2>
             <span className="text-xs text-muted-foreground/60">
               Optional — entry, stop-loss &amp; targets. Expected RR is calculated from this.
             </span>
@@ -956,7 +978,7 @@ export function TradeForm({
 
       {/* Phase 2 — Trade Execution: what actually happened. */}
       <div className="space-y-1 pt-2">
-        <h1 className="text-base font-semibold tracking-tight">Trade Execution</h1>
+        <h1 id={standalone?"j-Execution":undefined} tabIndex={-1} className="text-base font-semibold tracking-tight">Trade Execution</h1>
         <p className="text-xs text-muted-foreground">What I actually did.</p>
       </div>
 
@@ -1065,7 +1087,7 @@ export function TradeForm({
       {mode === "edit" && (
         <>
           <div className="space-y-1 pt-2">
-            <h1 className="text-base font-semibold tracking-tight">Trade Review</h1>
+            <h1 id={standalone?"j-Review":undefined} tabIndex={-1} className="text-base font-semibold tracking-tight">Trade Review</h1>
             <p className="text-xs text-muted-foreground">What I learned.</p>
           </div>
 
@@ -1143,7 +1165,7 @@ export function TradeForm({
             Cancel
           </Button>
         ) : (
-          <Button type="button" variant="outline" nativeButton={false} render={<a href={`/journal/${dateKey}`} />}>
+          <Button type="button" variant="outline" nativeButton={false} render={<Link href={`/journal/${dateKey}`} />}>
             Cancel
           </Button>
         )}

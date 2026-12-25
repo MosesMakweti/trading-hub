@@ -1,8 +1,5 @@
 import Link from "next/link";
-import { BarChart3, BookOpenText, Images, PlaySquare } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
+import { BarChart3, Images, PlaySquare, FileUp } from "lucide-react";
 
 interface DaySummary {
   dateKey: string;
@@ -23,49 +20,66 @@ function addDays(dateKey: string, n: number) {
  * (executed trades only; cancelled ideas never count), so nothing here can
  * disagree with the calendar.
  */
-export function JournalHero({ days, noteDayCount, todayKey }: { days: DaySummary[]; noteDayCount: number; todayKey: string }) {
+export function JournalHero({
+  days,
+  noteDayCount,
+  todayKey,
+}: {
+  days: DaySummary[];
+  noteDayCount: number;
+  todayKey: string;
+}) {
   const traded = days.filter((d) => d.executedTradeCount > 0);
   const trades = traded.reduce((s, d) => s + d.executedTradeCount, 0);
   const totalR = traded.reduce((s, d) => s + d.totalRealizedR, 0);
   const wins = traded.reduce((s, d) => s + d.wins, 0);
   const losses = traded.reduce((s, d) => s + d.losses, 0);
   const winRate = wins + losses > 0 ? (wins / (wins + losses)) * 100 : null;
-  const linkBtn = "border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white dark:border-white/20 dark:bg-white/10 dark:hover:bg-white/20";
-
   return (
-    <ModuleHero
-      scene="archive"
-      eyebrow="Performance archive"
-      icon={BookOpenText}
-      title="Journal"
-      description="Every trading day you have recorded — open any day to inspect its trades, notes and review."
-      size="md"
-      aside={<ActivityGrid days={days} todayKey={todayKey} />}
-      actions={
-        <>
-          <Button size="sm" variant="outline" className={linkBtn} nativeButton={false} render={<Link href="/analytics" />}>
-            <BarChart3 /> Analytics
-          </Button>
-          <Button size="sm" variant="outline" className={linkBtn} nativeButton={false} render={<Link href="/journal/gallery" />}>
-            <Images /> Trade gallery
-          </Button>
-          <Button size="sm" variant="outline" className={linkBtn} nativeButton={false} render={<Link href="/trades-album" />}>
-            <PlaySquare /> Trades Album
-          </Button>
-        </>
-      }
-    >
-      <HeroStatGrid>
-        <HeroStat label="Trading days" value={traded.length} caption={`${noteDayCount} with notes`} />
-        <HeroStat label="Trades" value={trades} tone="muted" />
-        <HeroStat
-          label="Realised"
-          value={`${totalR > 0 ? "+" : totalR < 0 ? "−" : ""}${Math.abs(totalR).toFixed(2)}R`}
-          tone={totalR > 0 ? "highlight" : totalR < 0 ? "loss" : "muted"}
-        />
-        <HeroStat label="Win rate" value={winRate == null ? "—" : `${winRate.toFixed(0)}%`} caption={`${wins}W · ${losses}L`} tone="muted" />
-      </HeroStatGrid>
-    </ModuleHero>
+    <header className="journal-intro">
+      <div>
+        <span className="j-label">Trading archive · All time</span>
+        <h1>Journal</h1>
+        <dl>
+          {[
+            ["Trading days", traded.length],
+            ["Executed", trades],
+            ["Realised", trades ? (totalR > 0 ? "+" : "") + totalR.toFixed(2) + "R" : "—"],
+            ["Win rate", winRate == null ? "—" : winRate.toFixed(0) + "%"],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          {wins} wins · {losses} losses · {noteDayCount} days with notes
+        </p>
+      </div>
+      <div className="j-activity">
+        <ActivityGrid days={days} todayKey={todayKey} />
+      </div>
+      <details className="j-heat">
+        <summary>12-week activity</summary>
+        <ActivityGrid days={days} todayKey={todayKey} />
+      </details>
+      <nav aria-label="Journal resources">
+        {(
+          [
+            ["Analytics", "/analytics", BarChart3],
+            ["Trade gallery", "/journal/gallery", Images],
+            ["Trades Album", "/trades-album", PlaySquare],
+            ["Import & export", "/settings/data", FileUp],
+          ] as const
+        ).map(([name, href, Icon]) => (
+          <Link key={String(href)} href={String(href)}>
+            <Icon size={16} />
+            {String(name)}
+          </Link>
+        ))}
+      </nav>
+    </header>
   );
 }
 
@@ -81,7 +95,11 @@ function ActivityGrid({ days, todayKey }: { days: DaySummary[]; todayKey: string
   return (
     <figure className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
       <figcaption className="mb-2 text-xs text-white/70">Activity · 12 weeks</figcaption>
-      <div className="grid grid-flow-col grid-rows-7 gap-[3px]" role="img" aria-label="Realised R per day over the last 12 weeks">
+      <div
+        className="grid grid-flow-col grid-rows-7 gap-[3px]"
+        role="group"
+        aria-label="Realised R per day over the last 12 weeks"
+      >
         {cells.map((k) => {
           const s = byDay.get(k);
           const future = k > todayKey;
@@ -92,21 +110,46 @@ function ActivityGrid({ days, todayKey }: { days: DaySummary[]; todayKey: string
               key={k}
               href={future ? "#" : `/journal/${k}`}
               aria-disabled={future}
-              title={r == null ? k : `${k}: ${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(2)}R · ${s?.executedTradeCount} trades`}
-              className={future ? "pointer-events-none size-3.5 rounded-[3px] bg-white/5" : "size-3.5 rounded-[3px] ring-white/80 transition-transform hover:scale-125 hover:ring-1"}
+              tabIndex={future ? -1 : undefined}
+              prefetch={false}
+              title={
+                r == null
+                  ? k
+                  : `${k}: ${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(2)}R · ${s?.executedTradeCount} trades`
+              }
+              className={
+                future
+                  ? "pointer-events-none size-3.5 rounded-[3px] bg-white/5"
+                  : "size-3.5 rounded-[3px] ring-white/80 transition-transform hover:scale-125 hover:ring-1"
+              }
               style={
                 future
                   ? undefined
-                  : { background: r == null ? "rgb(255 255 255 / 0.12)" : r > 0 ? `color-mix(in oklch, var(--tdm-lime) ${Math.round(a * 100)}%, transparent)` : r < 0 ? `rgb(255 154 148 / ${a})` : "rgb(255 255 255 / 0.45)" }
+                  : {
+                      background:
+                        r == null
+                          ? "rgb(255 255 255 / 0.12)"
+                          : r > 0
+                            ? `color-mix(in oklch, var(--tdm-lime) ${Math.round(a * 100)}%, transparent)`
+                            : r < 0
+                              ? `rgb(255 154 148 / ${a})`
+                              : "rgb(255 255 255 / 0.45)",
+                    }
               }
             />
           );
         })}
       </div>
       <div className="mt-2 flex items-center gap-3 text-[10px] text-white/60">
-        <span className="flex items-center gap-1"><span className="size-2 rounded-[2px] bg-brand-lime" /> +R</span>
-        <span className="flex items-center gap-1"><span className="size-2 rounded-[2px] bg-[#ff9a94]" /> −R</span>
-        <span className="flex items-center gap-1"><span className="size-2 rounded-[2px] bg-white/15" /> no trades</span>
+        <span className="flex items-center gap-1">
+          <span className="size-2 rounded-[2px] bg-brand-lime" /> +R
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="size-2 rounded-[2px] bg-[#ff9a94]" /> −R
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="size-2 rounded-[2px] bg-white/15" /> no trades
+        </span>
       </div>
     </figure>
   );

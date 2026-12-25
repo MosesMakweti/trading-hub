@@ -37,7 +37,7 @@ export function TradeGallery({ trades }: { trades: TradeWorkspaceDTO[] }) {
             size="icon-sm"
             aria-label="Back to calendar"
             nativeButton={false}
-            render={<Link href="/journal" />}
+            render={<Link href="/journal?view=calendar" />}
           >
             <ChevronLeft />
           </Button>
