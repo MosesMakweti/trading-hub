@@ -274,7 +274,7 @@ export function MeditationSession({ plan, onReturn, onRepeat, onFinish }: { plan
           )}
           {state.phase === "complete" && (
             <div className="mindset-fade-in flex max-w-2xl flex-col items-center gap-6 text-center">
-              <p className={cn("font-serif text-4xl tracking-wide sm:text-5xl", theme.text)}>Take a breath. Your session is complete.</p>
+              <p className={cn("font-serif text-4xl tracking-wide sm:text-5xl", theme.text)}>{state.endedEarly ? "Session ended early" : "Session complete"}</p>
               <p className={cn("text-lg leading-relaxed", theme.muted)}>Approach the market with patience. Follow your plan. Respect your risk.</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <button type="button" onClick={onFinish} className={cn("rounded-full border px-5 py-2 text-sm font-medium", theme.button)}>

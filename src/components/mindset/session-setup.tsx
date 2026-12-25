@@ -69,7 +69,7 @@ export function SessionSetup({ prefs, onChange, mantraCount, categories }: { pre
 
   return (
     <Panel env={env} aria-label="Session setup">
-      <PanelTitle env={env} hint="Saved as your defaults. Everything already has a calm starting point.">
+      <PanelTitle env={env} hint="Choose how to rehearse your trading intentions. Changes save automatically.">
         Session setup
       </PanelTitle>
 
@@ -160,7 +160,7 @@ export function SessionSetup({ prefs, onChange, mantraCount, categories }: { pre
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <FieldLabel env={env}>Background sound</FieldLabel>
-              <Toggle env={env} checked={prefs.audioEnabled} onChange={(v) => onChange({ audioEnabled: v })} label={prefs.audioEnabled ? "On" : "Off"} />
+              <Toggle env={env} checked={prefs.audioEnabled} onChange={(v) => onChange({ audioEnabled: v })} label="Sound" />
             </div>
             <div className={cn("grid grid-cols-2 gap-2", !prefs.audioEnabled && "opacity-50")}>
               {(Object.keys(SOUNDS) as SoundId[]).map((id) => (
@@ -199,7 +199,7 @@ export function SessionSetup({ prefs, onChange, mantraCount, categories }: { pre
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <FieldLabel env={env}>Breathing first</FieldLabel>
-              <Toggle env={env} checked={prefs.breathingEnabled} onChange={(v) => onChange({ breathingEnabled: v })} label={prefs.breathingEnabled ? "On" : "Off"} />
+              <Toggle env={env} checked={prefs.breathingEnabled} onChange={(v) => onChange({ breathingEnabled: v })} label="Breathing" />
             </div>
             <div className={cn("flex flex-wrap gap-1.5", !prefs.breathingEnabled && "opacity-50")}>
               {(Object.keys(BREATHING_PATTERNS) as BreathingPatternId[]).map((id) => (
