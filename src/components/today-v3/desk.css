@@ -1,25 +1,12 @@
 /* Live Today owns the scrollport. App navigation and trading status stay outside the working area. */
-body:has(.live-desk) header[data-desk="true"] {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 31;
-  padding-inline: clamp(12px, 2vw, 36px);
-  background: var(--card);
-}
-header[data-desk="true"] button[aria-label="Account menu"] span.hidden {
-  max-width: 130px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .live-desk {
   --base: #eef3fa;
-  --panel: #ffffffec;
-  --rim: #0d3b751e;
+  --panel: var(--glass-tint);
+  --rim: var(--glass-line);
   --haze: #ccdefb;
   --ink: #4e617c;
   --accent: #154dc7;
-  --shadow: 0 12px 38px #263e6909, inset 0 1px #ffffffa0;
+  --shadow: var(--glass-shadow);
   --foot: 48px;
   --rail: 90px;
   position: fixed;
@@ -31,12 +18,12 @@ header[data-desk="true"] button[aria-label="Account menu"] span.hidden {
 }
 .dark .live-desk {
   --base: #060b14;
-  --panel: #101928ef;
-  --rim: #b3d2ff22;
+  --panel: var(--glass-tint);
+  --rim: var(--glass-line);
   --haze: #122e68;
   --ink: #acbbd2;
   --accent: #95bcff;
-  --shadow: 0 16px 32px #0002, inset 0 1px #fff1;
+  --shadow: var(--glass-shadow);
 }
 .desk-body {
   max-width: 1510px;
@@ -246,7 +233,7 @@ header[data-desk="true"] button[aria-label="Account menu"] span.hidden {
 .desk-main section.rounded-2xl,
 .desk-context section,
 .desk-main aside > div {
-  background: var(--panel);
+  background: var(--glass-plane);
   box-shadow: var(--shadow);
   border: 1px solid var(--rim);
   border-radius: var(--panel-radius);
@@ -453,14 +440,6 @@ header[data-desk="true"] button[aria-label="Account menu"] span.hidden {
   }
 }
 @media (max-width: 740px) {
-  header[data-desk="true"] {
-    gap: 4px;
-    padding: 0 8px;
-  }
-  header[data-desk="true"] button.group {
-    max-width: 145px;
-    padding: 0 8px;
-  }
   .live-desk {
     --foot: 52px;
     --rail: 78px;

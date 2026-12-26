@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bell } from "lucide-react";
 
+import { GlassToolbar } from "@/components/ui/glass";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -59,7 +60,7 @@ export function CommandBar({
   const currentAccount = searchParams.get("account") ?? ALL;
 
   return (
-    <div className="dash-toolbar" aria-busy={pending}>
+    <GlassToolbar aria-label="Performance filters" className="dash-toolbar" aria-busy={pending}>
       {pending && <span role="status">Updating…</span>}
       <Select
         items={[{ value: ALL, label: "All accounts" }, ...accounts.map((a) => ({ value: a.id, label: a.name }))]}
@@ -94,7 +95,7 @@ export function CommandBar({
           {{ week: "7D", month: "1M", "3months": "3M", year: "1Y" }[p]}
         </Button>
       ))}
-    </div>
+    </GlassToolbar>
   );
 }
 export function DayTools({

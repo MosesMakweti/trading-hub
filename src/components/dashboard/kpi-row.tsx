@@ -46,8 +46,8 @@ export function KpiRow({
         delta={delta(t.profitFactor, p.profitFactor, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`)}
       />
       <KpiCard
-        label="Win Rate"
-        value={t.winRate == null ? "No sample" : `${t.winRate.toFixed(0)}%`}
+        label="Win rate trend"
+        value={t.winRate == null ? "No sample" : `${t.winRate.toFixed(1)}%`}
         delta={delta(t.winRate, p.winRate, (n) => `${n >= 0 ? "+" : ""}${n.toFixed(0)}%`)}
         meter={t.winRate == null ? undefined : { value: t.winRate, reference: 50 }}
         spark={t.winRateSeries}

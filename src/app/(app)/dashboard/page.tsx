@@ -147,6 +147,16 @@ export default async function DashboardPage({
                     {t.totalTrades} recorded · {t.closedTrades} settled
                   </small>
                 </div>
+                <div className="dash-win">
+                  <span>Win rate · R</span>
+                  <div>
+                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                      <circle cx="20" cy="20" r="17" opacity=".16" />
+                      <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${t.winRate ?? 0} 100`} />
+                    </svg>
+                    <b>{t.winRate == null ? "—" : t.winRate.toFixed(1) + "%"}</b>
+                  </div>
+                </div>
                 <Link href="/accounts">
                   <span>Virtual balance · All accounts</span>
                   <b className="money">{money(t.currentBalance)}</b>

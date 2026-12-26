@@ -1,7 +1,6 @@
 import { requireUser } from "@/server/guards";
 import { AppBackdrop } from "@/components/layout/app-backdrop";
 import { Topbar } from "@/components/layout/topbar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { CommandCenter } from "@/components/shared/command-center";
 import { PsychologyResetHost } from "@/components/psychology-reset/psychology-reset-host";
 import { getPsychologyResetState } from "@/server/services/psychology-reset.service";
@@ -25,17 +24,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       {/* Decorative studio-spotlight layer behind the whole app (see AppBackdrop). */}
       <AppBackdrop />
-      <SidebarProvider>
-        {/* Transparent canvas so the backdrop shows through the workspace; glass
-            cards on top soften the candles beneath them. */}
-        <SidebarInset className="bg-transparent">
-          <Topbar user={{ name: user.name, email: user.email }} />
-          <div className="flex-1 p-6">{children}</div>
-        </SidebarInset>
-        <CommandCenter />
-        <PsychologyResetHost initial={psychologyReset} />
-        <CelebrationHost preferences={celebrationPrefs} />
-      </SidebarProvider>
+      <Topbar user={{ name: user.name, email: user.email }} />
+      <main className="desk-content min-w-0 flex-1 pt-14">
+        <div className="flex-1 p-6">{children}</div>
+      </main>
+      <CommandCenter />
+      <PsychologyResetHost initial={psychologyReset} />
+      <CelebrationHost preferences={celebrationPrefs} />
     </>
   );
 }

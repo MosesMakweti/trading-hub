@@ -2,13 +2,6 @@
 .page-enter:has(.bt-replay) {
   animation: none !important;
 }
-body:is(:has(.bt-scroll), :has(.bt-replay)) header[data-desk="true"] {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 31;
-  background: var(--card);
-  padding-inline: 2vw;
-}
 .bt-scroll,
 .bt-replay {
   position: fixed;

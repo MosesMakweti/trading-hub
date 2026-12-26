@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import "./topbar.css";
 import { Menu } from "lucide-react";
 import { navGroups } from "./workspaces";
 import { TraditoriumMark } from "@/components/brand/traditorium-mark";
@@ -27,18 +28,11 @@ function initialsFrom(name?: string | null, email?: string | null) {
   return source.slice(0, 1).toUpperCase();
 }
 
-export function Topbar({
-  user,
-}: {
-  user: { name?: string | null; email?: string | null };
-}) {
+export function Topbar({ user }: { user: { name?: string | null; email?: string | null } }) {
   const pathname = usePathname();
   const current = "/" + pathname.split("/")[1];
   return (
-    <header
-      data-desk="true"
-      className="glass sticky top-0 z-10 flex h-14 items-center gap-2 rounded-none border-x-0 border-t-0 px-4"
-    >
+    <header data-desk="true" className="desk-nav">
       <Link
         href="/dashboard"
         className="flex items-center gap-2 font-semibold"
@@ -49,10 +43,7 @@ export function Topbar({
         </span>
         <span className="hidden xl:inline">Traditorium</span>
       </Link>
-      <nav
-        className="hidden lg:flex gap-1 mx-3 rounded-[var(--inset-radius)] border border-border bg-muted/40 p-0.5"
-        aria-label="Workspaces"
-      >
+      <nav className="desk-links" aria-label="Workspaces">
         {navGroups
           .flatMap((g) => g.items)
           .filter((i) =>
@@ -62,6 +53,8 @@ export function Topbar({
               "/journal",
               "/analytics",
               "/strategy-lab",
+              "/backtesting",
+              "/trades-album",
             ].includes(i.href),
           )
           .map((i) => (
@@ -69,29 +62,27 @@ export function Topbar({
               key={i.href}
               href={i.href}
               aria-current={i.href === current ? "page" : undefined}
-              className="whitespace-nowrap rounded-lg px-2 py-2 text-sm hover:bg-accent aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+              title={i.label}
+              aria-label={i.label}
             >
-              {i.label}
+              <i.icon size={16} aria-hidden />
+              <span>{i.label}</span>
             </Link>
           ))}
       </nav>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="ghost" aria-label="All workspaces" size="icon" />
-          }
-        >
+        <DropdownMenuTrigger render={<Button variant="ghost" aria-label="All workspaces" size="icon" />}>
           <Menu />
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          className="max-h-[75dvh] w-60 overflow-auto"
-        >
+        <DropdownMenuContent align="start" className="max-h-[75dvh] w-60 overflow-auto">
           {navGroups.map((g) => (
             <DropdownMenuGroup key={g.label}>
               <DropdownMenuLabel>{g.label}</DropdownMenuLabel>
               {g.items.map((i) => (
-                <DropdownMenuItem key={i.href} render={<Link href={i.href} />}>
+                <DropdownMenuItem
+                  key={i.href}
+                  render={<Link href={i.href} aria-current={current === i.href ? "page" : undefined} />}
+                >
                   {" "}
                   <i.icon />
                   {i.label}
@@ -99,9 +90,7 @@ export function Topbar({
               ))}
             </DropdownMenuGroup>
           ))}
-          <DropdownMenuItem render={<Link href="/settings" />}>
-            Preferences
-          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/settings" />}>Preferences</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -110,7 +99,8 @@ export function Topbar({
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event("open-command-search"))}
-        className="group flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-border bg-background/50 px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:border-ring/40 hover:text-foreground"
+        aria-label="Search workspaces and trades"
+        className="desk-search group flex h-9 min-w-0 items-center gap-2 rounded-lg border border-border bg-background/50 px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:border-ring/40 hover:text-foreground"
       >
         <Search className="size-4" />
         <span className="flex-1 text-left">Search…</span>
@@ -125,28 +115,16 @@ export function Topbar({
 
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label="Account menu"
-              variant="ghost"
-              className="gap-2 px-2"
-            />
-          }
+          render={<Button aria-label="Account menu" variant="ghost" className="gap-2 px-2" />}
         >
           <Avatar className="size-7">
-            <AvatarFallback className="text-xs">
-              {initialsFrom(user.name, user.email)}
-            </AvatarFallback>
+            <AvatarFallback className="text-xs">{initialsFrom(user.name, user.email)}</AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-36 truncate text-sm sm:inline">
-            {user.name ?? user.email}
-          </span>
+          <span className="hidden max-w-28 truncate text-sm xl:inline">{user.name ?? user.email}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuGroup>
-            <DropdownMenuLabel className="truncate">
-              {user.email}
-            </DropdownMenuLabel>
+            <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem render={<Link href="/settings" />}>
@@ -162,10 +140,7 @@ export function Topbar({
             Export / Import data
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => signOut({ callbackUrl: "/login" })}
-          >
+          <DropdownMenuItem variant="destructive" onClick={() => signOut({ callbackUrl: "/login" })}>
             <LogOut />
             Log out
           </DropdownMenuItem>

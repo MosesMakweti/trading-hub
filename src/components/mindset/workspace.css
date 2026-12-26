@@ -1,13 +1,6 @@
 .page-enter:has(.mind-scroll) {
   animation: none !important;
 }
-body:has(.mind-scroll) header[data-desk="true"] {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 31;
-  background: var(--card);
-  padding-inline: 2vw;
-}
 .mind-status {
   position: fixed;
   inset: auto 0 0;
@@ -32,8 +25,8 @@ body:has(.mind-scroll) header[data-desk="true"] {
 .mind-scroll {
   --mind-floor: #eef3fa;
   --mind-glow: #d3e3ff;
-  --mind-card: #ffffffef;
-  --mind-line: #20477520;
+  --mind-card: var(--glass-tint);
+  --mind-line: var(--glass-line);
   position: fixed;
   inset: 56px 0 calc(46px + env(safe-area-inset-bottom));
   overflow: auto;
@@ -45,8 +38,8 @@ body:has(.mind-scroll) header[data-desk="true"] {
 }
 .dark .mind-scroll {
   --mind-floor: #070c15;
-  --mind-card: #111b2bec;
-  --mind-line: #a1bcff25;
+  --mind-card: var(--glass-tint);
+  --mind-line: var(--glass-line);
   --mind-glow: #112954;
 }
 .mind-work {
@@ -93,7 +86,7 @@ body:has(.mind-scroll) header[data-desk="true"] {
 }
 .mind-heading nav {
   border-radius: 14px;
-  background: var(--mind-card);
+  background: var(--glass-plane);
   padding: 4px;
   border: 1px solid var(--mind-line);
   gap: 2px;
@@ -147,7 +140,7 @@ body:has(.mind-scroll) header[data-desk="true"] {
   border-radius: 20px;
   border: 1px solid var(--mind-line);
   padding: clamp(18px, 2vw, 30px);
-  background: var(--mind-card);
+  background: var(--glass-plane);
   box-shadow:
     0 9px 26px #020b2110,
     inset 0 1px #ffffff0f;

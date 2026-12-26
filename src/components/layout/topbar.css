@@ -1,0 +1,134 @@
+/* One 56px header for all signed-in scrollports, including replay. */
+.desk-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 31;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: clamp(12px, 2vw, 36px);
+  background: var(--glass-light), var(--glass-plane);
+  backdrop-filter: var(--glass-filter);
+  border-bottom: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+.desk-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--glass-field);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-bar);
+}
+.desk-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding-inline: 9px;
+  border-radius: var(--glass-radius-control);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.desk-links a:hover {
+  background: var(--accent);
+}
+.desk-links a[aria-current] {
+  color: white;
+  background: var(--glass-control-light), var(--tdm-cobalt);
+  box-shadow: var(--glass-shadow-control);
+}
+.desk-nav :focus-visible {
+  outline: 2px solid var(--glass-focus);
+  outline-offset: 2px;
+}
+.desk-search {
+  flex: 1 1 190px;
+  max-width: 248px;
+}
+@media (max-width: 1499px) {
+  .desk-links svg {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .desk-links a:is([href="/trades-album"], [href="/backtesting"]) {
+    display: none;
+  }
+}
+@media (max-width: 915px) {
+  .desk-links span {
+    display: none;
+  }
+  .desk-links svg {
+    display: block;
+  }
+  .desk-links a {
+    width: 38px;
+    padding: 0;
+  }
+}
+@media (max-width: 630px) {
+  .desk-nav {
+    gap: 2px;
+    padding-inline: 5px;
+    justify-content: space-between;
+  }
+  .desk-nav > :is([data-slot="separator"], div.flex-1),
+  .desk-search :is(span, kbd) {
+    display: none;
+  }
+  .desk-nav .desk-search,
+  .desk-nav > button[data-slot="button"] {
+    flex: none;
+    width: 34px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .desk-links {
+    gap: 0;
+    padding: 1px;
+  }
+  .desk-links a {
+    width: clamp(30px, 9vw, 40px);
+  }
+}
+@media (max-width: 374px) {
+  .desk-links a[href="/strategy-lab"] {
+    display: none;
+  }
+}
+@media (max-width: 325px) {
+  .desk-nav > a {
+    display: none;
+  }
+}
+
+.desk-content {
+  --font-code: var(--font-geist-sans);
+  --font-mono: var(--font-geist-sans), sans-serif;
+  --font-space-grotesk: var(--font-geist-sans);
+  font-variant-numeric: tabular-nums;
+}
+.desk-content
+  :is(
+    .suite-status,
+    .analysis-status,
+    .mind-status,
+    .journal-status,
+    .research-status,
+    .growth-status,
+    .archive-status,
+    .desk-status,
+    .bt-status
+  ),
+footer.bt-status {
+  background: var(--glass-overlay);
+  border-top: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px var(--glass-edge);
+}

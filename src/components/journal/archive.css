@@ -1,18 +1,11 @@
 .page-enter:has(.journal-scroll) {
   animation: none !important;
 }
-body:has(.journal-scroll) header[data-desk="true"] {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 31;
-  background: var(--card);
-  padding-inline: 2vw;
-}
 .journal-scroll {
   --j-floor: #f0f4fa;
   --j-wash: #d0e1ff;
-  --j-panel: #ffffffeb;
-  --j-line: #122f5e20;
+  --j-panel: var(--glass-tint);
+  --j-line: var(--glass-line);
   --j-note: #526580;
   --j-accent: #174ebd;
   --j-hover: #e8f1ff;
@@ -27,8 +20,8 @@ body:has(.journal-scroll) header[data-desk="true"] {
 .dark .journal-scroll {
   --j-floor: #060b14;
   --j-wash: #122f69;
-  --j-panel: #101928ed;
-  --j-line: #b6d2ff20;
+  --j-panel: var(--glass-tint);
+  --j-line: var(--glass-line);
   --j-note: #a6b9d4;
   --j-accent: #a4c6ff;
   --j-hover: #192b48;
@@ -222,7 +215,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
 .j-filters :is(select, input),
 .j-pager button,
 .j-chips button {
-  background: var(--j-panel);
+  background: var(--glass-plane);
   border: 1px solid var(--j-line);
   min-height: 42px;
 }
@@ -306,7 +299,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
 .j-save,
 .j-sections nav {
   border: 1px solid var(--j-line);
-  background: var(--j-panel);
+  background: var(--glass-plane);
   box-shadow:
     inset 0 1px #ffffff0d,
     0 12px 36px #0013330b;
@@ -620,14 +613,6 @@ body:has(.journal-scroll) header[data-desk="true"] {
   }
 }
 @media (max-width: 740px) {
-  body:has(.journal-scroll) header[data-desk="true"] {
-    gap: 4px;
-    padding: 0 8px;
-  }
-  body:has(.journal-scroll) header[data-desk="true"] button.group {
-    max-width: 145px;
-    padding: 0 8px;
-  }
   .journal-scroll {
     padding: 12px 12px 55px;
   }
@@ -733,7 +718,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
     margin-bottom: 12px;
     padding: 15px;
     border: 1px solid var(--j-line);
-    background: var(--j-panel);
+    background: var(--glass-plane);
     border-radius: 16px;
   }
   .j-table tr td,
@@ -878,7 +863,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
 
 .j-search-panel {
   padding: .75rem;
-  background: var(--j-panel);
+  background: var(--glass-plane);
   border: 1px solid var(--j-line);
   border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow);
@@ -888,7 +873,7 @@ body:has(.journal-scroll) header[data-desk="true"] {
   border-radius: var(--inset-radius);
   padding: 4px;
   border: 1px solid var(--j-line);
-  background: var(--j-panel);
+  background: var(--glass-plane);
   gap: 4px;
 }
 .j-tabs button {

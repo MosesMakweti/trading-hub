@@ -1,13 +1,6 @@
 .page-enter:has(.growth-scroll) {
   animation: none !important;
 }
-body:has(.growth-scroll) header[data-desk="true"] {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 31;
-  background: var(--card);
-  padding-inline: 2vw;
-}
 .growth-status {
   position: fixed;
   inset: auto 0 0;
@@ -32,8 +25,8 @@ body:has(.growth-scroll) header[data-desk="true"] {
 .growth-scroll {
   --growth-floor: #eef3fa;
   --growth-glow: #d3e3ff;
-  --growth-card: #ffffffef;
-  --growth-line: #20477520;
+  --growth-card: var(--glass-tint);
+  --growth-line: var(--glass-line);
   position: fixed;
   inset: 56px 0 calc(46px + env(safe-area-inset-bottom));
   overflow: auto;
@@ -50,8 +43,8 @@ body:has(.growth-scroll) header[data-desk="true"] {
 .dark .growth-scroll {
   --growth-floor: #060b14;
   --growth-glow: #112c62;
-  --growth-card: #101a2bf5;
-  --growth-line: #a2bcff26;
+  --growth-card: var(--glass-tint);
+  --growth-line: var(--glass-line);
 }
 .growth {
   max-width: 1350px;
@@ -110,7 +103,7 @@ body:has(.growth-scroll) header[data-desk="true"] {
 }
 .growth .glass {
   border-radius: 18px;
-  background: var(--growth-card);
+  background: var(--glass-plane);
   border: 1px solid var(--growth-line);
   box-shadow:
     inset 0 1px #ffffff0b,
@@ -143,7 +136,7 @@ body:has(.growth-scroll) header[data-desk="true"] {
 .growth-head nav {
   gap: 3px;
   border-radius: 14px;
-  background: var(--growth-card);
+  background: var(--glass-plane);
   border: 1px solid var(--growth-line);
   padding: 4px;
 }
@@ -235,7 +228,7 @@ body:has(.growth-scroll) header[data-desk="true"] {
   border-radius: 10px;
   padding: 9px 12px;
   min-width: 0;
-  background: var(--growth-card);
+  background: var(--glass-plane);
   border: 1px solid var(--growth-line);
   max-width: 100%;
   font-size: 13px;
@@ -439,7 +432,7 @@ body:has(.growth-scroll) header[data-desk="true"] {
 }
 .growth .milestone-tabs button {
   border: 1px solid var(--growth-line);
-  background: var(--growth-card);
+  background: var(--glass-plane);
   color: var(--foreground);
   border-radius: 12px;
   min-height: 42px;
