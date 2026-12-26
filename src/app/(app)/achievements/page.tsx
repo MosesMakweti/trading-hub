@@ -1,10 +1,11 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { requireUser } from "@/server/guards";
 import { getProgressSummary } from "@/server/services/goals.service";
 import { FadeIn } from "@/components/shared/motion";
-import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
-import { Award } from "lucide-react";
+import { GoalRing } from "@/components/goals/goal-ring";
+
 import { AchievementBadge } from "@/components/achievements/achievement-badge";
 import { AchievementCabinet } from "@/components/achievements/achievement-cabinet";
 import { formatDateKeyLong } from "@/lib/date";
@@ -18,56 +19,70 @@ export default async function AchievementsPage() {
   const { achievements: o } = await getProgressSummary(user.id);
   const latest = o.recent[0] ?? null;
 
+  const next = o.achievements
+    .filter((a) => !a.unlocked && a.progress > 0)
+    .sort((a, b) => b.progress / b.target - a.progress / a.target)[0];
   return (
-    <FadeIn className="mx-auto max-w-[1600px] space-y-4">
-      <ModuleHero
-        scene="summit"
-        eyebrow="Recognition"
-        icon={Award}
-        title="Achievements"
-        description="Recognition for consistency and discipline — never for profit."
-        size="md"
-        actions={<Link href="/goals" className="text-xs font-medium text-white underline-offset-4 hover:underline">Your goal →</Link>}
-      >
-        <HeroStatGrid>
-          <HeroStat label="Unlocked" value={`${o.unlocked}/${o.total}`} size="lg" tone={o.unlocked > 0 ? "highlight" : "default"} caption={`${o.percent}% of the cabinet`} />
-        </HeroStatGrid>
-      </ModuleHero>
-
-      <section aria-label="Summary" className="glass grid gap-5 rounded-2xl p-5 md:grid-cols-[1fr_auto] md:items-center">
-        <div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl figure">{o.unlocked}</span>
-            <span className="text-sm text-muted-foreground tabular-nums">of {o.total} unlocked · {o.percent}%</span>
+    <FadeIn className="space-y-5">
+      <section className="capital-hero">
+        <div className="growth-banner cabinet-summary">
+          <GoalRing value={o.unlocked} target={o.total} size={134}>
+            <strong>{o.percent}%</strong>
+            <span>earned</span>
+          </GoalRing>
+          <div>
+            <small>Milestone record</small>
+            <h2>
+              {o.unlocked} of {o.total} earned
+            </h2>
+            <p>
+              Qualifying days, trading discipline, journal entries and completed
+              goals.
+            </p>
+            <Link href="/goals">Review your goal →</Link>
           </div>
-          <div className="mt-2 h-2 max-w-md overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Achievements unlocked" aria-valuemin={0} aria-valuemax={o.total} aria-valuenow={o.unlocked}>
-            <div className="h-full rounded-full bg-progress" style={{ width: `${o.percent}%` }} />
-          </div>
-          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-            {o.categories.map((c) => (
-              <div key={c.key} className="flex gap-1">
-                <dt>{c.title}</dt>
-                <dd className="tabular-nums text-foreground">
-                  {c.unlocked}/{c.total}
-                </dd>
-              </div>
-            ))}
-          </dl>
         </div>
-        {latest ? (
-          <div className="flex items-center gap-3 md:border-l md:border-border md:pl-5">
-            <AchievementBadge icon={latest.icon} level={latest.level} size="lg" />
-            <div className="min-w-0">
-              <div className="text-xs text-muted-foreground">Latest</div>
-              <div className="font-medium">{latest.title}</div>
-              {latest.achievedOn && <div className="text-xs text-muted-foreground">{formatDateKeyLong(latest.achievedOn)}</div>}
-            </div>
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground md:max-w-xs">Your first badge comes with your first qualifying day, journal entry or trade review.</p>
-        )}
+        <div className="glass panel milestone-feature">
+          {latest ? (
+            <>
+              <small>Latest achievement</small>
+              <div className="flex gap-3 items-center">
+                <AchievementBadge
+                  icon={latest.icon}
+                  level={latest.level}
+                  size="lg"
+                />
+                <div>
+                  <h2>{latest.title}</h2>
+                  {latest.achievedOn && (
+                    <p>{formatDateKeyLong(latest.achievedOn)}</p>
+                  )}
+                </div>
+              </div>
+              <p>{latest.description}</p>
+            </>
+          ) : (
+            <>
+              <small>Getting started</small>
+              <h2>Your first milestone</h2>
+              <p>
+                Complete a qualifying goal day, write a journal entry or review
+                a trade to earn your first badge.
+              </p>
+              <Link href="/journal">
+                Open Journal{" "}
+                <ArrowUpRight aria-hidden size={15} className="inline-block" />
+              </Link>
+            </>
+          )}
+          {next && (
+            <p className="border-t pt-3">
+              In progress · {next.title} · {next.progress}/{next.target}{" "}
+              {next.unit}
+            </p>
+          )}
+        </div>
       </section>
-
       <AchievementCabinet overview={o} />
     </FadeIn>
   );

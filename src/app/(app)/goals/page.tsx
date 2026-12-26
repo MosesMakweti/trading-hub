@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Flag } from "lucide-react";
 
@@ -5,7 +6,7 @@ import { requireUser } from "@/server/guards";
 import { getProgressSummary } from "@/server/services/goals.service";
 import { formatDateKeyLong } from "@/lib/date";
 import { FadeIn } from "@/components/shared/motion";
-import { ModuleHero } from "@/components/brand/module-hero";
+
 import { ActiveGoalPanel } from "@/components/goals/active-goal-panel";
 import { GoalHistory } from "@/components/goals/goal-history";
 import { NewGoalButton } from "@/components/goals/new-goal-button";
@@ -21,35 +22,46 @@ export default async function GoalsPage() {
   const { goals, achievements } = await getProgressSummary(user.id);
 
   return (
-    <FadeIn className="mx-auto max-w-[1600px] space-y-4">
-      <ModuleHero
-        scene="summit"
-        eyebrow="One commitment at a time"
-        icon={Flag}
-        title="Goals"
-        description={`Kept on consecutive trading days · ${formatDateKeyLong(goals.todayKey)}`}
-        size="md"
-        actions={
-          <Link href="/achievements" className="text-xs font-medium text-white underline-offset-4 hover:underline">
-            Achievements · {achievements.unlocked}/{achievements.total} →
-          </Link>
-        }
-      />
-
+    <FadeIn className="goals-home space-y-4">
+      <div className="growth-tools">
+        <small>{formatDateKeyLong(goals.todayKey)}</small>
+        <Link href="/achievements">
+          {achievements.unlocked} of {achievements.total} achievements{" "}
+          <ArrowUpRight aria-hidden size={15} className="inline-block" />
+        </Link>
+      </div>
       {goals.active ? (
         <ActiveGoalPanel goal={goals.active} todayKey={goals.todayKey} />
       ) : (
-        <div className="glass flex flex-col items-center gap-3 rounded-2xl px-6 py-12 text-center">
-          <Flag className="size-9 text-muted-foreground" aria-hidden />
-          <h2 className="text-lg font-semibold">Set your next goal</h2>
-          <p className="max-w-md text-sm text-muted-foreground">
-            Choose what you&apos;ll do on every trading day and for how many days in a row. Traditorium checks it from your routine, reviews,
-            trades and journal — a missed day resets the streak, never your history.
-          </p>
-          <NewGoalButton todayKey={goals.todayKey} />
+        <div className="growth-banner goal-invite">
+          <div>
+            <small>One commitment at a time</small>
+            <h2>
+              {goals.history.length
+                ? "Set your next goal"
+                : "Build a trading routine"}
+            </h2>
+            <p>
+              Choose what counts as a successful trading day and how many
+              consecutive days to aim for.
+            </p>
+            <NewGoalButton todayKey={goals.todayKey} />
+          </div>
+          <div className="goal-guide">
+            <Flag aria-hidden />
+            <h3>How progress works</h3>
+            <p>
+              Routine, trade and review records count automatically. Mark any
+              custom check-ins yourself.
+            </p>
+            <p>
+              A missed day resets the streak. Your completed days stay in your
+              history.
+            </p>
+          </div>
         </div>
       )}
-
+      <h2>Across all goals</h2>
       <StreakOverview stats={goals.stats} active={goals.active} />
 
       <section aria-labelledby="goal-history-heading" className="glass panel">

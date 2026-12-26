@@ -32,7 +32,10 @@ import {
   type PropFirmAccountFormValues,
   type PropFirmAccountInput,
 } from "@/lib/validation/accounts";
-import { createPropFirmAccount, updatePropFirmAccount } from "@/actions/accounts.actions";
+import {
+  createPropFirmAccount,
+  updatePropFirmAccount,
+} from "@/actions/accounts.actions";
 
 const PHASE_LABELS: Record<string, string> = {
   PHASE_1: "Phase 1",
@@ -76,7 +79,7 @@ export function PropFirmAccountDialog({
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<PropFirmAccountFormValues, unknown, PropFirmAccountInput>({
     resolver: zodResolver(propFirmAccountSchema),
     defaultValues: defaultValues ?? emptyDefaults,
@@ -93,7 +96,8 @@ export function PropFirmAccountDialog({
       return;
     }
     setOpen(false);
-    if (mode === "create") reset(emptyDefaults);
+    reset(mode === "create" ? emptyDefaults : values);
+    toast.success("Account saved");
     router.refresh();
   }
 
@@ -101,8 +105,14 @@ export function PropFirmAccountDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (
+          !next &&
+          (isSubmitting ||
+            (isDirty && !window.confirm("Discard unsaved account changes?")))
+        )
+          return;
+        reset(defaultValues ?? emptyDefaults);
         setOpen(next);
-        if (!next && defaultValues) reset(defaultValues);
       }}
     >
       {mode === "create" ? (
@@ -111,42 +121,86 @@ export function PropFirmAccountDialog({
           Add prop firm account
         </DialogTrigger>
       ) : (
-        <DialogTrigger render={<Button variant="ghost" size="icon-sm" />}>
+        <DialogTrigger
+          render={
+            <Button variant="ghost" size="icon-sm" aria-label="Edit account" />
+          }
+        >
           <Pencil />
         </DialogTrigger>
       )}
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="growth-form max-h-[88dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{mode === "create" ? "Add prop firm account" : "Edit account"}</DialogTitle>
-          <DialogDescription>Track a funded/challenge account and its payouts.</DialogDescription>
+          <DialogTitle>
+            {mode === "create" ? "Add prop firm account" : "Edit account"}
+          </DialogTitle>
+          <DialogDescription>
+            {mode === "create"
+              ? "Enter manual account figures in USD. Use Prop Firms for multi-currency accounts and stage rules."
+              : "These fields update the trading account. Manage linked stages, rules and payout records in Prop Firms."}
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="panel-grid grid-cols-1 sm:grid-cols-2">
-          <FormField label="Account name" error={errors.name?.message} className="col-span-2">
-            <Input {...register("name")} placeholder="e.g. FTMO 100k #1" />
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="panel-grid grid-cols-1 sm:grid-cols-2"
+        >
+          <FormField
+            label="Account name"
+            error={errors.name?.message}
+            className="col-span-full"
+          >
+            <Input
+              aria-label="Account name"
+              {...register("name")}
+              placeholder="e.g. FTMO 100k #1"
+            />
           </FormField>
           <FormField
             label="Prop firm"
             error={errors.propFirmName?.message}
-            className="col-span-2"
+            className="col-span-full"
           >
-            <Input {...register("propFirmName")} placeholder="e.g. FTMO" />
+            <Input
+              aria-label="Prop firm"
+              {...register("propFirmName")}
+              placeholder="e.g. FTMO"
+            />
           </FormField>
           <FormField label="Account size" error={errors.accountSize?.message}>
-            <Input type="number" step="0.01" {...register("accountSize")} />
+            <Input
+              aria-label="Account size"
+              type="number"
+              step="0.01"
+              {...register("accountSize")}
+            />
           </FormField>
           <FormField label="Purchase cost" error={errors.purchaseCost?.message}>
-            <Input type="number" step="0.01" {...register("purchaseCost")} />
+            <Input
+              aria-label="Purchase cost"
+              type="number"
+              step="0.01"
+              {...register("purchaseCost")}
+            />
           </FormField>
           <FormField label="Total payouts" error={errors.totalPayouts?.message}>
-            <Input type="number" step="0.01" {...register("totalPayouts")} />
+            <Input
+              aria-label="Total payouts"
+              type="number"
+              step="0.01"
+              {...register("totalPayouts")}
+            />
           </FormField>
           <FormField label="Phase" error={errors.phase?.message}>
             <Controller
               control={control}
               name="phase"
               render={({ field }) => (
-                <Select items={PHASE_LABELS} value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-full">
+                <Select
+                  items={PHASE_LABELS}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                >
+                  <SelectTrigger aria-label="Phase" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -165,8 +219,12 @@ export function PropFirmAccountDialog({
               control={control}
               name="status"
               render={({ field }) => (
-                <Select items={STATUS_LABELS} value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-full">
+                <Select
+                  items={STATUS_LABELS}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                >
+                  <SelectTrigger aria-label="Status" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -180,10 +238,10 @@ export function PropFirmAccountDialog({
               )}
             />
           </FormField>
-          <FormField label="Notes" className="col-span-2">
-            <Textarea rows={3} {...register("notes")} />
+          <FormField label="Notes" className="col-span-full">
+            <Textarea aria-label="Notes" rows={3} {...register("notes")} />
           </FormField>
-          <DialogFooter className="col-span-2">
+          <DialogFooter className="col-span-full">
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Saving..." : "Save account"}
             </Button>

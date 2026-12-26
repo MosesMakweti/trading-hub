@@ -32,7 +32,10 @@ import {
   type BrokerageAccountFormValues,
   type BrokerageAccountInput,
 } from "@/lib/validation/accounts";
-import { createBrokerageAccount, updateBrokerageAccount } from "@/actions/accounts.actions";
+import {
+  createBrokerageAccount,
+  updateBrokerageAccount,
+} from "@/actions/accounts.actions";
 
 const STATUS_LABELS: Record<string, string> = {
   ACTIVE: "Active",
@@ -69,7 +72,7 @@ export function BrokerageAccountDialog({
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<BrokerageAccountFormValues, unknown, BrokerageAccountInput>({
     resolver: zodResolver(brokerageAccountSchema),
     defaultValues: defaultValues ?? emptyDefaults,
@@ -86,7 +89,8 @@ export function BrokerageAccountDialog({
       return;
     }
     setOpen(false);
-    if (mode === "create") reset(emptyDefaults);
+    reset(mode === "create" ? emptyDefaults : values);
+    toast.success("Account saved");
     router.refresh();
   }
 
@@ -94,8 +98,14 @@ export function BrokerageAccountDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (
+          !next &&
+          (isSubmitting ||
+            (isDirty && !window.confirm("Discard unsaved account changes?")))
+        )
+          return;
+        reset(defaultValues ?? emptyDefaults);
         setOpen(next);
-        if (!next && defaultValues) reset(defaultValues);
       }}
     >
       {mode === "create" ? (
@@ -104,40 +114,97 @@ export function BrokerageAccountDialog({
           Add brokerage account
         </DialogTrigger>
       ) : (
-        <DialogTrigger render={<Button variant="ghost" size="icon-sm" />}>
+        <DialogTrigger
+          render={
+            <Button variant="ghost" size="icon-sm" aria-label="Edit account" />
+          }
+        >
           <Pencil />
         </DialogTrigger>
       )}
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="growth-form max-h-[88dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
             {mode === "create" ? "Add brokerage account" : "Edit account"}
           </DialogTitle>
-          <DialogDescription>Track a personal live/demo brokerage account.</DialogDescription>
+          <DialogDescription>
+            Track a personal live/demo brokerage account.
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="panel-grid grid-cols-1 sm:grid-cols-2">
-          <FormField label="Account name" error={errors.name?.message} className="col-span-2">
-            <Input {...register("name")} placeholder="e.g. Main Live Account" />
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="panel-grid grid-cols-1 sm:grid-cols-2"
+        >
+          <FormField
+            label="Account name"
+            error={errors.name?.message}
+            className="col-span-full"
+          >
+            <Input
+              aria-label="Account name"
+              {...register("name")}
+              placeholder="e.g. Main Live Account"
+            />
           </FormField>
-          <FormField label="Broker" error={errors.brokerName?.message} className="col-span-2">
-            <Input {...register("brokerName")} placeholder="e.g. IC Markets" />
+          <FormField
+            label="Broker"
+            error={errors.brokerName?.message}
+            className="col-span-full"
+          >
+            <Input
+              aria-label="Broker"
+              {...register("brokerName")}
+              placeholder="e.g. IC Markets"
+            />
           </FormField>
-          <FormField label="Starting balance" error={errors.startingBalance?.message}>
-            <Input type="number" step="0.01" {...register("startingBalance")} />
+          <FormField
+            label="Starting balance"
+            error={errors.startingBalance?.message}
+          >
+            <Input
+              aria-label="Starting balance"
+              type="number"
+              step="0.01"
+              {...register("startingBalance")}
+            />
           </FormField>
-          <FormField label="Total withdrawals" error={errors.totalWithdrawals?.message}>
-            <Input type="number" step="0.01" {...register("totalWithdrawals")} />
+          <FormField
+            label="Total withdrawals"
+            error={errors.totalWithdrawals?.message}
+          >
+            <Input
+              aria-label="Total withdrawals"
+              type="number"
+              step="0.01"
+              {...register("totalWithdrawals")}
+            />
           </FormField>
-          <FormField label="Total deposits" error={errors.totalDeposits?.message}>
-            <Input type="number" step="0.01" {...register("totalDeposits")} />
+          <FormField
+            label="Total deposits"
+            error={errors.totalDeposits?.message}
+          >
+            <Input
+              aria-label="Total deposits"
+              type="number"
+              step="0.01"
+              {...register("totalDeposits")}
+            />
           </FormField>
-          <FormField label="Status" error={errors.status?.message} className="col-span-2">
+          <FormField
+            label="Status"
+            error={errors.status?.message}
+            className="col-span-full"
+          >
             <Controller
               control={control}
               name="status"
               render={({ field }) => (
-                <Select items={STATUS_LABELS} value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-full">
+                <Select
+                  items={STATUS_LABELS}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                >
+                  <SelectTrigger aria-label="Status" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -151,10 +218,10 @@ export function BrokerageAccountDialog({
               )}
             />
           </FormField>
-          <FormField label="Notes" className="col-span-2">
-            <Textarea rows={3} {...register("notes")} />
+          <FormField label="Notes" className="col-span-full">
+            <Textarea aria-label="Notes" rows={3} {...register("notes")} />
           </FormField>
-          <DialogFooter className="col-span-2">
+          <DialogFooter className="col-span-full">
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Saving..." : "Save account"}
             </Button>
