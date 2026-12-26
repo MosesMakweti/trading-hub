@@ -494,7 +494,7 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
   const replayHref = (d: string) => `/backtesting/${run.id}/replay?date=${d}`;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex h-full flex-col overflow-hidden bg-background text-foreground">
       {/* ── Top toolbar ─────────────────────────────────────────────────── */}
       <header className="flex h-11 shrink-0 items-center gap-1.5 border-b border-border px-2">
         {/* Left: context (asset, timeframe, date) — the only part that scrolls on narrow screens. */}

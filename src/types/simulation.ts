@@ -86,6 +86,7 @@ export interface SimAccountStateDTO {
 }
 
 export interface SimAccountSummaryDTO {
+  strategyLabel?: string | null;
   id: string;
   name: string;
   product: SimProductValue;

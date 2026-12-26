@@ -9,7 +9,7 @@ import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { ChallengeCard } from "@/components/simulation/prop/challenge-card";
 import { fmtMoney, pnlTone } from "@/components/simulation/format";
 import { cn } from "@/lib/utils";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { ResearchHeader } from "@/components/simulation/research-header";
 
 const RULE_LABEL: Record<string, string> = { DAILY_LOSS: "Daily loss", MAX_LOSS: "Maximum loss", OVERNIGHT_HOLDING: "Overnight holding", WEEKEND_HOLDING: "Weekend holding" };
 const pct = (v: number | null) => (v == null ? "—" : `${v.toFixed(0)}%`);
@@ -37,7 +37,7 @@ export default async function PropFirmPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-8">
-      <ModuleHero scene="floor" eyebrow="Capital management · simulation" title="Prop Firm Simulator" description="Buy a simulated challenge, pass its phases under the firm’s rules, trade the funded account and take payouts — on historical data, with simulated money only." size="sm"
+      <ResearchHeader title="Prop Firm Simulator" description="Buy a simulated challenge, pass its phases under the firm’s rules, trade the funded account and take payouts — on historical data, with simulated money only."
         actions={
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
             <ButtonLink href="/backtesting/prop/new" className="gap-1.5"><Plus className="size-4" /> New challenge</ButtonLink>

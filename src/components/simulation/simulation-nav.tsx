@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * areas. Products appear here only once they exist (never a dead link).
  */
 const ITEMS: { label: string; href: string; match: (p: string) => boolean }[] = [
-  { label: "Home", href: "/backtesting", match: (p) => p === "/backtesting" },
+  { label: "Overview", href: "/backtesting", match: (p) => p === "/backtesting" },
   { label: "Sessions", href: "/backtesting/sessions", match: (p) => p.startsWith("/backtesting/sessions") },
   { label: "Strategy Lab", href: "/backtesting/lab", match: (p) => p.startsWith("/backtesting/lab") && !p.startsWith("/backtesting/lab/studies") },
   { label: "Studies", href: "/backtesting/lab/studies", match: (p) => p.startsWith("/backtesting/lab/studies") },
@@ -24,7 +24,7 @@ export function SimulationNav({ extra = [] }: { extra?: { label: string; href: s
   const pathname = usePathname();
   const items = [...ITEMS.slice(0, 6), ...extra.map((e) => ({ ...e, match: (p: string) => p.startsWith(e.href) })), ...ITEMS.slice(6)];
   return (
-    <nav aria-label="Backtesting" className="-mx-1 overflow-x-auto">
+    <nav aria-label="Backtesting" className="bt-nav overflow-x-auto">
       <ul className="flex min-w-max items-center gap-1 border-b border-border px-1">
         {items.map((item) => {
           const active = item.match(pathname);

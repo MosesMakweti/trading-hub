@@ -10,7 +10,7 @@ import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { SimAccountCard } from "@/components/simulation/account-card";
 import { CreateLabAccountDialog } from "@/components/simulation/create-lab-account-dialog";
 import { ButtonLink } from "@/components/backtesting/button-link";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { ResearchHeader } from "@/components/simulation/research-header";
 
 /** Strategy Lab — the trader's backtest accounts. */
 export default async function StrategyLabPage() {
@@ -27,12 +27,13 @@ export default async function StrategyLabPage() {
   const groups = [
     { title: "Active", items: accounts.filter((a) => !a.archived && (a.status === "ACTIVE" || a.status === "CREATED")) },
     { title: "Completed", items: accounts.filter((a) => !a.archived && a.status === "COMPLETED") },
+    { title: "Other outcomes", items: accounts.filter((a) => !a.archived && !["ACTIVE","CREATED","COMPLETED"].includes(a.status)) },
     { title: "Archived", items: accounts.filter((a) => a.archived) },
   ].filter((g) => g.items.length > 0);
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-6">
-      <ModuleHero scene="research" eyebrow="Research · simulation" title="Strategy Lab" description="Backtest a strategy bar by bar with a simulated account: real order types, stops and targets, commissions and swaps, all on historical MT5 data." size="sm"
+      <ResearchHeader title="Strategy Lab" description="Backtest a strategy bar by bar with a simulated account: real order types, stops and targets, commissions and swaps, all on historical MT5 data."
         actions={
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
             <div className="flex items-center gap-2">

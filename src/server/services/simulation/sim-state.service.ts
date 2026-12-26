@@ -235,6 +235,7 @@ export async function listSimAccountSummaries(userId: string, filter: { product?
     return {
       id: a.id,
       name: a.name,
+      strategyLabel: a.strategyNameSnapshot ? [a.strategyNameSnapshot, a.strategyVersionSnapshot == null ? null : `v${a.strategyVersionSnapshot}`].filter(Boolean).join(" · ") : null,
       product: a.product,
       kind: a.kind,
       status: a.status,

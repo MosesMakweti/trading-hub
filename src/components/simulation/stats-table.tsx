@@ -3,7 +3,7 @@ import type { GroupStats, SampleQuality, SetupStats } from "@/domain/simulation/
 import { fmtR, pnlTone } from "./format";
 
 const SAMPLE: Record<SampleQuality, { label: string; tone: string; hint: string }> = {
-  NONE: { label: "No trades", tone: "text-muted-foreground", hint: "No executed trade with a result yet." },
+  NONE: { label: "No trades", tone: "text-muted-foreground", hint: "No closed trade with measured risk yet." },
   INSUFFICIENT: { label: "Too few", tone: "text-warning", hint: "Fewer than 10 resolved trades — the ratios are anecdotal." },
   LOW: { label: "Small", tone: "text-warning/80", hint: "10–29 resolved trades — treat the ratios as early evidence." },
   ADEQUATE: { label: "30+", tone: "text-success", hint: "30 or more resolved trades." },
@@ -25,14 +25,14 @@ const num = (v: number | null, d = 2) => (v == null ? "—" : v.toFixed(d));
 export function StatsKpis({ stats }: { stats: SetupStats }) {
   const items = [
     { label: "Occurrences", value: String(stats.occurrences) },
-    { label: "Traded", value: `${stats.executed}${stats.resolved !== stats.executed ? ` (${stats.resolved} closed)` : ""}` },
+    { label: "Traded", value: `${stats.executed}${stats.resolved !== stats.executed ? ` (${stats.resolved} with R)` : ""}` },
     { label: "Win rate", value: pct(stats.winRate) },
     { label: "Net R", value: stats.netR == null ? "—" : fmtR(stats.netR), tone: pnlTone(stats.netR) },
     { label: "Expectancy", value: stats.expectancy == null ? "—" : fmtR(stats.expectancy), tone: pnlTone(stats.expectancy) },
     { label: "Profit factor", value: num(stats.profitFactor) },
-    { label: "Avg win / loss", value: stats.averageWinR == null && stats.averageLossR == null ? "—" : `${num(stats.averageWinR)} / ${num(stats.averageLossR)}` },
+    { label: "Avg win / loss (R)", value: stats.averageWinR == null && stats.averageLossR == null ? "—" : `${num(stats.averageWinR)} / ${num(stats.averageLossR)}` },
     { label: "Max drawdown", value: stats.maxDrawdownR == null ? "—" : fmtR(stats.maxDrawdownR), tone: stats.maxDrawdownR ? "text-danger" : undefined },
-    { label: "Streaks W / L", value: `${stats.longestWinStreak} / ${stats.longestLossStreak}` },
+    { label: "Streaks W / L", value: !stats.resolved ? "—" : `${stats.longestWinStreak} / ${stats.longestLossStreak}` },
   ];
   return (
     <div className="space-y-2">

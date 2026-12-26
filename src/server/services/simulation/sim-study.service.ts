@@ -413,6 +413,22 @@ export interface BacktestResultsDTO {
   byHour: GroupStats[];
   byWeekday: GroupStats[];
   /** Balance after each closed trade, in replay order (money, net of costs). */
+  trades: {
+    id: string;
+    symbol: string;
+    side: SimPosition["side"];
+    quantity: string;
+    opened: string;
+    closed: string | null;
+    minutes: number | null;
+    entry: string;
+    initialStop: string | null;
+    stop: string | null;
+    target: string | null;
+    exits: { time: string; price: string; quantity: string; reason: string }[];
+    net: string;
+    r: number | null;
+  }[];
   equityCurve: { time: string; balance: number }[];
   money: { netPnl: string; commissions: string; swaps: string; tradesWithoutRisk: number };
 }
@@ -420,14 +436,36 @@ export interface BacktestResultsDTO {
 /** A whole backtest's results: every closed position of the account, net of costs. */
 export async function getBacktestResults(userId: string, accountId: string): Promise<BacktestResultsDTO> {
   const account = await requireSimAccount(userId, accountId);
-  const closed = await prisma.simPosition.findMany({ where: { accountId: account.id, status: "CLOSED" }, orderBy: { closedMinute: "asc" } });
+  const closed = await prisma.simPosition.findMany({
+    where: { accountId: account.id, status: "CLOSED" },
+    orderBy: { closedMinute: "asc" },
+    include: { fills: {
+      where: { kind: "CLOSE" }, orderBy: { sequence: "asc" },
+      select: { minute: true, pricePoints: true, quantity: true, reason: true },
+    } },
+  });
   const rows = closed.map((p) => ({ executed: true, r: positionNetR(p), outcome: "UNRESOLVED" as const, minute: p.closedMinute ?? p.openedMinute, symbol: p.symbol, side: p.side, openedMinute: p.openedMinute }));
   let balance = Number(account.startingBalance.toString());
   let commissions = dec(0);
   let swaps = dec(0);
   const curve = [{ time: formatWallClock(periodMinutes(account).from), balance }];
-  for (const p of closed) {
+  const trades: BacktestResultsDTO["trades"] = [];
+  for (const [index, p] of closed.entries()) {
     const net = dec(p.realizedPnl.toString()).plus(p.commissions.toString()).plus(p.swaps.toString());
+    const price = (points: number | null) => points == null ? null : pointsToPrice(points, p.priceScale).toFixed(p.priceScale);
+    trades.push({
+      id: p.id, symbol: p.symbol, side: p.side, quantity: p.quantity.toString(),
+      opened: formatWallClock(p.openedMinute),
+      closed: p.closedMinute == null ? null : formatWallClock(p.closedMinute),
+      minutes: p.closedMinute == null ? null : p.closedMinute - p.openedMinute,
+      entry: price(p.entryPoints)!, initialStop: price(p.initialStopLoss),
+      stop: price(p.stopLoss), target: price(p.takeProfit),
+      exits: p.fills.map((f) => ({
+        time: formatWallClock(f.minute), price: price(f.pricePoints)!,
+        quantity: f.quantity.toString(), reason: f.reason,
+      })),
+      net: net.toFixed(2), r: rows[index].r,
+    });
     balance = dec(balance).plus(net).toNumber();
     commissions = commissions.plus(p.commissions.toString());
     swaps = swaps.plus(p.swaps.toString());
@@ -443,6 +481,7 @@ export async function getBacktestResults(userId: string, accountId: string): Pro
     bySide: groupStats(rows, (r) => ({ key: r.side, label: r.side === "BUY" ? "Long" : "Short" })),
     byHour: groupStats(rows, (r) => hourBucketOf(r.openedMinute)),
     byWeekday: groupStats(rows, (r) => weekdayOf(r.openedMinute)),
+    trades,
     equityCurve: curve,
     money: {
       netPnl: dec(balance).minus(account.startingBalance.toString()).toFixed(2),

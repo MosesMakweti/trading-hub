@@ -407,6 +407,7 @@ export interface ChallengeSummaryDTO {
   status: SimChallenge["status"];
   purchasedAt: string;
   stages: { accountId: string; name: string; kind: SimAccount["kind"]; status: SimAccount["status"]; startingBalance: string; balance: string; statusReason: string | null; clock: string | null }[];
+  modelAtPurchase: FirmModel;
   totalStages: number;
   payouts: { count: number; trader: string; firm: string };
   breach: { rule: string; time: string; detail: string; measured: string; floor: string | null; balance: string; equity: string; floatingInvolved: boolean; contributors: { symbol: string; side: string; pnl: string; open: boolean }[] } | null;
@@ -479,6 +480,7 @@ export async function getPropOverview(userId: string): Promise<PropOverviewDTO> 
         statusReason: a.statusReason,
         clock: a.currentMinute == null ? null : formatWallClock(a.currentMinute),
       })),
+      modelAtPurchase: model,
       totalStages: stageCount(model),
       payouts: {
         count: payouts.length,

@@ -102,6 +102,7 @@ export function ObservationList({ studyId, observations }: { studyId: string; ob
               <p className="text-xs text-muted-foreground">{[...o.setupTags, ...o.confirmationTags].map((t) => `#${t}`).join("  ")}</p>
             )}
             {o.accountId && <Link href={`/backtesting/terminal/${o.accountId}`} className="text-xs text-primary underline-offset-4 hover:underline">Open the backtest</Link>}
+            {o.accountId && <Link href={`/backtesting/lab/results/${o.accountId}`} className="text-xs text-primary hover:underline">Analyse results</Link>}
           </div>
           <Button
             size="icon-xs"

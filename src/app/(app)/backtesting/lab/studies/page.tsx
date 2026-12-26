@@ -8,7 +8,7 @@ import { CreateStudyDialog } from "@/components/simulation/studies/create-study-
 import { SampleBadge } from "@/components/simulation/stats-table";
 import { fmtR, pnlTone } from "@/components/simulation/format";
 import { cn } from "@/lib/utils";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { ResearchHeader } from "@/components/simulation/research-header";
 
 /** The study library: every concept being studied, with its headline evidence. */
 export default async function StudiesPage() {
@@ -19,7 +19,7 @@ export default async function StudiesPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-6">
-      <ModuleHero scene="research" eyebrow="Research · simulation" title="Studies" description="Study one setup at a time. Record each occurrence while you replay, traded or not, and compare its variations as the evidence grows." size="sm"
+      <ResearchHeader title="Studies" description="Study one setup at a time. Record each occurrence while you replay, traded or not, and compare its variations as the evidence grows."
         actions={
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/90 p-1 text-foreground dark:bg-card/90">
             <CreateStudyDialog />

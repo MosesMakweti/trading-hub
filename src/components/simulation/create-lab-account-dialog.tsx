@@ -118,7 +118,7 @@ export function CreateLabAccountDialog({
       <DialogTrigger render={<Button className="gap-1.5" />}>
         <Plus className="size-4" /> {trigger}
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl border-t-2 border-t-primary">
         <DialogHeader>
           <DialogTitle>New Strategy Lab backtest</DialogTitle>
           <DialogDescription>Trade a historical period bar by bar with a simulated account. Nothing here touches your live accounts.</DialogDescription>
@@ -193,7 +193,7 @@ export function CreateLabAccountDialog({
               </ul>
             </fieldset>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="lab-start">From</Label>
                 <Input id="lab-start" type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} required />
@@ -204,11 +204,16 @@ export function CreateLabAccountDialog({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="lab-balance">Starting balance (USD)</Label>
                 <Input id="lab-balance" inputMode="decimal" value={balance} onChange={(e) => setBalance(e.target.value)} required />
               </div>
+            </div>
+            <details className="rounded-xl border bg-muted/30 p-3">
+              <summary className="cursor-pointer text-sm font-medium">Trading costs &amp; daily reset</summary>
+              <p className="my-2 font-mono text-xs text-muted-foreground">Commission {commission || "—"} · Spread {spread || "—"} pts · Reset hour {resetHour}</p>
+              <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="lab-commission">Commission per lot per side</Label>
                 <Input id="lab-commission" inputMode="decimal" value={commission} onChange={(e) => setCommission(e.target.value)} />
@@ -223,8 +228,9 @@ export function CreateLabAccountDialog({
               </div>
             </div>
 
+            </details>
             <DialogFooter>
-              <Button type="submit" disabled={pending || picked.length === 0 || !name}>Create backtest</Button>
+              <Button type="submit" disabled={pending || picked.length === 0 || !name}>{pending ? "Creating…" : "Create backtest"}</Button>
             </DialogFooter>
           </form>
         )}

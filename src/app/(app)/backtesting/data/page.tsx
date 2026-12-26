@@ -6,7 +6,7 @@ import { normalizeSymbol } from "@/domain/native-replay/import-analysis";
 import { FadeIn } from "@/components/shared/motion";
 import { SimulationNav } from "@/components/simulation/simulation-nav";
 import { HistoricalDataPanel, type AttachOption } from "@/components/native-replay/historical-data-panel";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { ResearchHeader } from "@/components/simulation/research-header";
 
 // The import server action runs in this page's function: a 2M-bar (≈120MB)
 // file takes ~30s and ~0.8GB peak memory to validate and write (measured).
@@ -33,7 +33,7 @@ export default async function HistoricalDataPage() {
 
   return (
     <FadeIn className="mx-auto max-w-6xl space-y-6">
-      <ModuleHero scene="replay" eyebrow="Market replay" title="Historical data" description="MT5 M1 bar history for Strategy Lab and legacy runs. Import M1 once — every higher timeframe is built from it." size="sm" />
+      <ResearchHeader title="Historical data" description="MT5 M1 bar history for Strategy Lab and legacy runs. Import M1 once — every higher timeframe is built from it." />
       <SimulationNav />
       <HistoricalDataPanel datasets={datasets} pins={pins} attachOptions={attachOptions} />
     </FadeIn>

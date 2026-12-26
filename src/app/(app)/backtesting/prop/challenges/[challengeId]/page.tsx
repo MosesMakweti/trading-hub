@@ -1,3 +1,4 @@
+import { stageLines } from "@/components/simulation/prop/stage-lines";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -46,7 +47,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
       <section aria-label="Stages" className="space-y-3">
         <h2 className="text-lg font-semibold">Stages</h2>
         <ol className="space-y-2">
-          {c.stages.map((s) => {
+          {c.stages.map((s, index) => {
             const result = Number(s.balance) - Number(s.startingBalance);
             return (
               <li key={s.accountId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
@@ -54,12 +55,18 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
                   <div className="flex items-center gap-2"><span className="font-medium">{s.name}</span><SimStatusPill status={s.status} /></div>
                   <p className="text-xs text-muted-foreground">{s.statusReason ?? (s.clock ? `At ${fmtWallClock(s.clock)}` : "Not started")}</p>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <span className="font-mono text-sm tabular-nums">{fmtMoney(s.balance, c.currency)} <span className={cn("text-xs", pnlTone(result))}>({fmtMoney(result, c.currency, { sign: true })})</span></span>
                   <ButtonLink href={`/backtesting/terminal/${s.accountId}`} size="sm" variant={s.status === "ACTIVE" || s.status === "CREATED" ? "default" : "outline"}>
                     {s.status === "ACTIVE" || s.status === "CREATED" ? "Trade" : "Review"}
                   </ButtonLink>
                 </div>
+                <details className="w-full border-t border-border pt-2 text-sm">
+                  <summary className="cursor-pointer">Stage rules · Start {fmtMoney(s.startingBalance,c.currency)}</summary>
+                  <ul className="mt-3 grid gap-2 text-muted-foreground sm:grid-cols-2">
+                    {stageLines(c.modelAtPurchase,index).map(line=><li key={line}>{line}</li>)}
+                  </ul>
+                </details>
               </li>
             );
           })}

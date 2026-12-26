@@ -6,7 +6,7 @@ export default function BacktestingLoading() {
       <div className="space-y-2">
         <Skeleton className="h-5 w-24 rounded-full" />
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-4 w-80" />
+        <Skeleton className="h-4 w-80 max-w-full" />
       </div>
       <Skeleton className="h-9 w-full" />
       <Skeleton className="h-52 rounded-2xl" />

@@ -815,7 +815,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
         )}
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <span className="rounded-md bg-muted px-2 py-1 font-mono text-xs tabular-nums" aria-live="polite" title="Replay time (broker server clock)">
-            {state.clock ? fmtWallClock(state.clock.time) : "Not started"}
+            {playing ? "Playing · " : busy ? "Processing · " : ""}{state.clock ? fmtWallClock(state.clock.time) : "Not started"}
           </span>
           {review != null && (
             <span className="rounded-md bg-primary/15 px-2 py-1 text-xs text-primary" role="status">
@@ -823,7 +823,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
             </span>
           )}
           {busy && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Working" />}
-          {resultsHref && !focus && <ButtonLink href={resultsHref} size="sm" variant="ghost">Results</ButtonLink>}
+          {resultsHref && !focus && <ButtonLink href={resultsHref} size="sm" variant="outline">Results</ButtonLink>}
           <SessionMenu session={{ id: state.id, name: state.name, kind: state.product === "PROP_FIRM" ? "PROP" : "LAB" }} prepare={prepareToLeave} release={releaseLeave} />
         </div>
       </header>

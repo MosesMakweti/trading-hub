@@ -66,6 +66,10 @@ describe("Strategy Lab studies", () => {
 
     const results = await getBacktestResults(userId, accountId);
     expect(results.overall).toMatchObject({ executed: 1, resolved: 1, netR: -1 });
+    expect(results.trades).toMatchObject([{
+      entry: "1.08000", minutes: 1, net: "-100.00", r: -1,
+      exits: [{ price: "1.07900", reason: "STOP_LOSS" }],
+    }]);
     expect(results.equityCurve.map((p) => p.balance)).toEqual([10000, 9900]);
   });
 
