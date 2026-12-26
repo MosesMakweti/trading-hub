@@ -22,6 +22,7 @@ import {
 import { DayStatusStrip, fmtPercent } from "@/components/today-v3/day-status-strip";
 import { CarryForwardStrip } from "@/components/today-v3/carry-forward-strip";
 import { flushPendingAutosaves } from "@/hooks/use-debounced-autosave";
+import { GlassSurface } from "@/components/ui/glass";
 import { WorkflowStages, steps, type Step, type StepStatus } from "@/components/today-v3/workflow-stages";
 import { formatSignedCurrency } from "@/components/journal/workspace/workspace-ui";
 import { MarketSessionsTimeline } from "@/components/brand/market-sessions";
@@ -73,7 +74,8 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
   const preparation = data.preparation?.configured ? data.preparation : null;
   const [dismissedNotice, setDismissedNotice] = useState<string | null>(null);
   const [dismissing, startDismiss] = useTransition();
-  const notice = preparation?.notice && preparation.notice.recordId !== dismissedNotice ? preparation.notice : null;
+  const notice =
+    preparation?.notice && preparation.notice.recordId !== dismissedNotice ? preparation.notice : null;
   function dismissNotice(recordId: string) {
     setDismissedNotice(recordId); // optimistic; the server records the acknowledgment
     startDismiss(async () => {
@@ -149,7 +151,10 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
     );
     return { trade: t, carried, lifecycle };
   };
-  const rows: TradeListRow[] = [...carriedTrades.map((t) => toRow(t, true)), ...trades.map((t) => toRow(t, false))];
+  const rows: TradeListRow[] = [
+    ...carriedTrades.map((t) => toRow(t, true)),
+    ...trades.map((t) => toRow(t, false)),
+  ];
   // Phase 3 — "review needed" = the derived FINAL review is outstanding
   // (an interim or text-only review doesn't clear it).
   const reviewPendingCount = rows.filter((r) => !r.carried && r.lifecycle.state === "REVIEW_NEEDED").length;
@@ -372,40 +377,76 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
 
   return (
     <div className="desk-body">
-      <header className="desk-banner">
-        <svg viewBox="0 0 720 220" preserveAspectRatio="none" aria-hidden="true">
-          {Array.from({ length: 52 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-20 ${162 + i * 1.5} C180 ${260 - i * 3}, 184 ${-120 + i * 6}, 360 ${72 + i * 3} S600 ${210 - i * 6}, 740 ${5 + i * 2}`}
-            />
-          ))}
-        </svg>
-        <div className="desk-intro">
-          <span className="desk-label">
-            <Sun size={14} /> {archived ? "Archived session" : "Live workspace"}
-          </span>
-          <h1>Today</h1>
-          <p>{formatDateKeyLong(day.dateKey)}</p>
-          {archived ? (
-            <button className="desk-action" onClick={reopen} disabled={reopening}>
-              <FlagOff size={15} />
-              {reopening ? "Reopening…" : "Reopen day"}
-            </button>
-          ) : (
-            <button
-              className="desk-action"
-              onClick={() => (next === "idea" && ready ? openQuickIdea(null) : navigate(next))}
-            >
-              {nextLabel[next]} <ArrowRight size={16} />
-            </button>
-          )}
+      <header className="desk-overview">
+        <div className="desk-banner">
+          <svg viewBox="0 0 720 220" preserveAspectRatio="none" aria-hidden="true">
+            {Array.from({ length: 52 }, (_, i) => (
+              <path
+                key={i}
+                d={`M-20 ${162 + i * 1.5} C180 ${260 - i * 3}, 184 ${-120 + i * 6}, 360 ${72 + i * 3} S600 ${210 - i * 6}, 740 ${5 + i * 2}`}
+              />
+            ))}
+          </svg>
+          <div className="desk-intro">
+            <span className="desk-label">
+              <Sun size={14} /> {archived ? "Archived session" : "Live workspace"}
+            </span>
+            <h1>Today</h1>
+            <p>{formatDateKeyLong(day.dateKey)}</p>
+            {archived ? (
+              <button className="desk-action" onClick={reopen} disabled={reopening}>
+                <FlagOff size={15} />
+                {reopening ? "Reopening…" : "Reopen day"}
+              </button>
+            ) : (
+              <button
+                className="desk-action"
+                onClick={() => (next === "idea" && ready ? openQuickIdea(null) : navigate(next))}
+              >
+                {nextLabel[next]} <ArrowRight size={16} />
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="desk-snapshot">
+          <GlassSurface className="desk-reading">
+            <span>Settled P&amp;L</span>
+            <strong data-sign={performance?.settled ? Math.sign(performance.settledPnl) : undefined}>
+              {performance?.settled ? formatSignedCurrency(performance.settledPnl) : "—"}
+            </strong>
+            <small>
+              {!performance
+                ? "Unavailable"
+                : !performance.settled
+                  ? "No settlements"
+                  : `${performance.settled} settled`}{" "}
+              · {openRows.length} open
+            </small>
+          </GlassSurface>
+          <GlassSurface className="desk-reading" data-risk={limitState.risk}>
+            <span>Risk used</span>
+            <strong>
+              {!usage.riskComplete && "≥ "}
+              {fmtPercent(usage.riskUsedPercent)}%
+            </strong>
+            <small>
+              {!usage.riskComplete && "Partial · "}
+              {risk == null ? "No daily limit" : `${fmtPercent(risk)}% daily limit`}
+            </small>
+            {risk != null && risk > 0 && usage.riskComplete && (
+              <progress
+                aria-label="Daily risk consumed"
+                max={risk}
+                value={Math.min(usage.riskUsedPercent, risk)}
+              />
+            )}
+          </GlassSurface>
         </div>
         <div className="desk-sessions">
-          <MarketSessionsTimeline variant="hero" className="desk-clock" />
+          <MarketSessionsTimeline className="desk-clock" />
           <details className="desk-mobile-clock">
             <summary>Market sessions</summary>
-            <MarketSessionsTimeline variant="hero" />
+            <MarketSessionsTimeline />
           </details>
         </div>
       </header>
@@ -413,14 +454,16 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
       <div className="desk-heading">
         <div>
           <span className="desk-label">
-            Stage 0{index + 1} / 07 {saving ? " · Saving…" : ""}
+            Stage {index + 1} of {steps.length} {saving ? " · Saving…" : ""}
           </span>
           <h2 tabIndex={-1} ref={heading}>
             {title}
           </h2>
           <p>{description}</p>
         </div>
-        {limitState.overrideRequiredForNewTrade && !archived && <strong role="alert">{warnings[0]?.message}</strong>}
+        {limitState.overrideRequiredForNewTrade && !archived && (
+          <strong role="alert">{warnings[0]?.message}</strong>
+        )}
       </div>
       <DayStatusStrip
         phase={phase}
@@ -550,32 +593,23 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
                 <dd>{status.plan.note}</dd>
               </div>
               <div>
-                <dt>Risk used</dt>
+                <dt>Trade ideas</dt>
+                <dd>{status.idea.note}</dd>
+              </div>
+              <div>
+                <dt>Execution</dt>
                 <dd>
-                  {!usage.riskComplete ? "≥ " : ""}
-                  {fmtPercent(usage.riskUsedPercent)}%
+                  {performance
+                    ? `${performance.executed} executed · ${performance.open} open`
+                    : status.execution.note}
                 </dd>
               </div>
               <div>
-                <dt>Daily limit</dt>
-                <dd>{risk != null ? fmtPercent(risk) + "%" : "Not set"}</dd>
+                <dt>Review</dt>
+                <dd>{status.review.note}</dd>
               </div>
             </dl>
-            {risk != null && risk > 0 && usage.riskComplete && (
-              <progress aria-label="Daily risk consumed" max={risk} value={Math.min(usage.riskUsedPercent, risk)} />
-            )}
             {!usage.riskComplete && <p>Some entry snapshots are missing. Risk shown is a lower bound.</p>}
-            {performance && (
-              <div className="desk-totals">
-                <span>Settled result</span>
-                <b data-sign={Math.sign(performance.settledPnl)}>
-                  {performance.settled ? formatSignedCurrency(performance.settledPnl) : "No settlements"}
-                </b>
-                <small>
-                  {performance.executed} executed · {performance.open} open
-                </small>
-              </div>
-            )}
             {pendingReviews.length > 0 && (
               <button onClick={() => navigate("review")}>
                 {pendingReviews.length} awaiting review <ArrowRight size={14} />

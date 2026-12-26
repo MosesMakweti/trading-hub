@@ -2,10 +2,18 @@
 
 import { Lock, Plus, SearchX } from "lucide-react";
 
+import { useTradeFinder } from "@/components/shared/trade-finder";
+import { InstrumentGlyph } from "@/components/brand/instrument-glyph";
 import { cn } from "@/lib/utils";
 import { formatDateKeyShort } from "@/lib/date";
 import { Button } from "@/components/ui/button";
-import { STATE_LABEL, STATE_SORT, listGroupFor, type TradeLifecycle, type TradeListGroup } from "@/domain/trades/trade-lifecycle";
+import {
+  STATE_LABEL,
+  STATE_SORT,
+  listGroupFor,
+  type TradeLifecycle,
+  type TradeListGroup,
+} from "@/domain/trades/trade-lifecycle";
 import { STATE_TONE } from "@/components/today-v3/trade/trade-lifecycle-workspace";
 import type { TradeWorkspaceDTO } from "@/types/trades";
 
@@ -47,17 +55,41 @@ export function TradeList({
   onSetupMissed: () => void;
   missedCount: number;
 }) {
+  const { matches, controls } = useTradeFinder();
+  const filtered = rows.filter(({ trade, lifecycle }) =>
+    matches(
+      trade.direction,
+      [
+        trade.assetSymbol,
+        trade.sessionName,
+        trade.tradeNumber,
+        STATE_LABEL[lifecycle.state],
+        lifecycle.waitingFor,
+      ].join(" "),
+    ),
+  );
   const grouped = GROUP_ORDER.map((g) => ({
     group: g,
-    rows: rows
+    rows: filtered
       .filter((r) => listGroupFor(r.lifecycle.state, r.carried) === g)
-      .sort((a, b) => STATE_SORT[a.lifecycle.state] - STATE_SORT[b.lifecycle.state] || b.trade.tradeNumber - a.trade.tradeNumber),
+      .sort(
+        (a, b) =>
+          STATE_SORT[a.lifecycle.state] - STATE_SORT[b.lifecycle.state] ||
+          b.trade.tradeNumber - a.trade.tradeNumber,
+      ),
   })).filter((g) => g.rows.length > 0);
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" className="flex-1 gap-1.5" onClick={onNewIdea} disabled={!canCreate} title={lockReason ?? undefined}>
+        <Button
+          type="button"
+          size="sm"
+          className="flex-1 gap-1.5"
+          onClick={onNewIdea}
+          disabled={!canCreate}
+          title={lockReason ?? undefined}
+        >
           {canCreate ? <Plus className="size-3.5" /> : <Lock className="size-3.5" />}
           New trade idea
         </Button>
@@ -67,16 +99,21 @@ export function TradeList({
         </Button>
       </div>
 
-      {grouped.length === 0 ? (
+      {rows.length > 0 && controls("Search by symbol, session, number or status", filtered.length, rows.length)}
+      {rows.length && !filtered.length ? (
+        <p className="p-2 text-sm">No matches. Clear filters to see all trades.</p>
+      ) : grouped.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
-          No trades yet today. When the market presents one of your setups, start an idea from its asset in Plan or with
-          “New trade idea”.
+          No trades yet today. When the market presents one of your setups, start an idea from its asset in Plan or
+          with “New trade idea”.
         </p>
       ) : (
         grouped.map((g) => (
-          <div key={g.group} className="space-y-1">
-            <h4 className="px-1 text-xs text-muted-foreground">{GROUP_LABEL[g.group]}</h4>
-            <ul className="space-y-1">
+          <div key={g.group} className="desk-records">
+            <h4 className="px-1 text-xs text-muted-foreground">
+              {GROUP_LABEL[g.group]} <b>{g.rows.length}</b>
+            </h4>
+            <ul>
               {g.rows.map(({ trade, lifecycle, carried }) => {
                 const selected = trade.id === selectedId;
                 return (
@@ -91,8 +128,9 @@ export function TradeList({
                       )}
                     >
                       <div className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-mono text-[11px] text-muted-foreground">#{trade.tradeNumber}</span>
-                        <span className="font-mono font-semibold break-all">{trade.assetSymbol}</span>
+                        <InstrumentGlyph symbol={trade.assetSymbol} size="sm" />
+                        <span className="text-[11px] text-muted-foreground">#{trade.tradeNumber}</span>
+                        <span className="font-semibold break-all">{trade.assetSymbol}</span>
                         <span className={trade.direction === "LONG" ? "text-success" : "text-danger"}>
                           {trade.direction === "LONG" ? "Long" : "Short"}
                         </span>
@@ -107,7 +145,7 @@ export function TradeList({
                             : STATE_LABEL[lifecycle.state]}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs break-words text-muted-foreground">
                         {carried ? `Carried from ${formatDateKeyShort(trade.dateKey)} · ` : ""}
                         {trade.sessionName ? `${trade.sessionName} · ` : ""}
                         {lifecycle.waitingFor}

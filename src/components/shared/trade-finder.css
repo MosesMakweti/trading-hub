@@ -1,0 +1,54 @@
+.trade-finder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--glass-light), var(--glass-plane);
+  border: 1px solid var(--glass-line);
+}
+.trade-finder :is(label, button, select) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 11px;
+  min-height: 36px;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  padding: 0 9px;
+}
+.trade-finder label {
+  flex: 1 1 100px;
+  min-width: 0;
+  max-width: 420px;
+}
+.trade-finder input {
+  min-width: 0;
+  width: 100%;
+  outline: none;
+}
+.trade-finder option {
+  background: var(--background);
+  color: var(--foreground);
+}
+.trade-finder :is(select, button) {
+  cursor: pointer;
+}
+.trade-finder :is(select, button):hover {
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.trade-finder :is(label:focus-within, button:focus-visible, select:focus-visible) {
+  outline: 2px solid var(--ring);
+}
+.trade-finder span {
+  margin-inline: auto 6px;
+  color: var(--muted-foreground);
+}
+@media (max-width: 740px) {
+  .trade-finder input {
+    font-size: 16px;
+  }
+}

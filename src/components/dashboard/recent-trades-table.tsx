@@ -1,3 +1,4 @@
+import { RecentCatalog } from "./recent-catalog";
 import Link from "next/link";
 import { Image as ImageIcon, ListChecks } from "lucide-react";
 
@@ -65,66 +66,58 @@ export function RecentTradesTable({
         )}
       </span>
     );
-    return { t, href, precision, symbol, time, status, account, result };
-  });
-  return (
-    <>
-      <div className="trade-cards">
-        {rows.slice(0, 4).map(({ t, href, symbol, time, status, account, result }) => (
-          <Link href={href} key={t.id}>
-            {symbol}
-            {result}
-            <small>{time}</small>
-            <small>{account}</small>
-            {status}
-          </Link>
-        ))}
-        <Link className="trade-history" href="/trades-album">
-          View all trades →
+    return {
+      direction: t.direction,
+      text: [t.assetSymbol, account, time, STATE_LABEL[states[t.id]]].join(" "),
+      card: (
+        <Link href={href} key={t.id} className="record-tile">
+          {symbol}
+          {result}
+          <small>{time}</small>
+          <small>{account}</small>
+          {status}
+          <small>{t.tradeQualityPercent == null ? "Unscored" : t.tradeQualityPercent + "% adherence"}</small>
         </Link>
-      </div>
-      <div className="trade-grid overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr>
-              {["Trade", "Plan", "Result", "Adherence", "Chart", "Allocation", "Review"].map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ t, href, symbol, time, result, precision, account, status }) => (
-              <tr key={t.id}>
-                <td>
-                  <Link href={href}>
-                    {symbol}
-                    <small>{time}</small>
-                  </Link>
-                </td>
-                <td>
-                  {t.plannedTargets.length
-                    ? t.plannedTargets.map((pt) => (
-                        <span className="block whitespace-nowrap" key={pt.targetOrder}>
-                          {pt.label} {formatTargetPrice(pt.targetPrice.toNumber(), precision)}
-                        </span>
-                      ))
-                    : "No targets"}
-                </td>
-                <td>{result}</td>
-                <td>{t.tradeQualityPercent == null ? "Unscored" : t.tradeQualityPercent + "%"}</td>
-                <td>{t.planScreenshot ? <ImageIcon size={16} aria-label="Has plan screenshot" /> : "None"}</td>
-                <td>
-                  {account}{" "}
-                  {t.psychology && <Badge variant={GRADE_VARIANT[t.psychology.grade]}>{t.psychology.grade}</Badge>}
-                </td>
-                <td>
-                  <Link href={href}>{status}</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
+      ),
+      row: (
+        <tr key={t.id}>
+          <td>
+            <Link href={href}>
+              {symbol}
+              <small>{time}</small>
+            </Link>
+          </td>
+          <td>
+            {t.plannedTargets.length
+              ? t.plannedTargets.map((pt) => (
+                  <span className="block whitespace-nowrap" key={pt.targetOrder}>
+                    {pt.label} {formatTargetPrice(pt.targetPrice.toNumber(), precision)}
+                  </span>
+                ))
+              : "No targets"}
+          </td>
+          <td>{result}</td>
+          <td>
+            {t.tradeQualityPercent == null ? (
+              "Unscored"
+            ) : (
+              <span className="record-score">
+                <meter min={0} max={100} value={t.tradeQualityPercent} aria-label="Adherence" />
+                {t.tradeQualityPercent}%
+              </span>
+            )}
+          </td>
+          <td>{t.planScreenshot ? <ImageIcon size={16} aria-label="Has plan screenshot" /> : "None"}</td>
+          <td>
+            {account}{" "}
+            {t.psychology && <Badge variant={GRADE_VARIANT[t.psychology.grade]}>{t.psychology.grade}</Badge>}
+          </td>
+          <td>
+            <Link href={href}>{status}</Link>
+          </td>
+        </tr>
+      ),
+    };
+  });
+  return <RecentCatalog records={rows} />;
 }
