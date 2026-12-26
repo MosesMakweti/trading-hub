@@ -72,6 +72,7 @@ export function AlbumStage({
   onNext,
   onTogglePlay,
   onSelect,
+  onJump,
   onManage,
 }: {
   slide: AlbumSlide;
@@ -81,6 +82,7 @@ export function AlbumStage({
   onPrev: () => void;
   onNext: () => void;
   onTogglePlay: () => void;
+  onJump: (index: number) => void;
   onSelect: (offset: number) => void;
   onManage: () => void;
 }) {
@@ -257,6 +259,24 @@ export function AlbumStage({
         </div>
       </div>
       <div className="archive-info">
+        {totalTrades > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {[-1, 1].map((step) => (
+              <Button
+                key={step}
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  stop();
+                  setOverlay(false);
+                  onJump((slide.tradeIndex + step + totalTrades) % totalTrades);
+                }}
+              >
+                {step < 0 ? "← Previous trade" : "Next trade →"}
+              </Button>
+            ))}
+          </div>
+        )}
         {image?.caption && <p>{image.caption}</p>}
         <div className="archive-stats">
           <Stat label="Asset">
@@ -308,6 +328,8 @@ export function AlbumStage({
 
           <Stat label="Entry">{trade.actualEntry ?? "—"}</Stat>
           <Stat label="Exit">{trade.actualExit ?? "—"}</Stat>
+          <Stat label="Stop loss">{trade.actualStopLoss ?? "—"}</Stat>
+          <Stat label="Planned target">{trade.plannedTarget ?? "—"}</Stat>
           <Stat label="Session">{trade.sessionName ?? "—"}</Stat>
           <Stat label="Setup">{trade.setupTypeName ?? "—"}</Stat>
         </div>
@@ -317,6 +339,24 @@ export function AlbumStage({
             <b>Trade idea</b> {trade.preTradeNotes}
           </p>
         )}
+        {trade.marketContext && (
+          <p>
+            <b>Market context</b>
+            {trade.marketContext}
+          </p>
+        )}
+        {trade.executionNotes && (
+          <p>
+            <b>Execution notes</b>
+            {trade.executionNotes}
+          </p>
+        )}
+        <Link
+          className="inline-flex text-sm underline underline-offset-4"
+          href={`/edge?week=${trade.dateKey}`}
+        >
+          Review this week →
+        </Link>
         {trade.postTradeReflection && (
           <p>
             <b>Reflection</b> {trade.postTradeReflection}

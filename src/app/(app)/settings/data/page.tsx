@@ -2,12 +2,12 @@ import { FileDown, FileJson, FileSpreadsheet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ImportTradesForm } from "@/components/settings/import-trades-form";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { PreferenceHeading } from "@/components/settings/preference-heading";
 
 export default function DataSettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <ModuleHero scene="system" eyebrow="Settings" title="Data" description="Export your trade history, or restore it from a backup." size="sm" />
+      <PreferenceHeading title="Data" description="Export your trade history, or restore it from a backup." />
 
       <section className="glass panel space-y-3">
         <h2 className="text-[15px] font-semibold text-foreground">Export</h2>

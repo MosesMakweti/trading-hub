@@ -319,6 +319,9 @@ export function TradesAlbum({
                 onPrev={() => move(-1)}
                 onNext={() => move(1)}
                 onSelect={move}
+                onJump={(index) =>
+                  setView(slides.findIndex((s) => s.tradeIndex === index))
+                }
                 onTogglePlay={() => setPlaying((v) => !v)}
                 onManage={() => {
                   close();

@@ -1,5 +1,4 @@
 import { requireUser } from "@/server/guards";
-import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppBackdrop } from "@/components/layout/app-backdrop";
 import { Topbar } from "@/components/layout/topbar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -27,7 +26,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* Decorative studio-spotlight layer behind the whole app (see AppBackdrop). */}
       <AppBackdrop />
       <SidebarProvider>
-        <AppSidebar />
         {/* Transparent canvas so the backdrop shows through the workspace; glass
             cards on top soften the candles beneath them. */}
         <SidebarInset className="bg-transparent">

@@ -105,6 +105,8 @@ export interface TradeSystemFlag {
 }
 
 export interface AuditTradeDTO {
+  journalUnavailable?: boolean;
+  marketContext?: string | null;
   id: string;
   tradeNumber: number | null;
   dateKey: string;

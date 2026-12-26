@@ -122,9 +122,9 @@ export function ActualTradeCell({ trade }: { trade: AuditTradeDTO }) {
 
       <AuditEvidenceGallery images={trade.images} compact emptyLabel="No screenshots on the trade record." />
 
-      <Link href={`/journal/${trade.dateKey}/trades/${trade.id}`} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground" target="_blank">
+      {trade.journalUnavailable ? <span className="text-xs text-muted-foreground">Saved snapshot · Journal record unavailable</span> : <Link href={`/journal/${trade.dateKey}/trades/${trade.id}`} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground" target="_blank">
         Open full trade <ExternalLink className="size-3" />
-      </Link>
+      </Link>}
     </div>
   );
 }

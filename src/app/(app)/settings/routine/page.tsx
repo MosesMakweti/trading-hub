@@ -1,4 +1,4 @@
-import { ListChecks } from "lucide-react";
+
 
 import { requireUser } from "@/server/guards";
 import { getOrCreateDefaultRoutine } from "@/server/services/routine.service";
@@ -8,7 +8,7 @@ import { toPreparationSettingsDTO } from "@/server/services/preparation.mapper";
 import { PreparationScheduleCard } from "@/components/settings/preparation-schedule-card";
 import { FadeIn } from "@/components/shared/motion";
 import { RoutineEditor, type RoutineSectionDTO } from "@/components/routine/routine-editor";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { PreferenceHeading } from "@/components/settings/preference-heading";
 
 // Dedicated Settings area for the Pre-Session Routine template. Seeds a sensible
 // default the first time. The trader customizes sections + items here; Today
@@ -35,7 +35,7 @@ export default async function RoutineSettingsPage() {
 
   return (
     <FadeIn className="mx-auto max-w-3xl space-y-6 pb-16">
-      <ModuleHero icon={ListChecks} scene="system" eyebrow="Settings" title="Pre-Session Routine" description="Your pre-market ritual. Build it into sections and items — you’ll run through it each day in Today before you trade." size="sm" />
+      <PreferenceHeading title="Pre-Session Routine" description="Your pre-market ritual. Build it into sections and items — you’ll run through it each day in Today before you trade." />
 
       <PreparationScheduleCard initial={toPreparationSettingsDTO(overview, timezone)} />
 

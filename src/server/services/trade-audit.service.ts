@@ -201,6 +201,7 @@ async function loadWeekTrades(userId: string, week: AuditWeek, scope: { strategy
         strategyId: t.strategyId,
         strategyName: t.strategyNameSnapshot,
         setupName: row.setupTypeName,
+        marketContext: t.marketContext,
         session: t.selectedSession,
         timeframe: t.timeframe,
         entryTime: t.executionMinutes >= 0 && t.executionMinutes < 1440 ? minutesToTimeString(t.executionMinutes) : null,
@@ -345,6 +346,13 @@ export async function loadAuditWorkspace(userId: string, input: AuditScope): Pro
 
   const liveMissed = liveMissedRows.filter((o) => inScope(scope, o));
 
+  // A saved week may reference a removed trade. Keep the snapshot readable
+  // and check moved records outside this week before offering a Journal link.
+  const missingIds = snapshots.filter(t => !liveById.has(t.id)).map(t => t.id);
+  const moved = new Set(finalized && missingIds.length ? (await prisma.trade.findMany({
+    where: {userId, id: {in: missingIds}}, select: {id: true},
+  })).map(t => t.id) : []);
+
   // Images, one batched query for every owner on the page.
   const annotations = new Map(annotationRows.map((a) => [a.mediaAttachmentId, a.markers as unknown as AnnotationMarker[]]));
   const attachments = await loadAttachments(userId, [
@@ -457,7 +465,7 @@ export async function loadAuditWorkspace(userId: string, input: AuditScope): Pro
     const row = dayRowByKey.get(dateKey);
     const trades = shownTrades
       .filter((t) => t.dateKey === dateKey)
-      .map((t) => ({ ...t, images: sessionImages("TRADE", t.id, t.dateKey) }));
+      .map((t) => ({ ...t, ...(finalized && !liveById.has(t.id) && !moved.has(t.id) ? {journalUnavailable: true} : {}), images: sessionImages("TRADE", t.id, t.dateKey) }));
     const assessments: Record<string, TradeAssessmentDTO> = {};
     for (const t of trades) {
       const a = assessmentByTrade.get(t.id);

@@ -25,7 +25,7 @@ import {
   resetAllDataAction,
 } from "@/actions/data-management.actions";
 import type { DataCounts, DataSection } from "@/server/services/data-management.service";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { PreferenceHeading } from "@/components/settings/preference-heading";
 
 interface SectionMeta {
   key: DataSection;
@@ -170,13 +170,7 @@ export function DataManagementView({ counts }: { counts: DataCounts }) {
 
   return (
     <div className="space-y-6">
-      <ModuleHero
-        scene="system"
-        eyebrow="Your data"
-        title="Data Management"
-        size="sm"
-        description="Control and permanently remove your Traditorium data. Every action here affects only your own account and cannot be undone."
-      />
+      <PreferenceHeading title="Data Management" description="Control and permanently remove your Traditorium data. Every action here affects only your own account and cannot be undone." />
 
       {/* Section-by-section deletion */}
       <div className="glass divide-y divide-border overflow-hidden rounded-2xl">

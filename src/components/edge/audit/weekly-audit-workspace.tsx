@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Images, ListChecks, Lock, TrendingUp } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Images, ListChecks, Lock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { HeroStat, HeroStatGrid, ModuleHero } from "@/components/brand/module-hero";
+import { EdgeEvidence, type ResultLink } from "./edge-evidence";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AssetTagInput } from "@/components/strategy-lab/asset-tag-input";
@@ -51,7 +51,7 @@ function Stat({ label, value, className, hint }: { label: string; value: string 
   return (
     <div className="min-w-0 rounded-lg border border-border px-2.5 py-2" title={hint}>
       <p className="truncate text-[11px] text-muted-foreground">{label}</p>
-      <p className={cn("text-lg font-semibold tabular-nums", className)}>{value}</p>
+      <p className={cn("text-base font-semibold tabular-nums", className)}>{value}</p>
     </div>
   );
 }
@@ -62,12 +62,14 @@ function Stat({ label, value, className, hint }: { label: string; value: string 
  * with ACTUAL vs EXPECTED side by side, and the weekly assessment at the end.
  */
 export function WeeklyAuditWorkspace({
+  tests,
   workspace,
   defaultWeekStart,
   todayKey,
   strategies,
   assets,
 }: {
+  tests: ResultLink[];
   workspace: AuditWorkspace;
   defaultWeekStart: string;
   todayKey: string;
@@ -107,7 +109,7 @@ export function WeeklyAuditWorkspace({
 
   function openInAudit(dateKey: string) {
     switchMode("audit");
-    requestAnimationFrame(() => document.getElementById(`day-${dateKey}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() => document.getElementById(`day-${dateKey}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth", block: "start" }));
   }
 
   function navigate(next: { week?: string; strategy?: string | null; assets?: string[] }) {
@@ -132,21 +134,7 @@ export function WeeklyAuditWorkspace({
   return (
     <AuditProvider value={{ scope: { weekStart: week.weekStart, strategyId: scope.strategyId, assetSymbols: scope.assetSymbols }, locked, uploadsEnabled: workspace.uploadsEnabled, strategies }}>
       <div className="space-y-4">
-        <ModuleHero
-          scene="globe"
-          eyebrow="Edge review · weekly audit"
-          icon={TrendingUp}
-          title="Edge Review"
-          description={`Week of ${start.short} ${start.date} – ${end.short} ${end.date} ${week.weekEnd.slice(0, 4)} · ${status.toLowerCase()}. Audit every trade against your rules, then decide what changes next week.`}
-          size="md"
-        >
-          <HeroStatGrid>
-            <HeroStat label="Net R · week" value={fmtR(t.netR)} size="lg" tone={t.netR > 0 ? "highlight" : t.netR < 0 ? "loss" : "default"} caption={`${t.executed} trades · ${t.wins}W ${t.losses}L`} />
-            <HeroStat label="Rule violations" value={summary.ruleViolations} tone={summary.ruleViolations > 0 ? "loss" : "muted"} />
-            <HeroStat label="Missed setups" value={summary.missed.total} tone="muted" />
-            <HeroStat label="Days reviewed" value={`${summary.days.completed}/${summary.days.total}`} tone="muted" />
-          </HeroStatGrid>
-        </ModuleHero>
+        <header className="suite-title"><span>Performance · Weekly research</span><h1>Edge Review</h1></header>
         <div className="glass panel space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -160,7 +148,7 @@ export function WeeklyAuditWorkspace({
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous week" onClick={() => navigate({ week: addDaysToKey(week.weekStart, -7) })}>
                 <ChevronLeft />
               </Button>
@@ -236,11 +224,11 @@ export function WeeklyAuditWorkspace({
             {(scope.strategyId || scope.assetSymbols.length > 0) && <span className="text-[11px] text-muted-foreground">Each filter combination is its own audit.</span>}
           </div>
 
-          <div className={cn("grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9", mode === "gallery" && "hidden")}>
+          <div className={cn("grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-9", mode === "gallery" && "hidden")}>
             <Stat label="Trades" value={t.executed} />
             <Stat label="Profitable" value={t.wins} className={t.wins > 0 ? "text-success" : undefined} />
             <Stat label="Losing" value={t.losses} className={t.losses > 0 ? "text-danger" : undefined} />
-            <Stat label="Net R" value={fmtR(t.netR)} className={toneOf(t.netR)} />
+            <Stat label="Net R" value={days.some(d=>d.trades.some(t=>t.realizedR!=null&&t.outcome!=="CANCELLED"))?fmtR(t.netR):"—"} className={toneOf(t.netR)} />
             <Stat label="Net P&L" value={fmtPnl(t.netPnl)} className={toneOf(t.netPnl)} hint="Settled trades only" />
             <Stat label="Rule violations" value={summary.ruleViolations} className={summary.ruleViolations > 0 ? "text-danger" : undefined} hint="Trades you judged should not have been taken" />
             <Stat label="Missed setups" value={summary.missed.total} className={summary.missed.total > 0 ? "text-warning" : undefined} />
@@ -249,6 +237,7 @@ export function WeeklyAuditWorkspace({
           </div>
         </div>
 
+        {mode==="audit" && !isFuture && <EdgeEvidence trades={days.flatMap(day=>day.trades)} tests={tests}/>}
         {isFuture && <p className="rounded-lg border border-border p-3 text-sm text-muted-foreground">This week hasn&apos;t started yet.</p>}
 
         {galleryOpened && (

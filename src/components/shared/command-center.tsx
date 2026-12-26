@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { navGroups } from "@/components/layout/workspaces";
 import { globalSearch, type SearchResult } from "@/actions/search.actions";
 
 const SHORTCUTS = [
@@ -64,21 +65,25 @@ export function CommandCenter() {
   }, []);
 
   useEffect(() => {
-    if (!searchOpen) return;
+    if (!searchOpen || !query.trim()) return;
+    let active = true;
     const timeout = setTimeout(() => {
       startTransition(async () => {
-        setResults(await globalSearch(query));
+        const matches = await globalSearch(query);
+        if (active) setResults(matches);
       });
     }, 200);
-    return () => clearTimeout(timeout);
+    return () => {active=false;clearTimeout(timeout)};
   }, [query, searchOpen]);
 
   function select(href: string) {
     setSearchOpen(false);
     setQuery("");
+    setResults([]);
     router.push(href);
   }
 
+  const destinations = [...navGroups.flatMap(g=>g.items),{href:"/settings",label:"Preferences & settings"}].filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase()));
   const grouped = results.reduce<Record<string, SearchResult[]>>((acc, r) => {
     (acc[r.category] ??= []).push(r);
     return acc;
@@ -89,12 +94,13 @@ export function CommandCenter() {
       <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search trades, accounts, assets, entry models..."
+            placeholder="Search workspaces, trades, accounts, entry models…"
             value={query}
-            onValueChange={setQuery}
+            onValueChange={(value)=>{setResults([]);setQuery(value)}}
           />
           <CommandList>
-            {query && results.length === 0 && <CommandEmpty>No results found.</CommandEmpty>}
+            {query && !destinations.length && results.length === 0 && <CommandEmpty>No results found.</CommandEmpty>}
+            {destinations.length>0 && <CommandGroup heading="Workspaces">{destinations.map(item=><CommandItem key={item.href} value={item.href} onSelect={()=>select(item.href)}>{item.label}</CommandItem>)}</CommandGroup>}
             {Object.entries(grouped).map(([category, items]) => (
               <CommandGroup key={category} heading={category}>
                 {items.map((item, i) => (

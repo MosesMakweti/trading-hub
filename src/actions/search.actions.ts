@@ -48,7 +48,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
       category: "Trade",
       label: `${t.assetSymbol} — ${t.direction === "LONG" ? "Long" : "Short"}`,
       sublabel: dateKey,
-      href: `/journal/${dateKey}`,
+      href: `/journal/${dateKey}/trades/${t.id}`,
     });
   }
   for (const a of accounts) {
