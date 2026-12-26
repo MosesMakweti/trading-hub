@@ -1,3 +1,4 @@
+import { listTradePreviewImages } from "@/server/services/media.service";
 import { requireUser } from "@/server/guards";
 import { listNoteDateKeys } from "@/server/services/journal.service";
 import { listDailyPerformanceSummaries } from "@/server/services/close-day.service";
@@ -18,18 +19,15 @@ export default async function JournalPage() {
     getTraderTodayKey(id),
     listAllTrades(id),
   ]);
-  const executions = Map.groupBy(
-    await listExecutionsForTrades(
-      id,
-      trades.map((t) => t.id),
-    ),
-    (e) => e.tradeId,
-  );
+  const ids = trades.map((t) => t.id);
+  const [previews, fills] = await Promise.all([listTradePreviewImages(id, ids), listExecutionsForTrades(id, ids)]);
+  const executions = Map.groupBy(fills, (e) => e.tradeId);
   const rows = trades.map((raw) => {
     const t = toTradeWorkspaceDTO(raw);
     const snapshot = raw.setupValidationSnapshot as unknown as SetupValidationSnapshot | null;
     return {
       id: t.id,
+      preview: previews.get(t.id),
       tradeNumber: t.tradeNumber,
       dateKey: t.dateKey,
       executionMinutes: t.executionMinutes,
@@ -53,7 +51,10 @@ export default async function JournalPage() {
       tags: [...t.confluenceLabels, ...t.executionLabels].map((c) => c.name),
       accounts: [
         ...raw.allocations.map((a) => ({ id: a.tradingAccount.id, name: a.tradingAccount.name })),
-        ...(executions.get(t.id) ?? []).map((e) => ({ id: e.propFirmAccountId, name: e.propFirmAccount.displayName })),
+        ...(executions.get(t.id) ?? []).map((e) => ({
+          id: e.propFirmAccountId,
+          name: e.propFirmAccount.displayName,
+        })),
       ],
     };
   });

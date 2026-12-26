@@ -893,3 +893,319 @@
   .j-new input { width: 100%; }
   .j-new a { padding-inline: 10px; gap: 4px; }
 }
+/* Journal glass and trade catalog */
+.journal-scroll {
+  font-variant-numeric: tabular-nums;
+}
+.journal-scroll
+  :is(
+    h1,
+    h2,
+    .j-label,
+    #history-title,
+    .j-tabs button,
+    .j-symbol a,
+    .j-table th,
+    .j-table td,
+    .j-brief dd,
+    .tabular-nums,
+    .font-mono,
+    .journal-intro dd,
+    .j-sections nav small
+  ) {
+  font-family: var(--font-sans), sans-serif;
+}
+.journal-intro,
+.journal-record > .surface-grid {
+  background:
+    var(--glass-reflection),
+    radial-gradient(ellipse at 25% 140%, #1558c9, transparent 68%),
+    linear-gradient(122deg, #060e1f, #0d2042 80%, #0b1632);
+  box-shadow: var(--glass-shadow);
+}
+.journal-intro:before,
+.journal-record > .surface-grid:before {
+  opacity: 0.35;
+}
+.journal-intro h1 {
+  font-size: clamp(30px, 3vw, 44px);
+  margin: 2px 0 12px;
+}
+.journal-intro dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.journal-intro dl > div {
+  background: linear-gradient(130deg, #ffffff17, #ffffff08);
+  border: 1px solid #ffffff20;
+  border-radius: 16px;
+  padding: 10px;
+}
+.journal-intro dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 0;
+  min-height: 32px;
+}
+.journal-intro p {
+  margin-top: 10px;
+}
+.journal-scroll
+  :is(
+    .j-ticket,
+    .j-brief,
+    .j-sections nav,
+    .j-save,
+    .j-search-panel,
+    .j-form section.glass,
+    .j-sections .glass,
+    .j-table
+  ) {
+  background: var(--glass-light), var(--glass-plane);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius-panel);
+}
+.j-search-panel {
+  padding: 8px;
+}
+.j-query .j-modes {
+  padding: 3px;
+  gap: 3px;
+  border-radius: 14px;
+}
+.j-modes button {
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+}
+.journal-scroll :is(.j-modes, .j-tabs) button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.j-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.j-catalog h3 {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--j-accent);
+  font-size: 13px;
+  font-weight: 550;
+  margin-top: 5px;
+}
+.j-catalog h3:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--glass-line);
+}
+.j-ticket {
+  display: grid;
+  gap: 14px;
+  padding: clamp(14px, 1.4vw, 22px);
+  min-width: 0;
+  font-size: 13px;
+}
+.j-ticket:is(:hover, :focus-visible) {
+  border-color: var(--j-accent);
+}
+.j-ticket :is(.j-identity, .j-context, .j-tags, footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.j-ticket .j-identity {
+  flex-wrap: nowrap;
+}
+.j-ticket strong {
+  font-size: 18px;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.j-ticket :is(small, dt, footer) {
+  color: var(--j-note);
+  font-size: 12px;
+}
+.j-ticket small {
+  display: block;
+}
+.j-net {
+  margin-left: auto;
+  text-align: right;
+}
+.j-ticket :is([data-dir="LONG"], [data-sign="1"]) {
+  color: var(--success);
+}
+.j-ticket :is([data-dir="SHORT"], [data-sign="-1"]) {
+  color: var(--danger);
+}
+.j-ticket dl,
+.j-brief dl > div {
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  padding: 12px;
+}
+.j-ticket dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.j-ticket dd {
+  font-weight: 550;
+}
+.j-ticket img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #06122a14;
+}
+.j-tags span {
+  border-radius: 8px;
+  padding: 3px 8px;
+  background: var(--j-hover);
+  color: var(--j-accent);
+  font-size: 12px;
+}
+.j-ticket footer {
+  border-top: 1px solid var(--glass-line);
+  padding-top: 10px;
+}
+.j-ticket footer span:first-child {
+  margin-right: auto;
+}
+.j-form section.glass {
+  padding: clamp(16px, 2vw, 24px);
+}
+.j-form h2 {
+  letter-spacing: -0.025em;
+}
+.j-form
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"]),
+    textarea,
+    select
+  ) {
+  border-radius: 12px;
+}
+.j-save nav button,
+.j-sections nav button {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.j-brief dl {
+  gap: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .j-ticket {
+    transition:
+      border-color 0.18s,
+      transform 0.18s;
+  }
+  .j-ticket:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 1000px) {
+  .j-catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-intro dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .j-query {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .j-query label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .j-modes {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .j-query select {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .j-query input {
+    font-size: 16px;
+  }
+  .j-ticket dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .j-ticket strong {
+    font-size: 16px;
+  }
+  .j-identity > div:nth-child(2) {
+    flex: 1;
+  }
+  .j-net {
+    max-width: 42%;
+  }
+  .j-ticket .j-identity {
+    gap: 6px;
+  }
+  .j-brief dl > div {
+    padding: 8px;
+  }
+}
+.journal-record > .surface-grid :is(.italic, .text-muted-foreground\/50) {
+  color: #c1d3f2;
+  opacity: 1;
+}
+@media (max-width: 740px) {
+  .journal-intro {
+    padding: 14px;
+  }
+  .journal-intro h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .journal-intro dl > div {
+    padding: 6px 10px;
+    border-radius: 12px;
+  }
+  .journal-intro dd {
+    min-height: 24px;
+    font-size: 17px;
+  }
+  .journal-intro dd svg {
+    width: 23px;
+    height: 23px;
+  }
+  .journal-intro nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 16px;
+    scrollbar-width: thin;
+    margin: 0;
+  }
+  .journal-intro nav a {
+    white-space: nowrap;
+    border: 0;
+  }
+  .j-heat {
+    margin-top: 2px;
+  }
+  .j-form [id^="j-"] {
+    scroll-margin-top: 48px;
+  }
+}

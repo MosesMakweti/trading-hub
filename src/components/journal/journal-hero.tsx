@@ -49,7 +49,25 @@ export function JournalHero({
           ].map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                {v}
+                {k === "Win rate" && winRate != null && (
+                  <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="#ffffff30" strokeWidth="4" />
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15"
+                      fill="none"
+                      stroke="var(--tdm-lime)"
+                      strokeWidth="4"
+                      pathLength="100"
+                      strokeDasharray={winRate + " 100"}
+                      transform="rotate(-90 18 18)"
+                    />
+                  </svg>
+                )}
+              </dd>
             </div>
           ))}
         </dl>

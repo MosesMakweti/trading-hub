@@ -1,8 +1,18 @@
 "use client";
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowDownRight, ArrowUpRight, CalendarDays, ListFilter, Plus, Search, X } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarDays,
+  LayoutGrid,
+  List,
+  ListFilter,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import { EMPTY_TRADE_FILTERS, filterTrades, type FilterableTrade } from "@/domain/trades/filter";
 import { tradeTimeDisplay } from "@/domain/trades/display-facts";
 import { parseSymbol, formatTargetPrice } from "@/domain/trade-plan/instrument-catalog";
@@ -24,6 +34,7 @@ type Row = FilterableTrade &
     | "expectedRR"
   > & {
     lifecycle: TradeWorkspaceDTO["reviewLifecycleStatus"];
+    preview?: string;
     target: number | null;
     net: number | null;
     setup: string | null;
@@ -61,6 +72,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
     window.history.replaceState(null, "", url);
   }
   const [filters, setFilters] = useState<Filters>({});
+  const [cards, setCards] = useState(true);
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState(false);
@@ -138,6 +150,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
   }, [filters, rows, sort]);
   const active = (Object.keys(labels) as Key[]).filter((k) => filters[k]);
   const start = page * size;
+  const visible = results.slice(start, start + size);
   const clear = () => {
     setFilters({});
     setPage(0);
@@ -208,6 +221,18 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
               <option value="high">Highest R</option>
               <option value="low">Lowest R</option>
             </select>
+            <div className="j-modes">
+              {[true, false].map((grid) => (
+                <button
+                  key={String(grid)}
+                  aria-label={grid ? "Trade cards" : "Trade list"}
+                  aria-pressed={grid === cards}
+                  onClick={() => setCards(grid)}
+                >
+                  {grid ? <LayoutGrid size={17} /> : <List size={17} />}
+                </button>
+              ))}
+            </div>
           </div>
           {open && (
             <div className="j-filters">
@@ -222,7 +247,11 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
                 return (
                   <label key={k}>
                     {labels[k]}
-                    <select aria-label={labels[k]} value={filters[k] ?? ""} onChange={(e) => change(k, e.target.value)}>
+                    <select
+                      aria-label={labels[k]}
+                      value={filters[k] ?? ""}
+                      onChange={(e) => change(k, e.target.value)}
+                    >
                       <option value="">All</option>
                       {items.map(([value, title]) => (
                         <option key={value} value={value}>
@@ -240,7 +269,9 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
               {active.map((k) => (
                 <button key={k} onClick={() => change(k, "")}>
                   {labels[k]} ·{" "}
-                  {k in options ? options[k as keyof typeof options].find(([v]) => v === filters[k])?.[1] : filters[k]}{" "}
+                  {k in options
+                    ? options[k as keyof typeof options].find(([v]) => v === filters[k])?.[1]
+                    : filters[k]}{" "}
                   <X size={13} />
                 </button>
               ))}
@@ -267,6 +298,19 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
               </>
             )}
           </div>
+        ) : cards ? (
+          <div className="j-catalog">
+            {visible.map((t, i) => (
+              <Fragment key={t.id}>
+                {(sort === "old" || sort === "new") && visible[i - 1]?.dateKey !== t.dateKey && (
+                  <h3>
+                    <Link href={"/journal/" + t.dateKey}>{formatDateKeyShort(t.dateKey)}</Link>
+                  </h3>
+                )}
+                <HistoryRow t={t} card />
+              </Fragment>
+            ))}
+          </div>
         ) : (
           <table className="j-table">
             <thead>
@@ -286,7 +330,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
               </tr>
             </thead>
             <tbody>
-              {results.slice(start, start + size).map((t) => (
+              {visible.map((t) => (
                 <HistoryRow key={t.id} t={t} />
               ))}
             </tbody>
@@ -307,7 +351,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
     </section>
   );
 }
-function HistoryRow({ t }: { t: Row }) {
+function HistoryRow({ t, card }: { t: Row; card?: boolean }) {
   const base = "/journal/" + t.dateKey;
   const href = base + "/trades/" + t.id;
   const time = tradeTimeDisplay({
@@ -330,6 +374,65 @@ function HistoryRow({ t }: { t: Row }) {
   const accounts = t.accounts.map((a) => a.name).join(" · ");
   const precision = parseSymbol(t.assetSymbol).spec?.decimalPrecision ?? null;
   const price = (n: number | null) => (n == null ? "—" : formatTargetPrice(n, precision));
+  if (card)
+    return (
+      <Link href={href} prefetch={false} className="j-ticket">
+        <div className="j-identity">
+          <InstrumentGlyph symbol={t.assetSymbol} />
+          <div>
+            <strong>{t.assetSymbol}</strong>{" "}
+            <span data-dir={t.direction}>{t.direction === "LONG" ? "↗ Long" : "↘ Short"}</span>
+            <small>
+              #{t.tradeNumber} · {formatDateKeyShort(t.dateKey)} · {time.time} {t.sessionName}
+            </small>
+          </div>
+          <div className="j-net">
+            <strong data-sign={Math.sign(t.net ?? 0)}>
+              {cancelled && t.net == null ? "—" : formatPerformancePnl(t.net)}
+            </strong>
+            <small>
+              {t.actualRR == null ? "Actual R —" : formatRR(t.actualRR)} · Plan{" "}
+              {t.expectedRR == null ? "—" : formatRR(t.expectedRR)}
+            </small>
+          </div>
+        </div>
+        <div className="j-context">
+          <span className="j-state" data-state={status}>
+            {status}
+          </span>
+          {[t.strategyName, t.setup, t.entryModel].filter(Boolean).join(" · ") || "No strategy"}
+        </div>
+        {t.preview && <ChartPreview src={t.preview} symbol={t.assetSymbol} />}
+        <dl>
+          {(
+            [
+              ["Entry", t.actualEntry],
+              ["Exit", t.actualExit],
+              ["Stop", t.actualStopLoss],
+              ["Target 1", t.target],
+            ] as const
+          ).map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{price(value)}</dd>
+            </div>
+          ))}
+        </dl>
+        {!!t.tags.length && (
+          <div className="j-tags">
+            {t.tags.map((tag, i) => (
+              <span key={i}>{tag}</span>
+            ))}
+          </div>
+        )}
+        <footer>
+          <span>{accounts || "No allocations"}</span>
+          {t.psychology && <span>Grade {t.psychology.grade}</span>}
+          {t.adherencePercent != null && <span>{t.adherencePercent}% adherence</span>}
+          <ArrowUpRight size={16} />
+        </footer>
+      </Link>
+    );
   return (
     <tr>
       <td>
@@ -399,4 +502,12 @@ function HistoryRow({ t }: { t: Row }) {
       </td>
     </tr>
   );
+}
+
+function ChartPreview({ src, symbol }: { src: string; symbol: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <small>Chart preview unavailable</small>;
+  // Preserve private gallery URLs and original aspect ratios.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img loading="lazy" decoding="async" src={src} alt={symbol + " chart"} onError={() => setFailed(true)} />;
 }
