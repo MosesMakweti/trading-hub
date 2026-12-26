@@ -3,6 +3,7 @@
 import { requireUser } from "@/server/guards";
 import {
   deleteMediaAttachment,
+  LinkedScreenshotError,
   isUploadsEnabled,
   listMedia,
   type MediaItemDTO,
@@ -40,7 +41,8 @@ export async function deleteMediaAction(attachmentId: string): Promise<SimpleRes
   const user = await requireUser();
   try {
     await deleteMediaAttachment(user.id, attachmentId);
-  } catch {
+  } catch (error) {
+    if(error instanceof LinkedScreenshotError)return {success:false,error:error.message};
     return { success: false, error: "Could not delete image." };
   }
   return { success: true };

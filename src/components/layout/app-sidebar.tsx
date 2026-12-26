@@ -81,7 +81,7 @@ export const navGroups = [
 
 export function AppSidebar() {
   const pathname = usePathname();
-  if (["/accounts","/goals","/achievements"].includes(pathname) || pathname === "/mindset" || pathname === "/analytics" || pathname === "/today" || pathname.startsWith("/journal") || pathname.startsWith("/strategy-lab")) return null;
+  if (["/accounts","/goals","/achievements","/trades-album"].includes(pathname) || pathname === "/mindset" || pathname === "/analytics" || pathname === "/today" || pathname.startsWith("/journal") || pathname.startsWith("/strategy-lab")) return null;
 
   return (
     <Sidebar collapsible="icon">

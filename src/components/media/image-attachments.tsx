@@ -93,6 +93,8 @@ export function ImageAttachments({
   disabled = false,
   initial,
   uploadsEnabled: uploadsEnabledProp,
+  onMediaChange,
+  onBusyChange,
   className,
   acceptDocuments = false,
   requireTimeframe = false,
@@ -113,6 +115,8 @@ export function ImageAttachments({
   disabled?: boolean;
   initial?: MediaItemDTO[];
   uploadsEnabled?: boolean;
+  onMediaChange?: () => void;
+  onBusyChange?: (busy:boolean)=>void;
   className?: string;
   /** Accept PDFs alongside images (certificates/evidence). Default image-only. */
   acceptDocuments?: boolean;
@@ -239,11 +243,13 @@ export function ImageAttachments({
     if (picked.length === 0) return;
 
     setIsUploading(true);
+    onBusyChange?.(true);
     setProgress(0);
     uploadFiles(picked)
       .then((created) => {
         const relevant = category ? created.filter((i) => i.category === category) : created;
         setItems((prev) => [...prev, ...relevant]);
+        onMediaChange?.();
         toast.success(`File${picked.length === 1 ? "" : "s"} uploaded.`);
       })
       .catch((e: unknown) => {
@@ -251,6 +257,7 @@ export function ImageAttachments({
       })
       .finally(() => {
         setIsUploading(false);
+        onBusyChange?.(false);
         setProgress(0);
       });
   }
@@ -332,6 +339,7 @@ export function ImageAttachments({
     if (result.success) {
       setItems((prev) => prev.filter((i) => i.id !== pendingDelete.id));
       setPendingDelete(null);
+      onMediaChange?.();
       toast.success("Image deleted.");
     } else {
       toast.error(result.error);
@@ -615,7 +623,7 @@ export function ImageAttachments({
  * center. Both live purely as CSS transforms (no library) — mouse wheel and
  * double-click zoom anchored at the cursor, drag-to-pan once zoomed past 1x.
  */
-function ImageLightbox({ item }: { item: MediaItemDTO }) {
+export function ImageLightbox({ item }: { item: MediaItemDTO }) {
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);

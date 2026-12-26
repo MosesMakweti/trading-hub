@@ -487,6 +487,8 @@ export async function listMediaForOwners(
   return byOwner;
 }
 
+export class LinkedScreenshotError extends Error {}
+
 /**
  * Deletes one attachment the user owns — the hosted file first (so we never leave
  * a dangling reference), then the asset (which cascades the attachment). Scoped
@@ -507,6 +509,34 @@ export async function deleteMediaAttachment(
     throw new Error("This week is finalized. Reopen it to remove screenshots.");
   }
 
+  // A before-trade attachment can also back an annotated plan or a
+  // historical version. Check before issuing the irreversible storage delete.
+  if (attachment.ownerType === "TRADE") {
+    const [shared, version] = await Promise.all([
+      prisma.mediaAsset.findFirst({
+        where: {
+          id: attachment.mediaId,
+          OR: [
+            { planScreenshotOriginalOf: { isNot: null } },
+            { planScreenshotPreviewOf: { isNot: null } },
+            { attachments: { some: { id: { not: attachmentId } } } },
+          ],
+        },
+        select: { id: true },
+      }),
+      prisma.tradePlanVersion.findFirst({
+        where: {
+          tradeId: attachment.ownerId,
+          screenshotMediaAssetId: attachment.mediaId,
+        },
+        select: { id: true },
+      }),
+    ]);
+    if (shared || version)
+      throw new LinkedScreenshotError(
+        "This image is referenced by a plan or another record. The original has been kept.",
+      );
+  }
   await deleteMediaFile(attachment.media.storageKey);
   // Deleting the asset cascades the attachment row (1 asset : 1 attachment here).
   await prisma.mediaAsset.delete({ where: { id: attachment.media.id } });

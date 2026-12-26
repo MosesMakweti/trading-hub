@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { prisma } from "@/server/db";
 import * as mediaStorage from "@/lib/media-storage";
-import { attachMedia, assertOwnsMediaTarget, createStandaloneMediaAsset, deleteStandaloneMediaAsset } from "@/server/services/media.service";
+import { deleteMediaAttachment, LinkedScreenshotError, attachMedia, assertOwnsMediaTarget, createStandaloneMediaAsset, deleteStandaloneMediaAsset } from "@/server/services/media.service";
 
 vi.mock("@/lib/media-storage", async () => {
   const actual = await vi.importActual<typeof import("@/lib/media-storage")>("@/lib/media-storage");
@@ -44,6 +44,24 @@ describe("media.service", () => {
   const userIds: string[] = [];
   afterAll(async () => {
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+  });
+
+  it("keeps the stored original when a trade plan still references an album attachment", async () => {
+    const user = await makeUser("album-plan");
+    userIds.push(user.id);
+    const trade = await makeTrade(user.id);
+    const storageKey = fakeStorageKey(user.id);
+    const item = await attachMedia({
+      userId: user.id, ownerType: "TRADE", ownerId: trade.id, category: "BEFORE",
+      storageKey, fileName: "chart.png", mimeType: "image/png", fileSize: 1024,
+    });
+    const attachment = await prisma.mediaAttachment.findUniqueOrThrow({ where: { id: item.id } });
+    await prisma.tradePlanScreenshot.create({
+      data: { userId: user.id, tradeId: trade.id, mediaAssetId: attachment.mediaId },
+    });
+    await expect(deleteMediaAttachment(user.id, item.id)).rejects.toBeInstanceOf(LinkedScreenshotError);
+    expect(mediaStorage.deleteMediaFile).not.toHaveBeenCalledWith(storageKey);
+    expect(await prisma.mediaAttachment.findUnique({ where: { id: item.id } })).toBeTruthy();
   });
 
   describe("attachMedia (regression — unchanged behavior after the Step 8 refactor)", () => {
