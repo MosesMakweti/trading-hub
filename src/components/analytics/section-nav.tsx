@@ -9,11 +9,13 @@ export function Reports({
   reports,
   hero,
   controls,
+  dateControl,
   range,
 }: {
   reports: Report[];
   hero: ReactNode;
   controls: ReactNode;
+  dateControl: ReactNode;
   range: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -60,7 +62,10 @@ export function Reports({
         </div>
       ) : (
         <>
-          <div className="report-scope">{controls}</div>
+          <div className="report-scope">
+            {dateControl}
+            {current.title !== "Trades" && controls}
+          </div>
           {hero && <div>{hero}</div>}
           <nav aria-label="Analytics sections" className="report-nav">
             <label>

@@ -226,6 +226,19 @@ export async function getAnalyticsData(
 
   // $ P&L per trade + the running-balance series, for the dollar summary and
   // drawdown (Analytics module). Same allocations as everything else — no new query.
+  const catalog: {
+    id: string;
+    date: string;
+    symbol: string;
+    side: string;
+    time: string;
+    strategy: string | null;
+    setup: string | null;
+    session: string | null;
+    pnl: number | null;
+    r: number | null;
+    status: string;
+  }[] = [];
   const tradePnls: number[] = [];
   const balanceSeries: number[] = [balanceBeforeRange];
   // Analytics V2 §5 — parallel to balanceSeries (index-aligned, one entry
@@ -285,6 +298,23 @@ export async function getAnalyticsData(
       (!filters?.accountId || t.allocations.some((a) => a.tradingAccountId === filters.accountId)) &&
       (!filters?.winLoss || (settled && (filters.winLoss === "win" ? pnl! > 0 : pnl! < 0)));
     if (!included) continue;
+    const snapshot = t.setupValidationSnapshot as unknown as
+      import("@/domain/trades/setup-validation").SetupValidationSnapshot | null;
+    catalog.push({
+      id: t.id,
+      date: dateKey,
+      symbol: t.assetSymbol,
+      side: t.direction,
+      time: [Math.floor(t.executionMinutes / 60), t.executionMinutes % 60]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":"),
+      strategy: t.strategyNameSnapshot,
+      setup: snapshot?.setupType?.name ?? t.selectedEntryModel,
+      session: t.selectedSession,
+      pnl,
+      r: settled ? (t.actualRR?.toNumber() ?? null) : null,
+      status: t.status,
+    });
 
     // Outcome-based collections (equity/drawdown $, weekday/month/session/
     // hour breakdowns, R distribution) are eligible for settled trades only
@@ -510,6 +540,7 @@ export async function getAnalyticsData(
 
   return {
     trading: {
+      catalog: catalog.reverse(),
       // Stage C.1: these are no longer the same number — totalTrades is
       // every recorded trade in range (settled or pending); closedTrades is
       // the Performance-settled sample size backing winRate/profitFactor/

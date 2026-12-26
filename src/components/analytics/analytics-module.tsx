@@ -13,6 +13,7 @@ import {
 
 import { cn } from "@/lib/utils";
 import { fmtR, tone as rTone } from "@/lib/analytics-format";
+import { TradeCatalog } from "./trade-catalog";
 import { AnalyticsHero } from "@/components/analytics/analytics-hero";
 import { DateRangeFilter } from "@/components/analytics/date-range-filter";
 import { AnalyticsFilterBar } from "@/components/analytics/analytics-filter-bar";
@@ -599,17 +600,22 @@ export function AnalyticsModule({
         </div>
       ),
     });
+  reports.unshift({
+    title: "Trades",
+    ids: ["section-trades"],
+    body: <TradeCatalog key="catalog" rows={d.catalog}><AnalyticsFilterBar options={filterOptions} canonicalOptions={canonicalFilterOptions} /></TradeCatalog>,
+  });
   return (
     <Reports
       reports={reports}
       range={preset === "all" ? "All history · through " + to : from + " – " + to}
+      dateControl={<DateRangeFilter key="dates" preset={preset} from={from} to={to} />}
       controls={
         <section key="controls" aria-label="Analysis controls" className="report-controls">
-          <DateRangeFilter preset={preset} from={from} to={to} />
           <AnalyticsFilterBar options={filterOptions} canonicalOptions={canonicalFilterOptions} />
         </section>
       }
-      hero={hasRows ? <AnalyticsHero key="hero" overview={c.overview} trading={d} hasR={hasR} /> : null}
+      hero={<AnalyticsHero key="hero" overview={c.overview} trading={d} hasR={hasR} />}
     />
   );
 }

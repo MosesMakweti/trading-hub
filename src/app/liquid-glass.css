@@ -1,0 +1,148 @@
+/* Semantic materials. Resolve theme-dependent aliases on both theme roots. */
+:root,
+.dark {
+  --glass-radius-panel: 18px;
+  --glass-radius-bar: 13px;
+  --glass-radius-control: 10px;
+  --glass-radius-pill: 999px;
+  --glass-blur: 16px;
+  --glass-saturation: 135%;
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  --glass-tint: #ffffffef;
+  --glass-overlay: #fffffff5;
+  --glass-line: #20477520;
+  --glass-edge: #ffffffc9;
+  --glass-field: #ffffffa8;
+  --glass-reflection: linear-gradient(125deg, #ffffff15, transparent 55%);
+  --glass-light: radial-gradient(ellipse 95% 155% at 0 0, #1558c912, transparent 72%);
+  --glass-control-light: linear-gradient(#ffffff38, #1558c908);
+  --glass-focus: var(--tdm-cobalt);
+  --glass-highlight: var(--tdm-cobalt);
+  --glass-duration: 160ms;
+  --glass-shadow: inset 0 1px var(--glass-edge), 0 5px 12px #0001;
+  --glass-shadow-control: inset 0 1px var(--glass-edge), 0 3px 5px #0002;
+  --glass-shadow-raised:
+    inset 0 1px var(--glass-edge), 0 2px 5px #0001, 0 20px 52px -14px hsl(var(--shadow-color) / 0.38);
+  --glass-plane: var(--glass-reflection), var(--glass-tint);
+}
+.dark {
+  --glass-tint: #1c2026e8;
+  --glass-overlay: #151a23f5;
+  --glass-line: #b6d2ff24;
+  --glass-edge: #ffffff17;
+  --glass-field: #ffffff0c;
+  --glass-focus: #8cbaff;
+  --glass-highlight: var(--tdm-lime);
+  --glass-control-light: linear-gradient(#ffffff14, #0001);
+}
+@layer components {
+  .glass,
+  .glass-strong,
+  .glass-card,
+  .glass-popup,
+  .glass-toolbar {
+    background: var(--glass-plane);
+    font-variant-numeric: tabular-nums;
+  }
+  .glass,
+  .glass-strong,
+  .glass-toolbar {
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--glass-shadow);
+  }
+  /* Only floating layers sample the backdrop. Cards never create filter contexts. */
+  .glass-strong,
+  .glass-popup,
+  .glass-toolbar {
+    background: var(--glass-light), var(--glass-reflection), var(--glass-overlay);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+  .glass-strong {
+    box-shadow: var(--glass-shadow-raised);
+  }
+  .glass-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--glass-radius-bar);
+  }
+  .glass-field {
+    background-color: var(--glass-field);
+  }
+  .glass-action {
+    background-image: var(--glass-control-light);
+  }
+  .glass-track {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    box-shadow: inset 0 1px 3px #0001;
+  }
+  .glass-action,
+  .glass-field,
+  .glass-option {
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--glass-duration),
+      border-color var(--glass-duration),
+      box-shadow var(--glass-duration);
+  }
+  @media (hover: hover) {
+    :is(.glass-action, .glass-field, .glass-option):hover:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        [data-disabled]
+      ) {
+      border-color: color-mix(in srgb, var(--glass-focus) 55%, transparent);
+    }
+  }
+  .glass-option:has(input:checked) {
+    background: var(--glass-plane);
+    box-shadow: var(--glass-shadow-control);
+    color: var(--foreground);
+  }
+  .glass-option:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .glass-option:has(input:focus-visible),
+  .glass-toolbar :focus-visible {
+    outline: 2px solid var(--glass-focus);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .glass-action,
+    .glass-popup,
+    .glass-field,
+    .glass-option,
+    [data-slot="button"],
+    [data-slot="tabs-trigger"]
+  ) {
+    transition: none !important;
+    animation: none !important;
+  }
+  [data-slot="button"] {
+    translate: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root,
+  .dark {
+    --glass-filter: none;
+    --glass-tint: var(--card);
+    --glass-overlay: var(--popover);
+    --glass-field: var(--background);
+    --glass-light: none;
+    --glass-control-light: none;
+    --glass-reflection: none;
+  }
+}
+@media (forced-colors: active) {
+  .glass-option:has(input:checked) {
+    border-color: Highlight;
+  }
+}

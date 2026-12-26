@@ -1,7 +1,7 @@
 /* Shared geometry. Theme scopes supply the surface and ink colours. */
 :root {
-  --panel-radius: 1rem;
-  --inset-radius: 0.625rem;
+  --panel-radius: var(--glass-radius-panel);
+  --inset-radius: var(--glass-radius-control);
   --panel-pad: clamp(0.875rem, 1.25vw, 1.25rem);
   --panel-gap: clamp(0.625rem, 1vw, 1rem);
   --section-gap: clamp(1rem, 1.6vw, 1.5rem);
