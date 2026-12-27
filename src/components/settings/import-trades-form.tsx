@@ -19,19 +19,22 @@ export function ImportTradesForm() {
 
     setIsPending(true);
     setSummary(null);
-    const text = await file.text();
-    const result = await importTradesFromJson(text);
-    setIsPending(false);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    try {
+      const text = await file.text();
+      const result = await importTradesFromJson(text);
 
-    if (!result.success) {
-      toast.error(result.error);
-      return;
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      setSummary(result.summary);
+      toast.success(`Imported ${result.summary.imported} trade${result.summary.imported === 1 ? "" : "s"}.`);
+    } catch {
+      toast.error("Import interrupted. Check your journal before retrying.");
+    } finally {
+      setIsPending(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    setSummary(result.summary);
-    toast.success(
-      `Imported ${result.summary.imported} trade${result.summary.imported === 1 ? "" : "s"}.`,
-    );
   }
 
   return (
@@ -54,7 +57,7 @@ export function ImportTradesForm() {
       </Button>
 
       {summary && (
-        <div className="rounded-lg border border-border bg-background/40 p-3 text-sm">
+        <div role="status" className="rounded-lg border border-border bg-background/40 p-3 text-sm">
           <p>
             <span className="font-medium text-success">{summary.imported} imported</span> ·{" "}
             <span className="text-muted-foreground">{summary.skipped} skipped (duplicates)</span> ·{" "}

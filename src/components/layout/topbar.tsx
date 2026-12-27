@@ -28,16 +28,18 @@ function initialsFrom(name?: string | null, email?: string | null) {
   return source.slice(0, 1).toUpperCase();
 }
 
-export function Topbar({ user }: { user: { name?: string | null; email?: string | null } }) {
+export function Topbar({
+  user,
+  railTrigger,
+}: {
+  railTrigger?: React.ReactNode;
+  user: { name?: string | null; email?: string | null };
+}) {
   const pathname = usePathname();
   const current = "/" + pathname.split("/")[1];
   return (
     <header data-desk="true" className="desk-nav">
-      <Link
-        href="/dashboard"
-        className="flex items-center gap-2 font-semibold"
-        aria-label="Traditorium dashboard"
-      >
+      <Link href="/dashboard" className="flex items-center gap-2 font-semibold" aria-label="Traditorium dashboard">
         <span className="brand-chip grid size-8 place-items-center rounded-lg">
           <TraditoriumMark className="size-5" />
         </span>
@@ -90,7 +92,11 @@ export function Topbar({ user }: { user: { name?: string | null; email?: string 
               ))}
             </DropdownMenuGroup>
           ))}
-          <DropdownMenuItem render={<Link href="/settings" />}>Preferences</DropdownMenuItem>
+          <DropdownMenuItem
+            render={<Link href="/settings" aria-current={current === "/settings" ? "page" : undefined} />}
+          >
+            Preferences
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -111,12 +117,11 @@ export function Topbar({ user }: { user: { name?: string | null; email?: string 
 
       <div className="flex-1" />
 
+      {railTrigger}
       <ThemeToggle />
 
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button aria-label="Account menu" variant="ghost" className="gap-2 px-2" />}
-        >
+        <DropdownMenuTrigger render={<Button aria-label="Account menu" variant="ghost" className="gap-2 px-2" />}>
           <Avatar className="size-7">
             <AvatarFallback className="text-xs">{initialsFrom(user.name, user.email)}</AvatarFallback>
           </Avatar>
@@ -127,7 +132,9 @@ export function Topbar({ user }: { user: { name?: string | null; email?: string 
             <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link href="/settings" />}>
+          <DropdownMenuItem
+            render={<Link href="/settings" aria-current={current === "/settings" ? "page" : undefined} />}
+          >
             <Settings />
             Preferences
           </DropdownMenuItem>

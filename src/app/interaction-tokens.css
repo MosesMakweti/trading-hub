@@ -1,0 +1,51 @@
+/* Extend the existing shadcn palette, glass materials and structure geometry.
+   Inline references resolve inside local themes, including nested dark surfaces. */
+@theme inline {
+  --color-canvas: var(--background);
+  --color-surface: var(--card);
+  --color-floating: var(--popover);
+  --color-ink: var(--foreground);
+  --color-subtle-ink: var(--muted-foreground);
+  --color-divider: var(--glass-line);
+  --color-highlight: var(--glass-highlight);
+  --radius-control: var(--glass-radius-control);
+  --radius-panel: var(--glass-radius-panel);
+  --spacing-panel: var(--panel-pad);
+  --spacing-cluster: var(--panel-gap);
+  --spacing-section: var(--section-gap);
+  --shadow-surface: var(--glass-shadow);
+  --shadow-floating: var(--glass-shadow-raised);
+  --font-figure: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+@theme static {
+  --spacing-control-xs: 1.5rem;
+  --spacing-control-sm: 1.75rem;
+  --spacing-control: 2rem;
+  --spacing-control-lg: 2.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --shadow-action-glow: 0 6px 18px -6px color-mix(in oklch, var(--primary) 55%, transparent);
+}
+:root {
+  --time-press: 120ms;
+  --time-control: 160ms;
+  --time-enter: 250ms;
+  --time-sheen: 1.6s;
+  --ease-control: cubic-bezier(0, 0, 0.58, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --time-press: 0ms;
+    --time-control: 0ms;
+    --time-enter: 0ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"],
+      [data-slot="dropdown-menu-content"], [data-slot="select-content"],
+      [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="sheet-overlay"]) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

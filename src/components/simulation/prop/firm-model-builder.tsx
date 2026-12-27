@@ -171,11 +171,11 @@ export function FirmModelBuilder() {
         {phases.map((p, i) => (
           <div key={i} className="space-y-3 panel border border-border bg-card">
             <div className="grid gap-2 sm:grid-cols-5">
-              <div className="space-y-1"><Label>Name</Label><Input value={p.name} onChange={(e) => setPhase(i, { name: e.target.value })} /></div>
-              <div className="space-y-1"><Label>Target %</Label><Input inputMode="decimal" value={p.target} onChange={(e) => setPhase(i, { target: e.target.value })} required /></div>
-              <div className="space-y-1"><Label>Min trading days</Label><Input inputMode="numeric" value={p.minDays} onChange={(e) => setPhase(i, { minDays: e.target.value })} /></div>
-              <div className="space-y-1"><Label>Max calendar days</Label><Input inputMode="numeric" value={p.maxDays} onChange={(e) => setPhase(i, { maxDays: e.target.value })} placeholder="none" /></div>
-              <div className="space-y-1"><Label>Consistency %</Label><Input inputMode="decimal" value={p.consistency} onChange={(e) => setPhase(i, { consistency: e.target.value })} placeholder="none" /></div>
+              <div className="space-y-1"><Label htmlFor={`fm-phase-${i}-name`}>Name</Label><Input id={`fm-phase-${i}-name`} value={p.name} onChange={(e) => setPhase(i, { name: e.target.value })} /></div>
+              <div className="space-y-1"><Label htmlFor={`fm-phase-${i}-target`}>Target %</Label><Input id={`fm-phase-${i}-target`} inputMode="decimal" value={p.target} onChange={(e) => setPhase(i, { target: e.target.value })} required /></div>
+              <div className="space-y-1"><Label htmlFor={`fm-phase-${i}-minDays`}>Min trading days</Label><Input id={`fm-phase-${i}-minDays`} inputMode="numeric" value={p.minDays} onChange={(e) => setPhase(i, { minDays: e.target.value })} /></div>
+              <div className="space-y-1"><Label htmlFor={`fm-phase-${i}-maxDays`}>Max calendar days</Label><Input id={`fm-phase-${i}-maxDays`} inputMode="numeric" value={p.maxDays} onChange={(e) => setPhase(i, { maxDays: e.target.value })} placeholder="none" /></div>
+              <div className="space-y-1"><Label htmlFor={`fm-phase-${i}-consistency`}>Consistency %</Label><Input id={`fm-phase-${i}-consistency`} inputMode="decimal" value={p.consistency} onChange={(e) => setPhase(i, { consistency: e.target.value })} placeholder="none" /></div>
             </div>
             <LossFields idPrefix={`p${i}`} value={p} onChange={(v) => setPhase(i, v)} />
           </div>
@@ -186,12 +186,12 @@ export function FirmModelBuilder() {
         <h2 className="text-sm font-medium">Funded account</h2>
         <LossFields idPrefix="funded" value={funded} onChange={setFunded} />
         <div className="grid gap-2 sm:grid-cols-6">
-          <div className="space-y-1"><Label>Profit split %</Label><Input inputMode="decimal" value={payout.split} onChange={(e) => setPayout({ ...payout, split: e.target.value })} required /></div>
-          <div className="space-y-1"><Label>First payout (days)</Label><Input inputMode="numeric" value={payout.first} onChange={(e) => setPayout({ ...payout, first: e.target.value })} /></div>
-          <div className="space-y-1"><Label>Cycle (days)</Label><Input inputMode="numeric" value={payout.cycle} onChange={(e) => setPayout({ ...payout, cycle: e.target.value })} /></div>
-          <div className="space-y-1"><Label>Min payout</Label><Input inputMode="decimal" value={payout.min} onChange={(e) => setPayout({ ...payout, min: e.target.value })} /></div>
-          <div className="space-y-1"><Label>Max payout</Label><Input inputMode="decimal" value={payout.max} onChange={(e) => setPayout({ ...payout, max: e.target.value })} placeholder="none" /></div>
-          <div className="space-y-1"><Label>Profit buffer %</Label><Input inputMode="decimal" value={payout.buffer} onChange={(e) => setPayout({ ...payout, buffer: e.target.value })} /></div>
+          <div className="space-y-1"><Label htmlFor="fm-payout-split">Profit split %</Label><Input id="fm-payout-split" inputMode="decimal" value={payout.split} onChange={(e) => setPayout({ ...payout, split: e.target.value })} required /></div>
+          <div className="space-y-1"><Label htmlFor="fm-payout-first">First payout (days)</Label><Input id="fm-payout-first" inputMode="numeric" value={payout.first} onChange={(e) => setPayout({ ...payout, first: e.target.value })} /></div>
+          <div className="space-y-1"><Label htmlFor="fm-payout-cycle">Cycle (days)</Label><Input id="fm-payout-cycle" inputMode="numeric" value={payout.cycle} onChange={(e) => setPayout({ ...payout, cycle: e.target.value })} /></div>
+          <div className="space-y-1"><Label htmlFor="fm-payout-min">Min payout</Label><Input id="fm-payout-min" inputMode="decimal" value={payout.min} onChange={(e) => setPayout({ ...payout, min: e.target.value })} /></div>
+          <div className="space-y-1"><Label htmlFor="fm-payout-max">Max payout</Label><Input id="fm-payout-max" inputMode="decimal" value={payout.max} onChange={(e) => setPayout({ ...payout, max: e.target.value })} placeholder="none" /></div>
+          <div className="space-y-1"><Label htmlFor="fm-payout-buffer">Profit buffer %</Label><Input id="fm-payout-buffer" inputMode="decimal" value={payout.buffer} onChange={(e) => setPayout({ ...payout, buffer: e.target.value })} /></div>
         </div>
       </section>
 

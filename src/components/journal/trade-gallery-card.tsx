@@ -24,7 +24,7 @@ export function TradeGalleryCard({ trade }: { trade: TradeWorkspaceDTO }) {
   return (
     <Link
       href={`/journal/${trade.dateKey}/trades/${trade.id}`}
-      className="glass group flex flex-col overflow-hidden rounded-2xl transition-all hover:-translate-y-0.5 hover:shadow-elevated"
+      className="glass group flex flex-col overflow-hidden rounded-2xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 focus-visible:ring-2 hover:shadow-elevated"
     >
       {image && (
         <div className="relative aspect-video w-full overflow-hidden bg-background/40">
@@ -32,7 +32,7 @@ export function TradeGalleryCard({ trade }: { trade: TradeWorkspaceDTO }) {
           <img
             src={image}
             alt={`${trade.assetSymbol} analysis`}
-            className="size-full object-cover transition-transform group-hover:scale-[1.02]"
+            loading="lazy" decoding="async" className="size-full object-contain"
           />
         </div>
       )}

@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { WorkspaceRedirect } from "@/components/shared/workspace-redirect";
+
 
 import { loadOwnedRun } from "../load-run";
 import {
@@ -39,7 +40,7 @@ export default async function BacktestSessionPage({
   const period: RunPeriod = { startDateKey: run.startDateKey, endDateKey: run.endDateKey, tradingWeekdays: run.tradingWeekdays };
   const requested = typeof query.date === "string" ? query.date : null;
   const dateKey = normalizeSessionDateKey(period, requested, run.resumeDateKey);
-  if (dateKey !== requested) redirect(`/backtesting/${run.id}/session?date=${dateKey}`);
+  if (dateKey !== requested) return <WorkspaceRedirect href={`/backtesting/${run.id}/session?date=${dateKey}`} label="session" />;
 
   const [data, replayState] = await Promise.all([
     loadTradingWorkspace(user.id, dateKey, { environment: "BACKTEST", runId: run.id }),

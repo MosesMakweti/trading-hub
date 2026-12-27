@@ -1,5 +1,5 @@
 import { requireUser } from "@/server/guards";
-import { Topbar } from "@/components/layout/topbar";
+import { DeskShell } from "@/components/layout/desk-shell";
 import { CommandCenter } from "@/components/shared/command-center";
 import { ResearchShell } from "@/components/simulation/research-shell";
 
@@ -7,9 +7,9 @@ export default async function ReplayLayout({ children }: { children: React.React
   const user = await requireUser();
   return (
     <>
-      <Topbar user={{ name: user.name, email: user.email }} />
+      <DeskShell key={user.id} user={{ id:user.id, name: user.name, email: user.email }} />
       <CommandCenter />
-      <ResearchShell replay>{children}</ResearchShell>
+      <div className="desk-content"><ResearchShell replay>{children}</ResearchShell></div>
     </>
   );
 }

@@ -121,36 +121,61 @@ export function StrategyVersionSnapshotView({
   const sessions = s.sessions ?? [];
   const confluences = s.confluences ?? [];
   const execution = s.execution ?? [];
+  const contents = [
+    ["Sessions", sessions.length],
+    ["Setups", s.setupTypes?.length ?? 0],
+    ["Entry models", s.entryModels.length],
+    ["Timeframes", s.timeframes.length],
+  ] as const;
+  const hasDetails = s.description || s.applicableAssets.length || confluences.length ||
+    execution.length || s.arsenalConcepts.length || s.frameworkSteps.length || tm ||
+    contents.some(([,count])=>count>0);
 
   return (
     <div className={embedded ? "space-y-4" : "mx-auto max-w-4xl space-y-6"}>
       {!embedded && (
-        <div className="flex items-start gap-2">
-          <Link
-            href={`/strategy-lab/${strategyId}`}
-            aria-label="Back to strategy"
-            className="mt-1 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <ChevronLeft className="size-4" />
-          </Link>
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight">{s.name}</h1>
-              <Badge variant="outline" className="tabular-nums">
-                Version {version}
-              </Badge>
-              <StrategyStatusBadge status={s.status} />
+        <header className="glass panel space-y-5">
+          <div className="flex items-start gap-2">
+            <Link
+              href={`/strategy-lab/${strategyId}`}
+              aria-label="Back to strategy"
+              className="mt-1 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ChevronLeft className="size-4" />
+            </Link>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{s.name}</h1>
+                <Badge variant="outline" className="tabular-nums">
+                  Version {version}
+                </Badge>
+                <StrategyStatusBadge status={s.status} />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Read-only snapshot · published{" "}
+                {new Date(createdAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </p>
+              {note && <p className="text-sm">{note}</p>}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Read-only snapshot · published{" "}
-              {new Date(createdAt).toLocaleString(undefined, {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
-            </p>
-            {note && <p className="text-sm">{note}</p>}
           </div>
-        </div>
+          {hasDetails ? (
+            <dl className="grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+              {contents.map(([label, count]) => (
+                <div key={label}>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="text-xl font-semibold tabular-nums">{count}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+              No setup details were saved in this version.
+            </p>
+          )}
+        </header>
       )}
 
       {(s.description || s.applicableAssets.length > 0) && (

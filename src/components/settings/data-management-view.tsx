@@ -177,12 +177,12 @@ export function DataManagementView({ counts }: { counts: DataCounts }) {
         {SECTIONS.map((section) => {
           const count = section.count(counts);
           return (
-            <div key={section.key} className="flex items-center gap-4 px-5 py-4">
-              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/40 text-muted-foreground">
+            <div key={section.key} className="grid grid-cols-[1fr_auto] items-center gap-3 p-4 sm:grid-cols-[auto_1fr_auto]">
+              <span className="hidden sm:inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/40 text-muted-foreground">
                 <section.icon className="size-4.5" />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{section.title}</span>
                   <span className="text-xs text-muted-foreground/70 tabular-nums">
                     {count} {section.noun}

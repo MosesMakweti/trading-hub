@@ -65,7 +65,7 @@ export function sessionStates(now: number): SessionState[] {
 }
 
 /** Full timeline (Today hero / dashboards). `variant="hero"` = white-on-art. */
-export function MarketSessionsTimeline({ variant = "surface", className }: { variant?: "surface" | "hero"; className?: string }) {
+export function MarketSessionsTimeline({ variant = "surface", clock = false, className }: { clock?: boolean; variant?: "surface" | "hero"; className?: string }) {
   const now = useNowMinute();
   const hero = variant === "hero";
   const from = now == null ? 0 : now - BACK;
@@ -84,7 +84,7 @@ export function MarketSessionsTimeline({ variant = "surface", className }: { var
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className={cn("text-xs font-semibold", hero ? "text-white/70" : "text-muted-foreground")}>Market sessions</div>
-        <div className={cn("text-[11px] tabular-nums", hero ? "text-white/60" : "text-muted-foreground")}>your local time</div>
+        <div className={cn("text-[11px] tabular-nums", hero ? "text-white/60" : "text-muted-foreground")}>{clock && now != null ? new Date(now * 60000).toLocaleTimeString(undefined, {hour:"2-digit",minute:"2-digit"}) + " local" : "your local time"}</div>
       </div>
       <div className="relative space-y-2.5">
         {(states ?? SESSIONS.map((s) => ({ id: s.id, name: LABEL[s.id as keyof typeof LABEL], open: false, minutes: null, bands: [] }))).map((s) => (

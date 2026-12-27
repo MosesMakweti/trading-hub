@@ -1,5 +1,6 @@
 "use client";
 
+import { Progress } from "@/components/ui/progress";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Images, ListChecks, Lock } from "lucide-react";
@@ -49,8 +50,8 @@ const ALL = "__all__";
 
 function Stat({ label, value, className, hint }: { label: string; value: string | number; className?: string; hint?: string }) {
   return (
-    <div className="min-w-0 rounded-lg border border-border px-2.5 py-2" title={hint}>
-      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+    <div className="min-w-0 px-2.5 py-2" title={hint}>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-base font-semibold tabular-nums", className)}>{value}</p>
     </div>
   );
@@ -224,7 +225,7 @@ export function WeeklyAuditWorkspace({
             {(scope.strategyId || scope.assetSymbols.length > 0) && <span className="text-[11px] text-muted-foreground">Each filter combination is its own audit.</span>}
           </div>
 
-          <div className={cn("grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-9", mode === "gallery" && "hidden")}>
+          <div className={cn("grid grid-cols-2 gap-1 rounded-xl bg-muted/40 p-2 sm:grid-cols-4 xl:grid-cols-7", mode === "gallery" && "hidden")}>
             <Stat label="Trades" value={t.executed} />
             <Stat label="Profitable" value={t.wins} className={t.wins > 0 ? "text-success" : undefined} />
             <Stat label="Losing" value={t.losses} className={t.losses > 0 ? "text-danger" : undefined} />
@@ -232,8 +233,11 @@ export function WeeklyAuditWorkspace({
             <Stat label="Net P&L" value={fmtPnl(t.netPnl)} className={toneOf(t.netPnl)} hint="Settled trades only" />
             <Stat label="Rule violations" value={summary.ruleViolations} className={summary.ruleViolations > 0 ? "text-danger" : undefined} hint="Trades you judged should not have been taken" />
             <Stat label="Missed setups" value={summary.missed.total} className={summary.missed.total > 0 ? "text-warning" : undefined} />
-            <Stat label="Days reviewed" value={`${summary.days.completed}/${summary.days.total}`} />
-            <Stat label="Review" value={status} className="text-sm" />
+          </div>
+          <div className={cn("flex flex-wrap items-center gap-3 text-xs",mode==="gallery" && "hidden")}>
+            <strong>{status}</strong>
+            <Progress label="Days reviewed" max={summary.days.total} value={summary.days.completed} className="min-w-16 flex-1"/>
+            <span className="text-muted-foreground tabular-nums">{summary.days.completed} of {summary.days.total} days reviewed</span>
           </div>
         </div>
 

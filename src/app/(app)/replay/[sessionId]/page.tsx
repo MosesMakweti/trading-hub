@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { WorkspaceRedirect } from "@/components/shared/workspace-redirect";
+import { notFound } from "next/navigation";
 
 import { requireUser } from "@/server/guards";
 import { getReplayReviewSession } from "@/server/services/replay-review.service";
@@ -23,5 +24,5 @@ export default async function ReplaySessionRedirect({
   if (session.strategyId) search.set("strategy", session.strategyId);
   if (session.assetSymbols.length > 0) search.set("assets", session.assetSymbols.join(","));
 
-  redirect(`/edge?${search.toString()}`);
+  return <WorkspaceRedirect href={`/edge?${search.toString()}`} label="weekly audit" />;
 }

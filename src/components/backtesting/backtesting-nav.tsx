@@ -26,8 +26,8 @@ export function BacktestingNav({ runId }: { runId: string | null }) {
   ];
 
   return (
-    <nav aria-label="Backtesting" className="-mx-1 overflow-x-auto">
-      <ul className="flex min-w-max items-center gap-1 border-b border-border px-1">
+    <nav aria-label="Backtesting" className="glass overflow-x-auto rounded-xl">
+      <ul className="flex min-w-max items-center gap-1 p-1">
         {items.map((item) => (
           <li key={item.label}>
             {item.href ? (
@@ -35,10 +35,8 @@ export function BacktestingNav({ runId }: { runId: string | null }) {
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-9 items-center px-3 text-sm font-medium transition-colors",
-                  item.active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                  "after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:transition-opacity",
-                  item.active ? "after:bg-foreground after:opacity-100" : "after:opacity-0",
+                  "relative inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium motion-safe:transition-colors focus-visible:ring-2",
+                  item.active ? "bg-(--tdm-cobalt) text-white shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 {item.label}

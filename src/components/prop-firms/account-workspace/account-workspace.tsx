@@ -107,8 +107,8 @@ export function AccountWorkspace({
         </div>
       )}
 
-      <Tabs defaultValue="overview">
-        <TabsList className="w-max flex-wrap">
+      <Tabs defaultValue="overview" className="min-w-0">
+        <div className="max-w-full overflow-x-auto pb-1"><TabsList aria-label="Account sections" className="h-auto w-max min-w-full [&_button]:min-h-9">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stages">Stages</TabsTrigger>
           <TabsTrigger value="rules">Rules</TabsTrigger>
@@ -119,7 +119,7 @@ export function AccountWorkspace({
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
-        </TabsList>
+        </TabsList></div>
 
         <TabsContent value="overview" className="mt-4">
           <OverviewTab account={account} trackRecord={trackRecord} ruleHealthByRuleId={ruleHealthByRuleId} ledger={ledger} />

@@ -97,15 +97,15 @@ export function CompanyWorkspace({
         </div>
       </div>
 
-      <Tabs defaultValue="overview">
-        <TabsList className="w-max">
+      <Tabs defaultValue="overview" className="min-w-0">
+        <div className="max-w-full overflow-x-auto pb-1"><TabsList aria-label="Company sections" className="h-auto w-max min-w-full [&_button]:min-h-9">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="accounts">Accounts</TabsTrigger>
           <TabsTrigger value="payouts">Payouts</TabsTrigger>
           <TabsTrigger value="costs">Costs</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
-        </TabsList>
+        </TabsList></div>
 
         <TabsContent value="overview" className="mt-4">
           <OverviewTab firm={firm} metrics={metrics} />

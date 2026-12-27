@@ -383,3 +383,38 @@
     font-size: 13px;
   }
 }
+
+.bt-replay > div {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.bt-scroll :is(#performance, #breakdowns, #executions) {
+  scroll-margin-top: 1rem;
+  min-width: 0;
+}
+.bt-scroll :is(#performance, #breakdowns) > * {
+  min-width: 0;
+}
+.bt-scroll > div > header.space-y-3 {
+  border-inline-start: 3px solid var(--bt-blue);
+  padding-inline-start: 1rem;
+}
+.bt-scroll > div > header.space-y-3 h1 {
+  font-size: clamp(1.45rem, 3vw, 2.1rem);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+
+/* Keep resize handles and off-canvas session content inside the chart.
+   The toolbar and account strip keep their own horizontal scrolling. */
+.bt-replay > div {
+  position: relative;
+  overflow-x: clip;
+}
+.bt-replay > div > header {
+  position: relative;
+}
+.bt-scroll #performance .recharts-responsive-container {
+  overflow: clip;
+}

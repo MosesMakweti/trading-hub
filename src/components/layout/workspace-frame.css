@@ -56,7 +56,7 @@
 }
 .suite-title > span,
 .suite-label {
-  font: 600 11px var(--font-mono);
+  font: 600 11px var(--font-sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--suite-accent);
@@ -101,6 +101,8 @@
   border-radius: 15px;
 }
 .pref-nav a {
+  position: relative;
+  isolation: isolate;
   flex: auto;
   text-align: center;
   font-weight: 500;
@@ -116,7 +118,7 @@
 }
 .pref-nav a[aria-current] {
   color: white;
-  background: linear-gradient(160deg, #236eea, #114eb6);
+
   box-shadow: 0 3px 10px #1358c928;
 }
 .pref-grid,
@@ -289,6 +291,9 @@
     border-left: none;
     border-top: 1px solid var(--border);
   }
+}
+@media (width < 48rem) {
+  .pref-nav a {display:none}
 }
 @media (max-width: 600px) {
   .suite-status > div > div + div {

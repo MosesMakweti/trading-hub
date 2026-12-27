@@ -1,3 +1,4 @@
+import { tradeImportFileSchema } from "@/lib/validation/trade-import";
 import { describe, expect, it } from "vitest";
 
 import { toExportRow, tradeNaturalKey, type TradeExportRecord } from "./trade-export";
@@ -53,5 +54,18 @@ describe("tradeNaturalKey", () => {
     expect(tradeNaturalKey(RECORD)).not.toBe(
       tradeNaturalKey({ ...RECORD, executionMinutes: 600 }),
     );
+  });
+});
+
+describe("JSON trade import compatibility", () => {
+  it("keeps pending P&L distinct from breakeven in a mixed export", () => {
+    const pending = { ...RECORD, performanceClosingPnlGross: null, performanceClosingPnlNet: null };
+    const flat = { ...RECORD, performanceClosingPnlGross: 0, performanceClosingPnlNet: 0 };
+    const records = [pending, flat, RECORD];
+    expect(tradeImportFileSchema.parse(JSON.parse(JSON.stringify(records)))).toEqual(records);
+  });
+
+  it("rejects malformed P&L instead of coercing it", () => {
+    expect(tradeImportFileSchema.safeParse([{ ...RECORD, performanceClosingPnlNet: "pending" }]).success).toBe(false);
   });
 });

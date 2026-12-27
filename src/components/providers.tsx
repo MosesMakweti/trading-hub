@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
 
@@ -16,7 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     >
       <SessionProvider>
         <TooltipProvider>
-          {children}
+          <MotionConfig reducedMotion="user">{children}</MotionConfig>
           <Toaster
             richColors
             position="top-right"

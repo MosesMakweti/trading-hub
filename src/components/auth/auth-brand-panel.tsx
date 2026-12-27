@@ -33,14 +33,14 @@ export function AuthBrandPanel() {
 
   const container: Variants = {
     hidden: {},
-    show: { transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.1 } },
+    show: { transition: { staggerChildren: reduce ? 0 : 0.04, delayChildren: reduce ? 0 : 0.1 } },
   };
   const item: Variants = {
     hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 14 },
     show: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: reduce ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
@@ -61,7 +61,7 @@ export function AuthBrandPanel() {
         aria-hidden
         viewBox="0 0 420 120"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 -z-10 h-2/5 w-full text-brand-lime"
+        className="absolute inset-x-0 bottom-0 -z-10 h-1/4 w-full text-brand-lime opacity-40"
       >
         <defs>
           <linearGradient id="auth-eq-area" x1="0" y1="0" x2="0" y2="1">
@@ -92,7 +92,7 @@ export function AuthBrandPanel() {
           cx={420}
           cy={10}
           r={4}
-          className="animate-pulse-glow fill-current"
+          className="fill-current"
           initial={reduce ? false : { scale: 0, opacity: 0 }}
           animate={reduce ? undefined : { scale: 1, opacity: 1 }}
           transition={{ duration: 0.4, delay: 2.2 }}
@@ -111,7 +111,7 @@ export function AuthBrandPanel() {
             <TraditoriumMark className="size-5" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Tradit<span className="font-mono font-medium text-brand-lime">orium</span>
+            Tradit<span className="font-medium text-brand-lime">orium</span>
           </span>
         </motion.div>
 

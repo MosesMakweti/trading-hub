@@ -212,7 +212,7 @@ export function HistoricalDataPanel({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <section aria-labelledby="import-heading" className="space-y-4 panel border border-border bg-card/60">
         <h2 id="import-heading" className="font-medium">Import MT5 M1 export</h2>
         <p className="text-xs text-muted-foreground">
@@ -260,7 +260,7 @@ export function HistoricalDataPanel({
           <ul className="space-y-3">
             {datasets.map((d) => (
               <li key={d.id} className="space-y-2 panel border border-border bg-card/60">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">
                       {d.symbol} <span className="text-xs text-muted-foreground">· MT5 M1{d.sourceSymbol !== d.symbol ? ` · broker ${d.sourceSymbol}` : ""}</span>
@@ -297,7 +297,7 @@ export function HistoricalDataPanel({
                       <label className="flex flex-wrap items-center gap-2">
                         <span className="text-muted-foreground">Attach to</span>
                         <select
-                          className="rounded-md border border-border bg-background px-2 py-1"
+                          className="min-w-0 max-w-full rounded-md border border-border bg-background px-2 py-1"
                           defaultValue=""
                           disabled={pinBusy}
                           aria-label={`Attach ${d.symbol} dataset to a run`}

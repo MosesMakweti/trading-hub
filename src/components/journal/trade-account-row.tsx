@@ -43,7 +43,7 @@ export function TradeAccountRow({
                 value={field.value}
                 onValueChange={field.onChange}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label={`Risk type for ${accountName}`} className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -60,7 +60,7 @@ export function TradeAccountRow({
             control={control}
             name={`allocations.${index}.riskValue`}
             render={({ field }) => (
-              <Input
+              <Input aria-label={`Risk value for ${accountName}`}
                 type="number"
                 step="0.01"
                 name={field.name}
@@ -76,7 +76,7 @@ export function TradeAccountRow({
             control={control}
             name={`allocations.${index}.closingPnlGross`}
             render={({ field }) => (
-              <Input
+              <Input aria-label={`Gross PnL for ${accountName}`}
                 type="number"
                 step="0.01"
                 name={field.name}
@@ -92,7 +92,7 @@ export function TradeAccountRow({
             control={control}
             name={`allocations.${index}.closingPnlNet`}
             render={({ field }) => (
-              <Input
+              <Input aria-label={`Net PnL for ${accountName}`}
                 type="number"
                 step="0.01"
                 name={field.name}

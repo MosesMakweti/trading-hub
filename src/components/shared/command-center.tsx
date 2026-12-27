@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -39,7 +39,7 @@ export function CommandCenter() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [, startTransition] = useTransition();
+  const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -67,17 +67,26 @@ export function CommandCenter() {
   useEffect(() => {
     if (!searchOpen || !query.trim()) return;
     let active = true;
-    const timeout = setTimeout(() => {
-      startTransition(async () => {
+    const timeout = setTimeout(async () => {
+      try {
         const matches = await globalSearch(query);
-        if (active) setResults(matches);
-      });
+        if (active) {
+          setResults(matches);
+          setStatus("idle");
+        }
+      } catch {
+        if (active) setStatus("failed");
+      }
     }, 200);
-    return () => {active=false;clearTimeout(timeout)};
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
   }, [query, searchOpen]);
 
   function select(href: string) {
     setSearchOpen(false);
+    setStatus("idle");
     setQuery("");
     setResults([]);
     router.push(href);
@@ -96,10 +105,20 @@ export function CommandCenter() {
           <CommandInput
             placeholder="Search workspaces, trades, accounts, entry models…"
             value={query}
-            onValueChange={(value)=>{setResults([]);setQuery(value)}}
+            aria-label="Search Traditorium"
+            onValueChange={(value) => {
+              setStatus(value.trim() ? "loading" : "idle");
+              setResults([]);
+              setQuery(value);
+            }}
           />
           <CommandList>
-            {query && !destinations.length && results.length === 0 && <CommandEmpty>No results found.</CommandEmpty>}
+            {status !== "idle" && (
+              <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
+                {status === "loading" ? "Searching records…" : "Record search failed. Edit your search to retry."}
+              </p>
+            )}
+            {status === "idle" && query.trim() && !destinations.length && results.length === 0 && <CommandEmpty>No results found.</CommandEmpty>}
             {destinations.length>0 && <CommandGroup heading="Workspaces">{destinations.map(item=><CommandItem key={item.href} value={item.href} onSelect={()=>select(item.href)}>{item.label}</CommandItem>)}</CommandGroup>}
             {Object.entries(grouped).map(([category, items]) => (
               <CommandGroup key={category} heading={category}>

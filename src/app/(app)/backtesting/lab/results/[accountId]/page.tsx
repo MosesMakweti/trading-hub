@@ -29,7 +29,7 @@ export default async function BacktestResultsPage({
     throw e;
   }
   return (
-    <FadeIn className="mx-auto max-w-6xl space-y-8">
+    <FadeIn className="mx-auto max-w-6xl space-y-6">
       <header className="space-y-3">
         <Link
           href="/backtesting/lab"
@@ -52,7 +52,12 @@ export default async function BacktestResultsPage({
           </ButtonLink>
         </div>
       </header>
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <nav className="flex flex-wrap gap-4 border-y border-border py-3 text-sm font-medium [&_a:hover]:underline" aria-label="Result sections">
+        <a href="#performance">Performance</a>
+        <a href="#executions">Closed trades ({r.trades.length})</a>
+        <a href="#breakdowns">Breakdowns</a>
+      </nav>
+      <section id="performance" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="panel border border-border bg-card">
           <h2 className="mb-2 text-sm font-medium">
             Performance · {r.trades.length} closed
@@ -144,11 +149,11 @@ export default async function BacktestResultsPage({
       </section>
       <StatsKpis stats={r.overall} />
       <TradeInspector trades={r.trades} currency={r.currency} />
-      <details className="space-y-4">
+      <details id="breakdowns" className="glass panel space-y-4">
         <summary className="cursor-pointer text-lg font-semibold">
           Inspect performance by instrument, direction and time
         </summary>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <StatsTable title="By instrument" groups={r.bySymbol} />
           <StatsTable title="By direction" groups={r.bySide} />
           <StatsTable title="By entry hour (server time)" groups={r.byHour} />

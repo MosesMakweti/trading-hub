@@ -356,3 +356,35 @@ layout; nothing loops except live-state indicators and loaders.
 - Accessibility: 4.5:1 text contrast, visible focus, keyboard paths, ADHD-friendly low friction.
 - Verification before shipping UI: both themes, desktop and 390px, no console errors (see CLAUDE.md
   browser workflow).
+
+## Shared interface implementation
+
+Use direct imports so server-rendered layouts can pass children into small client components. Keep data fetching, scoring, currency conversion and access control outside the design system.
+
+| Need | Reuse |
+| --- | --- |
+| Controls, overlays, form fields and keyboard handling | `components/ui` shadcn Base Nova primitives. Supply an accessible name for every icon-only Button. Use DialogTitle, field labels and visible keyboard focus. |
+| Cards and toolbars | Card or GlassSurface for resting material, GlassToolbar for labelled groups, raised glass only for floating content |
+| Headings and numbers | SectionHeading in brand/module-hero, MetricLedger and LedgerRow in viz/metric-ledger, static tabular figures for prices and live risk |
+| Status and feedback | Badge with a domain label, shared/empty-state, Skeleton inside a labelled busy region, existing Sonner provider |
+| Navigation and disclosure | layout/workspaces, Topbar and WorkspaceFrame own navigation and status. Use Tabs for panels, SegmentedControl for a single choice, shared/expandable-panel for optional content that retains form state. |
+| Effects | magicui/number-ticker for selected historical totals. Existing analytics/count-up imports remain valid. Pass a finite value only when known. Render unavailable values as text. |
+
+### Tokens and motion
+
+- globals.css owns brand, shadcn theme and text roles. liquid-glass.css owns optical properties and shadows. structure.css owns responsive spacing and radii. interaction-tokens.css maps those layers to Tailwind 4 and defines control sizes, timing and action glow. Use bg-canvas, bg-surface, text-ink, text-subtle-ink, border-divider, p-panel, gap-cluster and gap-section. Prefer font-figure with tabular-nums for metrics. Keep gains, losses and limits on domain semantic colors.
+- Use motion/react for new interactions. Import timing and movement from shared/motion-tokens. Press feedback takes 120 ms, disclosure 160 ms and entry 250 ms. Use FadeIn and StaggerList with StaggerItem for short lists. Use movement.layout for reordering, with keyboard move controls alongside drag. Never animate through intermediate financial values during order entry.
+- MotionConfig respects the device setting for layout and transforms. Explicitly gate opacity, counters, delays and decorative movement with useReducedMotion. CSS controls use --time-control and --ease-control. Keep the existing route template opt-outs for fixed workspaces. Avoid stacking entrance effects. Loading sheen stops after two passes.
+- Review individual registry sources before adding them. Run `npx shadcn view @magicui/number-ticker` to inspect upstream. Keep adaptations and MIT notices together. Check existing APIs before regenerating any local component.
+
+References: [shadcn registry](https://ui.shadcn.com/docs/registry/namespace), [Magic UI](https://magicui.design/docs/installation), [Motion for React](https://motion.dev/docs/react-installation).
+
+## Signed-in shell and daily brief
+
+DeskShell owns the fixed top bar and two independent information rails. Use layout/workspaces.ts for primary navigation and layout/information-rail.tsx for route guidance. Keep a single status bar for each workspace. When adding a fixed scrollport, register its edge in layout/rails.css or reuse WorkspaceFrame. Both docks reserve space at 1440px and above. Each can be compacted or closed. Smaller windows use one focus-managed drawer at a time, closed on navigation.
+
+- Mandatory live limits can move but have no minimize or delete action. Closing the dock keeps the trigger accessible.
+- Standard cards use market-session calculations, preparation milestones and user-entered news notes. TradingView embeds load only on request and receive no account or trade data. The read-only desk-brief endpoint derives the current date and user from the session. It must never create a day. Historical workspaces should label live data explicitly.
+- Page context follows the route. New cards need a stable ID in rail-preferences.ts and an entry in the rail renderer. Never store trading data in the preferences object.
+- Drag using the handle, use its arrow keys, click for move buttons or right-click the header for a context menu. Reset layout restores the default order and expanded cards. Local preferences are scoped by user and browser. The v2 registry assigns each card a side and imports the v1 order and minimized state on first use. Narrow-screen sheet visibility is temporary.
+- Compose DraggableCard inside Motion Reorder.Group. Use InteractiveCard for one action, GlassSurface for groups, Progress for known quantities and the existing KpiCard for metrics. Use an existing Badge with a text label for state. Keep destructive actions behind ConfirmDialog.

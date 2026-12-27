@@ -3,7 +3,7 @@ import { JournalDayPlan } from "./trade-setup-validation";
 import { inWindow } from "@/domain/strategies/strategy-evaluation";
 import { suggestedModels } from "@/domain/strategies/scenario-playbook";
 
-import { useEffect, useRef, useState } from "react";
+import { useId, useEffect, useRef, useState } from "react";
 import type { TradeIdeaPrefill } from "@/domain/native-replay/drawings/trade-idea";
 import { Controller, useFieldArray, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -216,6 +216,7 @@ export function TradeForm({
   showAccountAllocation = true,
   initialPlan,
 }: TradeFormProps) {
+  const formId = useId();
   const dayRef = useDayRef(dateKey);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -565,7 +566,7 @@ export function TradeForm({
                 value={field.value || NO_STRATEGY}
                 onValueChange={(v) => field.onChange(v === NO_STRATEGY ? "" : v)}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label="Strategy" className="w-full">
                   <SelectValue placeholder="No strategy (freeform)" />
                 </SelectTrigger>
                 <SelectContent>
@@ -629,12 +630,12 @@ export function TradeForm({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Execution time</Label>
+            <Label className="text-xs" htmlFor={`${formId}-time`}>Execution time</Label>
             <Controller
               control={control}
               name="executionMinutes"
               render={({ field }) => (
-                <Input
+                <Input id={`${formId}-time`}
                   type="time"
                   name={field.name}
                   value={minutesToTimeString(field.value as number)}
@@ -651,7 +652,7 @@ export function TradeForm({
               name="direction"
               render={({ field }) => (
                 <Select items={{ LONG: "Long", SHORT: "Short" }} value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger aria-label="Direction" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -694,7 +695,7 @@ export function TradeForm({
                     value={field.value ?? NO_SESSION}
                     onValueChange={(v) => field.onChange(v === NO_SESSION ? null : v)}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger aria-label="Session" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -718,7 +719,7 @@ export function TradeForm({
               name="higherTimeframeBias"
               render={({ field }) => (
                 <Select items={{ BULLISH: "Bullish", BEARISH: "Bearish" }} value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger aria-label="Higher-timeframe bias" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -731,8 +732,8 @@ export function TradeForm({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Bias confidence %</Label>
-            <Input type="number" min={0} max={100} {...register("biasConfidencePercent")} />
+            <Label className="text-xs" htmlFor={`${formId}-confidence`}>Bias confidence %</Label>
+            <Input id={`${formId}-confidence`} type="number" min={0} max={100} {...register("biasConfidencePercent")} />
           </div>
         </div>
 
@@ -776,7 +777,7 @@ export function TradeForm({
                 value={field.value ?? NO_ENTRY_MODEL}
                 onValueChange={(v) => field.onChange(v === NO_ENTRY_MODEL ? null : v)}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label="Entry model" className="w-full">
                   <SelectValue placeholder="Select an entry model" />
                 </SelectTrigger>
                 <SelectContent>
@@ -842,16 +843,16 @@ export function TradeForm({
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Timeframe</Label>
-              <Input placeholder="15m" value={planTimeframe} onChange={(e) => setPlanTimeframe(e.target.value)} />
+              <Label className="text-xs" htmlFor={`${formId}-timeframe`}>Timeframe</Label>
+              <Input id={`${formId}-timeframe`} placeholder="15m" value={planTimeframe} onChange={(e) => setPlanTimeframe(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Planned entry</Label>
-              <Input type="number" step="any" value={planEntry} onChange={(e) => setPlanEntry(e.target.value)} />
+              <Label className="text-xs" htmlFor={`${formId}-entry`}>Planned entry</Label>
+              <Input id={`${formId}-entry`} type="number" step="any" value={planEntry} onChange={(e) => setPlanEntry(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Planned stop-loss</Label>
-              <Input type="number" step="any" value={planStopLoss} onChange={(e) => setPlanStopLoss(e.target.value)} />
+              <Label className="text-xs" htmlFor={`${formId}-stop`}>Planned stop-loss</Label>
+              <Input id={`${formId}-stop`} type="number" step="any" value={planStopLoss} onChange={(e) => setPlanStopLoss(e.target.value)} />
             </div>
           </div>
 
@@ -884,7 +885,7 @@ export function TradeForm({
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                     <Input
                       className="text-xs"
-                      value={t.label}
+                      aria-label={`Target ${t.targetOrder} label`} value={t.label}
                       onChange={(e) => updatePlanTarget(t.key, { label: e.target.value })}
                       placeholder="Label"
                     />
@@ -893,7 +894,7 @@ export function TradeForm({
                       step="any"
                       className="text-xs"
                       placeholder="Price"
-                      value={t.targetPrice}
+                      aria-label={`Target ${t.targetOrder} price`} value={t.targetPrice}
                       onChange={(e) => updatePlanTarget(t.key, { targetPrice: e.target.value })}
                     />
                     <Input
@@ -901,7 +902,7 @@ export function TradeForm({
                       step="any"
                       className="text-xs"
                       placeholder="Close %"
-                      value={t.plannedClosePercent}
+                      aria-label={`Target ${t.targetOrder} close percentage`} value={t.plannedClosePercent}
                       onChange={(e) => updatePlanTarget(t.key, { plannedClosePercent: e.target.value })}
                     />
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -925,7 +926,7 @@ export function TradeForm({
                   <Input
                     className="text-xs"
                     placeholder="Management instruction (e.g. move stop to break-even after this fills)"
-                    value={t.managementInstruction}
+                    aria-label={`Target ${t.targetOrder} management instruction`} value={t.managementInstruction}
                     onChange={(e) => updatePlanTarget(t.key, { managementInstruction: e.target.value })}
                   />
                 </div>
@@ -992,8 +993,8 @@ export function TradeForm({
                 : "Optional override of the account's default risk% for this trade only. Leave blank to use the configured default. PnL is calculated automatically from the realized result once the trade closes — never entered manually."}
             </p>
             <div className="max-w-[12rem] space-y-1.5">
-              <Label className="text-xs">Risk override (%)</Label>
-              <Input
+              <Label className="text-xs" htmlFor={`${formId}-risk`}>Risk override (%)</Label>
+              <Input id={`${formId}-risk`}
                 type="number"
                 step="0.01"
                 min="0"
@@ -1095,42 +1096,42 @@ export function TradeForm({
             <h2 className="text-[15px] font-semibold text-foreground">Psychology</h2>
             <div className="panel-grid grid-cols-1 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">Pre-trade mindset</Label>
+                <Label className="text-xs" htmlFor={`${formId}-mindset`}>Pre-trade mindset</Label>
                 <Controller
                   control={control}
                   name="psychPreTradeMindset"
                   render={({ field }) => (
-                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                    <Textarea id={`${formId}-mindset`} rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
                   )}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Post-trade reflection</Label>
+                <Label className="text-xs" htmlFor={`${formId}-reflection`}>Post-trade reflection</Label>
                 <Controller
                   control={control}
                   name="psychPostTradeReflection"
                   render={({ field }) => (
-                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                    <Textarea id={`${formId}-reflection`} rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
                   )}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Lessons learned</Label>
+                <Label className="text-xs" htmlFor={`${formId}-lessons`}>Lessons learned</Label>
                 <Controller
                   control={control}
                   name="psychLessonsLearned"
                   render={({ field }) => (
-                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                    <Textarea id={`${formId}-lessons`} rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
                   )}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">What to work on next</Label>
+                <Label className="text-xs" htmlFor={`${formId}-improve`}>What to work on next</Label>
                 <Controller
                   control={control}
                   name="psychWhatToWorkOn"
                   render={({ field }) => (
-                    <Textarea rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
+                    <Textarea id={`${formId}-improve`} rows={3} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} />
                   )}
                 />
               </div>

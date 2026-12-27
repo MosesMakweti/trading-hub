@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./liquid-glass.css";
+@import "./interaction-tokens.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -775,7 +776,7 @@
     transparent 70%
   );
   background-size: 200% 100%;
-  animation: sheen 1.6s ease-in-out infinite;
+  animation: sheen var(--time-sheen) ease-in-out 2;
 }
 @keyframes candle-rise {
   0%, 100% { transform: scaleY(0.35); opacity: 0.45; }

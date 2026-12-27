@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Check, History } from "lucide-react";
 
+import { FadeIn } from "@/components/shared/motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { createPropFirmAccountAction } from "@/actions/prop-firms.actions";
@@ -198,21 +199,24 @@ export function AddAccountWizard({
   }
 
   return (
-    <div className="glass mx-auto max-w-2xl space-y-4 rounded-2xl p-6">
+    <div className="glass mx-auto max-w-2xl space-y-5 rounded-2xl p-4 sm:p-6">
       <div>
-        <h1 className="text-lg font-medium">Add a purchased account</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight">Add a purchased account</h1>
+        <p role="status" className="mt-1 text-sm text-muted-foreground">
           Step {stepIndex + 1} of {WIZARD_STEPS.length} · {WIZARD_STEP_LABELS[step]}
         </p>
       </div>
 
-      <div className="flex gap-1" aria-hidden>
+      <ol aria-label="Account setup" className="flex gap-1">
         {WIZARD_STEPS.map((s, i) => (
-          <div key={s} className={cn("h-1 flex-1 rounded-full", i <= stepIndex ? "bg-primary" : "bg-muted")} />
+          <li key={s} aria-current={s===step?"step":undefined} className="min-w-0 flex-1">
+            <div className={cn("h-1 rounded-full motion-safe:transition-colors",i <= stepIndex ? "bg-primary" : "bg-muted")} />
+            <span className={cn("max-sm:sr-only mt-2 block text-xs", i === stepIndex ? "font-semibold" : "text-muted-foreground")}>{WIZARD_STEP_LABELS[s]}</span>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className="min-h-72">
+      <FadeIn key={step} className="sm:min-h-48">
         {step === "FIRM" && <StepFirm firms={firms} draft={draft} onSelect={handleSelectFirm} />}
         {step === "MODEL" && (
           <StepModel
@@ -233,7 +237,7 @@ export function AddAccountWizard({
           />
         )}
         {step === "REVIEW" && <StepReview draft={draft} />}
-      </div>
+      </FadeIn>
 
       <div className="flex items-center justify-between border-t border-border pt-4">
         <Button type="button" variant="ghost" onClick={goBack} disabled={stepIndex === 0} className="gap-1.5">

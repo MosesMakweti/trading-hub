@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation";
+import { WorkspaceRedirect } from "@/components/shared/workspace-redirect";
+
 
 export default async function BacktestRunIndex({ params }: { params: Promise<{ runId: string }> }) {
   const { runId } = await params;
-  redirect(`/backtesting/${runId}/session`);
+  return <WorkspaceRedirect href={`/backtesting/${runId}/session`} label="session" />;
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Crosshair, Library, Search } from "lucide-react";
+import { Crosshair, Library, Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { StaggerList, StaggerItem } from "@/components/shared/motion";
 import { StrategyStatusBadge } from "@/components/strategy-lab/strategy-status-badge";
 import { filterPatterns } from "@/domain/strategies/patterns";
 import type { PatternDTO } from "@/types/strategies";
-import { ModuleHero } from "@/components/brand/module-hero";
+import { CollectionHeading } from "@/components/shared/collection-heading";
 
 function PatternCard({ pattern }: { pattern: PatternDTO }) {
   const preview = pattern.conditionsPreview || pattern.descriptionPreview;
@@ -27,7 +27,7 @@ function PatternCard({ pattern }: { pattern: PatternDTO }) {
         <StrategyStatusBadge status={pattern.strategyStatus} />
       </div>
 
-      {preview && <p className="line-clamp-2 text-sm text-muted-foreground">{preview}</p>}
+      {preview && <p className="text-sm text-muted-foreground">{preview}</p>}
 
       <Link
         href={`/strategy-lab/${pattern.strategyId}`}
@@ -42,42 +42,40 @@ function PatternCard({ pattern }: { pattern: PatternDTO }) {
 
 export function PatternLibraryView({ patterns }: { patterns: PatternDTO[] }) {
   const [query, setQuery] = useState("");
-  const filtered = useMemo(() => filterPatterns(patterns, query), [patterns, query]);
+  const [strategy, setStrategy] = useState("");
+  const filtered = useMemo(
+    () => filterPatterns(patterns, query).filter((p) => !strategy || p.strategyId === strategy),
+    [patterns, query, strategy],
+  );
 
-  const strategyCount = new Set(patterns.map((p) => p.strategyId)).size;
+  const strategies = new Map(patterns.map((p) => [p.strategyId, p.strategyName]));
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Back to Strategy Lab"
-          nativeButton={false}
-          render={<Link href="/strategy-lab" />}
-        >
-          <ChevronLeft />
-        </Button>
-        <ModuleHero
-          scene="research"
-          eyebrow="Strategy Lab"
-          icon={Crosshair}
-          title="Pattern Library"
-          size="sm"
-          className="flex-1"
-          description="Every entry model across your strategies — your whole library of setups in one place."
-        />
-      </div>
+      <CollectionHeading
+        href="/strategy-lab"
+        parent="Strategy Lab"
+        title="Pattern Library"
+        shown={filtered.length}
+        total={patterns.length}
+      >
+        Compare entry conditions across your strategies.
+      </CollectionHeading>
 
       {patterns.length === 0 ? (
         <EmptyState
+          action={
+            <Button nativeButton={false} render={<Link href="/strategy-lab" />}>
+              Open Strategy Lab
+            </Button>
+          }
           icon={Crosshair}
           title="No patterns yet"
           description="Add entry models to your strategies (Strategy → Entry Models) and they'll be catalogued here as a searchable library of setups."
         />
       ) : (
         <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="glass rounded-2xl p-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -88,15 +86,33 @@ export function PatternLibraryView({ patterns }: { patterns: PatternDTO[] }) {
                 aria-label="Search patterns"
               />
             </div>
-            <p className="text-xs text-muted-foreground">
-              {filtered.length} of {patterns.length} pattern{patterns.length === 1 ? "" : "s"} ·{" "}
-              {strategyCount} strateg{strategyCount === 1 ? "y" : "ies"}
-            </p>
+            <select
+              aria-label="Filter by strategy"
+              className="min-w-0 rounded-xl border border-border bg-background px-3 py-2 text-sm sm:max-w-xs"
+              value={strategy}
+              onChange={(e) => setStrategy(e.target.value)}
+            >
+              <option value="">All strategies</option>
+              {Array.from(strategies, ([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {filtered.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
-              No patterns match &ldquo;{query}&rdquo;.
+              No matching patterns.{" "}
+              <button
+                className="underline"
+                onClick={() => {
+                  setStrategy("");
+                  setQuery("");
+                }}
+              >
+                Clear filters
+              </button>
             </p>
           ) : (
             <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2">

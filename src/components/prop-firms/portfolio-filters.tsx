@@ -57,12 +57,12 @@ export function PortfolioFilters({
         </SelectContent>
       </Select>
 
-      <div className="flex items-center gap-1.5">
+      <div className="grid w-full min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:w-auto">
         <Input
           type="date"
           value={dateRange.from ?? ""}
           onChange={(e) => onDateRangeChange({ ...dateRange, from: e.target.value || null })}
-          className="h-9 w-auto"
+          className="h-9 w-full px-2 text-xs sm:w-auto sm:text-sm"
           aria-label="Purchased from date"
         />
         <span className="text-xs text-muted-foreground">to</span>
@@ -70,7 +70,7 @@ export function PortfolioFilters({
           type="date"
           value={dateRange.to ?? ""}
           onChange={(e) => onDateRangeChange({ ...dateRange, to: e.target.value || null })}
-          className="h-9 w-auto"
+          className="h-9 w-full px-2 text-xs sm:w-auto sm:text-sm"
           aria-label="Purchased to date"
         />
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { movement } from "@/components/shared/motion-tokens";
 import { useId, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -39,8 +40,8 @@ export function SegmentedControl<T extends string>({
         <motion.label
           key={option.value}
           whileTap={reduce || disabled || option.disabled ? undefined : { scale: 0.97 }}
-          transition={{ duration: 0.12 }}
-          className="glass-option relative inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full border border-transparent px-3 text-sm font-medium text-muted-foreground"
+          transition={movement.press}
+          className="glass-option relative inline-flex min-h-[var(--spacing-control)] cursor-pointer items-center justify-center rounded-full border border-transparent px-3 text-sm font-medium text-muted-foreground"
         >
           <input
             type="radio"

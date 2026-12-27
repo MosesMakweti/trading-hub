@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="grid min-h-screen w-full lg:grid-cols-2">
       <AuthBrandPanel />
 
-      <div className="relative flex flex-col items-center justify-center overflow-hidden p-6 sm:p-10">
+      <div className="relative isolate flex flex-col items-center justify-center overflow-hidden px-4 py-20 sm:px-10">
         {/* Ambient depth so the form panel reads as a lit surface, not a void. */}
         <div
           aria-hidden
@@ -27,11 +27,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <TraditoriumMark className="size-5" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Tradit<span className="font-mono font-medium text-primary">orium</span>
+            Tradit<span className="font-medium text-primary">orium</span>
           </span>
         </div>
 
-        <div className="w-full max-w-sm">{children}</div>
+        <div className="glass w-full max-w-md rounded-3xl p-6 sm:p-9">{children}</div>
       </div>
     </div>
   );

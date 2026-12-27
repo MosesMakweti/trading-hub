@@ -22,8 +22,9 @@ export const tradeExportRecordSchema = z.object({
   biasConfidencePercent: z.number().int().min(0).max(100),
   expectedRR: z.number().nullable(),
   actualRR: z.number().nullable(),
-  performanceClosingPnlGross: z.number(),
-  performanceClosingPnlNet: z.number(),
+  // Unsettled exports preserve pending P&L as null. These fields are informational.
+  performanceClosingPnlGross: z.number().nullable(),
+  performanceClosingPnlNet: z.number().nullable(),
   psychPreTradeMindset: z.string().nullable(),
   psychPostTradeReflection: z.string().nullable(),
   psychLessonsLearned: z.string().nullable(),

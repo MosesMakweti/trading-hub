@@ -18,7 +18,7 @@
   --glass-control-light: linear-gradient(#ffffff38, #1558c908);
   --glass-focus: var(--tdm-cobalt);
   --glass-highlight: var(--tdm-cobalt);
-  --glass-duration: 160ms;
+  --glass-duration: var(--time-control);
   --glass-shadow: inset 0 1px var(--glass-edge), 0 5px 12px #0001;
   --glass-shadow-control: inset 0 1px var(--glass-edge), 0 3px 5px #0002;
   --glass-shadow-raised:
@@ -84,9 +84,9 @@
   .glass-option {
     font-variant-numeric: tabular-nums;
     transition:
-      background-color var(--glass-duration),
-      border-color var(--glass-duration),
-      box-shadow var(--glass-duration);
+      background-color var(--glass-duration) var(--ease-control),
+      border-color var(--glass-duration) var(--ease-control),
+      box-shadow var(--glass-duration) var(--ease-control);
   }
   @media (hover: hover) {
     :is(.glass-action, .glass-field, .glass-option):hover:not(
