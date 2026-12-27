@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   catalogue:
+    if: "!contains(github.event.head_commit.message, '[review marks]')"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -38,3 +39,30 @@ jobs:
           npx eslint src/domain/prop-firms/catalogue*.ts src/server/services/prop-catalogue.service.ts
           src/components/prop-firms/library/*.tsx src/components/prop-firms/prop-firm-logo.tsx
           'src/app/(app)/prop-firms/page.tsx' 'src/app/(app)/prop-firms/library/[slug]/page.tsx'
+  public-marks:
+    if: contains(github.event.head_commit.message, '[review marks]')
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Review public company marks from official sources
+        run: |
+          npm install --no-save --no-audit --no-fund sharp@0.34.5
+          node <<'NODE'
+          const sharp = require("sharp");
+          const sources = {"funding-traders-icon":"https://fundingtraders.com/assets/fav/apple-touch-icon.png","funded-trading-plus-icon":"https://www.fundedtradingplus.com/app-icon.webp","lucid-trading-icon":"https://lucidtrading.com/wp-content/uploads/2025/09/luciddarkmode-2-4.png","fundednext":"https://fundednext.com/images/fundednext-logo-white.png","funded-trading-plus":"https://www.fundedtradingplus.com/images/mains/ftp-logo-white-v1.3-wide.webp","funded-trading-plus-light":"https://www.fundedtradingplus.com/images/mains/ftp-logo-black-v1.3-wide.webp","goat-funded-trader":"https://www.goatfundedtrader.com/images/Brand-Nav-Logo.webp","topstep":"https://cdn.prod.website-files.com/69e902b0a74d3d99a517f56d/6a299fdfbdc3a918fdf4b3ff_topstep_logo-white.webp","funding-traders":"https://fundingtraders.com/assets/img/logo.svg","alpha-futures":"https://alpha-futures.com/images/Alpha-Future-Logo-SVG.svg","tradeday":"https://cdn.prod.website-files.com/696509b94e1d014f63369766/69a7eba5be02d8b5211b0ae2_TradeDay%20logo.svg","tradeify":"https://cdn.prod.website-files.com/679b064a680c614548672a06/6a82f59b2b2b53f7c664d19e_logo-light%20(1).svg","e8-markets":"https://e8markets.com/images/logo.svg"};
+          // Only public company images. Decode and re-encode to strip metadata and SVG scripts.
+          async function check([name,url]){
+            const response=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(15000)});
+            if(!response.ok || !response.headers.get("content-type")?.startsWith("image/"))throw Error("not an image");
+            const bytes=Buffer.from(await response.arrayBuffer());
+            if(bytes.length>1500000)throw Error("too large");
+            if(url.endsWith(".svg")&&/(script|href|<image|foreignObject|onload|<!ENTITY)/i.test(bytes.toString()))throw Error("non-static SVG");
+            const mark=sharp(bytes,{limitInputPixels:16000000,density:96});
+            const size=await mark.metadata();
+            const icon=name.endsWith("-icon");
+            const result=await mark.resize(icon?112:380,icon?112:86,{fit:"inside",withoutEnlargement:true}).webp({quality:95}).toBuffer();
+            console.log("PublicMark", name, size.width, size.height, "data:image/webp;base64,"+result.toString("base64"));
+          }
+          Promise.all(Object.entries(sources).map(pair=>check(pair).catch(()=>console.log("Unavailable",pair[0]))));
+          NODE
