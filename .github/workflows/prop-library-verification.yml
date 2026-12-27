@@ -1,0 +1,40 @@
+name: Prop library verification
+on:
+  push:
+    branches: [feature/prop-firm-library-recovery]
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: trading_hub_test
+          POSTGRES_PASSWORD: test_runner
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trading_hub_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:test_runner@localhost:5432/trading_hub_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx prisma validate
+      - run: npx prisma migrate deploy
+      - run: npx prisma migrate status
+      - run: npm test -- src/domain/prop-firms src/server/services/prop-firms.service.test.ts src/server/services/accounts.service.test.ts
+      - run: npm run typecheck
+      - run: >-
+          npx eslint src/domain/prop-firms/catalogue*.ts src/server/services/prop-catalogue.service.ts
+          src/components/prop-firms/library/*.tsx src/components/prop-firms/prop-firm-logo.tsx
+          'src/app/(app)/prop-firms/page.tsx' 'src/app/(app)/prop-firms/library/[slug]/page.tsx'
