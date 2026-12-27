@@ -1,3 +1,4 @@
+import { ArcGauge, ComparisonBar } from "./report-visuals";
 import {InstrumentLabel} from "@/components/brand/instrument-glyph";
 import {
   CandlestickChart,
@@ -133,6 +134,7 @@ export function AnalyticsModule({
   const d = trading;
   const c = canonical;
   const summary = d.counterfactual.summary;
+  const maxOccurrences = Math.max(1, ...d.executionQuality.byCause.map((item) => item.occurrences));
 
   const reports: Report[] = [];
   const settledDays = new Set(d.drawdownCurve.slice(1).map((point) => point.dateKey));
@@ -457,17 +459,13 @@ export function AnalyticsModule({
               {d.executionQuality.sampleSize === 0 ? (
                 <p className="text-xs text-muted-foreground/60 italic">No trades with a confirmed plan yet.</p>
               ) : (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="font-medium">Plan-follow rate</span>
-                    <div className="flex items-center gap-2">
+                <div className="execution-visual">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <span className="font-medium">Plan-follow rate</span>
                       <SampleTag count={d.executionQuality.sampleSize} />
-                      <span className="font-semibold tabular-nums">
-                        {d.executionQuality.planFollowRatePercent != null
-                          ? `${d.executionQuality.planFollowRatePercent.toFixed(0)}%`
-                          : "—"}
-                      </span>
                     </div>
+                    <ArcGauge value={d.executionQuality.planFollowRatePercent} limit={100} label="Plan-follow rate" format="percent"/>
                   </div>
                   {d.executionQuality.byCause.length === 0 ? (
                     <p className="text-xs text-muted-foreground/60 italic">
@@ -479,11 +477,14 @@ export function AnalyticsModule({
                         Where plans differed (by cause)
                       </span>
                       {d.executionQuality.byCause.map((c) => (
-                        <div key={c.cause} className="flex items-center justify-between gap-2 text-xs">
-                          <span>{c.label}</span>
-                          <span className="tabular-nums text-muted-foreground">
-                            {c.occurrences}× · avg {fmtR(c.avgCostR)}
-                          </span>
+                        <div key={c.cause}>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span>{c.label}</span>
+                            <span className="tabular-nums text-muted-foreground">
+                              {c.occurrences}× · avg {fmtR(c.avgCostR)}
+                            </span>
+                          </div>
+                          <ComparisonBar fraction={c.occurrences / maxOccurrences} color="linear-gradient(90deg,#1558c9,#6dbbff)" />
                         </div>
                       ))}
                     </div>

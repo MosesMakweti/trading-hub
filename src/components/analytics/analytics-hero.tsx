@@ -1,4 +1,5 @@
-import { LedgerFocus, PerformanceBand } from "@/components/analytics/performance-band";
+import { ReportVisuals } from "./report-visuals";
+import { LedgerFocus } from "@/components/analytics/performance-band";
 import type { CanonicalAnalyticsSummary } from "@/server/services/analytics-canonical.service";
 import type { getAnalyticsData } from "@/server/services/analytics.service";
 import { MIN_EXPECTANCY_SAMPLE } from "@/domain/performance/expectancy";
@@ -14,6 +15,7 @@ export function AnalyticsHero({
   trading: Awaited<ReturnType<typeof getAnalyticsData>>["trading"];
 }) {
   const settled = o.finalizedTrades;
+  const gains = d.catalog.filter((t) => t.pnl != null && t.pnl > 0).length;
   const stats = [
     ["Realised R", hasR ? fmtR(o.totalRealizedR) : "—", settled + " finalised"],
     ["Win rate", o.winRate == null ? "—" : o.winRate.toFixed(1) + "%", "R outcomes"],
@@ -24,12 +26,13 @@ export function AnalyticsHero({
   return (
     <section className="report-hero" aria-label="Performance summary">
       <LedgerFocus label="Total P&L · Performance account" ledger={d} />
-      <PerformanceBand
-        ledger={d}
+      <ReportVisuals
+        profit={d.grossProfit}
+        loss={d.grossLoss}
+        gains={gains}
+        losses={d.closedTrades - gains - d.breakevenTrades}
         rate={o.winRate}
-        wins={o.winningTrades}
-        losses={o.losingTrades}
-        flat={o.breakevenTrades}
+        counts={[o.winningTrades, o.losingTrades, o.breakevenTrades]}
         winner={o.averageWinnerR}
         loser={o.averageLoserR}
         factor={o.profitFactor}
