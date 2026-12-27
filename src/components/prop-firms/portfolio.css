@@ -1,0 +1,61 @@
+.pm,.pm-nav,.pm-empty,.pm-docs{font-variant-numeric:tabular-nums;font-size:13px}
+.pm-nav,.pm-tools,.pm-totals{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pm-nav a,.pm-tools :is(input,select,button),.pm-docs article,.pm-empty,.pm-totals{
+  padding:10px 14px;border-radius:var(--glass-radius-control,12px);background:var(--glass-plane);
+  border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);max-width:100%
+}
+.pm-tools input{flex:1 1 205px;min-width:0}
+.pm-tools select{background-color:var(--background)}
+.pm-nav [aria-current],.pm-tools [aria-pressed=true]{background:#1558c9;color:white}
+.pm button{cursor:pointer}
+.pm button:disabled{cursor:default;opacity:.55}
+.pm-totals>div{flex:1 1 140px}
+.pm-totals dd{font-size:16px;font-weight:600}
+.pm p,.pm-totals dt,.pm-docs p{font-size:12px;color:var(--muted-foreground)}
+.pm-viewport,.pm-list{color:#eef4ff;background:#070b13;border-radius:18px;border:1px solid #91aff532}
+.pm-viewport{height:clamp(325px,62dvh,880px);overflow:auto;touch-action:none;cursor:grab;user-select:none;overscroll-behavior:contain}
+.pm-viewport:active{cursor:grabbing}
+.pm-world{transform-origin:0 0;position:relative;background:radial-gradient(#abc5ff26 .9px,transparent 1px) 0 0/18px 18px}
+.pm-world>svg{position:absolute;inset:0;pointer-events:none;fill:none;stroke:#6a9aff9c;stroke-width:1.5}
+.pm-world>svg path:last-child{stroke:#94baff}
+.pm-node{background:linear-gradient(130deg,#1b2333f7,#0c101bf7);box-shadow:inset 0 1px #ffffff18,0 8px 20px #0003;border:1px solid #ffffff24;border-radius:16px;position:relative}
+.pm-viewport .pm-node{width:286px;position:absolute;max-height:289px;overflow:auto}
+.pm-viewport .pm-parent{max-height:none}
+.pm-parent,.pm-account{display:grid;gap:7px;padding:16px;line-height:1.4}
+.pm-node strong,.pm-node small,.pm-account>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-node strong{font-size:16px}
+.pm-node small,.pm-node dt,.pm-account>span{font-size:11px;color:#b0c0db}
+.pm-parent{background:linear-gradient(135deg,#152d52,#101624)}
+.pm-parent small{white-space:normal}
+.pm-parent>button:not([data-handle]){display:flex;align-items:center;gap:10px;text-align:left}
+.pm-parent strong{flex:1;min-width:0}
+.pm-node dl{border-top:1px solid #ffffff1f;padding-top:6px}
+.pm-node dl>div{display:flex;justify-content:space-between;gap:6px;align-items:center;min-height:25px}
+.pm-node dd{text-align:right;font-size:12px}
+.pm-node progress{width:100%;height:5px;accent-color:#d4ff24}
+.pm-node [data-risk=SAFE]{color:#74e1bb}
+.pm-node [data-risk=APPROACHING]{color:#ffd27e}
+.pm-node :is([data-risk=CRITICAL],[data-risk=BREACHED]){color:#ff938f}
+.pm-node:has([data-match=true]),.pm-node:focus-within{border-color:#d4ff24;box-shadow:0 0 0 2px #d4ff243d}
+.pm-node [data-handle]{position:absolute;right:6px;top:5px;touch-action:none;background:#243650;border-radius:8px;font-size:20px;width:38px;height:38px;cursor:move}
+.pm-node:has([data-handle]) :is(.pm-account>small,.pm-parent>button:not([data-handle])){padding-right:36px}
+.pm-list{padding:10px}
+.pm-list section{display:grid;gap:10px;margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.pm-list .pm-parent{grid-column:1/-1}
+.pm-list .pm-node{min-width:0;inset:auto!important}
+.pm-list .pm-node>*{min-width:0}
+.pm-docs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.pm-docs article{display:grid;gap:8px;overflow-wrap:anywhere}
+.pm-docs a,.pm-empty a{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  .pm-node{transition:box-shadow .15s,border-color .15s}
+  .pm-node:hover{border-color:#8dbeff;box-shadow:0 8px 24px #1558c92e}
+  .pm-world>svg g{animation:pm-connect .22s ease-out}
+  @keyframes pm-connect{from{opacity:0}to{opacity:1}}
+}
+@media(max-width:600px){
+  .pm-tools :is(input,select,button),.pm-nav a{min-height:44px;padding:9px}
+  .pm-tools input{flex-basis:65%}
+  .pm-totals>div{flex-basis:114px}
+  .pm-totals dd{font-size:14px}
+}
