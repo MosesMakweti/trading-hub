@@ -2291,6 +2291,7 @@ enum MarketCategory {
 // Identity/branding only: it must never be read as "these are this firm's
 // current rules" — rules live per-stage, entered by the trader.
 model PropFirmDirectoryEntry {
+  catalogue      PropCatalogue?
   id             String           @id @default(cuid())
   companyName    String
   slug           String           @unique
@@ -5728,4 +5729,63 @@ model StrategyExperiment {
 
   @@index([userId, status])
   @@index([baselineStrategyId, sequence])
+}
+
+// Admin-curated discovery records. Legacy directory membership is independent
+// of programme publication. A revision stores its entire phase/rule graph.
+model PropCatalogue {
+  slug         String @id
+  firm         PropFirmDirectoryEntry @relation(fields: [slug], references: [slug], onDelete: Restrict, onUpdate: Restrict)
+  brand        Json
+  checkedAt    DateTime?
+  affiliateUrl String?
+  offer        Json?
+  markets      PropMarket[]
+}
+
+model PropMarket {
+  id       String @id
+  firmSlug String
+  firm     PropCatalogue @relation(fields: [firmSlug], references: [slug], onDelete: Restrict, onUpdate: Restrict)
+  market   MarketCategory
+  models   PropProduct[]
+
+  @@unique([firmSlug, market])
+}
+
+model PropProduct {
+  id           String @id
+  marketId     String
+  market       PropMarket @relation(fields: [marketId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  name         String
+  affiliateUrl String?
+  variants     PropVariant[]
+
+  @@unique([marketId, name])
+}
+
+model PropVariant {
+  id           String @id
+  productId    String
+  product      PropProduct @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  size         Int
+  currency     String
+  affiliateUrl String?
+  retiredAt    DateTime?
+  versions     PropSpecification[]
+
+  @@unique([productId, size, currency])
+}
+
+model PropSpecification {
+  id          String @id
+  variantId   String
+  variant     PropVariant @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revision    Int
+  verifiedAt  DateTime?
+  effectiveAt DateTime?
+  snapshot    Json
+
+  @@unique([variantId, revision])
+  @@index([variantId, verifiedAt])
 }

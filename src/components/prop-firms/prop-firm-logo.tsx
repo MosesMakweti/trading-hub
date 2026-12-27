@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 /**
  * Company mark: the real logo when one is set (`logoUrl` — a locally-hosted
  * copy of the firm's own official asset under public/prop-firm-logos/, never
- * a live third-party hotlink), otherwise a generated initials placeholder so
+ * a live third-party hotlink), otherwise a full-name label so
  * every firm still reads as a distinct brand before a real asset is added.
  *
  * Real-world brand marks assume a white/light backdrop (most are dark-on-
@@ -31,23 +31,10 @@ export function PropFirmLogo({
     );
   }
 
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-
   return (
-    <div
-      aria-hidden
-      className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground",
-        className,
-      )}
-      style={accentColor ? { color: accentColor, backgroundColor: `${accentColor}1a` } : undefined}
-    >
-      {initials || "?"}
-    </div>
+    <span className="max-w-28 break-words rounded-md border px-2 py-1 text-xs font-semibold"
+      style={accentColor ? { borderColor: accentColor } : undefined}>
+      {name}
+    </span>
   );
 }

@@ -1,3 +1,8 @@
+import { library, listing } from "@/server/services/prop-catalogue.service";
+import { Directory } from "@/components/prop-firms/library/directory";
+import { isFundedStageType } from "@/domain/prop-firms/metrics";
+import { Decimal } from "decimal.js";
+import "@/components/prop-firms/library/library.css";
 import Link from "next/link";
 import { portfolioRows } from "@/domain/prop-firms/portfolio";
 import { loadPortfolio } from "@/server/services/prop-portfolio.service";
@@ -28,6 +33,44 @@ export default async function PropFirmsPage({
   // isn't yet paired with a PropFirmAccount into a "Migrated Accounts" firm.
   // No-ops once every legacy account has been migrated.
   await ensureLegacyPropFirmsMigrated(user.id);
+
+  if (view === "library" || (!view && !market)) {
+    const [profiles, accounts] = await Promise.all([
+      library(),
+      import("@/server/db").then(({prisma})=>prisma.propFirmAccount.findMany({
+        where:{userId:user.id,deletedAt:null,userPropFirm:{userId:user.id,deletedAt:null}},
+        select:{accountCurrency:true,status:true,archivedAt:true,accountSize:true,modelType:true,
+          purchasePrice:true,discount:true,userPropFirm:{select:{status:true}},
+          stages:{where:{status:"ACTIVE"},select:{type:true}}},
+      })),
+    ]);
+    const active = accounts.filter(a=>a.userPropFirm.status==="ACTIVE" && !a.archivedAt && ["ACTIVE","FUNDED"].includes(a.status));
+    const funded = active.filter(a=>a.status==="FUNDED" || a.stages.some(s=>isFundedStageType(s.type)));
+    const fees = accounts.filter(a=>["ONE_PHASE","TWO_PHASE","THREE_PHASE"].includes(a.modelType) && a.purchasePrice!=null);
+    function amounts(rows:typeof accounts, fee=false) {
+      const sums=new Map<string,Decimal>();
+      for (const a of rows) {
+        const value=fee ? Decimal.max(0,new Decimal(a.purchasePrice!.toString()).minus(a.discount?.toString()??0)) : new Decimal(a.accountSize.toString());
+        sums.set(a.accountCurrency,(sums.get(a.accountCurrency)??new Decimal(0)).plus(value));
+      }
+      return Array.from(sums,([currency,total])=><strong key={currency}>{total.toNumber().toLocaleString("en-US")} {currency}</strong>);
+    }
+    return <FadeIn className="pf-lib mx-auto max-w-7xl">
+      <header className="pf-head">
+        <div><small>Capital / Programme library</small><h1>Prop Firms</h1>
+          <p>Compare challenges, loss limits and payout terms before choosing a programme.</p>
+        </div>
+        <div className="pf-line"><Link href="/prop-firms?view=accounts">My accounts →</Link>
+          <a className="pf-primary" href="#discover">Discover firms ↓</a></div>
+      </header>
+      <div className="pf-panel pf-summary">
+        <div>Active accounts<strong>{active.length}</strong></div>
+        <div>Funded account size{funded.length?amounts(funded):<strong>—</strong>}</div>
+        <div>Evaluation spending{fees.length?amounts(fees,true):<strong>—</strong>}<span>Recorded fees after discounts</span></div>
+      </div>
+      <Directory firms={profiles.map(listing)}/>
+    </FadeIn>;
+  }
 
   const [directory, firms] = await Promise.all([
     listActiveDirectoryEntries(),
@@ -64,6 +107,7 @@ export default async function PropFirmsPage({
         href={"/prop-firms?view="+key+"&market="+initialMarket}>
         {key[0].toUpperCase()+key.slice(1)}
       </Link>)}
+    <Link href="/prop-firms?view=library">Discover firms ↗</Link>
   </nav>;
 
   if(selected==="map"){
