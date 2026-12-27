@@ -611,11 +611,6 @@ export function AnalyticsModule({
       reports={reports}
       range={preset === "all" ? "All history · through " + to : from + " – " + to}
       dateControl={<DateRangeFilter key="dates" preset={preset} from={from} to={to} />}
-      controls={
-        <section key="controls" aria-label="Analysis controls" className="report-controls">
-          <AnalyticsFilterBar options={filterOptions} canonicalOptions={canonicalFilterOptions} />
-        </section>
-      }
       hero={<AnalyticsHero key="hero" overview={c.overview} trading={d} hasR={hasR} />}
     />
   );

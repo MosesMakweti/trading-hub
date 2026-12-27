@@ -68,8 +68,7 @@
     .report-toggle,
     .report-chip,
     .report-filters,
-    .report-controls,
-    .report-nav
+    .report-controls
   ) {
   display: flex;
   align-items: center;
@@ -82,8 +81,7 @@
     sans-serif;
 }
 .reports .glass,
-.report-controls,
-.report-nav {
+.report-controls {
   background: var(--report-card);
   border: 1px solid var(--report-line);
   border-radius: var(--panel-radius);
@@ -146,33 +144,12 @@
   min-width: 0;
   height: 40px;
 }
-.report-nav {
-  position: sticky;
-  top: 0;
-  z-index: 12;
-  overflow-x: auto;
-  gap: 4px;
-  padding: 5px;
-  scrollbar-width: thin;
-  backdrop-filter: var(--glass-filter);
+.report-content {
+  min-width: 0;
 }
-.report-nav button {
-  white-space: nowrap;
-  flex: auto;
-  padding: 11px 15px;
-  border-radius: var(--inset-radius);
-  font-size: 14px;
-  font-weight: 500;
-}
-.report-nav button:hover {
-  background: var(--accent);
-}
-.report-nav button[aria-pressed="true"] {
-  color: white;
-  background: linear-gradient(120deg, #1342b6, #2063de);
-}
-.report-content:focus {
-  outline: none;
+.report-content + .report-content {
+  border-top: 1px solid var(--report-line);
+  padding-top: var(--section-gap);
 }
 .reports :is(button, a, input):focus-visible {
   outline: 2px solid var(--ring);
@@ -251,10 +228,6 @@
   .report-controls {
     padding: 8px;
   }
-  .report-nav button {
-    font-size: 13px;
-    padding: 12px;
-  }
   .report-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -270,13 +243,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .report-nav button,
   .report-toggle {
     transition: background-color 0.16s;
   }
-}
-.report-nav label {
-  display: none;
 }
 .report-calendar {
   display: grid;
@@ -314,30 +283,6 @@
 }
 .report-content .recharts-wrapper {
   touch-action: pan-y;
-}
-@media (max-width: 1100px) {
-  .report-nav button {
-    display: none;
-  }
-  .report-nav label {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 14px;
-    padding-left: 10px;
-    font-size: 13px;
-    color: var(--muted-foreground);
-  }
-  .report-nav select {
-    flex: 1;
-    min-width: 0;
-    background: var(--accent);
-    color: var(--foreground);
-    padding: 10px;
-    border-radius: var(--inset-radius);
-    font-size: 16px;
-    font-weight: 500;
-  }
 }
 @media (max-width: 760px) {
   .report-calendar {
@@ -410,7 +355,6 @@
   flex-wrap: wrap;
 }
 .reports .report-controls,
-.reports .report-nav,
 .optic-catalog :is(a, details) {
   background: var(--glass-plane);
   border: 1px solid var(--report-line);
@@ -444,14 +388,9 @@
 .optic-catalog p {
   margin-top: 6px;
 }
-.reports .report-controls,
-.reports .report-nav {
+.reports .report-controls {
   border-radius: var(--glass-radius-bar);
   padding: 7px 10px;
-}
-.reports .report-nav button {
-  font-size: 13px;
-  padding: 8px 11px;
 }
 .optic-tools button,
 .optic-tools label,
