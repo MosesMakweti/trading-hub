@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,7 +59,7 @@ export function ActualTradeCell({ trade }: { trade: AuditTradeDTO }) {
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {trade.tradeNumber != null && <span className="text-xs text-muted-foreground">#{trade.tradeNumber}</span>}
-        <span className="font-semibold">{trade.assetSymbol}</span>
+        <span className="font-semibold"><InstrumentLabel symbol={trade.assetSymbol} /></span>
         <DirectionBadge direction={trade.direction} />
         {trade.entryTime && <span className="text-xs text-muted-foreground">{trade.entryTime}</span>}
         {trade.session && <span className="rounded bg-muted px-1.5 py-px text-[11px] text-muted-foreground">{trade.session}</span>}

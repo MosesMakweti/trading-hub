@@ -1,3 +1,4 @@
+import { InstrumentList } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
@@ -36,7 +37,7 @@ export default async function BacktestRunLayout({
             <p className="text-sm text-muted-foreground tabular-nums">
               {formatRunPeriod(run.startDateKey, run.endDateKey)} · {formatWeekdays(run.tradingWeekdays)}
               {run.strategy && <> · {run.strategy.name}</>}
-              {run.assets.length > 0 && <> · {run.assets.join(", ")}</>}
+              {run.assets.length > 0 && <> · <InstrumentList symbols={run.assets} /></>}
               {run.simulation.startingBalance != null && (
                 <> · Simulation balance {formatSimulationBalance(run.simulation.startingBalance, run.simulation.currency)}</>
               )}

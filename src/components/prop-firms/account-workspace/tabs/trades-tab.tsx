@@ -1,5 +1,7 @@
 "use client";
 
+import { ResultFocus, OutcomeBar } from "@/components/analytics/performance-band";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LineChart } from "lucide-react";
@@ -82,14 +84,15 @@ function SummaryPanel({ trackRecord, account, scopeLabel }: { trackRecord: Track
         <h2 className="text-sm font-medium">Track record summary</h2>
         <span className="text-xs text-muted-foreground">{scopeLabel}</span>
       </div>
+      <ResultFocus label="Total net P&L" sign={trackRecord.netPnl} value={formatSignedCurrency(trackRecord.netPnl)}>
+        <OutcomeBar wins={trackRecord.wins} losses={trackRecord.losses} flat={trackRecord.breakeven}/>
+      </ResultFocus>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
         <Stat label="Participating" value={String(trackRecord.totalParticipatingTrades)} />
         <Stat label="Executed" value={String(trackRecord.executedTrades)} />
         <Stat label="Missed/cancelled" value={String(trackRecord.missedOrCancelledTrades)} />
-        <Stat label="W / L / BE" value={`${trackRecord.wins} / ${trackRecord.losses} / ${trackRecord.breakeven}`} />
         <Stat label="Win rate" value={trackRecord.winRatePercent != null ? `${trackRecord.winRatePercent.toFixed(0)}%` : "—"} />
         <Stat label="Profit factor" value={trackRecord.profitFactor != null ? trackRecord.profitFactor.toFixed(2) : "—"} />
-        <Stat label="Total net PnL" value={formatSignedCurrency(trackRecord.netPnl)} tone={toneClass(trackRecord.netPnl)} />
         <Stat label="Current balance" value={formatCurrency(trackRecord.currentBalance)} />
         <Stat label="ROI" value={trackRecord.roiPercent != null ? `${trackRecord.roiPercent >= 0 ? "+" : ""}${trackRecord.roiPercent.toFixed(1)}%` : "—"} tone={toneClass(trackRecord.roiPercent)} />
         <Stat label="Avg risk %" value={trackRecord.avgRiskPercent != null ? `${trackRecord.avgRiskPercent.toFixed(2)}%` : "—"} />
@@ -246,7 +249,7 @@ export function TradesTab({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                    {execution.assetSymbol}
+                    <InstrumentLabel symbol={execution.assetSymbol} />
                     <Badge variant={execution.direction === "LONG" ? "success" : "danger"}>{execution.direction}</Badge>
                     <Badge variant={STATUS_VARIANT[execution.status] ?? "secondary"}>{execution.status.replace(/_/g, " ")}</Badge>
                     <span className={`text-xs font-medium ${RESULT_CLASS[kind]}`}>{RESULT_LABEL[kind]}</span>

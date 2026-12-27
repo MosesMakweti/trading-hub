@@ -1,3 +1,5 @@
+import { LedgerFocus, PerformanceBand } from "@/components/analytics/performance-band";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import { Sparkles, History, ArrowUpRight } from "lucide-react";
 
@@ -119,54 +121,48 @@ export default async function DashboardPage({
               <CommandBar accounts={data.accounts} preset={preset} />
             </div>
             {!firstUse && (
-              <div className="dash-summary" key={query.toString()}>
-                <div>
-                  <span>Net P&amp;L · {scope}</span>
-                  <strong className={t.closedTrades ? "money dash-amount" : "text-sm"} data-sign={Math.sign(t.netPnl)}>
-                    {t.closedTrades
-                      ? (t.netPnl > 0 ? "+" : "") + money(t.netPnl)
-                      : t.totalTrades
-                        ? "Awaiting settlement"
-                        : "No trades in range"}
-                  </strong>
+              <div className="space-y-3" key={query.toString()}>
+                <LedgerFocus label={"Net P&L · " + scope + " · " + formatDateRange(from, to)} ledger={t}>
                   {t.closedTrades > 0 && previous.closedTrades > 0 && (
                     <small>
                       <span className="money">{money(t.netPnl - previous.netPnl)}</span> vs previous period
                     </small>
                   )}
-                </div>
-                <div>
-                  <span>Return · {scope}</span>
-                  <b>
-                    {t.closedTrades && change != null
-                      ? (change > 0 ? "+" : "") + change.toFixed(2) + "%"
-                      : "Unavailable"}
-                  </b>
-                  <small>{formatDateRange(from, to)}</small>
-                  <small>
-                    {t.totalTrades} recorded · {t.closedTrades} settled
-                  </small>
-                </div>
-                <div className="dash-win">
-                  <span>Win rate · R</span>
+                </LedgerFocus>
+                <PerformanceBand
+                  ledger={t}
+                  rate={t.winRate}
+                  wins={data.finalizedOverview.winningTrades}
+                  losses={data.finalizedOverview.losingTrades}
+                  flat={data.finalizedOverview.breakevenTrades}
+                  winner={data.finalizedOverview.averageWinnerR}
+                  loser={data.finalizedOverview.averageLoserR}
+                  factor={t.profitFactor}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground [&>div]:grid [&>a]:grid [&_b]:text-foreground [&_b]:text-base">
                   <div>
-                    <svg viewBox="0 0 40 40" aria-hidden="true">
-                      <circle cx="20" cy="20" r="17" opacity=".16" />
-                      <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${t.winRate ?? 0} 100`} />
-                    </svg>
-                    <b>{t.winRate == null ? "—" : t.winRate.toFixed(1) + "%"}</b>
+                    <span>Return · {scope}</span>
+                    <b>
+                      {t.closedTrades && change != null
+                        ? (change > 0 ? "+" : "") + change.toFixed(2) + "%"
+                        : "Unavailable"}
+                    </b>
+                    <small>{formatDateRange(from, to)}</small>
+                    <small>
+                      {t.totalTrades} recorded · {t.closedTrades} settled
+                    </small>
                   </div>
+                  <Link href="/accounts">
+                    <span>Virtual balance · All accounts</span>
+                    <b className="money">{money(t.currentBalance)}</b>
+                    <small>
+                      Performance Account <ArrowUpRight className="inline" aria-hidden size={14} />
+                    </small>
+                  </Link>
+                  <Link href={"/analytics?" + query.toString()}>
+                    Full analytics <ArrowUpRight size={15} />
+                  </Link>
                 </div>
-                <Link href="/accounts">
-                  <span>Virtual balance · All accounts</span>
-                  <b className="money">{money(t.currentBalance)}</b>
-                  <small>
-                    Performance Account <ArrowUpRight className="inline" aria-hidden size={14} />
-                  </small>
-                </Link>
-                <Link href={"/analytics?" + query.toString()}>
-                  Full analytics <ArrowUpRight size={15} />
-                </Link>
               </div>
             )}
             {firstUse && <Link href={"/analytics?" + query.toString()}>Explore analytics →</Link>}
@@ -269,7 +265,9 @@ export default async function DashboardPage({
                     className="glass block rounded-lg p-3 text-sm transition-all hover:-translate-y-0.5 hover:shadow-elevated"
                   >
                     <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground">{t.assetSymbol}</span>
+                      <span className="font-medium text-foreground">
+                        <InstrumentLabel symbol={t.assetSymbol} />
+                      </span>
                       <span className="tabular-nums">{t.tradeDate.toISOString().slice(0, 10)}</span>
                     </div>
                     <p className="line-clamp-2">{t.psychPostTradeReflection || t.psychLessonsLearned}</p>

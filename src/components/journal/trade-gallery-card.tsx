@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ export function TradeGalleryCard({ trade }: { trade: TradeWorkspaceDTO }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold">{trade.assetSymbol}</span>
+          <span className="font-semibold"><InstrumentLabel symbol={trade.assetSymbol} /></span>
           <Badge variant={trade.direction === "LONG" ? "success" : "danger"}>
             {trade.direction === "LONG" ? "Long" : "Short"}
           </Badge>

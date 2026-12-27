@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -86,7 +87,7 @@ export function ReplayActualPeriodPanel({ baseline }: { baseline: ReplayActualBa
                     </td>
                     <td className="px-3 py-2">
                       <span className={cn("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-xs", symbolStyle.chip)}>
-                        {t.assetSymbol}
+                        <InstrumentLabel symbol={t.assetSymbol} />
                       </span>
                     </td>
                     <td className="px-3 py-2 text-xs">{t.direction}</td>

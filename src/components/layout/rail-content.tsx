@@ -1,4 +1,5 @@
 "use client";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { limitReached } from "./rail-preferences";
 import Link from "next/link";
 import { useState } from "react";
@@ -117,7 +118,7 @@ export function Trades({ data }: { data: DeskBrief }) {
       {data.recent.map((t) => (
         <Link key={t.id} href={t.href} className="brief-row">
           <span>
-            <strong>{t.assetSymbol}</strong> {t.direction.toLowerCase()}
+            <strong><InstrumentLabel symbol={t.assetSymbol} /></strong> {t.direction.toLowerCase()}
             <small className="block">
               {t.tradeDate} · {minutesToTimeString(t.executionMinutes)}
             </small>
@@ -150,7 +151,7 @@ export function Notices({ data: d }: { data: DeskBrief }) {
       {d.pending && (
         <Link className="brief-row rail-alert" href={d.pending.href}>
           <span data-priority="info">Info</span>
-          {d.pendingCount} awaiting review · {d.pending.assetSymbol} →
+          {d.pendingCount} awaiting review · <InstrumentLabel symbol={d.pending.assetSymbol} /> →
         </Link>
       )}
       {pending(d).map((label) => (
@@ -251,7 +252,7 @@ const modules: Record<string, Record<Side, [string, (d: DeskBrief) => React.Reac
       (d) =>
         d.pending ? (
           <Link href={d.pending.href}>
-            {d.pendingCount} pending · Review {d.pending.assetSymbol} →
+            {d.pendingCount} pending · Review <InstrumentLabel symbol={d.pending.assetSymbol} /> →
           </Link>
         ) : (
           <p>No closed trades awaiting review.</p>

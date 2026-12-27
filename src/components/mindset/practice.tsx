@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import type { Practice } from "@/server/services/mindset-practice";
 import type { MindsetSessionDTO } from "@/server/services/mindset.service";
@@ -151,7 +152,7 @@ export function Reviews({ practice: p }: { practice: Practice }) {
       {p.records.map((t) => (
         <details key={t.id}>
           <summary>
-            {t.assetSymbol} · {t.date}
+            <InstrumentLabel symbol={t.assetSymbol} /> · {t.date}
             <span>{t.tags.join(" · ") || "Review"}</span>
           </summary>
           {t.preTradeMoodIntensity != null && (

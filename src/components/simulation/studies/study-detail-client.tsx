@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -86,7 +87,7 @@ export function ObservationList({ studyId, observations }: { studyId: string; ob
         <li key={o.id} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
           <div className="font-mono text-xs tabular-nums text-muted-foreground">
             {fmtWallClock(o.time)}
-            <div>{o.symbol}{o.timeframe ? ` · ${o.timeframe}` : ""}</div>
+            <div><InstrumentLabel symbol={o.symbol} />{o.timeframe ? ` · ${o.timeframe}` : ""}</div>
           </div>
           <div className="min-w-0 space-y-1 text-sm">
             <div className="flex flex-wrap items-center gap-2">

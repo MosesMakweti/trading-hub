@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bell } from "lucide-react";
@@ -136,7 +137,7 @@ export function DayTools({
               unreviewedTrades.map((t) => (
                 <DropdownMenuItem key={t.id} render={<Link href={`/journal/${t.dateKey}/trades/${t.id}`} />}>
                   <span className="font-medium">
-                    {t.assetSymbol} · {t.direction}
+                    <InstrumentLabel symbol={t.assetSymbol} /> · {t.direction}
                     <small className="block text-muted-foreground">Final review pending →</small>
                   </span>
                   <span className="ml-auto text-xs text-muted-foreground">

@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -1020,13 +1021,13 @@ export function ReplayMarketPanel({
               <SelectContent>
                 {assetOptions.map((a) => (
                   <SelectItem key={a} value={a}>
-                    {a}
+                    <InstrumentLabel symbol={a} />
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           ) : (
-            <span className={cn("rounded-md border px-2 py-0.5 font-mono text-xs", TAG_STYLES[colorForName(clock.asset)].chip)}>{clock.asset}</span>
+            <span className={cn("rounded-md border px-2 py-0.5 font-mono text-xs", TAG_STYLES[colorForName(clock.asset)].chip)}><InstrumentLabel symbol={clock.asset} /></span>
           )}
 
           {/* §6 — frequently-used timeframes as one quick segmented row instead of a dropdown. */}
@@ -1161,7 +1162,7 @@ export function ReplayMarketPanel({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" side="right">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>Drawings on {clock.asset}</DropdownMenuLabel>
+                  <DropdownMenuLabel>Drawings on <InstrumentLabel symbol={clock.asset} /></DropdownMenuLabel>
                 </DropdownMenuGroup>
                 {annotations.length === 0 && <div className="px-2 py-1.5 text-xs text-muted-foreground">None yet</div>}
                 {annotations.map((a) => (
@@ -1181,7 +1182,7 @@ export function ReplayMarketPanel({
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-danger" onClick={() => void clearAllAnnotations()}>
-                      Clear all drawings on {clock.asset}
+                      Clear all drawings on <InstrumentLabel symbol={clock.asset} />
                     </DropdownMenuItem>
                   </>
                 )}
@@ -1205,7 +1206,7 @@ export function ReplayMarketPanel({
               <div className="flex h-[520px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
                 <Database className="size-6" />
                 <p>
-                  You have MT5 data imported — choose a data source for {clock.asset} before Replay loads candles.
+                  You have MT5 data imported — choose a data source for <InstrumentLabel symbol={clock.asset} /> before Replay loads candles.
                 </p>
                 <Button type="button" size="sm" className="gap-1.5" onClick={() => setDataSourceSheetOpen(true)}>
                   <Database className="size-3.5" />
@@ -1383,7 +1384,7 @@ function CollapsedPanelSummary({ asset, trade, onExpand }: { asset: string; trad
     >
       <ChevronLeft className="size-4 text-muted-foreground" />
       <span className="rotate-180 text-[10px] font-medium whitespace-nowrap text-muted-foreground [writing-mode:vertical-rl]">
-        {asset} · {label}
+        <InstrumentLabel symbol={asset} /> · {label}
       </span>
     </button>
   );

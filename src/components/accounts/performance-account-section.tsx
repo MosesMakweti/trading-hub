@@ -1,5 +1,7 @@
 "use client";
 
+import { ResultFocus, OutcomeBar } from "@/components/analytics/performance-band";
+import { CountUp } from "@/components/analytics/count-up";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 
@@ -74,9 +76,12 @@ export function PerformanceAccountSection({
         </Button>
       </div>
 
-      <div className="panel-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
+      <ResultFocus label="Net profit · Performance account" sign={account.netProfit} value={<CountUp value={account.netProfit} prefix="$" decimals={2} grouping />}>
+        <OutcomeBar wins={account.trackRecord.filter(t=>t.pnl!=null&&t.pnl>0).length} losses={account.trackRecord.filter(t=>t.pnl!=null&&t.pnl<0).length} flat={account.trackRecord.filter(t=>t.pnl===0).length}/>
+      </ResultFocus>
+      <div className="panel-grid grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          className="col-span-2 xl:col-span-1"
+          className="col-span-1"
           label="Current Balance"
           value={currency(account.currentBalance)}
           count={{ value: account.currentBalance, prefix: "$", decimals: 2, grouping: true }}
@@ -88,12 +93,6 @@ export function PerformanceAccountSection({
           tone={account.totalReturnPercent >= 0 ? "success" : "danger"}
           spark={equityCurve.map((p) => p.cumulativeCompounding)}
           sparkTone="auto"
-        />
-        <KpiCard
-          label="Net Profit"
-          value={currency(account.netProfit)}
-          count={{ value: account.netProfit, prefix: "$", decimals: 2, grouping: true }}
-          tone={account.netProfit >= 0 ? "success" : "danger"}
         />
         <KpiCard
           label="Win Rate"

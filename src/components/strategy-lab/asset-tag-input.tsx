@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState } from "react";
 import { X } from "lucide-react";
 
@@ -65,7 +66,7 @@ export function AssetTagInput({
             )}
           >
             <span className={cn("size-1.5 shrink-0 rounded-full", s.dot)} />
-            {symbol}
+            <InstrumentLabel symbol={symbol} />
             <button
               type="button"
               aria-label={`Remove ${symbol}`}

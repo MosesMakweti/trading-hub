@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentList } from "@/components/brand/instrument-glyph";
 import { ParticleBurst } from "@/components/celebrations/particle-burst";
 import { useReducedMotion } from "motion/react";
 import { useState, useTransition } from "react";
@@ -87,7 +88,7 @@ function VersionCard({ version, strategyId }: { version: StrategyVersionDTO; str
           )}
           {s.applicableAssets.length > 0 && (
             <div>
-              <span className="text-foreground">Assets:</span> {s.applicableAssets.join(", ")}
+              <span className="text-foreground">Assets:</span> <InstrumentList symbols={s.applicableAssets} />
             </div>
           )}
         </div>

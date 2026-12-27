@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
@@ -77,7 +78,7 @@ function Positions({ state, readOnly, onState }: { state: SimAccountStateDTO; re
             <EditRow key={p.id} position={p} accountId={state.id} onDone={(s) => { setEditing(null); if (s) onState(s); }} />
           ) : (
             <tr key={p.id} className="border-t border-border/60">
-              <td className={cn(td, "font-sans font-medium")}>{p.symbol}</td>
+              <td className={cn(td, "font-sans font-medium")}><InstrumentLabel symbol={p.symbol} /></td>
               <td className={cn(td, p.side === "BUY" ? "text-success" : "text-danger")}>{p.side === "BUY" ? "Buy" : "Sell"}</td>
               <td className={td}>{p.remainingQuantity}{p.remainingQuantity !== p.quantity && <span className="text-muted-foreground">/{p.quantity}</span>}</td>
               <td className={td}>{p.entryPrice}</td>
@@ -121,7 +122,7 @@ function EditRow({ position, accountId, onDone }: { position: SimPositionDTO; ac
     <tr className="border-t border-border/60 bg-muted/30">
       <td colSpan={11} className="px-3 py-1.5">
         <form onSubmit={save} className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-medium">{position.symbol} {position.side === "BUY" ? "buy" : "sell"} {position.remainingQuantity}</span>
+          <span className="font-medium"><InstrumentLabel symbol={position.symbol} /> {position.side === "BUY" ? "buy" : "sell"} {position.remainingQuantity}</span>
           <label className="flex items-center gap-1">SL <input aria-label="Stop loss" value={sl} onChange={(e) => setSl(e.target.value)} inputMode="decimal" className="h-7 w-24 rounded-md border border-border bg-background px-1.5 font-mono tabular-nums" /></label>
           <label className="flex items-center gap-1">TP <input aria-label="Take profit" value={tp} onChange={(e) => setTp(e.target.value)} inputMode="decimal" className="h-7 w-24 rounded-md border border-border bg-background px-1.5 font-mono tabular-nums" /></label>
           <Button size="xs" type="submit" disabled={busy}>Save</Button>
@@ -151,7 +152,7 @@ function Orders({ state, readOnly, onState }: { state: SimAccountStateDTO; readO
       <tbody>
         {state.orders.map((o) => (
           <tr key={o.id} className="border-t border-border/60">
-            <td className={cn(td, "font-sans font-medium")}>{o.symbol}</td>
+            <td className={cn(td, "font-sans font-medium")}><InstrumentLabel symbol={o.symbol} /></td>
             <td className={cn(td, o.side === "BUY" ? "text-success" : "text-danger")}>{o.side === "BUY" ? "Buy" : "Sell"} {o.type.toLowerCase()}</td>
             <td className={td}>{o.quantity}</td>
             <td className={td}>{o.price}</td>
@@ -186,7 +187,7 @@ function History({ state }: { state: SimAccountStateDTO }) {
       <tbody>
         {state.history.map((h) => (
           <tr key={h.id} className="border-t border-border/60">
-            <td className={cn(td, "font-sans font-medium")}>{h.symbol}</td>
+            <td className={cn(td, "font-sans font-medium")}><InstrumentLabel symbol={h.symbol} /></td>
             <td className={cn(td, h.side === "BUY" ? "text-success" : "text-danger")}>{h.side === "BUY" ? "Buy" : "Sell"}</td>
             <td className={td}>{h.quantity}</td>
             <td className={td}>{h.entryPrice}</td>

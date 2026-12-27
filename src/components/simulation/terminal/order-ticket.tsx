@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState } from "react";
 
 import { StrategyChecklist, type StrategyCheckState } from "./strategy-checklist";
@@ -407,7 +408,7 @@ export function OrderTicket({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">Order</dt>
             <dd className={cn("font-medium", side === "BUY" ? "text-success" : "text-danger")}>
-              {sideLabel} {symbol} {typeLabel}
+              {sideLabel} <InstrumentLabel symbol={symbol} /> {typeLabel}
             </dd>
             {type !== "MARKET" && (
               <>

@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -426,7 +427,7 @@ function BestExamples({ examples }: { examples: StrategyBoardDTO["bestExamples"]
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ex.image.url} alt={`${ex.assetSymbol} ${ex.direction.toLowerCase()} on ${formatDateKeyShort(ex.dateKey)}`} className="h-auto max-h-[70vh] w-full object-contain" />
         <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 px-3 py-2 text-xs">
-          <span className="font-mono font-semibold">{ex.assetSymbol}</span>
+          <span className="font-mono font-semibold"><InstrumentLabel symbol={ex.assetSymbol} /></span>
           <span className="text-muted-foreground">{ex.direction === "LONG" ? "Long" : "Short"} · {formatDateKeyShort(ex.dateKey)}</span>
           {ex.entryModel && <span className="text-muted-foreground">{ex.entryModel}</span>}
           <span className="font-semibold text-success tabular-nums">{formatRR(ex.realizedR)}</span>

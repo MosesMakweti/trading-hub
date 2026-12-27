@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentList } from "@/components/brand/instrument-glyph";
 import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -207,7 +208,7 @@ export function SessionLibrary({ sessions }: { sessions: LibrarySession[] }) {
                       {s.archived && <span className="shrink-0 rounded bg-muted px-1.5 py-px text-[11px] text-muted-foreground">Archived</span>}
                     </div>
                     <p className="truncate text-xs text-muted-foreground">
-                      {s.assets.join(", ")} · {s.periodStart} → {s.periodEnd}
+                      <InstrumentList symbols={s.assets} /> · {s.periodStart} → {s.periodEnd}
                       {s.clock && <> · at <span className="font-mono">{s.clock.replace("T", " ")}</span></>}
                       {" · "}created {fmtDate(s.createdAt)}
                     </p>

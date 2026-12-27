@@ -338,6 +338,7 @@ export async function getDashboardData(userId: string, params: { from: string; t
     todayRisk,
     propFirmHealth,
     analytics: dashboardAnalytics,
+    finalizedOverview: canonical.overview,
     previousAnalytics: dashboardPreviousAnalytics,
     dailyPnl,
     dailyPerformance,

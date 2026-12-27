@@ -1,3 +1,4 @@
+import { PerformanceBand } from "@/components/analytics/performance-band";
 import { BarChart3 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -67,15 +68,13 @@ export function BacktestAnalyticsView({ summary }: { summary: BacktestAnalyticsS
       )}
 
       <section aria-label="Overview" className="space-y-3">
+        <PerformanceBand wins={o.wins} flat={o.breakevens} losses={o.losses} rate={o.winRate} factor={o.profitFactor} winner={o.averageWinnerR} loser={o.averageLoserR}/>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <KpiCard label="Net R" value={fmtR(o.finalizedTrades ? o.netR : null)} sublabel={sample} tone={toneOf(o.netR)} size="lg" />
-          <KpiCard label="Win rate" value={pct(o.winRate)} sublabel={`${o.wins}W · ${o.losses}L · ${o.breakevens}BE`} />
           <KpiCard label="Expectancy" value={fmtR(o.expectancy)} sublabel="per closed trade" tone={toneOf(o.expectancy)} />
           <KpiCard label="Profit factor" value={ratio(o.profitFactor)} sublabel={o.profitFactor == null && o.finalizedTrades > 0 ? "no losing trades yet" : sample} />
           <KpiCard label="Trades" value={String(o.totalTrades)} sublabel={`${o.finalizedTrades} closed · ${o.openTrades} open`} />
           <KpiCard label="Average R" value={fmtR(o.averageR)} sublabel={sample} tone={toneOf(o.averageR)} />
-          <KpiCard label="Avg winner" value={fmtR(o.averageWinnerR)} sublabel={`${o.wins} winners`} tone="success" />
-          <KpiCard label="Avg loser" value={fmtR(o.averageLoserR)} sublabel={`${o.losses} losers`} tone="danger" />
           <KpiCard label="Best trade" value={fmtR(o.bestTradeR)} tone={toneOf(o.bestTradeR)} />
           <KpiCard label="Worst trade" value={fmtR(o.worstTradeR)} tone={toneOf(o.worstTradeR)} />
           <KpiCard label="Streaks" value={`${o.longestWinStreak}W / ${o.longestLossStreak}L`} sublabel="longest win / loss run" />

@@ -63,7 +63,7 @@ export function PsychologyAnalytics({ data }: { data: PsychologyData }) {
       </div>
 
       <div className="panel-grid grid-cols-1 sm:grid-cols-2">
-        <BreakdownList title="Psychology by Asset" points={data.byAsset} />
+        <BreakdownList title="Psychology by Asset" instruments points={data.byAsset} />
         <BreakdownList title="Psychology by Account" points={data.byAccount} />
         <BreakdownList title="Psychology by Session" points={data.bySession} />
         <BreakdownList title="Psychology by Day of Week" points={data.byDayOfWeek} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -263,7 +264,7 @@ export function HistoricalDataPanel({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">
-                      {d.symbol} <span className="text-xs text-muted-foreground">· MT5 M1{d.sourceSymbol !== d.symbol ? ` · broker ${d.sourceSymbol}` : ""}</span>
+                      <InstrumentLabel symbol={d.symbol} /> <span className="text-xs text-muted-foreground">· MT5 M1{d.sourceSymbol !== d.symbol ? ` · broker ${d.sourceSymbol}` : ""}</span>
                     </p>
                     <p className="text-sm text-muted-foreground tabular-nums">
                       {day(d.firstBar)} → {day(d.lastBar)} · {fmt(d.barCount)} bars
@@ -282,7 +283,7 @@ export function HistoricalDataPanel({
                     {pins.filter((p) => p.datasetId === d.id).map((p) => (
                       <p key={p.id} className="flex flex-wrap items-center gap-2">
                         <span>
-                          Used by <span className="font-medium">{p.runName}</span> · {p.assetSymbol}
+                          Used by <span className="font-medium">{p.runName}</span> · <InstrumentLabel symbol={p.assetSymbol} />
                           {p.frozen ? " · replay started (locked)" : ""}
                           {p.runStatus !== "ACTIVE" ? ` · ${p.runStatus.toLowerCase()}` : ""}
                         </span>

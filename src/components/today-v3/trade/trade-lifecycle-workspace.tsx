@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -130,7 +131,7 @@ export function TradeLifecycleWorkspace({
     <section className="rounded-2xl border border-border bg-card" aria-label={`Trade #${trade.tradeNumber}`}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border px-4 py-3">
         <span className="font-mono text-xs text-muted-foreground">#{trade.tradeNumber}</span>
-        <span className="font-mono text-sm font-semibold">{trade.assetSymbol}</span>
+        <span className="font-mono text-sm font-semibold"><InstrumentLabel symbol={trade.assetSymbol} /></span>
         <span className={cn("text-sm font-medium", trade.direction === "LONG" ? "text-success" : "text-danger")}>
           {trade.direction === "LONG" ? "Long" : "Short"}
         </span>

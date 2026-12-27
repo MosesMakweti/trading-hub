@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import { SquareArrowOutUpRight } from "lucide-react";
 
@@ -59,7 +60,7 @@ export function TodayTradeBar({
               )}
             >
               <span className="font-medium tabular-nums">#{t.tradeNumber}</span>
-              <span className="font-medium">{t.assetSymbol}</span>
+              <span className="font-medium"><InstrumentLabel symbol={t.assetSymbol} /></span>
               <TradeStatusBadge status={t.status} />
             </button>
           );

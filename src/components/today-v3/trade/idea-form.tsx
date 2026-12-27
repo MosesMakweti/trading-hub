@@ -1,4 +1,5 @@
 "use client";
+import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { DayPlan } from "@/components/journal/trade-setup-validation";
 import { suggestedModels } from "@/domain/strategies/scenario-playbook";
 
@@ -241,9 +242,10 @@ export function IdeaForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Asset">
           {assetLocked ? (
-            <div className="flex h-9 items-center font-mono text-sm font-semibold">{assetSymbol}</div>
+            <div className="flex h-9 items-center font-mono text-sm font-semibold"><InstrumentLabel symbol={assetSymbol} /></div>
           ) : (
             <>
+              {assetSymbol && <InstrumentGlyph size="xs" symbol={assetSymbol} />}
               <Input
                 {...register("assetSymbol", { setValueAs: (x: string) => (x ?? "").toUpperCase() })}
                 list="v3-idea-assets"

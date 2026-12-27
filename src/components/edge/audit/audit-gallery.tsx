@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ImageOff, Maximize, Minimize, PanelTopOpen, Radio, SearchX, X } from "lucide-react";
 
@@ -398,7 +399,7 @@ function ActualFacts({ c }: { c: GalleryComparison }) {
   const verdict = c.actual.verdict;
   return (
     <>
-      <span className="font-semibold">{t.assetSymbol}</span>
+      <span className="font-semibold"><InstrumentLabel symbol={t.assetSymbol} /></span>
       <DirectionBadge direction={t.direction} />
       {t.strategyName && <span className="text-xs text-muted-foreground">{t.strategyName}</span>}
       <Fact label="In" value={fmtPrice(t.actualEntry)} />
@@ -417,7 +418,7 @@ function ExpectedFacts({ c }: { c: GalleryComparison }) {
   const e = c.expected;
   return (
     <>
-      {e.assetSymbol && <span className="font-semibold">{e.assetSymbol}</span>}
+      {e.assetSymbol && <span className="font-semibold"><InstrumentLabel symbol={e.assetSymbol} /></span>}
       {e.direction && <DirectionBadge direction={e.direction} />}
       {e.strategyName && <span className="text-xs text-muted-foreground">{e.strategyName}</span>}
       {e.source !== "NONE" && (

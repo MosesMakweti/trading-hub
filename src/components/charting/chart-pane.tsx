@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, Eye, EyeOff, Loader2, Redo2, Settings2, X } from "lucide-react";
@@ -283,7 +284,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, ChartPaneProps>(function Ch
         <div className="pointer-events-none absolute left-2 top-1.5 z-10 max-w-[calc(100%-5rem)] space-y-0.5 font-mono text-[11px] tabular-nums">
           <div className="flex flex-wrap items-baseline gap-x-2.5">
             <span className="font-sans text-xs font-semibold">
-              {symbol} · {config.timeframe}
+              <InstrumentLabel symbol={symbol} /> · {config.timeframe}
               {config.chartType !== "candles" && <span className="font-normal text-muted-foreground"> · {typeDef.label}</span>}
             </span>
             {bar && (

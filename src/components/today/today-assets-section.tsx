@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -199,6 +200,7 @@ export function TodayAssetsSection({
       )}
 
       <div className="flex items-center gap-2">
+        {newSymbol.trim() && <InstrumentGlyph symbol={newSymbol} size="xs" />}
         <Input
           value={newSymbol}
           onChange={(e) => setNewSymbol(e.target.value)}
@@ -536,7 +538,7 @@ function AssetAnalysisCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
           <span className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs", symbolStyle.chip)}>
             <span className={cn("size-1.5 shrink-0 rounded-full", symbolStyle.dot)} />
-            {analysis.assetSymbol}
+            <InstrumentLabel symbol={analysis.assetSymbol} />
           </span>
           <Select
             items={{ "": "No strategy", ...Object.fromEntries(strategies.map((st) => [st.id, st.name])) }}
@@ -624,7 +626,7 @@ function AssetAnalysisCard({
               </AnalysisGroup>
             ) : (
               <p className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
-                Choose a strategy for {analysis.assetSymbol} to open its top-down analysis board.
+                Choose a strategy for <InstrumentLabel symbol={analysis.assetSymbol} /> to open its top-down analysis board.
               </p>
             )}
             {/* Read / Areas / Evidence / More were removed from Today V3 at the
@@ -658,7 +660,7 @@ function AssetAnalysisCard({
             )}
           >
             <span className={cn("size-1.5 shrink-0 rounded-full", symbolStyle.dot)} />
-            {analysis.assetSymbol}
+            <InstrumentLabel symbol={analysis.assetSymbol} />
           </span>
           {isV3 && strategyName && <span className="truncate text-xs text-muted-foreground">{strategyName}</span>}
           {isV3 && (evidence.bullishCount > 0 || evidence.bearishCount > 0) && (

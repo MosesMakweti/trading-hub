@@ -1,3 +1,5 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
+import { PerformanceBand } from "@/components/analytics/performance-band";
 import { cn } from "@/lib/utils";
 import type { GroupStats, SampleQuality, SetupStats } from "@/domain/simulation/study-stats";
 import { fmtR, pnlTone } from "./format";
@@ -26,11 +28,9 @@ export function StatsKpis({ stats }: { stats: SetupStats }) {
   const items = [
     { label: "Occurrences", value: String(stats.occurrences) },
     { label: "Traded", value: `${stats.executed}${stats.resolved !== stats.executed ? ` (${stats.resolved} with R)` : ""}` },
-    { label: "Win rate", value: pct(stats.winRate) },
     { label: "Net R", value: stats.netR == null ? "—" : fmtR(stats.netR), tone: pnlTone(stats.netR) },
     { label: "Expectancy", value: stats.expectancy == null ? "—" : fmtR(stats.expectancy), tone: pnlTone(stats.expectancy) },
     { label: "Profit factor", value: num(stats.profitFactor) },
-    { label: "Avg win / loss (R)", value: stats.averageWinR == null && stats.averageLossR == null ? "—" : `${num(stats.averageWinR)} / ${num(stats.averageLossR)}` },
     { label: "Max drawdown", value: stats.maxDrawdownR == null ? "—" : fmtR(stats.maxDrawdownR), tone: stats.maxDrawdownR ? "text-danger" : undefined },
     { label: "Streaks W / L", value: !stats.resolved ? "—" : `${stats.longestWinStreak} / ${stats.longestLossStreak}` },
   ];
@@ -40,6 +40,7 @@ export function StatsKpis({ stats }: { stats: SetupStats }) {
         <SampleBadge sample={stats.sample} />
         <span className="text-xs text-muted-foreground">{SAMPLE[stats.sample].hint}</span>
       </div>
+      <PerformanceBand wins={stats.wins} losses={stats.losses} flat={stats.breakevens} rate={stats.winRate} winner={stats.averageWinR} loser={stats.averageLossR} factor={stats.profitFactor}/>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 panel border border-border bg-card sm:grid-cols-3 lg:grid-cols-5">
         {items.map((i) => (
           <div key={i.label}>
@@ -62,7 +63,7 @@ const th = "px-3 py-2 text-left text-[11px] font-medium text-muted-foreground wh
 const td = "px-3 py-2 font-mono text-xs tabular-nums whitespace-nowrap";
 
 /** A breakdown (by setup, instrument, hour…) with the sample size of every row. */
-export function StatsTable({ title, groups, emptyText = "Nothing to compare yet." }: { title: string; groups: GroupStats[]; emptyText?: string }) {
+export function StatsTable({ title, groups, instruments, emptyText = "Nothing to compare yet." }: { title: string; groups: GroupStats[]; instruments?: boolean; emptyText?: string }) {
   return (
     <section aria-label={title} className="space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
@@ -81,7 +82,7 @@ export function StatsTable({ title, groups, emptyText = "Nothing to compare yet.
             <tbody>
               {groups.map((g) => (
                 <tr key={g.key} className="border-t border-border/60">
-                  <td className={cn(td, "font-sans font-medium")}>{g.label}</td>
+                  <td className={cn(td, "font-sans font-medium")}>{instruments ? <InstrumentLabel symbol={g.label} /> : g.label}</td>
                   <td className={td}>{g.stats.occurrences}</td>
                   <td className={td}>{g.stats.executed}</td>
                   <td className={td}>{pct(g.stats.winRate)}</td>

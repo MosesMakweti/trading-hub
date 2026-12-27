@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { X, SlidersHorizontal } from "lucide-react";
@@ -281,12 +282,13 @@ function FilterSelect({
         className={value ? "h-8 border-primary/50 text-xs" : "h-8 text-xs text-muted-foreground"}
         aria-label={label}
       >
+        {param === "asset" && value && <InstrumentGlyph size="xs" symbol={value} />}
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {items.map((o) => (
           <SelectItem key={o.value} value={o.value}>
-            {o.label}
+            {param === "asset" && o.value !== ALL ? <InstrumentLabel symbol={o.value} /> : o.label}
           </SelectItem>
         ))}
       </SelectContent>

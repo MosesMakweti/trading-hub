@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -505,11 +506,11 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
         <span className="hidden max-w-40 shrink-0 truncate text-xs text-muted-foreground xl:inline" title={run.name}>{run.name}</span>
         <Divider />
         <label className="sr-only" htmlFor="nr-asset">Asset</label>
-        <select id="nr-asset" value={asset} onChange={(e) => chooseAsset(e.target.value)} className="h-7 shrink-0 rounded-md border border-border bg-background px-1.5 text-sm font-semibold">
+        <><InstrumentGlyph size="xs" symbol={asset} /><select id="nr-asset" value={asset} onChange={(e) => chooseAsset(e.target.value)} className="h-7 shrink-0 rounded-md border border-border bg-background px-1.5 text-sm font-semibold">
           {run.assets.map((a) => (
             <option key={a} value={a}>{a}</option>
           ))}
-        </select>
+        </select></>
         <div role="group" aria-label="Timeframe" className="flex shrink-0 items-center">
           {QUICK_TIMEFRAMES.map((tf) => (
             <button key={tf} type="button" aria-pressed={timeframe === tf} onClick={() => chooseTimeframe(tf)} className={cn("h-7 rounded-md px-1.5 text-xs tabular-nums", timeframe === tf ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
@@ -604,7 +605,7 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
         <main className="relative min-w-0 flex-1" aria-label="Replay chart">
           {world.status === "ACTIVE" && assetInfo?.dataset && (
             <div data-testid="nr-legend" className="pointer-events-none absolute left-3 top-2 z-10 flex flex-wrap items-baseline gap-x-3 font-mono text-[11px] tabular-nums">
-              <span className="font-sans text-xs font-semibold">{asset} · {timeframe}</span>
+              <span className="font-sans text-xs font-semibold"><InstrumentLabel symbol={asset} /> · {timeframe}</span>
               {shown ? (
                 <>
                   <span className="text-muted-foreground">{formatCrosshairTime(toChartTime(shown.time))}</span>
@@ -710,7 +711,7 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
               ? "Replay not started"
               : "No replay"}
         </p>
-        {assetInfo?.latestBar && assetInfo.latestBar !== position?.time ? <span>· {asset} latest bar {assetInfo.latestBar.slice(11)}</span> : null}
+        {assetInfo?.latestBar && assetInfo.latestBar !== position?.time ? <span>· <InstrumentLabel symbol={asset} /> latest bar {assetInfo.latestBar.slice(11)}</span> : null}
         <span className="ml-auto hidden md:inline">Space play/pause · → +1m · Shift+→ +1 candle · R return to replay · Esc / Del / Ctrl+Z drawings</span>
       </footer>
 

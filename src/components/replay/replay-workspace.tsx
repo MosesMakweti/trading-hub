@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -135,7 +136,7 @@ export function ReplayWorkspace({
                 const style = TAG_STYLES[colorForName(s)];
                 return (
                   <span key={s} className={cn("rounded border px-1.5 font-mono text-[11px]", style.chip)}>
-                    {s}
+                    <InstrumentLabel symbol={s} />
                   </span>
                 );
               })}

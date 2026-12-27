@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -82,7 +83,7 @@ export function LiveMissedCell({ opportunity }: { opportunity: LiveMissedOpportu
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-semibold">{opportunity.assetSymbol}</span>
+        <span className="font-semibold"><InstrumentLabel symbol={opportunity.assetSymbol} /></span>
         <DirectionBadge direction={opportunity.direction} />
         {opportunity.strategyName && <span className="text-xs text-muted-foreground">{opportunity.strategyName}</span>}
       </div>
@@ -129,7 +130,7 @@ export function ExpectedTradeCell({ expected, dayTrades }: { expected: ExpectedT
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-semibold">{expected.assetSymbol}</span>
+        <span className="font-semibold"><InstrumentLabel symbol={expected.assetSymbol} /></span>
         <DirectionBadge direction={expected.direction} />
         {expected.strategyName && <span className="text-xs text-muted-foreground">{expected.strategyName}</span>}
         {expected.setupName && <span className="text-xs text-muted-foreground">· {expected.setupName}</span>}

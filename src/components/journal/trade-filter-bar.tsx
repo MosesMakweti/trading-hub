@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { Search, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import {
 import { hasActiveFilters, type TradeFilters } from "@/domain/trades/filter";
 
 function FilterSelect({
+  instruments,
   value,
   allLabel,
   label,
@@ -21,6 +23,7 @@ function FilterSelect({
   onSelect,
 }: {
   value: string | null;
+  instruments?: boolean;
   allLabel: string;
   label: string;
   options: { value: string; label: string }[];
@@ -34,12 +37,13 @@ function FilterSelect({
       onValueChange={(v) => onSelect(v && v !== "all" ? v : null)}
     >
       <SelectTrigger className="h-9 w-auto min-w-32" aria-label={`Filter by ${label}`}>
+        {instruments && value && <InstrumentGlyph size="xs" symbol={value} />}
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {items.map((o) => (
           <SelectItem key={o.value} value={o.value}>
-            {o.label}
+            {instruments && o.value !== "all" ? <InstrumentLabel symbol={o.value} /> : o.label}
           </SelectItem>
         ))}
       </SelectContent>
@@ -126,7 +130,7 @@ export function TradeFilterBar({
             value={filters.asset}
             allLabel="All assets"
             label="asset"
-            options={assets.map((a) => ({ value: a, label: a }))}
+            instruments options={assets.map((a) => ({ value: a, label: a }))}
             onSelect={(v) => onChange({ asset: v })}
           />
         )}

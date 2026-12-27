@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -238,7 +239,7 @@ export function TradesAlbum({
                           />
                         </button>
                         <div className="archive-meta">
-                          <Link href={journal(t)}>{t.assetSymbol}</Link>
+                          <Link href={journal(t)}><InstrumentLabel symbol={t.assetSymbol} /></Link>
                           <span>{t.direction}</span>
                           <strong data-tone={result.tone}>
                             {result.label}{" "}
@@ -288,7 +289,7 @@ export function TradesAlbum({
                   {missing.map(({ trade: t }) => (
                     <div key={t.id}>
                       <button onClick={() => setView(positions.get(t.id)!)}>
-                        <b>{t.assetSymbol}</b> · {t.direction} · {t.dateKey}{" "}
+                        <b><InstrumentLabel symbol={t.assetSymbol} /></b> · {t.direction} · {t.dateKey}{" "}
                         {t.strategyName}
                       </button>
                       {t.archived ? (

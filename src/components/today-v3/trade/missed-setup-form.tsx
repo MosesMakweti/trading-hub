@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -110,7 +111,7 @@ export function MissedSetupForm({
             <SelectContent>
               {assetOptions.map((a) => (
                 <SelectItem key={a} value={a}>
-                  {a}
+                  <InstrumentLabel symbol={a} />
                 </SelectItem>
               ))}
             </SelectContent>

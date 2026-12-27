@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -28,7 +29,7 @@ export function AssetChips({ assets, max = 4 }: { assets: string[]; max?: number
           )}
         >
           <span className={cn("size-1.5 rounded-full", TAG_STYLES[colorForName(asset)].dot)} />
-          {asset}
+          <InstrumentLabel symbol={asset} />
         </span>
       ))}
       {assets.length > max && <span className="px-1 py-0.5 text-[11px] text-muted-foreground">+{assets.length - max}</span>}

@@ -69,7 +69,7 @@ export default async function StudyPage({ params }: { params: Promise<{ studyId:
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <StatsTable title="By instrument" groups={detail.byInstrument} />
+        <StatsTable instruments title="By instrument" groups={detail.byInstrument} />
         <StatsTable title="By timeframe" groups={detail.byTimeframe} emptyText="Observations recorded with a timeframe appear here." />
         <StatsTable title="By hour (server time)" groups={detail.byHour} />
         <StatsTable title="By weekday" groups={detail.byWeekday} />

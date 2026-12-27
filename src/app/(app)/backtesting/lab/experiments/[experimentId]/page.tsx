@@ -223,7 +223,7 @@ function Breakdowns({ g }: { g: GroupResults }) {
   return (
     <>
       <StatsTable title="By session" groups={g.bySession} />
-      <StatsTable title="By instrument" groups={g.byInstrument} />
+      <StatsTable instruments title="By instrument" groups={g.byInstrument} />
       <StatsTable title="By setup type" groups={g.bySetupType} />
       <StatsTable title="Rules followed vs broken" groups={g.byRuleAdherence} emptyText="No trades placed with the strategy checklist yet." />
     </>

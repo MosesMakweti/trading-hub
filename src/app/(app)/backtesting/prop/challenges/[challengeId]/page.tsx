@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { stageLines } from "@/components/simulation/prop/stage-lines";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -93,7 +94,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
           {c.breach.contributors.length > 0 && (
             <div className="space-y-1">
               <h3 className="text-sm font-medium">Trades that contributed</h3>
-              <ul className="text-sm">{c.breach.contributors.map((t, i) => <li key={i} className="font-mono text-xs tabular-nums">{t.symbol} {t.side === "BUY" ? "buy" : "sell"} · {fmtMoney(t.pnl, c.currency, { sign: true })} {t.open ? "(open at the breach — closed by the firm)" : "(closed earlier that day)"}</li>)}</ul>
+              <ul className="text-sm">{c.breach.contributors.map((t, i) => <li key={i} className="font-mono text-xs tabular-nums"><InstrumentLabel symbol={t.symbol} /> {t.side === "BUY" ? "buy" : "sell"} · {fmtMoney(t.pnl, c.currency, { sign: true })} {t.open ? "(open at the breach — closed by the firm)" : "(closed earlier that day)"}</li>)}</ul>
             </div>
           )}
           <p className="text-xs text-muted-foreground">

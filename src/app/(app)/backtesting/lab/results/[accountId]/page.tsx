@@ -154,7 +154,7 @@ export default async function BacktestResultsPage({
           Inspect performance by instrument, direction and time
         </summary>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <StatsTable title="By instrument" groups={r.bySymbol} />
+          <StatsTable instruments title="By instrument" groups={r.bySymbol} />
           <StatsTable title="By direction" groups={r.bySide} />
           <StatsTable title="By entry hour (server time)" groups={r.byHour} />
           <StatsTable title="By weekday" groups={r.byWeekday} />

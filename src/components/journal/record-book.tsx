@@ -1,4 +1,5 @@
 "use client";
+import { TradePerformance } from "@/components/analytics/performance-band";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -192,6 +193,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
       </div>
       <div hidden={!calendar}>{children}</div>
       <div hidden={calendar}>
+        {!!results.length&&<TradePerformance rows={results} />}
         <div className="j-search-panel" role="search" aria-label="Trade history">
           <div className="j-query">
             <label>
@@ -246,7 +248,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
                 const k = name as Key;
                 return (
                   <label key={k}>
-                    {labels[k]}
+                    {labels[k]} {k === "asset" && filters.asset && <InstrumentGlyph symbol={filters.asset} size="xs" />}
                     <select
                       aria-label={labels[k]}
                       value={filters[k] ?? ""}

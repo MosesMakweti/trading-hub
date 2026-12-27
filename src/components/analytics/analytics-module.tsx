@@ -1,3 +1,4 @@
+import {InstrumentLabel} from "@/components/brand/instrument-glyph";
 import {
   CandlestickChart,
   Activity,
@@ -334,7 +335,7 @@ export function AnalyticsModule({
               </Card>
             </div>
             <Card title="By asset" hint="Ranked by realised R">
-              <GroupList stats={c.byAsset} emptyLabel="No trades in this range yet." />
+              <GroupList instruments stats={c.byAsset} emptyLabel="No trades in this range yet." />
             </Card>
           </section>
         </div>
@@ -635,7 +636,7 @@ function ContributionSummary({ assets }: { assets: CanonicalAnalyticsSummary["by
         <div className="glass panel" key={row.key}>
           <span>{i === 0 ? "Highest" : "Lowest"} instrument total</span>
           <div className="section-row">
-            <h3>{row.label}</h3>
+            <h3><InstrumentLabel symbol={row.label}/></h3>
             <strong data-sign={Math.sign(row.totalR)}>{fmtR(row.totalR)}</strong>
           </div>
           <p>

@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { Badge } from "@/components/ui/badge";
 import { InstrumentGlyph, RMeter } from "@/components/brand/instrument-glyph";
 import { Tag, colorForName } from "@/components/ui/tag";
@@ -74,7 +75,7 @@ export function TradeHeader({ trade, journal = false }: { trade: TradeWorkspaceD
           label="Asset"
           value={
             <span className="inline-flex items-center gap-1.5">
-              <Tag color={colorForName(trade.assetSymbol)}>{trade.assetSymbol}</Tag>
+              <Tag color={colorForName(trade.assetSymbol)}><InstrumentLabel symbol={trade.assetSymbol} /></Tag>
               {trade.assetLabel && <span className="text-xs text-muted-foreground">{trade.assetLabel}</span>}
             </span>
           }

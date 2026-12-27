@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -183,7 +184,7 @@ export function CreateLabAccountDialog({
                     <li key={d.id}>
                       <label className={cn("flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted/60", on && "bg-muted")}>
                         <input type="checkbox" checked={on} onChange={() => toggle(d)} />
-                        <span className="font-medium">{d.symbol}</span>
+                        <span className="font-medium"><InstrumentLabel symbol={d.symbol} /></span>
                         <span className="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums">{fmtWallClock(d.firstBar?.slice(0, 10))} → {fmtWallClock(d.lastBar?.slice(0, 10))}</span>
                         {other && <span className="text-[10px] text-muted-foreground">replaces</span>}
                       </label>

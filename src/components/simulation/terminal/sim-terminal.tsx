@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
@@ -775,11 +776,11 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
         )}
         {/* Active chart controls */}
         {state.assets.length > 1 ? (
-          <select aria-label="Instrument (active chart)" value={symbol} onChange={(e) => updateWs((w) => applyToCharts(w, w.activeChart, { symbol: e.target.value }))} className="h-7 rounded-md border border-border bg-background px-1.5 text-xs font-medium">
+          <><InstrumentGlyph size="xs" symbol={symbol} /><select aria-label="Instrument (active chart)" value={symbol} onChange={(e) => updateWs((w) => applyToCharts(w, w.activeChart, { symbol: e.target.value }))} className="h-7 rounded-md border border-border bg-background px-1.5 text-xs font-medium">
             {state.assets.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
+          </select></>
         ) : (
-          <span className="text-xs font-medium">{symbol}</span>
+          <span className="text-xs font-medium"><InstrumentLabel symbol={symbol} /></span>
         )}
         <div role="group" aria-label="Interval (active chart)" className="flex items-center rounded-[var(--inset-radius)] border border-border bg-muted/40">
           {ws.favoriteTimeframes.map((tf) => (

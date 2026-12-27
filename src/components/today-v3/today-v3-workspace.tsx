@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultFocus, OutcomeBar } from "@/components/analytics/performance-band";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -408,21 +409,7 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
             )}
           </div>
         </div>
-        <div className="desk-snapshot">
-          <GlassSurface className="desk-reading">
-            <span>Settled P&amp;L</span>
-            <strong data-sign={performance?.settled ? Math.sign(performance.settledPnl) : undefined}>
-              {performance?.settled ? formatSignedCurrency(performance.settledPnl) : "—"}
-            </strong>
-            <small>
-              {!performance
-                ? "Unavailable"
-                : !performance.settled
-                  ? "No settlements"
-                  : `${performance.settled} settled`}{" "}
-              · {openRows.length} open
-            </small>
-          </GlassSurface>
+        <div className="desk-snapshot" style={{gridTemplateColumns:"1fr"}}>
           <GlassSurface className="desk-reading" data-risk={limitState.risk}>
             <span>Risk used</span>
             <strong>
@@ -450,6 +437,10 @@ export function TodayV3Workspace(data: TradingWorkspaceV3Data) {
           </details>
         </div>
       </header>
+      <ResultFocus label="Settled P&L · Today" sign={performance?.settledPnl} value={performance?.settled?formatSignedCurrency(performance.settledPnl):"—"}>
+       {!!performance?.settled&&<OutcomeBar wins={performance.wins} flat={performance.breakevens} losses={performance.losses}/>}
+       <small>{!performance?"Unavailable":!performance.settled?"No settlements":performance.settled+" settled"} · {openRows.length} open</small>
+      </ResultFocus>
       <WorkflowStages active={step} status={status} onSelect={navigate} />
       <div className="desk-heading">
         <div>

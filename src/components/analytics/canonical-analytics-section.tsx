@@ -1,5 +1,6 @@
 "use client";
 
+import {InstrumentLabel} from "@/components/brand/instrument-glyph";
 import { cn } from "@/lib/utils";
 import { fmtR, fmtUsd, tone } from "@/lib/analytics-format";
 import { MIN_EXPECTANCY_SAMPLE } from "@/domain/performance/expectancy";
@@ -53,11 +54,13 @@ export function Card({ title, hint, children }: { title: string; hint?: string; 
  *  sample is dimmed. Hover/focus shows every stat the service computed for
  *  the group, plus its share of the list's net R. Presentation only. */
 export function GroupRow({
+  instruments,
   stat,
   maxAbsR,
   showPnl = true,
   netR,
 }: {
+  instruments?: boolean;
   stat: RGroupStats;
   maxAbsR: number;
   showPnl?: boolean;
@@ -69,7 +72,7 @@ export function GroupRow({
     // exists, collapsed so it doesn't read as data.
     return (
       <div className="-mx-2 flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs text-muted-foreground/60">
-        <span className="truncate">{stat.label}</span>
+        <span className="truncate">{instruments?<InstrumentLabel symbol={stat.label}/>:stat.label}</span>
         <span>no trades in range</span>
       </div>
     );
@@ -103,7 +106,7 @@ export function GroupRow({
         )}
       >
         <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="min-w-0 truncate font-medium">{stat.label}</span>
+          <span className="min-w-0 truncate font-medium">{instruments?<InstrumentLabel symbol={stat.label}/>:stat.label}</span>
           <div className="flex shrink-0 items-center gap-2">
             <SampleTag count={stat.finalizedCount} />
             <span
@@ -149,7 +152,7 @@ function polar(n: number | null): "profit" | "loss" | "muted" | undefined {
 }
 
 /** `showPnl=false` for R-only datasets (Backtesting). */
-export function GroupList({ stats, emptyLabel, showPnl = true }: { stats: RGroupStats[]; emptyLabel: string; showPnl?: boolean }) {
+export function GroupList({ stats, emptyLabel, showPnl = true, instruments }: { instruments?:boolean; stats: RGroupStats[]; emptyLabel: string; showPnl?: boolean }) {
   const withData = stats.filter((s) => s.count > 0);
   if (withData.length === 0) {
     return <p className="text-xs text-muted-foreground/60 italic">{emptyLabel}</p>;
@@ -164,7 +167,7 @@ export function GroupList({ stats, emptyLabel, showPnl = true }: { stats: RGroup
         <span>Gain</span>
       </div>
       {stats.map((s) => (
-        <GroupRow key={s.key} stat={s} maxAbsR={maxAbsR} showPnl={showPnl} netR={netR} />
+        <GroupRow instruments={instruments} key={s.key} stat={s} maxAbsR={maxAbsR} showPnl={showPnl} netR={netR} />
       ))}
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { InstrumentGlyph } from "@/components/brand/instrument-glyph";
 import { JournalDayPlan } from "./trade-setup-validation";
 import { inWindow } from "@/domain/strategies/strategy-evaluation";
 import { suggestedModels } from "@/domain/strategies/scenario-playbook";
@@ -595,7 +596,7 @@ export function TradeForm({
               or a market the strategy doesn't list yet). */}
           <div className="space-y-1.5" data-field="assetSymbol">
             <Label className="text-xs" htmlFor="assetSymbol">
-              Asset / symbol
+              {watchedAsset && <InstrumentGlyph symbol={watchedAsset} size="xs" />} Asset / symbol
             </Label>
             <Controller
               control={control}

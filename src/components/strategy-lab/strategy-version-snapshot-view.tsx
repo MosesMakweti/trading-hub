@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { describeRequirements } from "@/domain/strategies/requirements";
 import { PlanSummary } from "./scenario-plan";
 import Link from "next/link";
@@ -185,7 +186,7 @@ export function StrategyVersionSnapshotView({
             <div className="flex flex-wrap gap-1.5">
               {s.applicableAssets.map((a) => (
                 <Badge key={a} variant="outline">
-                  {a}
+                  <InstrumentLabel symbol={a} />
                 </Badge>
               ))}
             </div>

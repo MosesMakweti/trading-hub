@@ -1,0 +1,203 @@
+.result-focus,
+.metric-container,
+.metric-track {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.result-focus {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: clamp(16px, 2vw, 30px) 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.result-focus > strong.money {
+  font-size: clamp(28px, 4.1vw, 68px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  color: var(--foreground);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.result-focus > strong.money[data-result="1"] {
+  color: var(--success);
+}
+.result-focus > strong.money[data-result="-1"] {
+  color: var(--danger);
+}
+.result-focus > strong.money:not([data-result="0"]) {
+  text-shadow: 0 3px 28px color-mix(in srgb, currentColor 20%, transparent);
+}
+.result-focus > .outcome-bar {
+  width: min(235px, 96%);
+}
+.metric-container {
+  container-type: inline-size;
+  min-width: 0;
+}
+.metric-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.27fr) minmax(0, 1fr);
+  gap: 9px;
+}
+.metric-band article {
+  min-width: 0;
+  background: var(--glass-light), var(--glass-plane);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-panel);
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: clamp(12px, 1.35cqw, 18px);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 550;
+  justify-content: flex-end;
+}
+.metric-band article > div,
+.metric-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.metric-band article > div:first-child {
+  margin-bottom: auto;
+  flex-wrap: wrap;
+  padding-bottom: 5px;
+}
+.metric-band small {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.metric-band b {
+  display: block;
+  font-size: clamp(23px, 2.7cqw, 33px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.metric-track,
+.rr-range {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  border-radius: 30px;
+}
+.metric-track {
+  padding: 5px 10px;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.metric-track i,
+.rr-range i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(105deg, #1558c957, #1558c926);
+}
+.dark .metric-track i {
+  background: linear-gradient(105deg, #ffffff45, #ffffff12);
+}
+.metric-track[data-loss="true"] i {
+  background: linear-gradient(110deg, #fa883964, #fa883918);
+}
+.dark .outcome-bar i {
+  background: linear-gradient(105deg, #1558c9bb, #548cff33);
+}
+.rr-range {
+  height: 6px;
+  margin: 4px 6px;
+}
+.rr-range i {
+  background: linear-gradient(90deg, #1558c9, var(--success));
+}
+.dark .rr-range i {
+  background: linear-gradient(90deg, #1558c9, #d4ff24);
+}
+.rr-range i:after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  background: linear-gradient(125deg, #fff, #abc0dd);
+  box-shadow: 0 1px 6px #0007;
+  border-radius: 50%;
+}
+.rate-dial {
+  width: clamp(48px, 7cqw, 74px);
+  flex: none;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 4;
+  mask: repeating-conic-gradient(black 0 4deg, transparent 4deg 9deg);
+}
+.dark .rate-dial {
+  stroke: #d4ff24;
+}
+.rate-summary b {
+  margin-bottom: 7px;
+}
+@container (max-width:740px) {
+  .metric-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric-band .rate-summary {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .rate-summary > div:last-child {
+    gap: 16px;
+  }
+}
+@container (max-width:438px) {
+  .metric-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rate-dial circle:last-child {
+    animation: metric-draw 0.5s ease-out;
+  }
+  .metric-track i,
+  .rr-range i {
+    transition: width 0.28s ease;
+  }
+}
+@keyframes metric-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+.result-focus .settlement-split {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--foreground);
+}
+.metric-track[data-loss="false"] i,
+.outcome-bar i {
+  background: linear-gradient(110deg, #159c4b91, #49d87860);
+}
+.dark .metric-track[data-loss="false"] i {
+  background: linear-gradient(105deg, #ffffff45, #ffffff12);
+}
+.metric-track[data-loss="true"] i {
+  background: linear-gradient(110deg, #ff8625ad, #fa88393d);
+}

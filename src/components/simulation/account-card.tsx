@@ -1,3 +1,4 @@
+import { InstrumentList } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 
 import { DeleteSessionButton } from "./delete-session-button";
@@ -61,7 +62,7 @@ export function SimAccountCard({ account }: { account: SimAccountSummaryDTO }) {
               <p className="text-sm">{account.strategyLabel}</p>
             )}
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {account.assets.join(", ")} · {fmtWallClock(account.period.start)}{" "}
+              <InstrumentList symbols={account.assets} /> · {fmtWallClock(account.period.start)}{" "}
               → {fmtWallClock(account.period.end)}
             </p>
           </div>

@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { cn } from "@/lib/utils";
 import { formatDateKeyLong } from "@/lib/date";
 import type { AccountTrackRecordEntryDTO } from "@/types/accounts";
@@ -51,7 +52,7 @@ export function TrackRecordTable({
                   className="underline"
                   href={`/journal/${e.dateKey}/trades/${e.tradeId}`}
                 >
-                  {e.assetSymbol}
+                  <InstrumentLabel symbol={e.assetSymbol} />
                 </Link>
               </td>
               <td className="py-1.5 pr-3">

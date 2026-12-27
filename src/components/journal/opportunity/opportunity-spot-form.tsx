@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -198,7 +199,7 @@ export function OpportunitySpotForm({
             <SelectContent>
               {(reference?.applicableAssets ?? []).map((s) => (
                 <SelectItem key={s} value={s}>
-                  {s}
+                  <InstrumentLabel symbol={s} />
                 </SelectItem>
               ))}
             </SelectContent>

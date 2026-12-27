@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -212,7 +213,7 @@ export function CreateBacktestRunDialog({
                         on ? "border-foreground/40 bg-foreground/10 text-foreground" : "border-border text-muted-foreground hover:bg-muted",
                       )}
                     >
-                      {asset}
+                      <InstrumentLabel symbol={asset} />
                     </button>
                   );
                 })}

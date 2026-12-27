@@ -1,7 +1,8 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { cn } from "@/lib/utils";
 import type { TrendPoint } from "@/domain/psychology/analytics";
 
-export function BreakdownList({ title, points }: { title: string; points: TrendPoint[] }) {
+export function BreakdownList({ title, points, instruments }: { instruments?: boolean; title: string; points: TrendPoint[] }) {
   return (
     <div className="glass panel space-y-3">
       <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
@@ -11,7 +12,7 @@ export function BreakdownList({ title, points }: { title: string; points: TrendP
         <div className="space-y-2">
           {points.map((p) => (
             <div key={p.key} className="flex items-center justify-between gap-3 text-sm">
-              <span className="truncate">{p.key}</span>
+              <span className="truncate">{instruments ? <InstrumentLabel symbol={p.key} /> : p.key}</span>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {p.count} trade{p.count === 1 ? "" : "s"}

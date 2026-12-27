@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { showDisciplineFeedback } from "@/components/discipline/discipline-feedback";
@@ -429,7 +430,7 @@ function DayLists({
               {missed.map((m) => (
                 <li key={m.id} className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-x-2">
-                    <span className="font-mono font-semibold">{m.assetSymbol}</span>
+                    <span className="font-mono font-semibold"><InstrumentLabel symbol={m.assetSymbol} /></span>
                     <span className={m.direction === "LONG" ? "text-success" : "text-danger"}>{m.direction === "LONG" ? "Long" : "Short"}</span>
                     {m.strategyName && <span className="text-muted-foreground">{m.strategyName}</span>}
                     {m.setupValid === false && <span className="text-xs text-muted-foreground">· setup scored invalid</span>}

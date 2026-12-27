@@ -1,4 +1,5 @@
 "use client";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState } from "react";
 import type { BacktestResultsDTO } from "@/server/services/simulation/sim-study.service";
 import {
@@ -68,7 +69,7 @@ export function TradeInspector({
         <details key={t.id}>
           <summary>
             <strong>
-              {t.symbol} · {t.side === "BUY" ? "Long" : "Short"}
+              <InstrumentLabel symbol={t.symbol} /> · {t.side === "BUY" ? "Long" : "Short"}
             </strong>
             <span>{fmtWallClock(t.closed)}</span>
             <span className={pnlTone(t.net)}>

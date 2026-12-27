@@ -1,4 +1,5 @@
 "use client";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { GlassToolbar } from "@/components/ui/glass";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -138,7 +139,7 @@ export function TradeCatalog({ rows, children }: { rows: Rows; children: ReactNo
                 const links = g.map((r) => (
                   <Link key={r.id} prefetch={false} href={`/journal/${r.date}/trades/${r.id}`}>
                     <div>
-                      <b>{r.symbol}</b> <em>{r.side}</em>
+                      <b><InstrumentLabel symbol={r.symbol} /></b> <em>{r.side}</em>
                       <small>
                         {r.time}
                         {r.session && " · " + r.session}
@@ -160,7 +161,7 @@ export function TradeCatalog({ rows, children }: { rows: Rows; children: ReactNo
                 ) : (
                   <details key={t.id}>
                     <summary>
-                      {t.symbol} · {t.side} × {g.length} ·{" "}
+                      <InstrumentLabel symbol={t.symbol} /> · {t.side} × {g.length} ·{" "}
                       {g.every((r) => r.pnl != null) ? usd.format(g.reduce((n, r) => n + r.pnl!, 0)) : "Pending"}
                     </summary>
                     {links}

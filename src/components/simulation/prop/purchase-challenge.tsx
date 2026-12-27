@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { stageLines } from "./stage-lines";
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -121,7 +122,7 @@ export function PurchaseChallenge({ models, datasets }: { models: ModelOption[];
                   <li key={d.id}>
                     <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted/60">
                       <input type="checkbox" checked={picked.includes(d.id)} onChange={() => toggle(d)} />
-                      <span className="font-medium">{d.symbol}</span>
+                      <span className="font-medium"><InstrumentLabel symbol={d.symbol} /></span>
                       <span className="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums">{fmtWallClock(d.firstBar?.slice(0, 10))} → {fmtWallClock(d.lastBar?.slice(0, 10))}</span>
                     </label>
                   </li>

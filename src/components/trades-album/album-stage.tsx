@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ImageLightbox } from "@/components/media/image-attachments";
@@ -144,7 +145,7 @@ export function AlbumStage({
     >
       <div className="archive-controls">
         <DialogTitle>
-          {trade.assetSymbol} · {image?.phaseLabel ?? "Trade"}{" "}
+          <InstrumentLabel symbol={trade.assetSymbol} /> · {image?.phaseLabel ?? "Trade"}{" "}
           {image?.timeframe}
         </DialogTitle>
         <div className="flex items-center gap-1">

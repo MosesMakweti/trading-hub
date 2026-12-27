@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { ArrowRight, Boxes, ClipboardCheck, Clock, Crosshair, FlaskConical, ListOrdered, SlidersHorizontal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -51,7 +52,7 @@ export function PlaybookHero({
           {status}
           {assets.slice(0, 6).map((a) => (
             <span key={a} className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[11px] text-white/85">
-              {a}
+              <InstrumentLabel symbol={a} />
             </span>
           ))}
         </>

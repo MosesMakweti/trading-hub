@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -170,7 +171,7 @@ export function StrategyCard({ strategy, featured = false }: { strategy: LabStra
               )}
             >
               <span className={cn("size-1.5 rounded-full", TAG_STYLES[colorForName(asset)].dot)} />
-              {asset}
+              <InstrumentLabel symbol={asset} />
             </span>
           ))}
           {strategy.applicableAssets.length > 6 && (

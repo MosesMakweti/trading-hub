@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -112,7 +113,7 @@ export function OpportunityCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold">{o.assetSymbol}</span>
+            <span className="text-sm font-semibold"><InstrumentLabel symbol={o.assetSymbol} /></span>
             <span
               className={cn(
                 "text-xs font-medium",
@@ -342,7 +343,7 @@ export function OpportunityCard({
               <SelectContent>
                 {linkableTrades.map((t) => (
                   <SelectItem key={t.id} value={t.id}>
-                    #{t.tradeNumber ?? "—"} · {t.assetSymbol} {t.direction === "LONG" ? "Long" : "Short"}
+                    #{t.tradeNumber ?? "—"} · <InstrumentLabel symbol={t.assetSymbol} /> {t.direction === "LONG" ? "Long" : "Short"}
                   </SelectItem>
                 ))}
               </SelectContent>

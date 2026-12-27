@@ -1,4 +1,6 @@
 "use client";
+import { TradePerformance } from "@/components/analytics/performance-band";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import Link from "next/link";
 import { useState } from "react";
 import type { AuditTradeDTO } from "@/types/trade-audit";
@@ -72,6 +74,7 @@ export function EdgeEvidence({
             ))}
           </select>
         </div>
+        {!!closed.length&&<TradePerformance rows={closed.map(t=>({...t,actualRR:t.realizedR}))}/>}
         <dl>
           {[
             ["Settled R", fmtR(all.net)],
@@ -105,7 +108,7 @@ export function EdgeEvidence({
         {breakdown.map((g) => (
           <details key={dimension + g.label}>
             <summary>
-              <span>{g.label}</span>
+              <span>{dimension==="assetSymbol"&&g.label!=="Unrecorded"?<InstrumentLabel symbol={g.label}/>:g.label}</span>
               <small>
                 {g.count} {g.count === 1 ? "trade" : "trades"} ·{" "}
                 {g.rate?.toFixed(0)}% wins
@@ -126,7 +129,7 @@ export function EdgeEvidence({
             {g.records.map((t) =>
               t.journalUnavailable ? (
                 <p key={t.id}>
-                  {t.assetSymbol} · {t.dateKey} · {fmtR(t.realizedR)} · Snapshot
+                  <InstrumentLabel symbol={t.assetSymbol} /> · {t.dateKey} · {fmtR(t.realizedR)} · Snapshot
                   only
                 </p>
               ) : (
@@ -136,7 +139,7 @@ export function EdgeEvidence({
                   href={`/journal/${t.dateKey}/trades/${t.id}`}
                 >
                   <span>
-                    {t.assetSymbol} · {t.direction} · {t.dateKey} {t.entryTime}
+                    <InstrumentLabel symbol={t.assetSymbol} /> · {t.direction} · {t.dateKey} {t.entryTime}
                   </span>
                   <b>{fmtR(t.realizedR)} ↗</b>
                 </Link>

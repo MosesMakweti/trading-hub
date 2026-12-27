@@ -1,4 +1,5 @@
 "use client";
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { RequirementList } from "@/components/requirement-list";
 
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -825,7 +826,7 @@ function ReplayPositionPanel({
           ) : (
             <ArrowDownRight className="size-4 text-danger" />
           )}
-          {trade.assetSymbol}
+          <InstrumentLabel symbol={trade.assetSymbol} />
           <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground">
             {trade.lifecycle}
           </span>

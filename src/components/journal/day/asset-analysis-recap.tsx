@@ -1,3 +1,4 @@
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { LineChart } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ export function AssetAnalysisRecap({ analyses }: { analyses: DailyAssetAnalysisD
                 <div className="flex items-center gap-2">
                   <span className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs", symbolStyle.chip)}>
                     <span className={cn("size-1.5 shrink-0 rounded-full", symbolStyle.dot)} />
-                    {analysis.assetSymbol}
+                    <InstrumentLabel symbol={analysis.assetSymbol} />
                   </span>
                   {analysis.finalBias && (
                     <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium", FINAL_BIAS_BADGE[analysis.finalBias])}>

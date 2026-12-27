@@ -1,5 +1,6 @@
 "use client";
 
+import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { ScenarioPractice } from "./scenario-practice";
 
 import { describeRequirements } from "@/domain/strategies/requirements";
@@ -365,7 +366,7 @@ export function StrategyWorkspace({
                     </select>
                   </div>
                   <p>
-                    {settings.applicableAssets.join(" · ") || "No instrument preferences"} ·{" "}
+                    {settings.applicableAssets.length ? settings.applicableAssets.map(a => <InstrumentLabel key={a} symbol={a} />) : "No instrument preferences"} ·{" "}
                     {sessions
                       .filter((s) => s.enabled)
                       .map((s) => s.name + " " + time(s.startMinutes) + "–" + time(s.endMinutes))
