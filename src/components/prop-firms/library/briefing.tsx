@@ -1,5 +1,6 @@
 "use client";
 
+import {Acquire} from "../manage"
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, ArrowUpRight } from "lucide-react";
@@ -86,10 +87,8 @@ export function Briefing({firm,initial}:{
         </a>)}
       </footer>
       <div className="pf-line">
-        <button disabled>Log evaluation</button>
-        {size.purchase?<a className="pf-primary" href={size.purchase} target="_blank" rel="sponsored noreferrer">Purchase evaluation ↗</a>:<button disabled>Purchase evaluation</button>}
+        <Acquire key={size.id} firm={firm} size={size}/>
       </div>
-      <p>Catalogue logging is reserved for Phase 2. {size.purchase?"Purchase links are affiliate links.":"No affiliate link configured."}</p>
     </motion.article>
   </div>;
 }

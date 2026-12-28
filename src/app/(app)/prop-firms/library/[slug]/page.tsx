@@ -13,7 +13,7 @@ export default async function FirmPage({params,searchParams}:{
   const [firm]=await library(slug);
   if(!firm)notFound();
   return <div className="pf-lib mx-auto max-w-7xl">
-    <nav className="pf-nav"><Link href="/prop-firms">← All firms</Link><Link href="/prop-firms?view=accounts">My accounts →</Link></nav>
+    <nav className="pf-nav"><Link href="/prop-firms?view=library">← All firms</Link><Link href="/prop-firms?view=accounts">My accounts →</Link></nav>
     <header className="pf-brand pf-banner" style={treatment(firm)} data-pattern={firm.brand.pattern}>
       <div><h1><Mark firm={firm}/></h1>
         <p>{firm.products.length} documented models</p>

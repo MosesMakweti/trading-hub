@@ -3,12 +3,13 @@ import type { PropFirmAccountDTO as Account, UserPropFirmDTO } from "@/types/pro
 import type { RuleEvaluationResult } from "./rule-health";
 import { accountTotalCosts } from "./metrics";
 
-export const stages = ["Evaluation", "Verification", "Funded", "Completed", "Failed", "Archived", "Unclassified"] as const;
+export const stages = ["Evaluation", "Verification", "Funded", "Completed", "Failed", "Suspended", "Archived", "Unclassified"] as const;
 export type Stage = (typeof stages)[number];
 
 export function lifecycle(status: string, phase?: string): Stage {
   if (status === "FAILED" || status === "BREACHED") return "Failed";
   if (status === "PASSED") return "Completed";
+  if(status==="SUSPENDED")return "Suspended";
   if (status === "ARCHIVED") return "Archived";
   if (status === "FUNDED" || phase === "MASTER_FUNDED" || phase === "PAYOUT_ELIGIBLE") return "Funded";
   if (["PHASE_2","VERIFICATION","PHASE_3"].includes(phase ?? "")) return "Verification";
@@ -48,6 +49,7 @@ export function riskSummary(rules: {id:string;ruleKey:string}[], results:RuleEva
 }
 
 export type PortfolioNode = {
+  source?:string;firmHref?:string;activity?:number;daily?:string;level?:ReturnType<typeof import("./objective").objective>;foreign?:{currency:string;amount:number;category:string}[];
   id:string; firmId:string; name:string; company:string; logo:string|null; accent:string|null;
   model:string; market:string; stage:Stage; phase:string; status:string; currency:string; href:string;
   size:number; balance:number|null; pnl:number|null; paid:number; costs:number|null; evaluation:number|null;
@@ -72,14 +74,20 @@ export function nodeFor(row:ReturnType<typeof portfolioRows>[number], pnl:number
 
 // Never mix account currencies or sum firm totals back into the underlying accounts.
 export function totals(nodes:PortfolioNode[]) {
+  const extra=new Map<string,{cost:Decimal;fee:Decimal}>();
   const groups=new Map<string,PortfolioNode[]>();
   for(const n of new Map(nodes.map(n=>[n.id,n])).values()){
     if(!groups.has(n.currency)) groups.set(n.currency,[]);
     groups.get(n.currency)!.push(n);
+    for(const e of n.foreign??[]){
+      const old=extra.get(e.currency)??{cost:new Decimal(0),fee:new Decimal(0)}
+      extra.set(e.currency,{cost:old.cost.plus(e.amount),fee:old.fee.plus(e.category==="Evaluation"?e.amount:0)})
+      if(!groups.has(e.currency))groups.set(e.currency,[])
+    }
   }
   return Array.from(groups,([currency,rows])=>{
     function sum(field:"balance"|"paid"|"pnl"|"evaluation"|"costs"){
-      let total=new Decimal(0);
+      let total=(field==="costs"?extra.get(currency)?.cost:field==="evaluation"?extra.get(currency)?.fee:null)??new Decimal(0);
       for(const row of rows){
         const value=row[field];
         if(value==null)return null;
@@ -88,7 +96,7 @@ export function totals(nodes:PortfolioNode[]) {
       return total.toDecimalPlaces(2).toNumber();
     }
     const paid=sum("paid")!, costs=sum("costs");
-    return {currency,balance:sum("balance"),pnl:sum("pnl"),paid,evaluation:sum("evaluation"),
+    return {currency,balance:rows.length?sum("balance"):null,pnl:rows.length?sum("pnl"):null,paid,evaluation:sum("evaluation"),
       net:costs==null?null:new Decimal(paid).minus(costs).toDecimalPlaces(2).toNumber()};
   });
 }

@@ -41,7 +41,7 @@ export interface AllocationWarningInput {
   maxLotOrContractRule: RuleLimit | null;
 }
 
-const INACTIVE_ACCOUNT_STATUSES: AccountStatusLike[] = ["FAILED", "BREACHED", "ARCHIVED"];
+const INACTIVE_ACCOUNT_STATUSES: AccountStatusLike[] = ["FAILED", "BREACHED", "ARCHIVED", "SUSPENDED"];
 
 function riskPercentOfBase(riskAmount: Decimal, base: Decimal): Decimal | null {
   if (!base.greaterThan(0)) return null;

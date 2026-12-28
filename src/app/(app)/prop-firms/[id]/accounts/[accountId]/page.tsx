@@ -1,3 +1,4 @@
+import {accountSections} from "@/components/prop-firms/account-sections"
 import { firmIdentity } from "@/server/services/prop-firm-directory.service";
 import { notFound } from "next/navigation";
 
@@ -22,11 +23,11 @@ import { FadeIn } from "@/components/shared/motion";
 import { AccountWorkspace } from "@/components/prop-firms/account-workspace/account-workspace";
 
 export default async function AccountDetailPage({
-  params,
+  params,searchParams,
 }: {
-  params: Promise<{ id: string; accountId: string }>;
+  searchParams:Promise<{tab?:string}>;params: Promise<{ id: string; accountId: string }>;
 }) {
-  const user = await requireUser();
+  const {tab}=await searchParams;const user = await requireUser();
   const { id, accountId } = await params;
 
   let accountRaw;
@@ -87,7 +88,7 @@ export default async function AccountDetailPage({
 
   return (
     <FadeIn className="mx-auto max-w-5xl">
-      <AccountWorkspace
+      <AccountWorkspace tab={tab} sections={await accountSections(user.id,account,executions,ledger,tab)}
         account={account}
         firm={firmSummary}
         executions={executions}

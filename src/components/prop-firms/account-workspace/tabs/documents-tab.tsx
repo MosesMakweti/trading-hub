@@ -8,7 +8,7 @@ import type { PropFirmAccountDTO } from "@/types/prop-firms";
 export function DocumentsTab({ account }: { account: PropFirmAccountDTO }) {
   const milestoneOwners = account.milestones.map((m) => ({
     id: m.id,
-    label: m.title ?? m.type.replace(/_/g, " "),
+    label: [account.stages.find(s=>s.id===m.stageId)?.name, m.title ?? m.type.replace(/_/g, " ")].filter(Boolean).join(" · "),
     date: m.achievedAt,
     documents: m.documents,
   }));
@@ -33,6 +33,7 @@ export function DocumentsTab({ account }: { account: PropFirmAccountDTO }) {
 
   return (
     <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Uploaded evidence · Issuer unverified. Traditorium achievements are separate.</p>
       {owners.map((owner) => (
         <div key={owner.id} className="glass rounded-xl p-3.5">
           <div className="mb-2 flex items-center justify-between">

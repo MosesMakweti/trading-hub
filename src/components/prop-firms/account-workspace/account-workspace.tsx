@@ -45,7 +45,7 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "success" | "dang
   ARCHIVED: "outline",
 };
 
-export function AccountWorkspace({
+export function AccountWorkspace({sections,tab,
   account,
   firm,
   executions,
@@ -56,7 +56,7 @@ export function AccountWorkspace({
   importBatches,
   mappingTemplates,
 }: {
-  account: PropFirmAccountDTO;
+  sections:Awaited<ReturnType<typeof import("../account-sections").accountSections>>;tab?:string;account: PropFirmAccountDTO;
   firm: FirmSummary;
   executions: ExecutionDTO[];
   ledger: LedgerEntryDTO[];
@@ -107,31 +107,31 @@ export function AccountWorkspace({
         </div>
       )}
 
-      <Tabs defaultValue="overview" className="min-w-0">
+      {sections.header}<Tabs defaultValue={tab==="rules"||tab==="trades"?tab:"overview"} className="min-w-0">
         <div className="max-w-full overflow-x-auto pb-1"><TabsList aria-label="Account sections" className="h-auto w-max min-w-full [&_button]:min-h-9">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stages">Stages</TabsTrigger>
           <TabsTrigger value="rules">Rules</TabsTrigger>
-          <TabsTrigger value="trades">Trades</TabsTrigger>
+          <TabsTrigger value="consistency">Consistency</TabsTrigger><TabsTrigger value="costs">Costs</TabsTrigger><TabsTrigger value="trades">Trades</TabsTrigger>
           <TabsTrigger value="ledger">Ledger</TabsTrigger>
           <TabsTrigger value="payouts">Payouts</TabsTrigger>
           <TabsTrigger value="import">Import</TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
+          <TabsTrigger value="documents">Certificates & documents</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList></div>
 
-        <TabsContent value="overview" className="mt-4">
-          <OverviewTab account={account} trackRecord={trackRecord} ruleHealthByRuleId={ruleHealthByRuleId} ledger={ledger} />
+        <TabsContent value="costs">{sections.costs}</TabsContent><TabsContent value="consistency">{sections.consistency}</TabsContent><TabsContent value="overview" className="mt-4">
+          {sections.overview}<OverviewTab account={account} trackRecord={trackRecord} ruleHealthByRuleId={ruleHealthByRuleId} ledger={ledger} />
         </TabsContent>
         <TabsContent value="stages" className="mt-4">
           <StagesTab account={account} ruleHealthByRuleId={ruleHealthByRuleId} />
         </TabsContent>
         <TabsContent value="rules" className="mt-4">
-          <RulesTab account={account} ruleHealthByRuleId={ruleHealthByRuleId} />
+          {sections.rules}<RulesTab account={account} ruleHealthByRuleId={ruleHealthByRuleId} />
         </TabsContent>
         <TabsContent value="trades" className="mt-4">
-          <TradesTab account={account} executions={executions} lifetimeTrackRecord={trackRecord} stageTrackRecords={stageTrackRecords} />
+          {sections.trading}<TradesTab account={account} executions={executions} lifetimeTrackRecord={trackRecord} stageTrackRecords={stageTrackRecords} />
         </TabsContent>
         <TabsContent value="ledger" className="mt-4">
           <LedgerTab account={account} ledger={ledger} />

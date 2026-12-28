@@ -19,7 +19,7 @@ export const CSV_ADAPTERS: ImportAdapter[] = [
   genericCsvAdapter,
 ];
 
-const AUTO_SELECT_THRESHOLD = 0.6;
+
 
 /** Scores every registered adapter and returns them best-first. The caller
  *  auto-selects the top result only when it clears AUTO_SELECT_THRESHOLD
@@ -33,11 +33,7 @@ export function detectPlatform(headers: string[], sampleRows: Record<string, str
   })).sort((a, b) => b.confidence - a.confidence);
 }
 
-export function shouldAutoSelect(results: AdapterDetectResult[]): boolean {
-  const top = results[0];
-  return Boolean(top && top.confidence >= AUTO_SELECT_THRESHOLD && top.platform !== "GENERIC_CSV");
-}
-
+export {shouldAutoSelect} from "./auto-select";
 export function getAdapter(platform: ImportAdapter["platform"]): ImportAdapter {
   const adapter = CSV_ADAPTERS.find((a) => a.platform === platform);
   if (!adapter) throw new Error(`No import adapter registered for platform "${platform}".`);

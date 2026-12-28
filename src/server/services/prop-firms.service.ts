@@ -241,7 +241,11 @@ export async function createPropFirmAccount(userId: string, input: CreatePropFir
   });
   if (!firm) throw new Error("Prop firm not found.");
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(tx => openAccount(tx,userId,input));
+}
+
+export async function openAccount(tx:TransactionClient,userId:string,input:CreatePropFirmAccountInput, catalogue?:{specificationId:string; acquisition:"VIRTUAL"|"PURCHASED";start:number}){
+    const opening=catalogue?.start??input.accountSize;
     const tradingAccount = await tx.tradingAccount.create({
       data: {
         userId,
@@ -259,6 +263,7 @@ export async function createPropFirmAccount(userId: string, input: CreatePropFir
         userPropFirmId: input.userPropFirmId,
         tradingAccountId: tradingAccount.id,
         displayName: input.displayName,
+        specificationId:catalogue?.specificationId,acquisition:catalogue?.acquisition,
         externalRef: input.externalRef ?? null,
         marketCategory: input.marketCategory,
         modelName: input.modelName ?? null,
@@ -271,7 +276,7 @@ export async function createPropFirmAccount(userId: string, input: CreatePropFir
         activationFees: input.activationFees ?? null,
         otherCosts: input.otherCosts ?? null,
         purchaseDate: input.purchaseDate ?? null,
-        startingBalance: input.accountSize,
+        startingBalance: opening,
         notes: input.notes ?? null,
       },
     });
@@ -292,10 +297,10 @@ export async function createPropFirmAccount(userId: string, input: CreatePropFir
           // Every stage starts from the account's size — a stage that
           // resets or scales gets its own real starting balance later, via
           // advanceAccountStage's `nextStage.startingBalance`.
-          startingBalance: input.accountSize,
+          startingBalance: opening,
           // Only the first stage is immediately active; the rest wait their
           // turn (advanceAccountStage activates them one at a time).
-          startDate: index === 0 ? new Date() : null,
+          startDate: index === 0 ? (catalogue && input.purchaseDate || new Date()) : null,
           status: index === 0 ? "ACTIVE" : "PENDING",
         },
       });
@@ -310,8 +315,8 @@ export async function createPropFirmAccount(userId: string, input: CreatePropFir
     await tx.accountMilestone.create({
       data: {
         accountId: account.id,
-        type: "ACCOUNT_PURCHASED",
-        title: `${input.displayName} purchased`,
+        type: catalogue?.acquisition==="VIRTUAL"?"CUSTOM":"ACCOUNT_PURCHASED",
+        title: catalogue?.acquisition==="VIRTUAL"?"Virtual account created":`${input.displayName} purchased`,
       },
     });
 
@@ -324,14 +329,13 @@ export async function createPropFirmAccount(userId: string, input: CreatePropFir
       accountId: account.id,
       stageId: firstStageId,
       eventType: "ACCOUNT_INITIALIZED",
-      amount: input.accountSize,
+      amount: opening,
       occurredAt: input.purchaseDate ?? undefined,
       sourceType: "ACCOUNT_INIT",
       sourceId: account.id,
     });
 
     return account;
-  });
 }
 
 export async function updatePropFirmAccount(

@@ -1,0 +1,446 @@
+import Link from "next/link";
+import Decimal from "decimal.js";
+import { prisma } from "@/server/db";
+import { terms, sections } from "@/domain/prop-firms/catalogue";
+import { objective } from "@/domain/prop-firms/objective";
+import { activeStage } from "@/domain/prop-firms/portfolio";
+import type {
+  PropFirmAccountDTO,
+  ExecutionDTO,
+  LedgerEntryDTO,
+} from "@/types/prop-firms";
+import { Scale } from "./accounts";
+import { Edit, Amount, Balance } from "./manage";
+
+export async function accountSections(
+  userId: string,
+  a: PropFirmAccountDTO,
+  executions: ExecutionDTO[],
+  ledger: LedgerEntryDTO[],
+  tab?: string,
+) {
+  const id = a.id,
+    c = a.accountCurrency,
+    stage = activeStage(a);
+  const [row, trades] = await Promise.all([
+    prisma.propFirmAccount.findFirstOrThrow({
+      where: { userId, id },
+      include: {
+        specification: true,
+        expenses: { orderBy: { date: "desc" } },
+        events: { orderBy: { occurredAt: "desc" } },
+      },
+    }),
+    prisma.trade.findMany({
+      where: {
+        userId,
+        propFirmExecutions: {
+          none: { propFirmAccountId: id, deletedAt: null },
+        },
+      },
+      select: { id: true, assetSymbol: true, tradeDate: true, direction: true },
+      orderBy: { tradeDate: "desc" },
+    }),
+  ]);
+  const revision = row.specification,
+    s = terms.safeParse(revision?.snapshot).data;
+  const start = stage?.startingBalance ?? a.startingBalance;
+  const level = objective(s, (stage?.order ?? 0) - 1, start, a.currentBalance);
+  const money = (n: number | null | undefined, code = c) =>
+    n == null
+      ? "—"
+      : n.toLocaleString("en-US", { style: "currency", currency: code });
+  const today = new Date().toISOString().slice(0, 10);
+  const history = [
+    ...row.events.map((e) => ({
+      at: e.occurredAt,
+      label:
+        e.label +
+        (e.previous != null
+          ? " · " +
+            money(+e.previous) +
+            " → " +
+            money(+e.next!) +
+            " (Δ " +
+            money(+e.difference!) +
+            ")"
+          : ""),
+    })),
+    ...a.milestones.map((m) => ({
+      at: new Date(m.achievedAt),
+      label: m.title ?? m.type,
+    })),
+    ...ledger
+      .filter(
+        (l) =>
+          l.eventType !== "MANUAL_ADJUSTMENT" ||
+          !row.events.some((e) => +e.occurredAt === Date.parse(l.occurredAt)),
+      )
+      .map((l) => ({
+        at: new Date(l.occurredAt),
+        label: l.eventType.replaceAll("_", " ") + " · " + money(l.amount),
+      })),
+  ].sort((x, y) => +y.at - +x.at);
+  const header = (
+    <div className="pa-row">
+      <span>
+        {a.modelName} · {stage?.name ?? a.status} ·{" "}
+        {row.acquisition === "PURCHASED"
+          ? "Purchase reported by trader"
+          : row.acquisition}
+      </span>
+      {a.status !== "ARCHIVED" && (
+        <>
+          <Edit
+            id={id}
+            op="rename"
+            label="Rename"
+            help="Update both account displays."
+          >
+            <label>
+              Name
+              <input name="name" defaultValue={a.displayName} required />
+            </label>
+          </Edit>
+          <Balance
+            id={id}
+            currency={c}
+            value={a.currentBalance}
+            initial={tab === "balance"}
+          />
+        </>
+      )}
+    </div>
+  );
+  const overview = (
+    <div className="pa">
+      <article className="pa-panel">
+        <div className="pa-row">
+          <span>
+            <small>Closed journal P&L</small>
+            <strong>
+              {money(
+                executions
+                  .filter((e) => e.status === "CLOSED")
+                  .reduce((sum, e) => sum + (e.netPnl ?? 0), 0),
+              )}
+            </strong>
+          </span>
+          <span>
+            <small>Account balance</small>
+            <b>{money(a.currentBalance)}</b>
+          </span>
+          <span>
+            <small>Equity</small>
+            {money(a.currentEquity)}
+          </span>
+          <span>
+            <small>Stage objective</small>
+            {money(level.amount)}
+          </span>
+          <span>
+            <small>Remaining</small>
+            {money(level.remaining)}
+          </span>
+        </div>
+        <Scale currency={c} balance={a.currentBalance} {...level} />
+        <div className="pa-row">
+          <span>
+            Progress{" "}
+            {level.percent == null ? "—" : level.percent.toFixed(1) + "%"}
+          </span>
+          <span>Static room {money(level.room)}</span>
+          <span>Maximum loss {s?.maximum ?? "—"}</span>
+          <span>Daily limit {s?.daily ?? "—"}</span>
+        </div>
+        <small>
+          Balance reference only. Daily room and dynamic thresholds require
+          verified rule calculations.
+        </small>
+        <details>
+          <summary>Activity · {history.length}</summary>
+          {history.map((e, i) => (
+            <div key={i} className="pa-row">
+              <time>
+                {e.at.toISOString().slice(0, 19).replace("T", " ")} UTC
+              </time>
+              {e.label}
+            </div>
+          ))}
+        </details>
+      </article>
+    </div>
+  );
+  const rules =
+    s && revision ? (
+      <div className="pa">
+        <article className="pa-panel">
+          <strong>
+            {s.name} · revision {revision.revision}
+          </strong>
+          {s.phases.map((p) => (
+            <div key={p.name}>
+              {p.name} · Target {p.target ?? "—"}
+            </div>
+          ))}
+          <p>{s.note}</p>
+          {Object.entries(sections).map(([title, keys]) => (
+            <details key={title}>
+              <summary>{title}</summary>
+              {Object.entries(keys).map(([k, label]) => (
+                <div className="pa-row" key={k}>
+                  {label}
+                  <strong>{String(s[k as keyof typeof s] ?? "—")}</strong>
+                </div>
+              ))}
+            </details>
+          ))}
+          {s.rules?.map((r, i) => (
+            <details key={i}>
+              <summary>
+                {r.phase} · {r.label}
+              </summary>
+              {[
+                r.value ?? r.status,
+                r.method,
+                r.basis,
+                r.reset,
+                r.dynamic == null ? null : r.dynamic ? "Dynamic" : "Static",
+                r.openPositions == null
+                  ? null
+                  : r.openPositions
+                    ? "Includes open positions"
+                    : "Closed only",
+                r.effective,
+              ]
+                .filter(Boolean)
+                .join(" · ")}{" "}
+              <a href={r.source}>Verified {r.verified} ↗</a>
+            </details>
+          ))}
+          <small>
+            Checked {revision.verifiedAt?.toISOString().slice(0, 10)} ·{" "}
+            {s.sources.map((url, i) => (
+              <a key={url} href={url} target="_blank" rel="noreferrer">
+                Source {i + 1} ↗{" "}
+              </a>
+            ))}
+          </small>
+        </article>
+      </div>
+    ) : (
+      <p>Manual account · No catalogue snapshot.</p>
+    );
+  const days = new Map<string, Decimal>();
+  for (const e of executions)
+    if (e.netPnl != null && e.status === "CLOSED")
+      days.set(
+        e.tradeDate,
+        (days.get(e.tradeDate) ?? new Decimal(0)).plus(e.netPnl),
+      );
+  const sorted = [...days].sort((x, y) => y[1].cmp(x[1]));
+  const consistency = (
+    <div className="pa-panel">
+      <strong>Daily closed P&L · Journal dates</strong>
+      {sorted.length ? (
+        <p>
+          Best day {sorted[0][0]} · {money(+sorted[0][1])} ·{" "}
+          {sorted.filter((d) => d[1].gt(0)).length} profitable days
+        </p>
+      ) : (
+        <p>No settled journal executions.</p>
+      )}
+      <p>
+        {s?.consistency ?? "No verified consistency requirement."} · Percentage
+        and additional profit unavailable until product-specific calculation.
+      </p>
+      {sorted.map(([date, value]) => (
+        <div className="pa-row" key={date}>
+          {date}
+          <strong>{money(+value)}</strong>
+        </div>
+      ))}
+    </div>
+  );
+  function cost(e?: (typeof row.expenses)[number]) {
+    return (
+      <Edit
+        id={id}
+        label={e ? "Edit" : "Add expense"}
+        op="cost"
+        help="Expenses never reduce the trading balance."
+      >
+        {e && <input type="hidden" name="id" value={e.id} />}
+        <label>
+          Category
+          <select name="category" defaultValue={e?.category}>
+            {[
+              "Evaluation",
+              "Reset",
+              "Activation",
+              "Add-on",
+              "Platform",
+              "Other",
+            ].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <Amount
+          label="Amount"
+          name="amount"
+          value={e?.amount.toNumber()}
+          min={0}
+        />
+        <label>
+          Currency
+          <input
+            name="currency"
+            required
+            maxLength={3}
+            defaultValue={e?.currency ?? c}
+          />
+        </label>
+        <label>
+          Date
+          <input
+            type="date"
+            required
+            name="date"
+            defaultValue={e?.date.toISOString().slice(0, 10) ?? today}
+          />
+        </label>
+        <label>
+          Notes
+          <textarea name="notes" defaultValue={e?.notes ?? ""} />
+        </label>
+      </Edit>
+    );
+  }
+  const costs = (
+    <div className="pa-panel">
+      <div className="pa-row">
+        <strong>Recorded expenses</strong>
+        {cost()}
+      </div>
+      {[...new Set([c, ...row.expenses.map((e) => e.currency)])].map((code) => {
+        const rows = row.expenses.filter((e) => e.currency === code);
+        const sum = (category: string) =>
+          rows
+            .filter((e) => e.category === category)
+            .reduce((x, e) => x.plus(e.amount.toString()), new Decimal(0))
+            .toNumber();
+        const fees =
+          code === c
+            ? [
+                Math.max(0, (a.purchasePrice ?? 0) - (a.discount ?? 0)),
+                a.resetFees ?? 0,
+                (a.activationFees ?? 0) + (a.otherCosts ?? 0),
+              ]
+            : [
+                sum("Evaluation"),
+                sum("Reset"),
+                sum("Activation") +
+                  sum("Platform") +
+                  sum("Other") +
+                  sum("Add-on"),
+              ];
+        return (
+          <div key={code}>
+            {code} · Total{" "}
+            {money(
+              fees.reduce((x, y) => x + y, 0),
+              code,
+            )}{" "}
+            · Evaluations {money(fees[0], code)} · Reset {money(fees[1], code)}{" "}
+            · Other {money(fees[2], code)}
+          </div>
+        );
+      })}
+      {row.expenses.map((e) => (
+        <div className="pa-row" key={e.id}>
+          <span>
+            {e.date.toISOString().slice(0, 10)} · {e.category} ·{" "}
+            {money(+e.amount, e.currency)}
+            <small>{e.notes}</small>
+          </span>
+          {cost(e)}
+          <Edit
+            id={id}
+            op="delete"
+            label="Delete"
+            confirm="Delete expense"
+            help={
+              "Remove " +
+              e.category +
+              " · " +
+              money(+e.amount, e.currency) +
+              "?"
+            }
+          >
+            <input type="hidden" name="id" value={e.id} />
+          </Edit>
+        </div>
+      ))}
+    </div>
+  );
+  const trading = (
+    <div className="pa-panel">
+      <div className="pa-row">
+        <Link href={"/journal/" + today + "/trades/new"}>
+          ＋ New journal trade ↗
+        </Link>
+        {trades.length ? (
+          <Edit
+            id={id}
+            op="assign"
+            label="Assign journal trade"
+            help={
+              "Enter this account’s allocation in " +
+              c +
+              ". Leave gross P&L blank for an unsettled allocation. Avoid assigning results already included in an import or balance."
+            }
+          >
+            <label>
+              Journal record
+              <select name="tradeId">
+                {trades.map((t) => (
+                  <option value={t.id} key={t.id}>
+                    {t.tradeDate.toISOString().slice(0, 10)} · {t.assetSymbol} ·{" "}
+                    {t.direction} · {t.id.slice(-6)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Amount name="risk" label="Risk amount" min={0.01} />
+            <Amount name="pnl" label="Settled gross P&L · optional" optional />
+            <label>
+              Execution notes
+              <textarea name="notes" />
+            </label>
+          </Edit>
+        ) : (
+          <small>No unassigned journal records</small>
+        )}
+      </div>
+      {executions.map((e) => (
+        <details key={e.id}>
+          <summary>
+            {e.tradeDate} · {e.assetSymbol} · {e.direction} · {money(e.netPnl)}
+          </summary>
+          {e.executionNotes}
+          <Edit
+            id={id}
+            label="Remove assignment"
+            op="remove"
+            confirm="Unassign"
+            help="Reverse this execution’s ledger impact and keep the journal trade."
+          >
+            <input type="hidden" name="tradeId" value={e.tradeId} />
+          </Edit>
+        </details>
+      ))}
+    </div>
+  );
+  return { header, overview, rules, consistency, costs, trading };
+}

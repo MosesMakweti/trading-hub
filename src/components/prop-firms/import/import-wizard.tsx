@@ -12,7 +12,7 @@ import {
   inspectPropFirmImportFileAction,
   previewPropFirmImportAction,
 } from "@/actions/prop-firm-import.actions";
-import { shouldAutoSelect } from "@/domain/prop-firms/import/adapter-registry";
+import { shouldAutoSelect } from "@/domain/prop-firms/import/auto-select";
 import type { ColumnMapping, ImportPlatform } from "@/domain/prop-firms/import/types";
 import type { TransactionClassification } from "@/domain/prop-firms/import/classify-transaction";
 import type {

@@ -11,7 +11,7 @@
  *   Trader Investment ROI  = Net Prop Firm Profit / Total Costs × 100
  */
 
-export type AccountStatusLike = "ACTIVE" | "PASSED" | "FAILED" | "BREACHED" | "FUNDED" | "ARCHIVED";
+export type AccountStatusLike = "ACTIVE" | "PASSED" | "FAILED" | "BREACHED" | "FUNDED" | "ARCHIVED" | "SUSPENDED";
 export type StageTypeLike =
   | "PHASE_1"
   | "PHASE_2"

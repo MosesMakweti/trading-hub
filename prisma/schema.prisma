@@ -2364,6 +2364,7 @@ enum PropFirmAccountModelType {
 }
 
 enum PropFirmAccountStatus {
+  SUSPENDED
   ACTIVE
   PASSED
   FAILED
@@ -2378,6 +2379,12 @@ enum PropFirmAccountStatus {
 // `externalRef` is a broker/account NUMBER for reference only — never a
 // password or credential (enforced by convention + validation, not schema).
 model PropFirmAccount {
+  specificationId String?
+  specification PropSpecification? @relation(fields:[specificationId], references:[id], onDelete:Restrict)
+  acquisition String @default("MANUAL")
+  expenses PropExpense[]
+  events PropActivity[]
+  @@index([specificationId])
   id     String @id @default(cuid())
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -2473,6 +2480,7 @@ enum AccountStageStatus {
 // fields are never overwritten once closed; a reset/failure creates a NEW
 // stage row rather than mutating the old one.
 model AccountStage {
+  firmConfirmedAt DateTime?
   id        String          @id @default(cuid())
   accountId String
   account   PropFirmAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -5765,6 +5773,7 @@ model PropProduct {
 }
 
 model PropVariant {
+  outboundClicks Int @default(0)
   id           String @id
   productId    String
   product      PropProduct @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -5778,6 +5787,7 @@ model PropVariant {
 }
 
 model PropSpecification {
+  accounts PropFirmAccount[]
   id          String @id
   variantId   String
   variant     PropVariant @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -5788,4 +5798,29 @@ model PropSpecification {
 
   @@unique([variantId, revision])
   @@index([variantId, verifiedAt])
+}
+
+model PropExpense {
+  id String @id @default(cuid())
+  accountId String
+  account PropFirmAccount @relation(fields:[accountId],references:[id],onDelete:Cascade)
+  category String
+  amount Decimal @db.Decimal(14,2)
+  currency String
+  date DateTime @db.Date
+  notes String?
+  @@index([accountId,date])
+}
+model PropActivity {
+  id String @id @default(cuid())
+  accountId String
+  account PropFirmAccount @relation(fields:[accountId],references:[id],onDelete:Cascade)
+  actorId String
+  label String
+  previous Decimal? @db.Decimal(14,2)
+  next Decimal? @db.Decimal(14,2)
+  difference Decimal? @db.Decimal(14,2)
+  occurredAt DateTime @default(now())
+  recordedAt DateTime @default(now())
+  @@index([accountId,occurredAt])
 }

@@ -88,7 +88,7 @@ export function OverviewTab({
   const pnl = account.currentBalance != null ? account.currentBalance - account.startingBalance : null;
   const roi = pnl != null ? accountRoiPercent(pnl, account.startingBalance) : null;
   const totalCosts = accountTotalCosts(account);
-  const totalPayouts = account.payouts.filter((p) => p.status === "PAID").reduce((sum, p) => sum + (p.netReceived ?? p.grossPayout), 0);
+  const totalPayouts = account.payouts.filter((p) => p.status === "PAID").reduce((sum, p) => sum + p.traderReceived, 0);
 
   const timeline = account.milestones.slice(0, 6);
 
@@ -122,13 +122,13 @@ export function OverviewTab({
           count={countOf(account.currentEquity, { decimals: 2, prefix: "$", grouping: true })}
         />
         <Stat
-          label="P&L"
+          label="Balance change"
           value={pnl != null ? formatSignedCurrency(pnl) : "—"}
           count={countOf(pnl, { decimals: 2, prefix: "$", grouping: true, signed: true })}
           tone={toneClass(pnl)}
         />
         <Stat
-          label="ROI"
+          label="Balance change %"
           value={roi != null ? `${roi >= 0 ? "+" : ""}${roi.toFixed(1)}%` : "—"}
           count={countOf(roi, { decimals: 1, suffix: "%", signed: true })}
           tone={toneClass(roi)}

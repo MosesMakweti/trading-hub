@@ -46,7 +46,7 @@ export interface UpsertExecutionInput {
   instrumentSizing?: InstrumentSizingInput;
 }
 
-const INACTIVE_ACCOUNT_STATUSES = ["FAILED", "BREACHED", "ARCHIVED"] as const;
+const INACTIVE_ACCOUNT_STATUSES = ["FAILED", "BREACHED", "ARCHIVED","SUSPENDED"] as const;
 
 /** Everything needed to compute risk/sizing/warnings for one account: its
  *  identity/status, its currently active stage, and a ledger-derived
@@ -180,7 +180,7 @@ export async function previewAllocation(userId: string, tradeId: string, input: 
   return { plannedRiskAmount: riskAmount, positionSize, plannedR: plannedRResult.plannedR, plannedRReason: plannedRResult.reason, warnings };
 }
 
-async function upsertExecutionWithinTx(
+export async function upsertExecutionWithinTx(
   tx: TransactionClient,
   userId: string,
   tradeId: string,
@@ -376,7 +376,7 @@ export async function upsertExecution(userId: string, tradeId: string, input: Up
   return prisma.$transaction((tx) => upsertExecutionWithinTx(tx, userId, tradeId, input));
 }
 
-async function removeExecutionWithinTx(tx: TransactionClient, userId: string, tradeId: string, propFirmAccountId: string): Promise<void> {
+export async function removeExecutionWithinTx(tx: TransactionClient, userId: string, tradeId: string, propFirmAccountId: string): Promise<void> {
   const execution = await tx.tradeAccountExecution.findFirst({
     where: { tradeId, propFirmAccountId, userId },
   });

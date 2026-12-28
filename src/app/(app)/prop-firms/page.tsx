@@ -1,3 +1,4 @@
+import {Accounts} from "@/components/prop-firms/accounts"
 import { library, listing } from "@/server/services/prop-catalogue.service";
 import { Directory } from "@/components/prop-firms/library/directory";
 import { isFundedStageType } from "@/domain/prop-firms/metrics";
@@ -34,7 +35,7 @@ export default async function PropFirmsPage({
   // No-ops once every legacy account has been migrated.
   await ensureLegacyPropFirmsMigrated(user.id);
 
-  if (view === "library" || (!view && !market)) {
+  if (view === "library") {
     const [profiles, accounts] = await Promise.all([
       library(),
       import("@/server/db").then(({prisma})=>prisma.propFirmAccount.findMany({
@@ -112,19 +113,19 @@ export default async function PropFirmsPage({
 
   if(selected==="map"){
     return <div className="mx-auto max-w-7xl"><h1 className="text-2xl font-semibold">Portfolio map</h1>
-      {tabs}<PortfolioMap nodes={await loadPortfolio(user.id,firmDtos)}/></div>;
+      {tabs}<PortfolioMap owner={user.id} nodes={await loadPortfolio(user.id,firmDtos)}/></div>;
   }
   if(selected==="certificates"){
     const documents=portfolioRows(firmDtos).flatMap(({firm,account,href})=>
-      [...account.milestones.map(m=>({label:m.title||m.type.replaceAll("_"," "),docs:m.documents})),
-       ...account.payouts.map(p=>({label:"Payout · "+p.status,docs:p.documents}))]
-      .flatMap(({label,docs})=>docs.map(doc=>({doc,label,firm,account,href}))));
+      [...account.milestones.map(m=>({label:m.title||m.type.replaceAll("_"," "),phase:m.stageId,docs:m.documents})),
+       ...account.payouts.map(p=>({label:"Payout · "+p.status,phase:p.stageId,docs:p.documents}))]
+      .flatMap(({label,docs,phase})=>docs.map(doc=>({doc,label,phase,firm,account,href}))));
     return <div className="mx-auto max-w-7xl">
       <h1 className="text-2xl font-semibold">Certificates & evidence</h1>{tabs}
-      <p className="mb-4 text-sm text-muted-foreground">Documents attached to milestones and payouts, including supporting evidence.</p>
-      {documents.length?<div className="pm-docs">{documents.map(({doc,label,firm,account,href})=>
+      <p className="mb-4 text-sm text-muted-foreground">Documents attached to milestones and payouts, including supporting evidence. Issuer unverified. Uploaded files are separate from Traditorium achievements.</p>
+      {documents.length?<div className="pm-docs">{documents.map(({doc,label,phase,firm,account,href})=>
         <article key={doc.id}>
-          <p>{firm.companyName} · {label}</p>
+          <p>{firm.companyName} · {account.stages.find(s=>s.id===phase)?.name??"Account"} · {label}</p>
           <a href={doc.url} target="_blank" rel="noreferrer">{doc.caption||doc.fileName} ↗</a>
           <Link href={href}>{account.displayName} →</Link>
         </article>)}</div>:<p className="pm-empty">No milestone or payout documents yet. Attach evidence in an account workspace.</p>}
@@ -139,12 +140,13 @@ export default async function PropFirmsPage({
   return (
     <FadeIn className="mx-auto max-w-7xl">
       {tabs}
-      <PropFirmsView
+      <Accounts nodes={await loadPortfolio(user.id,firmDtos)}/>
+      <details><summary className="cursor-pointer py-4">Firm management, custom accounts and performance</summary><PropFirmsView
         directory={directoryDtos}
         firms={firmDtos}
         initialMarket={initialMarket}
         overviewAccounts={overviewAccounts}
-      />
+      /></details>
     </FadeIn>
   );
 }

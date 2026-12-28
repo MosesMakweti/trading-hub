@@ -27,3 +27,14 @@ describe("portfolio read model",()=>{
     ]);
   });
 });
+
+it("separates foreign expenses from programme capital without a fictional exchange rate",()=>{
+ const n:PortfolioNode={id:"one",firmId:"co",name:"A",company:"Firm",logo:null,accent:null,model:"One",
+ market:"CFD",stage:"Evaluation",phase:"Phase 1",status:"ACTIVE",currency:"USD",href:"/",size:6000,
+ balance:6100,pnl:100,paid:0,costs:50,evaluation:50,target:null,room:null,risk:"UNAVAILABLE",
+ foreign:[{currency:"EUR",amount:12.5,category:"Platform"}]}
+ const result=totals([n,n])
+ expect(result[0].net).toBe(-50)
+ expect(result[1]).toMatchObject({currency:"EUR",balance:null,pnl:null,net:-12.5})
+ expect(lifecycle("SUSPENDED","MASTER_FUNDED")).toBe("Suspended")
+})

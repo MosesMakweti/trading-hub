@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect,useRef, useState, type PointerEvent } from "react";
 import { PropFirmLogo } from "./prop-firm-logo";
 import { stages, totals, type PortfolioNode } from "@/domain/prop-firms/portfolio";
 import "./portfolio.css";
@@ -47,12 +47,30 @@ function layout(nodes:PortfolioNode[],collapsed:string[],positions:Record<string
   });
 }
 
-export function PortfolioMap({nodes}:{nodes:PortfolioNode[]}){
+export function PortfolioMap({nodes,owner}:{nodes:PortfolioNode[];owner:string}){
   const router=useRouter();
   const [firm,setFirm]=useState(""),[market,setMarket]=useState(""),[stage,setStage]=useState(""),[search,setSearch]=useState("");
   const [manual,setManual]=useState(false),[list,setList]=useState(false);
   const [zoom,setZoom]=useState(1),[closed,setClosed]=useState<string[]>([]);
   const [positions,place]=useState<Record<string,Point>>({});
+  const storage="prop-layout-v1:"+owner
+  const [loaded,ready]=useState(false)
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>{try{
+      const saved=JSON.parse(localStorage.getItem(storage)??"null")
+      if(saved?.positions&&Object.values<Point>(saved.positions).every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){
+        place(saved.positions);setManual(Boolean(saved.manual))
+      }
+    }catch{}
+    ready(true)});return ()=>cancelAnimationFrame(frame)
+  },[storage])
+  useEffect(()=>{
+    if(!loaded)return
+    const save=()=>{try{localStorage.setItem(storage,JSON.stringify({manual,positions}))}catch{}}
+    const timer=setTimeout(save,200)
+    window.addEventListener("pagehide",save)
+    return ()=>{clearTimeout(timer);window.removeEventListener("pagehide",save)}
+  },[positions,manual,loaded,storage])
   const viewport=useRef<HTMLDivElement>(null);
   const drag=useRef<{id:string;point:Point;x:number;y:number}|null>(null);
   const fingers=useRef(new Map<number,Point>());
@@ -84,13 +102,13 @@ export function PortfolioMap({nodes}:{nodes:PortfolioNode[]}){
   function start(e:PointerEvent<HTMLDivElement>){
     if(list||e.button!==0)return;
     const target=e.target as HTMLElement;
-    if(target.closest("a,button")&&e.pointerType!=="touch")return;
+    if(!target.closest("[data-handle]")&&target.closest("a,button")&&e.pointerType!=="touch")return;
     fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(fingers.current.size>1){pinch.current=distance();drag.current=null;return}
     const id=target.closest<HTMLElement>("[data-handle]")?.dataset.handle??"";
     const point=id?{x:target.parentElement!.offsetLeft,y:target.parentElement!.offsetTop}:{x:e.currentTarget.scrollLeft,y:e.currentTarget.scrollTop};
     drag.current={id,point,x:e.clientX,y:e.clientY};
-    if(!target.closest("a,button"))e.currentTarget.setPointerCapture(e.pointerId);
+    if(id||!target.closest("a,button"))e.currentTarget.setPointerCapture(e.pointerId);
   }
   function move(e:PointerEvent<HTMLDivElement>){
     if(!fingers.current.has(e.pointerId))return;
@@ -141,7 +159,7 @@ export function PortfolioMap({nodes}:{nodes:PortfolioNode[]}){
         <button aria-label="Zoom out" onClick={()=>scale(zoom-.1)}>−</button>
         <span>{Math.round(zoom*100)}%</span>
         <button aria-label="Zoom in" onClick={()=>scale(zoom+.1)}>+</button>
-        <button onClick={()=>{setZoom(Math.max(.35,Math.min(1,(viewport.current?.clientWidth??width)/width)));viewport.current?.scrollTo(0,0)}}>Fit width</button>
+        <button onClick={()=>{setZoom(Math.min(1,(viewport.current?.clientWidth??width)/width,(viewport.current?.clientHeight??height)/height));viewport.current?.scrollTo(0,0)}}>Fit portfolio</button>
       </>}
       <button onClick={reset}>Reset layout</button>
     </div>
@@ -167,7 +185,7 @@ export function PortfolioMap({nodes}:{nodes:PortfolioNode[]}){
                 <PropFirmLogo name={first.company} logoUrl={first.logo} accentColor={first.accent}/>
                 <strong>{first.company}</strong><span>{folded?"+":"−"}</span>
               </button>
-              <small>{items.length} accounts · {stages.flatMap(s=>{
+              <Link className="text-xs underline" href={first.firmHref??first.href}>Open firm ↗</Link><small>{items.length} accounts · {stages.flatMap(s=>{
                 const count=items.filter(n=>n.stage===s).length;return count?[count+" "+s]:[]
               }).join(" · ")}</small>
               {totals(items).map(t=><dl key={t.currency}>
@@ -175,7 +193,7 @@ export function PortfolioMap({nodes}:{nodes:PortfolioNode[]}){
                 <div><dt>All-time payouts</dt><dd>{money(t.paid,t.currency)}</dd></div>
               </dl>)}
             </div>
-            {children.map(({point,n})=><div key={n.id} className="pm-node" style={{left:point.x,top:point.y}}>
+            {children.map(({point,n})=><div key={n.id} className="pm-node" style={{left:point.x,top:point.y,borderColor:n.accent??undefined}}>
               {handle(n.id,point)}<Account node={n} match={matches(n)}/>
             </div>)}
           </section>
