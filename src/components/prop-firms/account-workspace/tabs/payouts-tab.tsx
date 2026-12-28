@@ -35,7 +35,7 @@ import { createPayoutAction, updatePayoutAction } from "@/actions/prop-firms.act
 import type { PayoutDTO, PropFirmAccountDTO } from "@/types/prop-firms";
 
 const STATUS_LABELS: Record<string, string> = {
-  AVAILABLE: "Available",
+  AVAILABLE:"Eligible",PROCESSING:"Processing",NOT_ELIGIBLE:"Not eligible",
   REQUESTED: "Requested",
   UNDER_REVIEW: "Under review",
   APPROVED: "Approved",
@@ -70,6 +70,7 @@ function resolveAccountSplit(account: PropFirmAccountDTO): number | null {
 function AddPayoutDialog({ accountId, defaultSplit }: { accountId: string; defaultSplit: number | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [key,setKey]=useState(()=>crypto.randomUUID());const [requested,setRequested]=useState("")
   const [gross, setGross] = useState("");
   const [split, setSplit] = useState(defaultSplit != null ? String(defaultSplit) : "");
   const [method, setMethod] = useState("");
@@ -77,7 +78,7 @@ function AddPayoutDialog({ accountId, defaultSplit }: { accountId: string; defau
   const [isPending, startTransition] = useTransition();
 
   function reset() {
-    setGross("");
+    setGross("");setKey(crypto.randomUUID());setRequested("");
     setSplit(defaultSplit != null ? String(defaultSplit) : "");
     setMethod("");
     setNotes("");
@@ -86,7 +87,7 @@ function AddPayoutDialog({ accountId, defaultSplit }: { accountId: string; defau
   function handleSubmit() {
     startTransition(async () => {
       const result = await createPayoutAction(accountId, {
-        grossPayout: gross,
+        grossPayout: gross,requestKey:key,requestedDate:requested||undefined,
         profitSplitPercent: split || undefined,
         paymentMethod: method.trim() || undefined,
         notes: notes.trim() || undefined,
@@ -114,7 +115,7 @@ function AddPayoutDialog({ accountId, defaultSplit }: { accountId: string; defau
         <Plus className="size-3.5" />
         Log payout
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Log a payout</DialogTitle>
           <DialogDescription>Track a requested or received payout for this funded account.</DialogDescription>
@@ -139,7 +140,7 @@ function AddPayoutDialog({ accountId, defaultSplit }: { accountId: string; defau
               account&apos;s split later won&apos;t affect it.
             </p>
           </FormField>
-          <FormField label="Payment method">
+          <FormField label="Requested on · leave blank if eligible only"><Input type="date" value={requested} onChange={e=>setRequested(e.target.value)}/></FormField><FormField label="Payment method">
             <Input value={method} onChange={(e) => setMethod(e.target.value)} placeholder="e.g. Wire, Crypto" />
           </FormField>
           <FormField label="Notes">
@@ -159,6 +160,7 @@ function AddPayoutDialog({ accountId, defaultSplit }: { accountId: string; defau
 function UpdatePayoutDialog({ payout }: { payout: PayoutDTO }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [approved,setApproved]=useState(payout.approvedDate?.slice(0,10)??""),[paid,setPaid]=useState(""),[confirmed,confirm]=useState(false);
   const [status, setStatus] = useState(payout.status);
   const [netReceived, setNetReceived] = useState(payout.netReceived != null ? String(payout.netReceived) : "");
   const [referenceId, setReferenceId] = useState(payout.referenceId ?? "");
@@ -170,7 +172,7 @@ function UpdatePayoutDialog({ payout }: { payout: PayoutDTO }) {
         status,
         netReceived: netReceived || undefined,
         referenceId: referenceId.trim() || undefined,
-        paidDate: status === "PAID" ? new Date() : undefined,
+        approvedDate:approved||undefined,paidDate:status==="PAID"&&paid?paid:undefined,confirmed,
       });
       if (!result.success) {
         toast.error(result.error);
@@ -185,7 +187,7 @@ function UpdatePayoutDialog({ payout }: { payout: PayoutDTO }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>Update</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Update payout</DialogTitle>
         </DialogHeader>
@@ -204,7 +206,9 @@ function UpdatePayoutDialog({ payout }: { payout: PayoutDTO }) {
               </SelectContent>
             </Select>
           </FormField>
-          <FormField label="Net received">
+          <FormField label="Approval date"><Input type="date" value={approved} onChange={e=>setApproved(e.target.value)}/></FormField>
+ {status==="PAID"&&<><FormField label="Payment date"><Input type="date" value={paid} onChange={e=>setPaid(e.target.value)}/></FormField><label><input type="checkbox" checked={confirmed} onChange={e=>confirm(e.target.checked)}/> I received this amount. This posts a withdrawal to my account ledger.</label></>}
+ <FormField label="Net received">
             <Input type="number" step="0.01" value={netReceived} onChange={(e) => setNetReceived(e.target.value)} />
           </FormField>
           <FormField label="Reference ID">
@@ -226,7 +230,7 @@ function UpdatePayoutDialog({ payout }: { payout: PayoutDTO }) {
 
 export function PayoutsTab({ account }: { account: PropFirmAccountDTO }) {
   const eligible =
-    account.status === "FUNDED" || account.stages.some((s) => s.status === "ACTIVE" && isFundedStageType(s.type as never));
+    (account.acquisition!=="VIRTUAL"||account.status==="FUNDED")&&(account.status === "FUNDED" || account.stages.some((s) => s.status === "ACTIVE" && isFundedStageType(s.type as never)));
 
   if (!eligible && account.payouts.length === 0) {
     return (
@@ -254,20 +258,20 @@ export function PayoutsTab({ account }: { account: PropFirmAccountDTO }) {
             <div key={p.id} className="glass flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">{formatCurrency(p.grossPayout)}</span>
+                  <span className="text-sm font-medium">{p.grossPayout.toFixed(2)+" "+account.accountCurrency}</span>
                   <span className="text-xs text-muted-foreground">gross</span>
                   <Badge variant={STATUS_VARIANT[p.status] ?? "secondary"}>{STATUS_LABELS[p.status] ?? p.status}</Badge>
                   {p.importBatchId && <Badge variant="outline">Imported</Badge>}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Trader receives <span className="font-medium text-foreground">{formatCurrency(p.traderReceived)}</span>
+                  {p.status==="PAID"?"Received":"Estimated"} <span className="font-medium text-foreground">{p.traderReceived.toFixed(2)+" "+account.accountCurrency}</span>
                   {p.profitSplitPercent != null
-                    ? ` · split ${p.profitSplitPercent}% · firm ${formatCurrency(p.propFirmShare ?? 0)}`
+                    ? ` · split ${p.profitSplitPercent}% · firm ${(p.propFirmShare ?? 0).toFixed(2)+" "+account.accountCurrency}`
                     : " · no profit split set"}
                   {p.paidDate ? ` · Paid ${formatDate(p.paidDate)}` : p.requestedDate ? ` · Requested ${formatDate(p.requestedDate)}` : ""}
                 </div>
               </div>
-              <UpdatePayoutDialog payout={p} />
+              {p.status!=="PAID"&&<UpdatePayoutDialog payout={p} />}
             </div>
           ))}
         </div>

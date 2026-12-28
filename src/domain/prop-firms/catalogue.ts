@@ -9,7 +9,7 @@ export const brand = z.object({
   typography: z.string().nullable(), palette: z.string(), affiliateInfo: url.optional(),
   assets: z.array(z.object({
     kind: z.enum(["icon","dark","light","symbol"]),
-    path: z.string().regex(/^\/prop-firm-logos\/(library\/)?[\w-]+\.(png|jpg|svg|webp)$/),
+    path: z.union([z.string().regex(/^\/api\/prop-mark\/[a-f0-9-]+$/),z.string().regex(/^\/prop-firm-logos\/(library\/)?[\w-]+\.(png|jpg|svg|webp)$/)]),
     source: url, format: z.string(), status: z.enum(["legacy","official","pending"]),
     checked: z.iso.date().optional(),
   })),

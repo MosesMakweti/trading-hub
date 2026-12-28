@@ -139,7 +139,7 @@ export function toPropFirmAccountDTO(
   // existing "always computed, never trusted as stored" convention.
   const ledgerBalance = ledgerBalanceByAccountId.get(account.id);
   return {
-    id: account.id,
+    id: account.id, specificationId:account.specificationId,acquisition:account.acquisition,
     userPropFirmId: account.userPropFirmId,
     tradingAccountId: account.tradingAccountId,
     displayName: account.displayName,

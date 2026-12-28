@@ -76,6 +76,7 @@ export const milestoneTypeSchema = z.enum([
   "CUSTOM",
 ]);
 export const payoutStatusSchema = z.enum([
+  "PROCESSING","NOT_ELIGIBLE",
   "AVAILABLE",
   "REQUESTED",
   "UNDER_REVIEW",
@@ -207,6 +208,7 @@ export const createMilestoneSchema = z.object({
 });
 
 export const createPayoutSchema = z.object({
+  requestKey:z.uuid().optional(),
   stageId: z.string().trim().min(1).optional(),
   grossPayout: z.coerce.number().positive(),
   profitSplitPercent: z.coerce.number().min(0).max(100).optional(),
@@ -217,6 +219,7 @@ export const createPayoutSchema = z.object({
 });
 
 export const updatePayoutSchema = z.object({
+  confirmed:z.boolean().optional(),
   status: payoutStatusSchema.optional(),
   netReceived: z.coerce.number().optional(),
   approvedDate: z.coerce.date().optional(),

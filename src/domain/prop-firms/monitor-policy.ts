@@ -137,6 +137,7 @@ export function policyFor(
     return policySchema.parse({
       zone: "America/Chicago",
       reset: 15 * 60 + 10,
+      days: s.minimum==="2 days"?{method:"active",minimum:2}:undefined,
       target: { amount: target, basis: "balance" },
       drawdown: {
         amount: maximum,

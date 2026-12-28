@@ -22,7 +22,7 @@ function Account({node:n,match}:{node:PortfolioNode;match:boolean}){
       <div><dt>Account balance</dt><dd>{money(n.balance,n.currency)}</dd></div>
       <div><dt>Trading P&L</dt><dd>{money(n.pnl,n.currency)}</dd></div>
       <div><dt>Balance room</dt><dd>{money(n.room,n.currency)}</dd></div>
-      <div><dt>Risk</dt><dd data-risk={n.risk}>{n.risk.replaceAll("_"," ")}</dd></div>
+      <div><dt>Paid out</dt><dd>{money(n.paid,n.currency)}</dd></div><div><dt>Risk</dt><dd data-risk={n.risk}>{n.risk.replaceAll("_"," ")}</dd></div>
       <div><dt>Target progress</dt><dd>{n.target==null?"—":n.target.toFixed(1)+"%"}</dd></div>
     </dl>
     {n.target!=null&&<progress aria-label="Profit target progress" value={Math.max(0,Math.min(n.target,100))} max={100}/>}

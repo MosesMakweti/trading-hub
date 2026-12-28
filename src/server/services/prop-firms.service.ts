@@ -472,11 +472,15 @@ export async function advanceAccountStage(
 ) {
   const account = await prisma.propFirmAccount.findFirst({
     where: { id: accountId, userId },
-    select: { id: true },
+    select: { id: true,specificationId:true },
   });
   if (!account) throw new Error("Account not found.");
 
-  return prisma.$transaction(async (tx) => {
+  if(account.specificationId&&(input.closeStatus==="PASSED"||input.nextStage))throw Error("Confirm this catalogue phase in Overview.")
+  return prisma.$transaction(tx=>transition(tx,accountId,input,false))
+}
+export async function transition(tx:TransactionClient,accountId:string,input:AdvanceStageInput,defer:boolean){
+
     const current = await tx.accountStage.findFirst({
       where: { accountId, status: "ACTIVE" },
       orderBy: { order: "desc" },
@@ -508,7 +512,7 @@ export async function advanceAccountStage(
           status: "ACTIVE",
         },
       });
-    } else if (input.closeStatus === "PASSED") {
+    } else if (!defer && input.closeStatus === "PASSED") {
       // Only a pass auto-advances to a pre-planned next stage — a breach,
       // fail, or abandon is a terminal outcome for this run; a reset
       // restarts the same stage type, which needs an explicit `nextStage`,
@@ -559,6 +563,10 @@ export async function advanceAccountStage(
     // When the next stage starts from a balance different than what the
     // ledger currently shows (a reset/scale), post the delta so the ledger
     // — not just the AccountStage row — reflects it.
+if(next)await resetPhaseBalance(tx,accountId,next)
+ return {closed,next,milestoneId:milestone.id}
+}
+export async function resetPhaseBalance(tx:TransactionClient,accountId:string,next:{id:string;startingBalance:{toString():string}}){
     if (next) {
       const latestEntry = await tx.accountLedgerEntry.findFirst({
         where: { accountId },
@@ -579,10 +587,7 @@ export async function advanceAccountStage(
       }
     }
 
-    return { closed, next, milestoneId: milestone.id };
-  });
 }
-
 // ── Stage Rules ───────────────────────────────────────────────────────────
 
 export interface CreateStageRuleInput {
@@ -694,12 +699,14 @@ export async function createAccountMilestone(
 ) {
   const owned = await prisma.propFirmAccount.findFirst({ where: { id: accountId, userId }, select: { id: true } });
   if (!owned) throw new Error("Account not found.");
-  return prisma.accountMilestone.create({ data: { accountId, ...input } });
+  if(input.stageId)await prisma.accountStage.findFirstOrThrow({where:{accountId,id:input.stageId}})
+ return prisma.accountMilestone.create({ data: { accountId, ...input } });
 }
 
 // ── Payouts ───────────────────────────────────────────────────────────────
 
 export interface CreatePayoutInput {
+ requestKey?:string;
   stageId?: string | null;
   grossPayout: number;
   profitSplitPercent?: number | null;
@@ -746,9 +753,11 @@ export async function resolveCurrentProfitSplitPercent(userId: string, accountId
  * user to set one.
  */
 export async function createPayout(userId: string, accountId: string, input: CreatePayoutInput) {
-  const owned = await prisma.propFirmAccount.findFirst({ where: { id: accountId, userId }, select: { id: true } });
-  if (!owned) throw new Error("Account not found.");
-
+  const owned=await prisma.propFirmAccount.findFirstOrThrow({where:{id:accountId,userId},include:{stages:true}})
+ const stage=owned.stages.find(s=>s.status==="ACTIVE")
+ if(input.stageId&&!owned.stages.some(s=>s.id===input.stageId))throw Error("Wrong payout phase.")
+ if(owned.specificationId&&(!stage||!isFundedStageType(stage.type)||owned.acquisition==="VIRTUAL"&&!stage.firmConfirmedAt||!["ACTIVE","FUNDED"].includes(owned.status)||input.stageId&&input.stageId!==stage.id))throw Error("Confirm external funding first.")
+ if(input.requestedDate&&input.requestedDate>new Date())throw Error("Request date is in the future.")
   const pct =
     input.profitSplitPercent != null
       ? input.profitSplitPercent
@@ -757,15 +766,11 @@ export async function createPayout(userId: string, accountId: string, input: Cre
   const netReceived =
     pct != null ? Number(computePayoutSplit(input.grossPayout, pct).traderPayout) : (input.netExpected ?? null);
 
-  return prisma.payout.create({
-    data: {
-      accountId,
-      status: "AVAILABLE",
-      ...input,
-      profitSplitPercent: pct,
-      netReceived,
-    },
-  });
+ return prisma.$transaction(async tx=>{
+ const payout=await tx.payout.create({data:{...input,accountId,stageId:input.stageId??stage?.id,status:input.requestedDate?"REQUESTED":"AVAILABLE",profitSplitPercent:pct,netExpected:netReceived,netReceived:owned.specificationId?null:netReceived}})
+ await tx.propActivity.create({data:{accountId,actorId:userId,stageId:payout.stageId,kind:"payout",label:"Payout "+payout.status+" · gross "+payout.grossPayout+" "+owned.accountCurrency,eventKey:"payout:"+payout.id}})
+ return payout
+ })
 }
 
 export interface UpdatePayoutInput {
@@ -842,18 +847,25 @@ export async function updatePayout(userId: string, payoutId: string, input: Upda
   });
   if (!existing) throw new Error("Payout not found.");
 
-  const isPaidTransition = input.status === "PAID" && existing.status !== "PAID";
-
-  return prisma.$transaction(async (tx) => {
-    const payout = await tx.payout.update({ where: { id: payoutId }, data: input });
-
+  if(existing.status==="PAID"&&(input.status&&input.status!=="PAID"||input.paidDate||input.netReceived!=null||input.feesDeductions!=null))throw Error("Received payments are locked.")
+ if(["REJECTED","CANCELLED"].includes(existing.status)&&input.status!==existing.status)throw Error("Closed request.")
+ const isPaidTransition=input.status==="PAID"&&existing.status!=="PAID"
+ const today = new Date(new Date().toISOString().slice(0,10))
+ const requestedDate = existing.requestedDate ?? (input.status === "REQUESTED" ? today : undefined)
+ const approval=input.approvedDate??existing.approvedDate??(input.status==="APPROVED"?today:undefined)
+ const date=input.paidDate??new Date()
+ if(approval&&(approval>new Date()||existing.requestedDate&&approval<existing.requestedDate)||isPaidTransition&&(date>new Date()||date<(approval??existing.requestedDate??new Date(0))))throw Error("Check the order of payout dates.")
+ if(isPaidTransition&&!(Number(input.netReceived??existing.netReceived)>0))throw Error("Confirm the net amount received.")
+ return prisma.$transaction(async tx=>{
+ const payout=await tx.payout.update({where:{id:payoutId,status:existing.status,updatedAt:existing.updatedAt},data:{...input,requestedDate,approvedDate:approval,...(isPaidTransition?{paidDate:date}:{})},include:{account:{select:{accountCurrency:true}}}})
+ if(existing.status!==payout.status)await tx.propActivity.create({data:{accountId:payout.accountId,stageId:payout.stageId,actorId:userId,kind:"payout",label:"Payout "+payout.status+" · "+(isPaidTransition?payout.netReceived:payout.grossPayout)+" "+payout.account.accountCurrency}})
     let milestoneId: string | null = null;
     if (isPaidTransition) {
       // `payout` is the just-updated row, so its netReceived/feesDeductions
       // already reflect this call's input (or the prior stored value when
       // this call didn't touch them) — falls back to gross − fees only when
       // netReceived was never set at all.
-      const result = await postPayoutPaidLedgerEntry(tx, payout, input.paidDate ?? payout.paidDate ?? new Date());
+      const result = await postPayoutPaidLedgerEntry(tx, payout, +date === +today ? new Date() : date);
       milestoneId = result.milestoneId;
     }
 

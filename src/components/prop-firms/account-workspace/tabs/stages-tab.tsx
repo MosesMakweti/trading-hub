@@ -36,7 +36,7 @@ export function StagesTab({
       {account.stages.map((stage) => {
         const profitTargetRule = stage.rules.find((r) => r.ruleKey === "PROFIT_TARGET");
         const profitTargetHealth = profitTargetRule ? ruleHealthByRuleId[profitTargetRule.id] : undefined;
-        const targetReached = stage.status === "ACTIVE" && profitTargetHealth?.state === "TARGET_REACHED";
+        const targetReached = !account.specificationId&&stage.status === "ACTIVE" && profitTargetHealth?.state === "TARGET_REACHED";
 
         return (
         <div key={stage.id} className="glass panel">
@@ -59,7 +59,7 @@ export function StagesTab({
             {stage.status === "ACTIVE" && (
               <Button type="button" size="sm" className="gap-1.5" onClick={() => setCompletingStage(stage)}>
                 <CheckCircle2 className="size-3.5" />
-                Complete stage
+                Stage options
               </Button>
             )}
           </div>
@@ -108,7 +108,7 @@ export function StagesTab({
       })}
 
       {completingStage && (
-        <CompleteStageDialog
+        <CompleteStageDialog catalogue={!!account.specificationId}
           accountId={account.id}
           stage={completingStage}
           open={completingStage != null}

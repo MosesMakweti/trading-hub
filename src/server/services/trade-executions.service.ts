@@ -306,6 +306,12 @@ export async function upsertExecutionWithinTx(
       : input.openedAt ?? existing?.openedAt ?? null;
   if((input.openedAt||input.closedAt)&&openedAt&&closedAt&&openedAt>closedAt)throw Error("Open time must precede close time.");
 
+  if (account.specificationId && stage.startDate &&
+      (!existing || existing.deletedAt || existing.accountStageId === stage.id) &&
+      ((openedAt && openedAt < stage.startDate) || (closedAt && closedAt < stage.startDate))) {
+    throw Error("Execution predates the current phase.");
+  }
+
   // Spec §9: a closed (or partially closed) participation with no way to
   // know its result — no gross PnL entered and no actual R entered either —
   // is an inconsistent state, not a silently-zeroed one.

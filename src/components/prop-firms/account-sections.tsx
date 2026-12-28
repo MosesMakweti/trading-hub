@@ -1,3 +1,5 @@
+import {Timeline} from "./records"
+import {Journey} from "./journey"
 import { watch, monitoredLevel } from "@/server/services/prop-watch";
 import { WatchPanel } from "./watch-panel";
 import Link from "next/link";
@@ -28,7 +30,7 @@ export async function accountSections(
     prisma.propFirmAccount.findFirstOrThrow({
       where: { userId, id },
       include: {
-        specification: true,
+        specification: true,userPropFirm:{include:{directoryEntry:true}},
         expenses: { orderBy: { date: "desc" } },
         events: { orderBy: { occurredAt: "desc" } },
       },
@@ -46,8 +48,9 @@ export async function accountSections(
   ]);
   const revision = row.specification,
     s = terms.safeParse(revision?.snapshot).data;
+  const isFunded=stage?.type==="MASTER_FUNDED"||stage?.type==="PAYOUT_ELIGIBLE"
   const start = stage?.startingBalance ?? a.startingBalance;
-  const level = objective(s, (stage?.order ?? 0) - 1, start, a.currentBalance);
+  const level = objective(isFunded?undefined:s, (stage?.order ?? 0) - 1, start, a.currentBalance);
   const report = await watch(userId, id);
   const panel = {
     r: report,
@@ -61,11 +64,13 @@ export async function accountSections(
       ? "—"
       : n.toLocaleString("en-US", { style: "currency", currency: code });
   const today = new Date().toISOString().slice(0, 10);
+  const alerts=await prisma.propWatchEvent.findMany({where:{accountId:id,kind:"evaluation"},orderBy:{createdAt:"desc"},take:200})
   const history = [
+    ...alerts.flatMap(x=>{const event=x.payload as {alert?:string;stage?:string};return event.alert?[{at:x.createdAt,label:"Monitor · "+(a.stages.find(y=>y.id===event.stage)?.name??"")+" · "+event.alert}]:[]}),
     ...row.events.map((e) => ({
       at: e.occurredAt,
       label:
-        e.label +
+        "Trader · "+(a.stages.find(x=>x.id===e.stageId)?.name??"Account")+" · "+e.label +
         (e.previous != null
           ? " · " +
             money(+e.previous) +
@@ -88,7 +93,7 @@ export async function accountSections(
       )
       .map((l) => ({
         at: new Date(l.occurredAt),
-        label: l.eventType.replaceAll("_", " ") + " · " + money(l.amount),
+        label: "Ledger · "+l.eventType.replaceAll("_", " ") + " · " + money(l.amount),
       })),
   ].sort((x, y) => +y.at - +x.at);
   const header = (
@@ -112,18 +117,19 @@ export async function accountSections(
               <input name="name" defaultValue={a.displayName} required />
             </label>
           </Edit>
-          <Balance
+          {stage&&<Balance
             id={id}
             currency={c}
             value={a.currentBalance}
             initial={tab === "balance"}
-          />
+          />}
         </>
       )}
     </div>
   );
   const overview = (
     <div className="pa">
+      {s&&report&&<Journey a={a} s={s} r={report} review={row.events.some(x=>x.stageId===stage?.id&&x.kind==="review")} eligible={row.events.some(x=>x.stageId===stage?.id&&x.kind==="eligible")} firm={row.userPropFirm.directoryEntry?.companyName??row.userPropFirm.customCompanyName??a.displayName} logo={row.userPropFirm.directoryEntry?.logoUrl}/>}
       <WatchPanel {...panel} view="overview" />
       <article className="pa-panel">
         <div className="pa-row">
@@ -161,24 +167,14 @@ export async function accountSections(
             {level.percent == null ? "—" : level.percent.toFixed(1) + "%"}
           </span>
           <span>Balance room {money(level.room)}</span>
-          <span>Maximum loss {s?.maximum ?? "—"}</span>
-          <span>Daily limit {s?.daily ?? "—"}</span>
+          <span>Maximum loss {isFunded?"See funded terms":s?.maximum ?? "—"}</span>
+          <span>Daily limit {isFunded?"See funded terms":s?.daily ?? "—"}</span>
         </div>
         <small>
           Balance reference only. Verify floating losses directly with your
           firm.
         </small>
-        <details>
-          <summary>Activity · {history.length}</summary>
-          {history.map((e, i) => (
-            <div key={i} className="pa-row">
-              <time>
-                {e.at.toISOString().slice(0, 19).replace("T", " ")} UTC
-              </time>
-              {e.label}
-            </div>
-          ))}
-        </details>
+        <Timeline items={history.map(x=>({time:x.at.toISOString().slice(0,19).replace("T"," ")+" UTC",label:x.label}))}/>
       </article>
     </div>
   );

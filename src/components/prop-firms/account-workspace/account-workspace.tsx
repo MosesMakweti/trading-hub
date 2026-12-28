@@ -17,6 +17,7 @@ import type {
   TrackRecordDTO,
 } from "@/types/prop-firms";
 import { ImportTab } from "./tabs/import-tab";
+import {Awards,Personal} from "../records"
 import { OverviewTab } from "./tabs/overview-tab";
 import { StagesTab } from "./tabs/stages-tab";
 import { RulesTab } from "./tabs/rules-tab";
@@ -107,7 +108,7 @@ export function AccountWorkspace({sections,tab,
         </div>
       )}
 
-      {sections.header}<Tabs defaultValue={tab==="rules"||tab==="trades"?tab:"overview"} className="min-w-0">
+      {sections.header}<Tabs key={tab??"overview"} defaultValue={tab&&["rules","trades","consistency","payouts","documents","stages"].includes(tab)?tab:"overview"} className="min-w-0">
         <div className="max-w-full overflow-x-auto pb-1"><TabsList aria-label="Account sections" className="h-auto w-max min-w-full [&_button]:min-h-9">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="stages">Stages</TabsTrigger>
@@ -143,10 +144,10 @@ export function AccountWorkspace({sections,tab,
           <ImportTab account={account} batches={importBatches} mappingTemplates={mappingTemplates} />
         </TabsContent>
         <TabsContent value="milestones" className="mt-4">
-          <MilestonesTab account={account} />
+          <Personal a={account}/><MilestonesTab account={account} />
         </TabsContent>
         <TabsContent value="documents" className="mt-4">
-          <DocumentsTab account={account} />
+          <Awards a={account} company={firm.companyName} logo={firm.logoUrl}/><DocumentsTab account={account} />
         </TabsContent>
         <TabsContent value="settings" className="mt-4">
           <SettingsTab account={account} firmId={firm.id} />

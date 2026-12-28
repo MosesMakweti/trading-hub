@@ -46,20 +46,20 @@ const CERT_CATEGORIES = [
   "Other",
 ];
 
-export function CompleteStageDialog({
+export function CompleteStageDialog({catalogue=false,
   accountId,
   stage,
   open,
   onOpenChange,
 }: {
-  accountId: string;
+  catalogue?:boolean;accountId: string;
   stage: AccountStageDTO;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<"form" | "evidence">("form");
-  const [closeStatus, setCloseStatus] = useState("PASSED");
+  const [closeStatus, setCloseStatus] = useState(catalogue?"RESET":"PASSED");
   const [finalBalance, setFinalBalance] = useState(String(stage.startingBalance));
   const [notes, setNotes] = useState("");
   const [category, setCategory] = useState(CERT_CATEGORIES[0]);
@@ -73,7 +73,7 @@ export function CompleteStageDialog({
 
   function reset() {
     setStep("form");
-    setCloseStatus("PASSED");
+    setCloseStatus(catalogue?"RESET":"PASSED");
     setFinalBalance(String(stage.startingBalance));
     setNotes("");
     setMilestoneId(null);
@@ -111,7 +111,7 @@ export function CompleteStageDialog({
             <DialogHeader>
               <DialogTitle>Complete &quot;{stage.name}&quot;</DialogTitle>
               <DialogDescription>
-                Record the outcome — a planned next stage activates automatically.
+                {catalogue?"Confirm passes and activate catalogue phases in Overview.":"Record the outcome. A planned next stage activates automatically."}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
@@ -121,7 +121,7 @@ export function CompleteStageDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(RESULT_LABELS).map(([value, label]) => (
+                    {Object.entries(RESULT_LABELS).filter(([k])=>!catalogue||k!=="PASSED").map(([value, label]) => (
                       <SelectItem key={value} value={value}>
                         {label}
                       </SelectItem>

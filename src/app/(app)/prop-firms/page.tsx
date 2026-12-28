@@ -1,3 +1,6 @@
+import {curator} from "@/server/services/prop-research"
+import {Intelligence} from "@/components/prop-firms/intelligence"
+import {Awards} from "@/components/prop-firms/records"
 import {Accounts} from "@/components/prop-firms/accounts"
 import { library, listing } from "@/server/services/prop-catalogue.service";
 import { Directory } from "@/components/prop-firms/library/directory";
@@ -103,6 +106,7 @@ export default async function PropFirmsPage({
 
   const selected = view === "map" || view === "certificates" ? view : "accounts";
   const tabs = <nav className="pm-nav" aria-label="Prop firm portfolio">
+    {curator(user.id)&&<Link href="/prop-firms/research">Research</Link>}
     {(["accounts","certificates","map"] as const).map(key=>
       <Link key={key} prefetch={false} aria-current={selected===key?"page":undefined}
         href={"/prop-firms?view="+key+"&market="+initialMarket}>
@@ -123,10 +127,11 @@ export default async function PropFirmsPage({
     return <div className="mx-auto max-w-7xl">
       <h1 className="text-2xl font-semibold">Certificates & evidence</h1>{tabs}
       <p className="mb-4 text-sm text-muted-foreground">Documents attached to milestones and payouts, including supporting evidence. Issuer unverified. Uploaded files are separate from Traditorium achievements.</p>
+      {portfolioRows(firmDtos).map(({account,firm})=><Awards key={account.id} a={account} company={firm.companyName} logo={firm.logoUrl}/>)}
       {documents.length?<div className="pm-docs">{documents.map(({doc,label,phase,firm,account,href})=>
         <article key={doc.id}>
           <p>{firm.companyName} · {account.stages.find(s=>s.id===phase)?.name??"Account"} · {label}</p>
-          <a href={doc.url} target="_blank" rel="noreferrer">{doc.caption||doc.fileName} ↗</a>
+          <a download={doc.fileName} href={doc.url}>Download original</a><a href={doc.url} target="_blank" rel="noreferrer">{doc.caption||doc.fileName} ↗</a>
           <Link href={href}>{account.displayName} →</Link>
         </article>)}</div>:<p className="pm-empty">No milestone or payout documents yet. Attach evidence in an account workspace.</p>}
     </div>;
@@ -140,7 +145,7 @@ export default async function PropFirmsPage({
   return (
     <FadeIn className="mx-auto max-w-7xl">
       {tabs}
-      <Accounts nodes={await loadPortfolio(user.id,firmDtos)}/>
+      <Intelligence firms={firmDtos}/><Accounts nodes={await loadPortfolio(user.id,firmDtos)}/>
       <details><summary className="cursor-pointer py-4">Firm management, custom accounts and performance</summary><PropFirmsView
         directory={directoryDtos}
         firms={firmDtos}

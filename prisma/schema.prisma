@@ -2637,6 +2637,8 @@ model AccountMilestone {
 }
 
 enum PayoutStatus {
+  PROCESSING
+  NOT_ELIGIBLE
   AVAILABLE
   REQUESTED
   UNDER_REVIEW
@@ -2651,6 +2653,7 @@ enum PayoutStatus {
 // (ownerType = PROP_FIRM_MILESTONE, ownerId = this payout's id — a payout IS
 // a kind of milestone evidence target, same owner-type as AccountMilestone).
 model Payout {
+  requestKey String? @unique
   id        String          @id @default(cuid())
   accountId String
   account   PropFirmAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -5814,6 +5817,10 @@ model PropExpense {
   @@index([accountId,date])
 }
 model PropActivity {
+  kind String?
+  stageId String?
+  snapshot Json?
+  eventKey String? @unique
   id String @id @default(cuid())
   accountId String
   account PropFirmAccount @relation(fields:[accountId],references:[id],onDelete:Cascade)
@@ -5849,4 +5856,18 @@ model PropWatchEvent {
   payload Json
   createdAt DateTime @default(now())
   @@index([accountId,createdAt])
+}
+
+model PropProposal {
+ id String @id @default(cuid())
+ author String
+ reviewer String?
+ payload Json
+ state String @default("Research")
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model PropMark {
+ id String @id
+ content Bytes
 }

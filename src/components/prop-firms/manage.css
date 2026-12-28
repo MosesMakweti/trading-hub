@@ -132,3 +132,12 @@
 .pa-comparison span {position:relative;isolation:isolate;padding:3px 10px;background:#8992ad20;border-radius:10px}
 .pa-comparison i {position:absolute;inset:0 auto 0 0;z-index:-1;background:#82ce8044;border-radius:inherit}
 .pa-comparison span+span i {background:#e8976244}
+
+@media print {
+ body:has(.award-sheet) * {visibility:hidden}
+ body:has(.award-sheet) .award-sheet,body:has(.award-sheet) .award-sheet * {visibility:visible;print-color-adjust:exact}
+ body:has(.award-sheet) [role=dialog] {transform:none!important;position:static;overflow:visible}
+ .award-sheet {position:fixed;inset:10%;height:fit-content}
+}
+.pa-panel summary {cursor:pointer;padding-block:6px}
+.pa-form input[type=checkbox] {width:1rem;min-height:1rem;vertical-align:middle;accent-color:#1558c9}

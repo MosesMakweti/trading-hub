@@ -1,6 +1,7 @@
+import {serialProp} from "./prop-transaction"
 import { z } from "zod";
 import Decimal from "decimal.js";
-import { prisma, type TransactionClient as Tx } from "@/server/db";
+import { type TransactionClient as Tx } from "@/server/db";
 import { terms } from "@/domain/prop-firms/catalogue";
 import { openAccount } from "./prop-firms.service";
 import { postLedgerEntry } from "./account-ledger.service";
@@ -75,7 +76,7 @@ async function adjust(
 }
 export function enrol(userId: string, data: unknown) {
   const f = form.parse(data);
-  return prisma.$transaction(
+  return serialProp(
     async (tx) => {
       const now = new Date();
       const rev = await tx.propSpecification.findUniqueOrThrow({
@@ -149,7 +150,7 @@ export function enrol(userId: string, data: unknown) {
               : "ONE_PHASE",
           stages: s.phases.map((p, i) => ({
             name: p.name,
-            type: funded ? "MASTER_FUNDED" : i ? "PHASE_2" : "PHASE_1",
+            type: funded ? "MASTER_FUNDED" : i===0?"PHASE_1":i===1?"PHASE_2":i===2?"PHASE_3":"CUSTOM",
           })),
         },
         { start: f.start, specificationId: rev.id, acquisition: f.mode },
@@ -249,9 +250,15 @@ const mutation = z.discriminatedUnion("op", [
     notes,
   }),
 ]);
-export function manage(userId: string, accountId: string, data: unknown) {
+export async function manage(userId: string, accountId: string, data: unknown) {
+  if(data&&typeof data==="object"&&"op" in data&&data.op==="journey")return (await import("./prop-journey")).journey(userId,accountId,data)
+  if(data&&typeof data==="object"&&"op" in data&&data.op==="personal"){
+ const f=z.object({title:name,phase:name}).parse(data)
+ await (await import("./prop-firms.service")).createAccountMilestone(userId,accountId,{stageId:f.phase,title:f.title,type:"CUSTOM",description:"Personal achievement"})
+ return
+ }
   const f = mutation.parse(data);
-  return prisma.$transaction(
+  return serialProp(
     async (tx) => {
       const a = await tx.propFirmAccount.findFirstOrThrow({
         where: {
@@ -260,6 +267,7 @@ export function manage(userId: string, accountId: string, data: unknown) {
           userPropFirm: { userId, deletedAt: null },
         },
       });
+      if(a.specificationId&&f.op==="balance"&&!["ACTIVE","FUNDED"].includes(a.status))throw Error("Activate the next phase before entering an adjustment.")
       if (a.status === "ARCHIVED" || a.status === "SUSPENDED")
         throw Error("Restore this account first.");
       const log = async (label: string) => {

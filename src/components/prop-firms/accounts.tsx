@@ -195,7 +195,7 @@ export function Accounts({ nodes }: { nodes: PortfolioNode[] }) {
                     <div className="pa-row">
                       <Link href={n.href + "?tab=rules"}>Rules</Link>
                       <Link href={n.href + "?tab=trades"}>Trades</Link>
-                      {n.status !== "ARCHIVED" && (
+                      {["ACTIVE","FUNDED"].includes(n.status) && (
                         <Balance id={n.id} currency={c} value={n.balance} />
                       )}
                     </div>

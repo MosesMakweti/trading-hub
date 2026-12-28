@@ -99,7 +99,7 @@ export function AccountAllocationRow({
   const [preview, setPreview] = useState<AllocationPreviewDTO | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  const inactiveAccount = account.status !== "ACTIVE" || !account.currentStageId;
+  const inactiveAccount = !["ACTIVE","FUNDED"].includes(account.status) || !account.currentStageId;
 
   useEffect(() => {
     if (!editable) return;

@@ -91,6 +91,7 @@ export interface AccountStageDTO {
 }
 
 export interface PropFirmAccountDTO {
+  specificationId?:string|null; acquisition?:string;
   id: string;
   userPropFirmId: string;
   tradingAccountId: string | null;

@@ -64,7 +64,7 @@ export function nodeFor(row:ReturnType<typeof portfolioRows>[number], pnl:number
   return {
     id:a.id, firmId:firm.directoryEntryId ?? firm.id, company:firm.companyName, logo:firm.logoUrl, accent:firm.accentColor,
     name:a.displayName, href, model:a.modelName || a.modelType.replaceAll("_"," "), market:a.marketCategory,
-    phase:phase?.name ?? a.status, stage:lifecycle(a.status,phase?.type), status:a.status,
+    phase:phase?.name ?? (a.status==="PASSED"&&a.stages.some(s=>s.status==="PASSED")?"Passed · check activation":a.status), stage:lifecycle(a.status,phase?.type), status:a.status,
     currency:a.accountCurrency, size:a.accountSize, balance:a.currentBalance, pnl, paid:paid.toNumber(),
     costs:feesKnown ? accountTotalCosts(a) : null,
     evaluation:evaluation ? (feesKnown ? Math.max(0,a.purchasePrice!-(a.discount??0)) : null) : a.modelType==="CUSTOM" ? null : 0,

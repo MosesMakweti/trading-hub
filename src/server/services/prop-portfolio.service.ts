@@ -48,7 +48,7 @@ export async function loadPortfolio(userId: string, firms: UserPropFirmDTO[]) {
           const r = byId.get(node.id);
           const spec = terms.safeParse(r?.specification?.snapshot).data;
           const level = objective(
-            spec,
+            node.stage==="Funded"?undefined:spec,
             (stage?.order ?? 0) - 1,
             stage?.startingBalance ?? row.account.startingBalance,
             node.balance,
@@ -57,10 +57,10 @@ export async function loadPortfolio(userId: string, firms: UserPropFirmDTO[]) {
           return {
             ...node,
             risk: report?.checks.length ? report.status : node.risk,
-            source: r?.acquisition,
+            source: row.account.status==="FUNDED"&&r?.acquisition==="VIRTUAL"?"Funding reported · virtual origin":r?.acquisition,
             firmHref: "/prop-firms/" + row.firm.id,
             activity: track.totalTrades,
-            daily: spec?.daily,
+            daily: node.stage==="Funded"?undefined:spec?.daily,
             level,
             target:
               report?.progress != null

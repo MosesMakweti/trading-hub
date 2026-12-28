@@ -181,7 +181,7 @@ export async function watch(
       r.status === result.status &&
       ["Potential breach", "Critical", "Approaching limit"].includes(r.status),
   );
-  const achievement = result.checks.find((r) => r.status === "Target reached");
+  const achievement = stage.status==="ACTIVE"&&result.checks.find((r) => r.status === "Target reached");
   const alert = reconcile
     ? "Reconciliation required"
     : result.violations.length

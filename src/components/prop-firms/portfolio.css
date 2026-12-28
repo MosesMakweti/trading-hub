@@ -59,3 +59,5 @@
   .pm-totals>div{flex-basis:114px}
   .pm-totals dd{font-size:14px}
 }
+
+.pm-viewport .pm-account {gap:4px;padding-block:10px}

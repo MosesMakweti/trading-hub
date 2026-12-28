@@ -243,7 +243,9 @@ export async function updatePayoutAction(id: string, input: unknown): Promise<Ac
   if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
 
   try {
-    await propFirmsService.updatePayout(user.id, id, parsed.data);
+    const {confirmed,...fields}=parsed.data
+    if(fields.status==="PAID"&&(!confirmed||!fields.paidDate||!fields.netReceived))throw Error("Confirm receipt, net amount and payment date.")
+    await propFirmsService.updatePayout(user.id,id,fields);
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : "Update failed." };
   }
