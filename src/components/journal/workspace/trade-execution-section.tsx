@@ -16,6 +16,7 @@ import {
   WorkspaceNoteField,
   WorkspacePriceField,
 } from "@/components/journal/workspace/workspace-fields";
+import { AccountAllocationSection, type AccountAllocationSectionProps } from "./account-allocation-section";
 import { PartialExitsEditor } from "@/components/journal/workspace/partial-exits-editor";
 import { parseSymbol, formatTargetPrice } from "@/domain/trade-plan/instrument-catalog";
 import type { TradeWorkspaceDTO } from "@/types/trades";
@@ -144,7 +145,7 @@ export function StopLossField({ trade }: { trade: TradeWorkspaceDTO }) {
 }
 
 // Section 2 — Trade Execution: what actually happened. Kept separate from the plan.
-export function TradeExecutionSection({ trade }: { trade: TradeWorkspaceDTO }) {
+export function TradeExecutionSection({ trade, ...accounts }: { trade: TradeWorkspaceDTO } & Pick<AccountAllocationSectionProps,"executions"|"propFirmAccounts">) {
   const targetPrecision = parseSymbol(trade.assetSymbol).spec?.decimalPrecision ?? null;
   const time = tradeTimeDisplay({
     executionMinutes: trade.executionMinutes,
@@ -322,6 +323,7 @@ export function TradeExecutionSection({ trade }: { trade: TradeWorkspaceDTO }) {
       <div className="rounded-xl border border-border bg-background/30 p-3">
         <PartialExitsEditor dateKey={trade.dateKey} tradeId={trade.id} />
       </div>
+      <AccountAllocationSection dateKey={trade.dateKey} tradeId={trade.id} {...accounts} />
     </div>
   );
 }

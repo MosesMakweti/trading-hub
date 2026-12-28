@@ -356,6 +356,12 @@ export async function upsertExecutionWithinTx(
     ? await tx.tradeAccountExecution.update({ where: { id: existing.id }, data:{...data,deletedAt:null} })
     : await tx.tradeAccountExecution.create({ data });
 
+  await postExecutionResult(tx, execution, netPnl);
+  return execution;
+}
+
+export async function postExecutionResult(tx: TransactionClient, execution: {id:string; status:string; accountStageId:string; propFirmAccountId:string; closedAt:Date|null}, netPnl:Decimal|null) {
+  const {status,closedAt}=execution;
   // Post (or clear) the idempotent TRADE_PNL ledger entry to match this
   // execution's current resolved PnL — an edit that changes/removes PnL
   // updates the SAME ledger row via postLedgerEntry's idempotency, never
@@ -365,7 +371,7 @@ export async function upsertExecutionWithinTx(
   // CANCELLED/MISSED/NOT_TAKEN never do.
   if ((status === "CLOSED" || status === "PARTIALLY_CLOSED") && netPnl != null) {
     await postLedgerEntry(tx, {
-      accountId: input.propFirmAccountId,
+      accountId: execution.propFirmAccountId,
       stageId: execution.accountStageId,
       eventType: "TRADE_PNL",
       amount: netPnl,
@@ -374,10 +380,10 @@ export async function upsertExecutionWithinTx(
       sourceId: execution.id,
     });
   } else {
-    await removeLedgerEntriesForSource(tx, input.propFirmAccountId, "TRADE_EXECUTION", execution.id);
+    await removeLedgerEntriesForSource(tx, execution.propFirmAccountId, "TRADE_EXECUTION", execution.id);
   }
 
-  return execution;
+
 }
 
 export async function upsertExecution(userId: string, tradeId: string, input: UpsertExecutionInput) {
@@ -388,7 +394,12 @@ export async function removeExecutionWithinTx(tx: TransactionClient, userId: str
   const execution = await tx.tradeAccountExecution.findFirst({
     where: { tradeId, propFirmAccountId, userId },
   });
-  if (!execution) return;
+  if (!execution || execution.deletedAt) return;
+  await tx.propActivity.create({data:{
+    accountId:propFirmAccountId,actorId:userId,stageId:execution.accountStageId,
+    kind:"participation",label:"Trade participation removed",
+    snapshot:JSON.parse(JSON.stringify(execution))
+  }});
   await removeLedgerEntriesForSource(tx, propFirmAccountId, "TRADE_EXECUTION", execution.id);
   await tx.tradeAccountExecution.update({ where: { id: execution.id }, data: { deletedAt: new Date() } });
 }

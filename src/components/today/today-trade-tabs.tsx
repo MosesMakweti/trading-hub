@@ -97,15 +97,17 @@ export function TodayTradeTabs({
           {section === "idea" ? (
             <TradeIdeaSection
               trade={focusedTrade}
-              propFirmAccounts={propFirmAccounts}
-              executions={executionsByTradeId[focusedTrade.id] ?? []}
               dailyMarketContext={(() => {
                 const a = dailyAssetAnalyses.find((x) => x.assetSymbol === focusedTrade.assetSymbol);
                 return a ? { finalBias: a.finalBias, evidenceSummary: a.evidenceSummary } : null;
               })()}
             />
           ) : section === "execution" ? (
-            <TradeExecutionSection trade={focusedTrade} />
+            <TradeExecutionSection
+              propFirmAccounts={propFirmAccounts}
+              executions={executionsByTradeId[focusedTrade.id] ?? []}
+              trade={focusedTrade}
+            />
           ) : (
             <TradeReviewSection trade={focusedTrade} />
           )}

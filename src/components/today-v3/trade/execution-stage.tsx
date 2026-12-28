@@ -3,7 +3,7 @@ import { RequirementList } from "@/components/requirement-list";
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Check, ChevronRight, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { minutesToTimeString, timeStringToMinutes } from "@/lib/date";
@@ -58,6 +58,7 @@ export function ExecutionStage({
       </dl>
       {entered ? <EnteredPosition trade={trade} /> : <RecordEntry trade={trade} facts={facts} usage={usage} limits={limits} />}
 
+      <AccountAllocationSection dateKey={trade.dateKey} tradeId={trade.id} propFirmAccounts={propFirmAccounts} executions={executions} />
       <ExecutionConfirmations
         key={JSON.stringify(facts?.rules?.selected)}
         rules={facts?.rules}
@@ -76,26 +77,7 @@ export function ExecutionStage({
         />
       )}
 
-      <details className="group rounded-xl border border-border">
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs select-none">
-          <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-open:rotate-90" />
-          <span className="font-medium">Accounts</span>
-          <span className="text-muted-foreground">
-            Performance risk{" "}
-            {trade.performanceRisk
-              ? `${trade.performanceRisk.riskPercent}% (locked)`
-              : "· default unless overridden before entry"}
-          </span>
-        </summary>
-        <div className="border-t border-border p-3">
-          <AccountAllocationSection
-            dateKey={trade.dateKey}
-            tradeId={trade.id}
-            propFirmAccounts={propFirmAccounts}
-            executions={executions}
-          />
-        </div>
-      </details>
+
     </div>
   );
 }

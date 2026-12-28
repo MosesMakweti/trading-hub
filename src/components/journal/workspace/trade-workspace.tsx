@@ -114,14 +114,16 @@ export function TradeWorkspace({
           <WorkspaceSection icon={Lightbulb} title="Trade Idea" description="What I planned — before the trade.">
             <TradeIdeaSection
               trade={trade}
-              propFirmAccounts={propFirmAccounts}
-              executions={executions}
               dailyMarketContext={dailyMarketContext}
             />
           </WorkspaceSection>
 
           <WorkspaceSection icon={Zap} title="Trade Execution" description="What I actually did.">
-            <TradeExecutionSection trade={trade} />
+            <TradeExecutionSection
+              propFirmAccounts={propFirmAccounts}
+              executions={executions}
+              trade={trade}
+            />
           </WorkspaceSection>
 
           <WorkspaceSection icon={BookOpenCheck} title="Trade Review" description="What I learned.">

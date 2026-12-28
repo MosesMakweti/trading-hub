@@ -98,3 +98,15 @@ export async function createManualLedgerAdjustmentAction(accountId: string, inpu
   revalidatePath("/prop-firms");
   return { success: true };
 }
+
+export async function saveParticipationAction(tradeId: string, changes: unknown): Promise<ActionResult> {
+  const user = await requireUser();
+  try {
+    const { saveParticipation } = await import("@/server/services/participation");
+    await saveParticipation(user.id, tradeId, changes);
+  } catch (error) {
+    return { success: false, error: error instanceof Error && !error.message.includes("prisma.") && error.message.length < 150 ? error.message : "Could not save accounts. Check amounts and reload if the trade changed." };
+  }
+  for (const path of ["/journal", "/today", "/prop-firms"]) revalidatePath(path, "layout");
+  return { success: true };
+}
