@@ -29,7 +29,7 @@ export const PROP_FIRM_DIRECTORY_SEED: PropFirmDirectorySeedEntry[] = [
   // ── CFD / Forex ──────────────────────────────────────────────────────────
   { companyName: "FTMO", slug: "ftmo", markets: ["CFD"], website: "https://ftmo.com", logoUrl: "/prop-firm-logos/ftmo.png", sortOrder: 0 },
   { companyName: "The5%ers", slug: "the5ers", markets: ["CFD"], website: "https://the5ers.com", logoUrl: "/prop-firm-logos/the5ers.svg", sortOrder: 1 },
-  { companyName: "FundedNext", slug: "fundednext", markets: ["CFD"], website: "https://fundednext.com", logoUrl: "/prop-firm-logos/fundednext.png", sortOrder: 2 },
+  { companyName: "FundedNext", slug: "fundednext", markets: ["CFD", "FUTURES"], website: "https://fundednext.com", logoUrl: "/prop-firm-logos/fundednext.png", sortOrder: 2 },
   { companyName: "E8 Markets", slug: "e8-markets", markets: ["CFD"], website: "https://e8markets.com", logoUrl: "/prop-firm-logos/e8-markets.png", sortOrder: 3 },
   { companyName: "FundingPips", slug: "fundingpips", markets: ["CFD"], website: "https://fundingpips.com", logoUrl: "/prop-firm-logos/fundingpips.png", sortOrder: 4 },
 
@@ -71,7 +71,7 @@ export const PROP_FIRM_DIRECTORY_SEED: PropFirmDirectorySeedEntry[] = [
   { companyName: "DayTraders", slug: "daytraders", markets: ["FUTURES"], website: "https://daytraders.com", logoUrl: "/prop-firm-logos/daytraders.png", sortOrder: 35 },
   { companyName: "Leeloo Trading", slug: "leeloo-trading", markets: ["FUTURES"], website: "https://leelootrading.com", logoUrl: "/prop-firm-logos/leeloo-trading.svg", sortOrder: 36 },
   { companyName: "FunderPro Futures", slug: "funderpro-futures", markets: ["FUTURES"], website: "https://funderprofutures.com", logoUrl: "/prop-firm-logos/funderpro-futures.png", sortOrder: 37 },
-  { companyName: "Lucid Trading", slug: "lucid-trading", markets: ["FUTURES"], website: "https://lucidtrading.com", logoUrl: null, sortOrder: 38 },
+  { companyName: "Lucid Trading", slug: "lucid-trading", markets: ["FUTURES"], website: "https://lucidtrading.com", logoUrl: "/prop-firm-logos/library/lucid-trading-icon.png", sortOrder: 38 },
 
   // ── Both CFD and Futures ─────────────────────────────────────────────────
   { companyName: "Goat Funded Trader", slug: "goat-funded-trader", markets: ["CFD", "FUTURES"], website: "https://goatfundedtrader.com", logoUrl: "/prop-firm-logos/goat-funded-trader.png", sortOrder: 39 },
