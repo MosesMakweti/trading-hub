@@ -1,3 +1,4 @@
+import { identityInclude } from "./prop-firm-directory.service";
 import { Decimal } from "decimal.js";
 
 import { prisma, type TransactionClient } from "@/server/db";
@@ -34,7 +35,7 @@ const propFirmAccountInclude = {
 } satisfies Prisma.PropFirmAccountInclude;
 
 const userPropFirmInclude = {
-  directoryEntry: true,
+  directoryEntry: { include: identityInclude },
   accounts: {
     where: { deletedAt: null },
     include: propFirmAccountInclude,
@@ -121,7 +122,7 @@ export async function getAccountDetail(userId: string, accountId: string) {
     where: { id: accountId, userId },
     include: {
       ...propFirmAccountInclude,
-      userPropFirm: { include: { directoryEntry: true } },
+      userPropFirm: { include: { directoryEntry: { include: identityInclude } } },
     },
   });
   if (!account) throw new Error("Account not found.");

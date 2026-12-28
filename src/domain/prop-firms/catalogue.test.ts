@@ -43,3 +43,16 @@ it("keeps unknown terms and invalid or expired offers out of published results",
   expect(["$50,000","50K","50000"].every(q=>matchesSize(50000,q))).toBe(true);
   expect(matchesSize(5000,"50K")).toBe(false);
 });
+
+it("retains local, dated official marks and the FundedNext dark lockup", async () => {
+  const profiles = await prisma.propCatalogue.findMany();
+  const assets = profiles.flatMap(({ brand: profile }) => brand.parse(profile).assets);
+  const official = assets.filter((asset) => asset.status === "official");
+  expect(official.length).toBeGreaterThanOrEqual(16);
+  for (const asset of official) {
+    expect(asset.checked).toBeTruthy();
+    expect(asset.path).toMatch(/^\/prop-firm-logos\/library\//);
+    expect(asset.source).toMatch(/^https:\/\//);
+  }
+  expect(official.some((asset) => asset.path.endsWith("/fundednext.png") && asset.kind === "dark")).toBe(true);
+});

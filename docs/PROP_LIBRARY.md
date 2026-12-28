@@ -12,7 +12,7 @@ The snapshot carries identity, size, currency, phase targets and shared terms. R
 
 ## Research snapshot · 27 December 2026
 
-Reconstructed from official product pages and help centre extracts reviewed in the original workspace. Sources are attached per variant. This is partial coverage and not a live feed. Review regional availability, terms and fees before publishing updates. Editorial colours are not certified palettes. Local marks use the existing repository asset collection with legacy provenance. Obtain official files for Lucid Trading, FundingTraders, Funded Trading Plus and TickTickTrader before replacing full-name fallbacks. Check the remaining profiles for full lockups and theme variants.
+Reconstructed from official product pages and help centre extracts reviewed in the original workspace. Sources are attached per variant. This is partial coverage and not a live feed. Review regional availability, terms and fees before publishing updates. Editorial colours are not certified palettes. The brand migration installs 16 official assets across 13 firms with source URLs, display roles and review dates. Legacy icons retain their original provenance label. TickTickTrader uses its full name pending an official asset. Check the remaining profiles for full lockups and theme variants.
 
 Do not publish Apex Trader Funding, FundingPips, DNA Funded, Earn2Trade or TickTickTrader as active until current documentation can be confirmed. Goat Funded Trader maximum loss and FundedNext Stellar 2-Step 200K pricing have conflicting sources. Their briefings disclose the conflicts.
 

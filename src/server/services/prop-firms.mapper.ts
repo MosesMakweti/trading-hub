@@ -1,3 +1,4 @@
+import { firmIdentity } from "./prop-firm-directory.service";
 import type {
   AccountStageWithRules,
   PropFirmAccountWithRelations,
@@ -177,9 +178,8 @@ export function toUserPropFirmDTO(
     identityKind: firm.identityKind,
     directoryEntryId: firm.directoryEntryId,
     companyName: firm.directoryEntry?.companyName ?? firm.customCompanyName ?? "Unnamed firm",
-    logoUrl: firm.directoryEntry?.logoUrl ?? firm.customLogoUrl,
+    ...(firm.directoryEntry ? firmIdentity(firm.directoryEntry) : { logoUrl: firm.customLogoUrl, accentColor: firm.customAccentColor }),
     website: firm.directoryEntry?.website ?? firm.customWebsite,
-    accentColor: firm.directoryEntry?.accentColor ?? firm.customAccentColor,
     marketCategory: firm.marketCategory,
     isPriority: firm.isPriority,
     priorityOrder: firm.priorityOrder,

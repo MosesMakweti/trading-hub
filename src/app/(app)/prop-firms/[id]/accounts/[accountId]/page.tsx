@@ -1,3 +1,4 @@
+import { firmIdentity } from "@/server/services/prop-firm-directory.service";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/server/guards";
@@ -81,8 +82,7 @@ export default async function AccountDetailPage({
   const firmSummary = {
     id: firm.id,
     companyName: firm.directoryEntry?.companyName ?? firm.customCompanyName ?? "Unnamed firm",
-    logoUrl: firm.directoryEntry?.logoUrl ?? firm.customLogoUrl,
-    accentColor: firm.directoryEntry?.accentColor ?? firm.customAccentColor,
+    ...(firm.directoryEntry ? firmIdentity(firm.directoryEntry) : { logoUrl: firm.customLogoUrl, accentColor: firm.customAccentColor }),
   };
 
   return (
