@@ -1,3 +1,4 @@
+import { psychologyAnswersSchema } from "@/lib/validation/psychology";
 import { utcDateToKey } from "@/lib/date";
 import { executedAtFromTrade } from "@/domain/trades/lifecycle";
 import { executionSnapshot, resolveSelectedTags } from "@/server/services/selected-tags";
@@ -109,7 +110,7 @@ export function toTradeWorkspaceDTO(trade: TradeWithWorkspaceRelations): TradeWo
     whatCouldImprove: trade.whatCouldImprove,
     wouldTakeAgain: trade.wouldTakeAgain,
     tradeIntent: trade.tradeIntent,
-    psychology: trade.psychology
+    psychology: trade.psychology && psychologyAnswersSchema.safeParse(trade.psychology.answers).success
       ? {
           rawScore: trade.psychology.rawScore,
           percent: trade.psychology.psychologyPercent,

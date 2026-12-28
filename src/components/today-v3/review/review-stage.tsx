@@ -1,5 +1,6 @@
 "use client";
 
+import { PsychologyBlock } from "./psychology-block";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { showDisciplineFeedback } from "@/components/discipline/discipline-feedback";
@@ -125,6 +126,7 @@ export function ReviewStage({ tradeId, dateKey }: { tradeId: string; dateKey: st
       <ReviewGroup title="Decision quality" hint="Was it the right trade to take?">
         <MotiveBlock data={data} dateKey={dateKey} onChanged={changed} />
         <WouldTakeAgainBlock data={data} dateKey={dateKey} onChanged={changed} />
+        <PsychologyBlock key={data.tradeId} data={data} onChanged={changed} />
       </ReviewGroup>
 
       <ReviewGroup title="Lessons" hint="What to keep and what to change.">

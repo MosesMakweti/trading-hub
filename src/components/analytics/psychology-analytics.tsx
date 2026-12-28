@@ -16,6 +16,10 @@ function gradeTone(grade: string | null): "neutral" | "success" | "danger" {
 export function PsychologyAnalytics({ data }: { data: PsychologyData }) {
   return (
     <div className="space-y-4">
+      <p className="text-xs text-muted-foreground">
+        {data.dataPoints.length ? `${data.dataPoints.length} assessed trade${data.dataPoints.length === 1 ? "" : "s"} · Grouped by trade date` :
+          "No assessments match these filters. Open a trade in Journal → Review → Psychology to record one."}
+      </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <KpiCard
           label="Avg Psychology Score"
