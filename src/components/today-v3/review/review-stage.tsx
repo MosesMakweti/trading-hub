@@ -209,11 +209,6 @@ function MotiveBlock({
   return (
     <Block title="Motive" aside={pending ? <Loader2 className="size-3.5 animate-spin" /> : value ? null : "Required"}>
       <p className="text-sm">What actually drove me to take this trade?</p>
-      {data.reasonForTrade && (
-        <p className="text-xs text-muted-foreground">
-          Before the trade you wrote why it made sense: &ldquo;{data.reasonForTrade}&rdquo;
-        </p>
-      )}
       <div className="flex flex-wrap gap-1.5">
         {INTENTS.map((o) => (
           <Button

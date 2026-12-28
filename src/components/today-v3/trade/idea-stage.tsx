@@ -62,7 +62,6 @@ export function IdeaStage({
         selectedSetupConditions: r.data.selectedSetupConditions,
         setupOverrideReason: r.data.setupOverrideReason,
         setupOverrideNote: r.data.setupOverrideNote,
-        reasonForTrade: r.data.reasonForTrade,
         preTradeMoodTags: r.data.preTradeMoodTags,
         preTradeMoodIntensity: r.data.preTradeMoodIntensity,
         preTradeMoodNote: r.data.preTradeMoodNote,
@@ -141,13 +140,6 @@ export function IdeaStage({
           />
         )}
       </div>
-
-      {trade.reasonForTrade && (
-        <p className="text-sm">
-          <span className="text-xs text-muted-foreground">Why: </span>
-          {trade.reasonForTrade}
-        </p>
-      )}
 
       <PreTradeMoodRecap tags={trade.preTradeMoodTags} intensity={trade.preTradeMoodIntensity} note={trade.preTradeMoodNote} compact />
 

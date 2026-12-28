@@ -10,7 +10,6 @@ import {
   StrategyRef,
   WorkspaceField,
 } from "@/components/journal/workspace/workspace-ui";
-import { WorkspaceNoteField } from "@/components/journal/workspace/workspace-fields";
 import { TradeImageBucket } from "@/components/journal/workspace/trade-image-bucket";
 import { TradePlanSection } from "@/components/journal/workspace/trade-plan/trade-plan-section";
 import { PreTradeMoodRecap } from "@/components/journal/workspace/pre-trade-mood-recap";
@@ -181,42 +180,6 @@ export function TradeIdeaSection({
         intensity={trade.preTradeMoodIntensity}
         note={trade.preTradeMoodNote}
       />
-
-      {/* Trade plan details — entry/stop-loss/target now live solely in the
-          TradingView Trade Plan below (screenshot + annotations); this block
-          only holds narrative context that isn't part of that architecture. */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-background/30 p-3 sm:grid-cols-3">
-        <div className="text-xs font-medium text-muted-foreground sm:col-span-3">
-          Trade plan details
-        </div>
-        <WorkspaceNoteField
-          dateKey={trade.dateKey}
-          tradeId={trade.id}
-          field="marketContext"
-          label="Market context"
-          initialValue={trade.marketContext}
-          placeholder="What was the higher-timeframe picture?"
-          className="sm:col-span-3"
-        />
-        <WorkspaceNoteField
-          dateKey={trade.dateKey}
-          tradeId={trade.id}
-          field="areasOfInterest"
-          label="Areas of interest"
-          initialValue={trade.areasOfInterest}
-          placeholder="Key levels / zones you were watching."
-          className="sm:col-span-3"
-        />
-        <WorkspaceNoteField
-          dateKey={trade.dateKey}
-          tradeId={trade.id}
-          field="reasonForTrade"
-          label="Reason for trade"
-          initialValue={trade.reasonForTrade}
-          placeholder="Why did you take this trade?"
-          className="sm:col-span-3"
-        />
-      </div>
 
       <TradePlanSection
         dateKey={trade.dateKey}

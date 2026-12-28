@@ -11,7 +11,6 @@ import { ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StrategyTagSelect } from "@/components/journal/strategy-tag-select";
 import { SetupScoreCard } from "@/components/journal/setup-score-card";
@@ -47,7 +46,6 @@ export interface IdeaFormDefaults {
   selectedSetupConditions?: string[];
   setupOverrideReason?: TradeFormValues["setupOverrideReason"];
   setupOverrideNote?: string | null;
-  reasonForTrade?: string | null;
   preTradeMoodTags?: TradeFormValues["preTradeMoodTags"];
   preTradeMoodIntensity?: number | null;
   preTradeMoodNote?: string | null;
@@ -62,7 +60,7 @@ function nowMinutes() {
  * Today V3 — the Idea form (Quick Trade Idea create + before-entry edit).
  * Asks only what the trader currently knows: asset, strategy, direction,
  * session, setup type + conditions (the existing validation shield, with
- * its override reason), entry model, confluences, why, and optional
+ * its override reason), entry model, confluences, and optional
  * pre-trade state. No execution time, HTF bias, confidence, plan levels,
  * execution confirmations or accounts — those belong to later stages or
  * are server compatibility values.
@@ -102,7 +100,6 @@ export function IdeaForm({
 }) {
   const dayRef = useDayRef(dateKey);
   const [direction, setDirectionState] = useState<"LONG" | "SHORT" | null>(defaults.direction);
-  const [reason, setReason] = useState(defaults.reasonForTrade ?? "");
   const [overrideReason, setOverrideReason] = useState("");
   const [serverOverride, setServerOverride] = useState<string[] | null>(null);
   const [moodOpen, setMoodOpen] = useState((defaults.preTradeMoodTags?.length ?? 0) > 0);
@@ -202,7 +199,6 @@ export function IdeaForm({
       setupOverrideNote: v.setupOverrideNote ?? null,
       selectedEntryModel: v.selectedEntryModel ?? null,
       selectedConfluences: v.selectedConfluences ?? [],
-      reasonForTrade: reason,
       preTradeMoodTags: v.preTradeMoodTags ?? [],
       preTradeMoodIntensity: v.preTradeMoodIntensity ?? null,
       preTradeMoodNote: v.preTradeMoodNote ?? null,
@@ -423,15 +419,6 @@ export function IdeaForm({
           Choose a direction to see the setup checklist and the confluences that apply to it.
         </p>
       )}
-
-      <Field label="Why this trade?">
-        <Textarea
-          rows={2}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="What you see, in one or two lines."
-        />
-      </Field>
 
       <div className="rounded-lg border border-border">
         <button
