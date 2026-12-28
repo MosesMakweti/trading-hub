@@ -1,3 +1,4 @@
+import {policySchema} from "./monitor-policy"
 import { z } from "zod";
 
 const url = z.url({ protocol: /^https$/ });
@@ -37,6 +38,7 @@ const rule = z.object({
 // Common terms apply to the listed evaluation phases. Funded terms are separate.
 // A version owns the complete graph, including the references for specific exceptions.
 export const terms = z.strictObject({
+  monitoring:z.array(z.object({phase:z.number().int().positive(),funded:z.boolean(),policy:policySchema})).optional(),
   name: z.string(), market: z.enum(["CFD","FUTURES"]), size: z.number().int().positive(),
   currency: z.string().regex(/^[A-Z]{3}$/), kind: z.enum(["One-step","Two-step","Instant","Evaluation","Funded"]),
   price: z.number().nonnegative().optional(), billing: term, purchase: url.optional(),

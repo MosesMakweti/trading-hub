@@ -84,7 +84,7 @@ export interface UpdateUserPropFirmInput {
  *  trade-executions.service.ts at write time). */
 export function listActivePropFirmAccountsForSelector(userId: string) {
   return prisma.propFirmAccount.findMany({
-    where: { userId, status: "ACTIVE" },
+    where: { userId, status:{in:["ACTIVE","FUNDED"]},userPropFirm:{deletedAt:null} },
     include: {
       userPropFirm: { include: { directoryEntry: true } },
       stages: { where: { status: "ACTIVE" }, orderBy: { order: "desc" }, take: 1 },

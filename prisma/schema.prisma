@@ -2379,6 +2379,8 @@ enum PropFirmAccountStatus {
 // `externalRef` is a broker/account NUMBER for reference only — never a
 // password or credential (enforced by convention + validation, not schema).
 model PropFirmAccount {
+  monitoring PropWatch?
+  watchHistory PropWatchEvent[]
   specificationId String?
   specification PropSpecification? @relation(fields:[specificationId], references:[id], onDelete:Restrict)
   acquisition String @default("MANUAL")
@@ -5823,4 +5825,28 @@ model PropActivity {
   occurredAt DateTime @default(now())
   recordedAt DateTime @default(now())
   @@index([accountId,occurredAt])
+}
+
+model PropWatch {
+  accountId String @id
+  account PropFirmAccount @relation(fields:[accountId],references:[id],onDelete:Cascade)
+  revision Int @default(0)
+  evaluated Int @default(-1)
+  day String?
+  report Json?
+  alerts Boolean @default(true)
+  warning Int @default(70)
+  critical Int @default(90)
+  consistencyVersion String?
+  evaluatedAt DateTime?
+}
+model PropWatchEvent {
+  id String @id @default(cuid())
+  accountId String
+  account PropFirmAccount @relation(fields:[accountId],references:[id],onDelete:Cascade)
+  revision Int
+  kind String
+  payload Json
+  createdAt DateTime @default(now())
+  @@index([accountId,createdAt])
 }

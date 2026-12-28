@@ -25,6 +25,7 @@ export interface InstrumentSizingInput {
 }
 
 export interface UpsertExecutionInput {
+  openedAt?:Date;closedAt?:Date;
   propFirmAccountId: string;
   riskEntryMode: RiskEntryMode;
   riskBasis: RiskBasis;
@@ -106,10 +107,10 @@ function sizePosition(marketCategory: MarketCategory, riskAmount: Decimal, sizin
   });
 }
 
-async function loadIdea(userId: string, tradeId: string) {
-  const trade = await prisma.trade.findFirst({
+async function loadIdea(userId: string, tradeId: string, db:TransactionClient=prisma) {
+  const trade = await db.trade.findFirst({
     where: { id: tradeId, userId },
-    select: { id: true, direction: true, plannedEntry: true, plannedStopLoss: true, plannedTarget: true, backtestRunId: true },
+    select: { id: true, closedAt:true, direction: true, plannedEntry: true, plannedStopLoss: true, plannedTarget: true, backtestRunId: true },
   });
   if (!trade) throw new Error("Trade not found.");
   // Backtesting — also enforced by a DB trigger; this is the friendly error.
@@ -186,7 +187,7 @@ export async function upsertExecutionWithinTx(
   tradeId: string,
   input: UpsertExecutionInput,
 ) {
-  const idea = await loadIdea(userId, tradeId);
+  const idea = await loadIdea(userId, tradeId, tx);
   const existing = await tx.tradeAccountExecution.findUnique({
     where: { tradeId_propFirmAccountId: { tradeId, propFirmAccountId: input.propFirmAccountId } },
   });
@@ -298,11 +299,12 @@ export async function upsertExecutionWithinTx(
   // can already carry a realized netPnl (the closed slice) while the
   // position is still open, so closedAt stays null until the whole thing is
   // done. CANCELLED/MISSED/NOT_TAKEN never touch either timestamp.
-  const closedAt = status === "CLOSED" ? (existing?.closedAt ?? new Date()) : existing?.closedAt ?? null;
+  const closedAt = status === "CLOSED" ? (input.closedAt ?? existing?.closedAt ?? idea.closedAt ?? new Date()) : existing?.closedAt ?? null;
   const openedAt =
     status === "EXECUTED" || status === "PARTIALLY_CLOSED" || status === "CLOSED"
-      ? (existing?.openedAt ?? new Date())
-      : existing?.openedAt ?? null;
+      ? (input.openedAt ?? existing?.openedAt ?? closedAt ?? new Date())
+      : input.openedAt ?? existing?.openedAt ?? null;
+  if((input.openedAt||input.closedAt)&&openedAt&&closedAt&&openedAt>closedAt)throw Error("Open time must precede close time.");
 
   // Spec §9: a closed (or partially closed) participation with no way to
   // know its result — no gross PnL entered and no actual R entered either —
@@ -315,7 +317,7 @@ export async function upsertExecutionWithinTx(
     userId,
     tradeId,
     propFirmAccountId: input.propFirmAccountId,
-    accountStageId: stage.id,
+    accountStageId: existing && !existing.deletedAt ? existing.accountStageId : stage.id,
     riskEntryMode: input.riskEntryMode,
     riskBasis: input.riskBasis,
     riskInputValue: input.riskInputValue,
@@ -345,7 +347,7 @@ export async function upsertExecutionWithinTx(
   };
 
   const execution = existing
-    ? await tx.tradeAccountExecution.update({ where: { id: existing.id }, data })
+    ? await tx.tradeAccountExecution.update({ where: { id: existing.id }, data:{...data,deletedAt:null} })
     : await tx.tradeAccountExecution.create({ data });
 
   // Post (or clear) the idempotent TRADE_PNL ledger entry to match this
@@ -358,7 +360,7 @@ export async function upsertExecutionWithinTx(
   if ((status === "CLOSED" || status === "PARTIALLY_CLOSED") && netPnl != null) {
     await postLedgerEntry(tx, {
       accountId: input.propFirmAccountId,
-      stageId: stage.id,
+      stageId: execution.accountStageId,
       eventType: "TRADE_PNL",
       amount: netPnl,
       occurredAt: closedAt ?? new Date(),

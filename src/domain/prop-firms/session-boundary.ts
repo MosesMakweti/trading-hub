@@ -1,48 +1,16 @@
-/**
- * Trading-day bucketing that respects each account's configured reset
- * timezone/hour (spec §7: "Daily-loss calculations must respect the
- * configured reset timezone/session boundary"). Pure date math — no Prisma,
- * no I/O. Falls back to UTC 00:00 when an account has no configured
- * timezone/hour (PropFirmAccount.dailyResetTimezone/dailyResetHour).
- */
-
-/** Minutes east of UTC for a small set of common trading-firm timezones.
- *  Deliberately NOT full IANA/DST-aware conversion (no extra dependency) —
- *  a fixed offset is what every prop firm's published daily-reset time
- *  actually means in practice (e.g. "5pm New York" as a nominal cutoff,
- *  not a DST-tracking instant). Unrecognized/omitted timezones fall back to
- *  UTC, which is always correct for UTC-denominated firms. */
-const FIXED_OFFSET_MINUTES: Record<string, number> = {
-  UTC: 0,
-  "America/New_York": -5 * 60, // EST (no DST tracking — see note above)
-  "America/Chicago": -6 * 60,
-  "America/Denver": -7 * 60,
-  "America/Los_Angeles": -8 * 60,
-  "Europe/London": 0,
-  "Europe/Berlin": 1 * 60,
-  "Asia/Singapore": 8 * 60,
-  "Australia/Sydney": 10 * 60,
-};
-
-function offsetMinutesFor(timezone: string | null): number {
-  if (!timezone) return 0;
-  return FIXED_OFFSET_MINUTES[timezone] ?? 0;
+// Compare wall-clock fields, not elapsed hours. A DST day may be 23 or 25 hours.
+const clocks=new Map<string,Intl.DateTimeFormat>()
+export function tradingDayKeyFor(date:Date,timezone:string|null,resetHour:number):string{
+ const zone=timezone||"UTC"
+ let clock=clocks.get(zone)
+ if(!clock){
+ try{clock=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})}
+ catch{return tradingDayKeyFor(date,"UTC",resetHour)}
+ clocks.set(zone,clock)
+ }
+ const {year,month,day,hour,minute}=Object.fromEntries(clock.formatToParts(date).map(p=>[p.type,p.value]))
+ return new Date(Date.UTC(+year,+month-1,+day-(+hour*60 + +minute<Math.round(resetHour*60)?1:0))).toISOString().slice(0,10)
 }
-
-/** Returns a stable "trading day" bucket key (YYYY-MM-DD, in the account's
- *  reset-boundary-local time) for a given instant. Two instants land in the
- *  same bucket iff they fall in the same [resetHour, resetHour+24h) window,
- *  local to the configured timezone. */
-export function tradingDayKeyFor(date: Date, timezone: string | null, resetHour: number): string {
-  const offsetMs = offsetMinutesFor(timezone) * 60_000;
-  const resetMs = resetHour * 60 * 60_000;
-  // Shift the instant into "local time," then subtract the reset hour so
-  // the boundary itself becomes local midnight — after that, taking the
-  // UTC calendar date of the shifted instant gives the correct bucket.
-  const shifted = new Date(date.getTime() + offsetMs - resetMs);
-  return shifted.toISOString().slice(0, 10);
-}
-
 /** True when two instants fall in the same trading-day bucket. */
 export function isSameTradingDay(a: Date, b: Date, timezone: string | null, resetHour: number): boolean {
   return tradingDayKeyFor(a, timezone, resetHour) === tradingDayKeyFor(b, timezone, resetHour);

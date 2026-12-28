@@ -189,7 +189,7 @@ export function Accounts({ nodes }: { nodes: PortfolioNode[] }) {
                     <small>
                       Progress{" "}
                       {n.target == null ? "—" : n.target.toFixed(1) + "%"} ·
-                      Room {cash(n.room, c)} · Daily limit {n.daily ?? "—"} ·{" "}
+                      {n.risk.replaceAll("_"," ")} · Balance room {cash(n.room, c)} · Daily limit {n.daily ?? "—"} ·{" "}
                       {n.activity} trades
                     </small>
                     <div className="pa-row">

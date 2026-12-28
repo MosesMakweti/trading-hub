@@ -167,6 +167,7 @@ export interface ExecutionDTO {
 }
 
 export interface AccountAllocationSelectorDTO {
+  modelName?:string|null; userPropFirmId?:string;
   id: string;
   displayName: string;
   companyName: string;

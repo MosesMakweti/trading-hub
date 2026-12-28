@@ -1,3 +1,5 @@
+import { watch, monitoredLevel } from "@/server/services/prop-watch";
+import { WatchPanel } from "./watch-panel";
 import Link from "next/link";
 import Decimal from "decimal.js";
 import { prisma } from "@/server/db";
@@ -46,6 +48,14 @@ export async function accountSections(
     s = terms.safeParse(revision?.snapshot).data;
   const start = stage?.startingBalance ?? a.startingBalance;
   const level = objective(s, (stage?.order ?? 0) - 1, start, a.currentBalance);
+  const report = await watch(userId, id);
+  const panel = {
+    r: report,
+    id,
+    c,
+    one: !!s?.name.startsWith("FTMO Challenge:") && s.kind === "One-step",
+  };
+  monitoredLevel(level, report);
   const money = (n: number | null | undefined, code = c) =>
     n == null
       ? "—"
@@ -114,6 +124,7 @@ export async function accountSections(
   );
   const overview = (
     <div className="pa">
+      <WatchPanel {...panel} view="overview" />
       <article className="pa-panel">
         <div className="pa-row">
           <span>
@@ -131,7 +142,7 @@ export async function accountSections(
             <b>{money(a.currentBalance)}</b>
           </span>
           <span>
-            <small>Equity</small>
+            <small>Last recorded equity · not live</small>
             {money(a.currentEquity)}
           </span>
           <span>
@@ -149,13 +160,13 @@ export async function accountSections(
             Progress{" "}
             {level.percent == null ? "—" : level.percent.toFixed(1) + "%"}
           </span>
-          <span>Static room {money(level.room)}</span>
+          <span>Balance room {money(level.room)}</span>
           <span>Maximum loss {s?.maximum ?? "—"}</span>
           <span>Daily limit {s?.daily ?? "—"}</span>
         </div>
         <small>
-          Balance reference only. Daily room and dynamic thresholds require
-          verified rule calculations.
+          Balance reference only. Verify floating losses directly with your
+          firm.
         </small>
         <details>
           <summary>Activity · {history.length}</summary>
@@ -171,7 +182,7 @@ export async function accountSections(
       </article>
     </div>
   );
-  const rules =
+  const savedRules =
     s && revision ? (
       <div className="pa">
         <article className="pa-panel">
@@ -231,36 +242,31 @@ export async function accountSections(
     ) : (
       <p>Manual account · No catalogue snapshot.</p>
     );
-  const days = new Map<string, Decimal>();
-  for (const e of executions)
-    if (e.netPnl != null && e.status === "CLOSED")
-      days.set(
-        e.tradeDate,
-        (days.get(e.tradeDate) ?? new Decimal(0)).plus(e.netPnl),
-      );
-  const sorted = [...days].sort((x, y) => y[1].cmp(x[1]));
-  const consistency = (
-    <div className="pa-panel">
-      <strong>Daily closed P&L · Journal dates</strong>
-      {sorted.length ? (
-        <p>
-          Best day {sorted[0][0]} · {money(+sorted[0][1])} ·{" "}
-          {sorted.filter((d) => d[1].gt(0)).length} profitable days
-        </p>
-      ) : (
-        <p>No settled journal executions.</p>
-      )}
-      <p>
-        {s?.consistency ?? "No verified consistency requirement."} · Percentage
-        and additional profit unavailable until product-specific calculation.
-      </p>
-      {sorted.map(([date, value]) => (
-        <div className="pa-row" key={date}>
-          {date}
-          <strong>{money(+value)}</strong>
-        </div>
-      ))}
-    </div>
+  const consistency = <WatchPanel {...panel} view="days" />;
+  const audit = await prisma.propWatchEvent.findMany({
+    where: { accountId: id, kind: "evaluation" },
+    take: 30,
+    orderBy: { createdAt: "desc" },
+  });
+  const rules = (
+    <>
+      <WatchPanel {...panel} view="rules" />
+      <details className="pa-panel">
+        <summary>Calculation history · last {audit.length} checks</summary>
+        {audit.map((e) => (
+          <details key={e.id}>
+            <summary>
+              {e.createdAt.toISOString().slice(0, 19)} UTC · revision{" "}
+              {e.revision}
+            </summary>
+            <pre className="whitespace-pre-wrap break-all text-xs">
+              {JSON.stringify(e.payload, null, 2)}
+            </pre>
+          </details>
+        ))}
+      </details>
+      {savedRules}
+    </>
   );
   function cost(e?: (typeof row.expenses)[number]) {
     return (
@@ -386,6 +392,7 @@ export async function accountSections(
   );
   const trading = (
     <div className="pa-panel">
+      <WatchPanel {...panel} view="trades" />
       <div className="pa-row">
         <Link href={"/journal/" + today + "/trades/new"}>
           ＋ New journal trade ↗
@@ -412,6 +419,18 @@ export async function accountSections(
                 ))}
               </select>
             </label>
+            <label>
+              Opened · local time
+              <input type="datetime-local" name="openedAt" />
+            </label>
+            <label>
+              Closed · local time
+              <input type="datetime-local" name="closedAt" />
+            </label>
+            <small>
+              If omitted, recorded execution or journal close times are used
+              where available, otherwise the assignment time.
+            </small>
             <Amount name="risk" label="Risk amount" min={0.01} />
             <Amount name="pnl" label="Settled gross P&L · optional" optional />
             <label>

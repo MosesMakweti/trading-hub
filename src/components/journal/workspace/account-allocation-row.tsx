@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link"
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -168,7 +169,7 @@ export function AccountAllocationRow({
           <div>
             <div className="flex items-center gap-1.5 text-sm font-medium">
               {account.displayName}
-              <Badge variant="outline">{account.marketCategory}</Badge>
+              <Badge variant="outline">{account.marketCategory}</Badge>{account.userPropFirmId&&<Link href={"/prop-firms/"+account.userPropFirmId+"/accounts/"+account.id}>Open account ↗</Link>}
               {account.currentStageName && <Badge variant="secondary">{account.currentStageName}</Badge>}
             </div>
             <div className="text-[11px] text-muted-foreground">

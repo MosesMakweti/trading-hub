@@ -1,4 +1,5 @@
 "use client";
+import {PropFirmLogo} from "@/components/prop-firms/prop-firm-logo";
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -61,7 +62,7 @@ function LiveAccountAllocationSection({ dateKey, tradeId, propFirmAccounts, exec
               <SelectTrigger className="h-8 w-56 text-xs"><SelectValue placeholder="Select account…" /></SelectTrigger>
               <SelectContent>
                 {availableToAdd.map((a) => (
-                  <SelectItem key={a.id} value={a.id}>{a.displayName} ({a.companyName})</SelectItem>
+                  <SelectItem key={a.id} value={a.id}><PropFirmLogo name={a.companyName} logoUrl={a.logoUrl} className="size-6"/>{a.displayName} · {a.companyName} · {a.modelName??a.currentStageName} · {a.status}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

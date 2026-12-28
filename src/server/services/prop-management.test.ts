@@ -1,3 +1,5 @@
+import { archiveTrade } from "./trades.service";
+import { watch } from "./prop-watch";
 import { it, expect } from "vitest";
 import { prisma } from "@/server/db";
 import { enrol, manage } from "./prop-management";
@@ -20,10 +22,22 @@ it("pins catalogue accounts, isolates owners, preserves adjustments and canonica
     const a = await enrol(u, { ...f, price: 0, accountSize: 123 });
     const b = await enrol(u, { ...f, name: "Purchased", mode: "PURCHASED" });
     expect(a.userPropFirmId).toBe(b.userPropFirmId);
-    const other = await enrol(u,{...f,name:"Combine",spec:"topstep:FUTURES:Trading Combine:100000:USD:1", start:100000,balance:100000});
+    const other = await enrol(u, {
+      ...f,
+      name: "Combine",
+      spec: "topstep:FUTURES:Trading Combine:100000:USD:1",
+      start: 100000,
+      balance: 100000,
+    });
     expect(other.userPropFirmId).not.toBe(a.userPropFirmId);
-    await manage(u,other.id,{op:"rename",name:"Combine 2"});
-    expect((await prisma.tradingAccount.findUniqueOrThrow({where:{id:other.tradingAccountId!}})).name).toBe("Combine 2");
+    await manage(u, other.id, { op: "rename", name: "Combine 2" });
+    expect(
+      (
+        await prisma.tradingAccount.findUniqueOrThrow({
+          where: { id: other.tradingAccountId! },
+        })
+      ).name,
+    ).toBe("Combine 2");
     expect(a.accountSize.toNumber()).toBe(6000);
     expect(a.specificationId).toBe(f.spec);
     expect(
@@ -90,12 +104,50 @@ it("pins catalogue accounts, isolates owners, preserves adjustments and canonica
     const assignment = { op: "assign", tradeId: t.id, risk: "20", pnl: "30" };
     await manage(u, a.id, assignment);
     expect(await balance()).toBe(6630);
+    const report = await watch(u, a.id);
+    expect(report?.balance).toBe("6630.00");
+    expect(report?.net).toBe("30.00");
+    expect(await watch(u, a.id)).toEqual(report);
+    await expect(watch("other", a.id)).rejects.toThrow();
     await expect(manage(u, a.id, assignment)).rejects.toThrow();
     await manage(u, a.id, { op: "remove", tradeId: t.id });
+    expect((await watch(u, a.id))?.net).toBe("0.00");
     expect(await balance()).toBe(6600);
     await manage(u, a.id, assignment);
     expect(await balance()).toBe(6630);
     expect(await prisma.trade.count({ where: { userId: u } })).toBe(1);
+    await manage(u, a.id, {
+      op: "watch",
+      warning: 60,
+      critical: 85,
+      zone: "Europe/Athens",
+      hour: 0,
+      alerts: "off",
+    });
+    const both = await Promise.all([watch(u, a.id), watch(u, a.id)]);
+    expect(both[0]).toMatchObject({ alerts: false, warning: 60, critical: 85 });
+    const rev = await prisma.propWatch.findUniqueOrThrow({
+      where: { accountId: a.id },
+    });
+    expect(
+      await prisma.propWatchEvent.count({
+        where: { accountId: a.id, revision: rev.revision, kind: "evaluation" },
+      }),
+    ).toBe(1);
+    await manage(u, a.id, { op: "remove", tradeId: t.id });
+    await manage(u, b.id, {
+      ...assignment,
+      openedAt: "2025-01-02T04:00:00Z",
+      closedAt: "2025-01-03T08:30:00Z",
+    });
+    expect((await watch(u, b.id))?.trades[0].at).toBe(
+      "2025-01-03T08:30:00.000Z",
+    );
+    expect((await watch(u, a.id))?.net).toBe("0.00");
+    await archiveTrade(u, t.id);
+    expect((await watch(u, b.id))?.net).toBe("0.00");
+    expect(await balance()).toBe(6600);
+    expect((await watch(u, a.id))?.net).toBe("0.00");
   } finally {
     await prisma.user.delete({ where: { id: u } });
   }

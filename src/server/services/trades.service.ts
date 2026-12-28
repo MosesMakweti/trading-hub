@@ -899,6 +899,7 @@ export async function archiveTrade(userId: string, tradeId: string) {
       where: { id: tradeId, userId },
       select: { opportunityId: true },
     });
+    if(trade) await syncExecutionsWithinTx(tx,userId,tradeId,[]);
     if (trade?.opportunityId) {
       await tx.tradeOpportunity.updateMany({
         where: { id: trade.opportunityId, userId },

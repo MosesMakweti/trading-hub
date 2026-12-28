@@ -196,12 +196,35 @@ const mutation = z.discriminatedUnion("op", [
     notes,
     reason: notes,
   }),
+  z.object({
+    op: z.literal("watch"),
+    warning: z.coerce.number().int().min(1).max(100),
+    critical: z.coerce.number().int().min(1).max(100),
+    alerts: z.enum(["on", "off"]),
+    zone: z.string().trim().max(80).optional(),
+    hour: z.coerce.number().int().min(0).max(23).optional(),
+    version: z.enum(["", "net", "positive"]).optional(),
+  }),
   z.object({ op: z.literal("rename"), name }),
   z.object({ op: z.literal("remove"), tradeId: name }),
   z.object({
     op: z.literal("assign"),
     tradeId: name,
     risk: money.positive(),
+    openedAt: z.preprocess(
+      optional,
+      z.iso
+        .datetime()
+        .transform((x) => new Date(x))
+        .optional(),
+    ),
+    closedAt: z.preprocess(
+      optional,
+      z.iso
+        .datetime()
+        .transform((x) => new Date(x))
+        .optional(),
+    ),
     pnl: z.preprocess(optional, money.optional()),
     notes,
   }),
@@ -244,6 +267,30 @@ export function manage(userId: string, accountId: string, data: unknown) {
           data: { accountId, actorId: userId, label },
         });
       };
+      if (f.op === "watch") {
+        if (f.critical <= f.warning)
+          throw Error("Critical must exceed warning.");
+        if (f.zone) new Intl.DateTimeFormat("en", { timeZone: f.zone });
+        if (f.zone !== undefined && f.hour !== undefined)
+          await tx.propFirmAccount.update({
+            where: { id: accountId, userId },
+            data: {
+              dailyResetTimezone: f.zone || null,
+              dailyResetHour: f.hour,
+            },
+          });
+        await tx.propWatch.update({
+          where: { accountId },
+          data: {
+            warning: f.warning,
+            critical: f.critical,
+            alerts: f.alerts === "on",
+            consistencyVersion: f.version || null,
+            revision: { increment: 1 },
+          },
+        });
+        return log("Monitoring preferences updated");
+      }
       if (f.op === "balance")
         return adjust(
           tx,
@@ -280,16 +327,20 @@ export function manage(userId: string, accountId: string, data: unknown) {
           return log("Unassigned " + trade.assetSymbol);
         }
         if (existing && !existing.deletedAt) throw Error("Already assigned.");
-        if (existing)
-          await tx.tradeAccountExecution.update({
-            where: { id: existing.id, userId },
-            data: { deletedAt: null },
-          });
+        if (f.closedAt && f.pnl == null)
+          throw Error("Enter settled P&L for a closed allocation.");
+        if (
+          (f.closedAt && f.closedAt > new Date()) ||
+          (f.openedAt && f.openedAt > new Date())
+        )
+          throw Error("Check execution time.");
         await upsertExecutionWithinTx(tx, userId, trade.id, {
           propFirmAccountId: accountId,
           riskEntryMode: "AMOUNT",
           riskBasis: "STAGE_STARTING_BALANCE",
           riskInputValue: f.risk,
+          openedAt: f.openedAt,
+          closedAt: f.closedAt,
           status: f.pnl == null ? "ALLOCATED" : "CLOSED",
           grossPnl: f.pnl,
           executionNotes: f.notes,

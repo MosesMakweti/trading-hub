@@ -1,4 +1,6 @@
 "use client";
+import { Pulse } from "@/components/prop-firms/pulse";
+import { usePathname } from "next/navigation";
 import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { limitReached } from "./rail-preferences";
 import Link from "next/link";
@@ -141,8 +143,10 @@ function pending(d: DeskBrief) {
       ].filter(Boolean);
 }
 export function Notices({ data: d }: { data: DeskBrief }) {
+  const path=usePathname()
   return (
     <>
+      {!path.startsWith("/prop-firms")&&<Pulse rail/>}
       {limitReached(d) && (
         <Link className="brief-row rail-alert" href="/today">
           <span data-priority="critical">Critical</span>Daily trade limit reached

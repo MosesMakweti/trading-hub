@@ -70,7 +70,7 @@ export function Edit({
               new FormData(e.currentTarget),
             ) as Record<string, string>;
             try {
-              if (data.when) data.when = new Date(data.when).toISOString();
+              for(const key of ["when","openedAt","closedAt"])if(data[key]) data[key] = new Date(data[key]).toISOString();
               const result = await saveProp(id, { ...data, op });
               if (result.error) show(result.error);
               else {

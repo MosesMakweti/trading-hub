@@ -269,6 +269,7 @@ export function toExecutionDTO(row: ExecutionRow): ExecutionDTO {
 }
 
 type SelectorAccountRow = {
+  modelName?:string|null; userPropFirmId?:string;
   id: string;
   displayName: string;
   marketCategory: "CFD" | "FUTURES";
@@ -287,7 +288,7 @@ type SelectorAccountRow = {
 export function toAccountAllocationSelectorDTO(row: SelectorAccountRow): AccountAllocationSelectorDTO {
   const currentStage = row.stages[0] ?? null;
   return {
-    id: row.id,
+    id: row.id,modelName:row.modelName,userPropFirmId:row.userPropFirmId,
     displayName: row.displayName,
     companyName: row.userPropFirm.directoryEntry?.companyName ?? row.userPropFirm.customCompanyName ?? "Unnamed firm",
     logoUrl: row.userPropFirm.directoryEntry?.logoUrl ?? row.userPropFirm.customLogoUrl,
