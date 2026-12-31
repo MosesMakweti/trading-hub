@@ -209,7 +209,7 @@ describe("full historical workflow through the shared actions", () => {
     const tradeId = (created as { tradeId: string }).tradeId;
     expect(await updateTradeSection("2024-05-14", tradeId, { actualEntry: 1.1, actualStopLoss: 1.095 })).toEqual({ success: true });
     expect(
-      await upsertPartialExitAction("2024-05-14", tradeId, { exitOrder: 1, exitPrice: 1.11, percentClosed: 100, exitedAt: "2024-05-14T11:30" }),
+      await upsertPartialExitAction("2024-05-14", tradeId, { exitOrder: 1, exitPrice: 1.11, percentClosed: 100, exitedAt: "2024-05-14T11:30" }, crypto.randomUUID()),
     ).toMatchObject({ success: true });
     expect(await listPartialExitsAction(tradeId)).toHaveLength(1);
     expect(await setReviewLifecycleStatusAction("2024-05-14", tradeId, { status: "FULLY_CLOSED" })).toMatchObject({ success: true });
