@@ -4,6 +4,8 @@ import { prisma } from "@/server/db";
 import { savePlan } from "@/server/services/trade-plan.service";
 import {
   deletePartialExit,
+  deletePartialExitCommand,
+  savePartialExitCommand,
   listPartialExits,
   mapPartialToTarget,
   upsertPartialExit,
@@ -152,4 +154,30 @@ describe("trade-partial-exit.service — mapping to planned targets", () => {
 
     await cleanupUsers(user.id);
   });
+});
+
+it("replays legacy commands without resurrecting a deleted exit or erasing its successor", async () => {
+  const user = await makeUser("legacy-retry");
+  try {
+    const { id } = await makeTrade(user.id);
+    const key = crypto.randomUUID();
+    const input = { exitOrder: 1, exitPrice: 1.1, percentClosed: 50, exitedAt: new Date() };
+    const save = () => savePartialExitCommand(user.id, id, input, key);
+    const [a, b] = await Promise.all([save(), save()]);
+    expect(a).toEqual(b);
+    const deleteKey = crypto.randomUUID();
+    const remove = () => deletePartialExitCommand(user.id, id, a.id, deleteKey);
+    await remove();
+    expect(await save()).toEqual(a);
+    expect(await listPartialExits(user.id, id)).toEqual([]);
+    const next = await savePartialExitCommand(user.id, id, input, crypto.randomUUID());
+    await remove();
+    expect(next.id).not.toBe(a.id);
+    expect((await listPartialExits(user.id, id)).map((row) => row.id)).toEqual([next.id]);
+    await expect(deletePartialExitCommand(user.id, id, next.id, deleteKey)).rejects.toThrow(/different details/);
+    await prisma.trade.delete({ where: { id } });
+    expect(await prisma.financialCommand.count({ where: { tradeId: id } })).toBe(0);
+  } finally {
+    await cleanupUsers(user.id);
+  }
 });

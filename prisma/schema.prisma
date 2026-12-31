@@ -973,6 +973,7 @@ enum TradeValidationOverrideReason {
 }
 
 model Trade {
+  financialCommands        FinancialCommand[]
   psychologyResetSession   PsychologyResetSession?
   id                       String                      @id @default(cuid())
   userId                   String
@@ -5870,4 +5871,17 @@ model PropProposal {
 model PropMark {
  id String @id
  content Bytes
+}
+
+/// Replay protection scoped to the originating financial trade.
+model FinancialCommand {
+  userId      String
+  commandId   String @db.Uuid
+  tradeId     String
+  trade       Trade  @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  requestHash String
+  outcome     Json
+
+  @@id([userId, commandId])
+  @@index([tradeId])
 }

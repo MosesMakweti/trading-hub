@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -77,6 +77,9 @@ export function PartialExitsEditor({
     };
   }, [tradeId]);
 
+  // Keep only an opaque handle and the submitted slot across reloads. A
+  // changed draft cannot silently become another exit after an ambiguous save.
+  const pendingKey = `partial-exit:${tradeId}`;
   async function save() {
     if (!draft) return;
     const price = Number(draft.exitPrice);
@@ -90,28 +93,44 @@ export function PartialExitsEditor({
       return;
     }
     const nextOrder = ((exits ?? []).reduce((max, e) => Math.max(max, e.exitOrder), 0) || 0) + 1;
-    setSaving(true);
-    const result = await upsertPartialExitAction(dateKey, tradeId, {
-      exitOrder: nextOrder,
-      exitPrice: price,
-      percentClosed: percent,
-      exitedAt: new Date(draft.exitedAt).toISOString(),
-      notes: draft.notes.trim() || null,
-    });
-    setSaving(false);
-    if (!result.success) {
-      toast.error(result.error);
+    if (!Number.isFinite(Date.parse(draft.exitedAt))) {
+      toast.error("Enter a valid exit time.");
       return;
+    }
+    setSaving(true);
+    try {
+      const pending = sessionStorage.getItem(pendingKey) ?? `${crypto.randomUUID()}:${nextOrder}`;
+      sessionStorage.setItem(pendingKey, pending);
+      const [commandId, order] = pending.split(":");
+      const result = await upsertPartialExitAction(dateKey, tradeId, {
+        exitOrder: Number(order),
+        exitPrice: price,
+        percentClosed: percent,
+        exitedAt: new Date(draft.exitedAt).toISOString(),
+        notes: draft.notes.trim() || null,
+      }, commandId);
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      if (sessionStorage.getItem(pendingKey) === pending) sessionStorage.removeItem(pendingKey);
+    } catch {
+      toast.error("Save unconfirmed. Check the exits and retry the same draft with session storage enabled.");
+      return;
+    } finally {
+      setSaving(false);
     }
     setDraft(null);
     setExits(await listPartialExitsAction(tradeId));
     router.refresh();
   }
 
+  const deleteKeys = useRef<Record<string, string>>({});
   async function remove(id: string) {
     setSaving(true);
-    const result = await deletePartialExitAction(dateKey, tradeId, id);
-    setSaving(false);
+    const result = await deletePartialExitAction(dateKey, tradeId, id, deleteKeys.current[id] ??= crypto.randomUUID())
+      .catch(() => ({ success: false, error: "Removal unconfirmed. Retry this removal." } as const))
+      .finally(() => setSaving(false));
     if (!result.success) {
       toast.error(result.error);
       return;
@@ -245,7 +264,10 @@ export function PartialExitsEditor({
             onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
           />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(null)} disabled={saving}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => {
+              sessionStorage.removeItem(pendingKey);
+              setDraft(null);
+            }} disabled={saving}>
               Cancel
             </Button>
             <Button type="button" size="sm" onClick={save} disabled={saving}>

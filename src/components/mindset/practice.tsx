@@ -161,7 +161,7 @@ export function Reviews({ practice: p }: { practice: Practice }) {
           <Note label="Mood note" value={t.preTradeMoodNote} />
           <Note label="Mindset" value={t.psychPreTradeMindset} />
           {t.psychology && (
-            <p>Psychology · {t.psychology.psychologyPercent}% · Grade {t.psychology.grade}</p>
+            <p>Post-trade questionnaire · {t.psychology.psychologyPercent}%</p>
           )}
           <Note label="Reflection" value={t.psychPostTradeReflection} />
           <Note label="Lesson" value={t.psychLessonsLearned} />

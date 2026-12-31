@@ -221,14 +221,14 @@ export async function lockPerformanceRiskSnapshot(userId: string, tradeId: strin
  *  or a stop-movement log — both real Trade Execution UX changes, out of
  *  scope here. Not changed further per explicit instruction to stop and
  *  report rather than redesign this. */
-async function ensureInitialStopResolved(userId: string, tradeId: string): Promise<void> {
-  const snapshot = await prisma.performanceRiskSnapshot.findUnique({ where: { tradeId } });
+async function ensureInitialStopResolved(tx: TransactionClient, userId: string, tradeId: string): Promise<void> {
+  const snapshot = await tx.performanceRiskSnapshot.findUnique({ where: { tradeId } });
   if (!snapshot || snapshot.initialStop != null) return;
 
-  const trade = await prisma.trade.findFirst({ where: { id: tradeId, userId } });
+  const trade = await tx.trade.findFirst({ where: { id: tradeId, userId } });
   if (!trade) return;
 
-  const lockedPlan = await prisma.tradePlanVersion.findFirst({
+  const lockedPlan = await tx.tradePlanVersion.findFirst({
     where: { tradeId, locked: true },
     orderBy: { versionNumber: "asc" },
     select: { stopLoss: true },
@@ -241,7 +241,7 @@ async function ensureInitialStopResolved(userId: string, tradeId: string): Promi
   );
   if (stop == null) return;
 
-  await prisma.performanceRiskSnapshot.update({
+  await tx.performanceRiskSnapshot.update({
     where: { tradeId },
     data: { initialStop: stop.toString(), initialStopSource: source },
   });
@@ -310,69 +310,75 @@ export async function settlePerformanceTrade(userId: string, tradeId: string): P
     return prisma.$transaction((tx) => settlePerformanceLedger(tx, userId, tradeId));
   }
 
-  await ensureInitialStopResolved(userId, tradeId);
+  return prisma.$transaction((tx) => settleLegacyTrade(tx, userId, tradeId));
+}
+
+export async function settleLegacyTrade(tx: TransactionClient, userId: string, tradeId: string): Promise<SettlementResult> {
+  if (isBacktestScope()) {
+    await settleBacktestTrade(userId, tradeId, tx);
+    return BACKTEST_NOT_APPLICABLE;
+  }
+  await ensureInitialStopResolved(tx, userId, tradeId);
 
   const [trade, snapshot, partials] = await Promise.all([
-    prisma.trade.findFirst({ where: { id: tradeId, userId } }),
-    prisma.performanceRiskSnapshot.findUnique({ where: { tradeId } }),
-    prisma.tradeActualPartialExit.findMany({ where: { tradeId, userId }, select: { exitPrice: true, percentClosed: true } }),
+    tx.trade.findFirst({ where: { id: tradeId, userId } }),
+    tx.performanceRiskSnapshot.findUnique({ where: { tradeId } }),
+    tx.tradeActualPartialExit.findMany({ where: { tradeId, userId }, select: { exitPrice: true, percentClosed: true } }),
   ]);
   if (trade?.backtestRunId != null) return BACKTEST_NOT_APPLICABLE;
   if (!trade || !snapshot) {
     return { status: "NOT_CALCULABLE", reason: "No locked Performance risk snapshot yet (no actual entry recorded)." };
   }
 
-  return prisma.$transaction(async (tx) => {
-    if (snapshot.initialStop == null) {
-      await clearSettlement(tx, tradeId, snapshot.performanceAccountId);
-      return { status: "NOT_CALCULABLE", reason: "No initial stop resolved yet — enter an actual stop loss or confirm a Trade Plan stop." };
-    }
+  if (snapshot.initialStop == null) {
+    await clearSettlement(tx, tradeId, snapshot.performanceAccountId);
+    return { status: "NOT_CALCULABLE", reason: "No initial stop resolved yet — enter an actual stop loss or confirm a Trade Plan stop." };
+  }
 
-    const exits: ExitInput[] =
-      partials.length > 0
-        ? partials
-            .filter((p) => p.percentClosed != null)
-            .map((p) => ({ price: p.exitPrice.toString(), proportion: p.percentClosed!.toString() }))
-        : trade.actualExit != null
-          ? [{ price: trade.actualExit.toString(), proportion: 100 }]
-          : [];
+  const exits: ExitInput[] =
+    partials.length > 0
+      ? partials
+          .filter((p) => p.percentClosed != null)
+          .map((p) => ({ price: p.exitPrice.toString(), proportion: p.percentClosed!.toString() }))
+      : trade.actualExit != null
+        ? [{ price: trade.actualExit.toString(), proportion: 100 }]
+        : [];
 
-    const result = computeRealizedR(trade.direction, snapshot.actualEntry.toString(), snapshot.initialStop.toString(), exits);
+  const result = computeRealizedR(trade.direction, snapshot.actualEntry.toString(), snapshot.initialStop.toString(), exits);
 
-    if (!result.fullyClosed || result.realizedR == null) {
-      await clearSettlement(tx, tradeId, snapshot.performanceAccountId);
-      return { status: "NOT_CALCULABLE", reason: result.reason ?? "Position is not fully closed yet." };
-    }
+  if (!result.fullyClosed || result.realizedR == null) {
+    await clearSettlement(tx, tradeId, snapshot.performanceAccountId);
+    return { status: "NOT_CALCULABLE", reason: result.reason ?? "Position is not fully closed yet." };
+  }
 
-    const pnl = computePerformancePnl(snapshot.riskAmount.toString(), result.realizedR);
+  const pnl = computePerformancePnl(snapshot.riskAmount.toString(), result.realizedR);
 
-    await tx.performanceRiskSnapshot.update({
-      where: { tradeId },
-      data: {
-        realizedR: result.realizedR.toString(),
-        performancePnl: pnl.toString(),
-        settledAt: new Date(),
-        calculationVersion: { increment: 1 },
-      },
-    });
-    await tx.tradeAccountAllocation.updateMany({
-      where: { tradeId, tradingAccountId: snapshot.performanceAccountId },
-      data: { closingPnlGross: pnl.toString(), closingPnlNet: pnl.toString() },
-    });
-    // Trade Review overhaul (Stage 7 §3) — mirrors how Trade.expectedRR is
-    // already kept in sync from the confirmed plan's weighted R (savePlan):
-    // once real actual-execution data fully accounts for the position, the
-    // computed realized R becomes Trade.actualRR automatically — the trader
-    // no longer needs to type it manually, and every existing reader of
-    // actualRR (Journal, Dashboard, analytics/discrepancy engines) picks it
-    // up for free. Deliberately one-way (never cleared back to null here,
-    // unlike the Performance snapshot above) — an already-closed trade's
-    // Actual RR must not vanish just because an unrelated, still-in-flight
-    // edit briefly makes exposure look incomplete elsewhere.
-    await tx.trade.update({ where: { id: tradeId }, data: { actualRR: result.realizedR.toString() } });
-
-    return { status: "SETTLED", realizedR: result.realizedR, performancePnl: pnl };
+  await tx.performanceRiskSnapshot.update({
+    where: { tradeId },
+    data: {
+      realizedR: result.realizedR.toString(),
+      performancePnl: pnl.toString(),
+      settledAt: new Date(),
+      calculationVersion: { increment: 1 },
+    },
   });
+  await tx.tradeAccountAllocation.updateMany({
+    where: { tradeId, tradingAccountId: snapshot.performanceAccountId },
+    data: { closingPnlGross: pnl.toString(), closingPnlNet: pnl.toString() },
+  });
+  // Trade Review overhaul (Stage 7 §3) — mirrors how Trade.expectedRR is
+  // already kept in sync from the confirmed plan's weighted R (savePlan):
+  // once real actual-execution data fully accounts for the position, the
+  // computed realized R becomes Trade.actualRR automatically — the trader
+  // no longer needs to type it manually, and every existing reader of
+  // actualRR (Journal, Dashboard, analytics/discrepancy engines) picks it
+  // up for free. Deliberately one-way (never cleared back to null here,
+  // unlike the Performance snapshot above) — an already-closed trade's
+  // Actual RR must not vanish just because an unrelated, still-in-flight
+  // edit briefly makes exposure look incomplete elsewhere.
+  await tx.trade.update({ where: { id: tradeId }, data: { actualRR: result.realizedR.toString() } });
+
+  return { status: "SETTLED", realizedR: result.realizedR, performancePnl: pnl };
 }
 
 /** Pre-execution risk override on the Performance Account's own allocation

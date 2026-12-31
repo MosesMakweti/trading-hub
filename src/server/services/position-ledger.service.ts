@@ -1,3 +1,4 @@
+import { financialCommand } from "./financial-command";
 import { Decimal } from "decimal.js";
 
 import { prisma, type TransactionClient } from "@/server/db";
@@ -341,10 +342,28 @@ async function finish(tx: TransactionClient, userId: string, tradeId: string, fi
   return { fillIds, remainingQuantity: after!.state.remainingQuantity.toString(), fullyClosed: after!.state.fullyClosed, settlement };
 }
 
+// JSON receipts keep the original decimal strings, even if later corrections
+// change the effective ledger. Restore the public service result on replay.
+function restoreResult(result: FillWriteResult): FillWriteResult {
+  const { settlement } = result;
+  if (settlement.status !== "SETTLED") return result;
+  return { ...result, settlement: {
+    status: "SETTLED",
+    realizedR: new Decimal(settlement.realizedR),
+    performancePnl: new Decimal(settlement.performancePnl),
+  } };
+}
+
 /** Appends one CLOSE fill (by quantity, or percent of the CURRENT remaining quantity) and re-settles. */
-export async function recordCloseFill(userId: string, tradeId: string, input: CloseFillInput): Promise<FillWriteResult> {
+export async function recordCloseFill(userId: string, tradeId: string, input: CloseFillInput, commandId: string): Promise<FillWriteResult> {
   assertLive();
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await financialCommand(userId, tradeId, commandId, "close", {
+    ...input,
+    price: new Decimal(input.price).toString(),
+    quantity: input.quantity == null ? undefined : new Decimal(input.quantity).toString(),
+    percentOfRemaining: input.percentOfRemaining == null ? undefined : new Decimal(input.percentOfRemaining).toString(),
+    source: input.source ?? "MANUAL",
+  }, async (tx) => {
     const ledger = await loadForWrite(tx, userId, tradeId);
     const rate = fillConversionRate(ledger);
     const request: CloseRequest =
@@ -365,7 +384,7 @@ export async function recordCloseFill(userId: string, tradeId: string, input: Cl
     return finish(tx, userId, tradeId, [fill.id]);
   });
   await syncLifecycle(userId, tradeId);
-  return result;
+  return restoreResult(result);
 }
 
 export interface CorrectFillInput {
@@ -380,9 +399,16 @@ export interface CorrectFillInput {
  * CLOSE linked by replacesFillId. Re-settles from the complete ledger — a
  * reversal that re-opens a settled trade clears its canonical result.
  */
-export async function correctFill(userId: string, tradeId: string, fillId: string, input: CorrectFillInput = {}): Promise<FillWriteResult> {
+export async function correctFill(userId: string, tradeId: string, fillId: string, input: CorrectFillInput = {}, commandId: string): Promise<FillWriteResult> {
   assertLive();
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await financialCommand(userId, tradeId, commandId, "correct", {
+    ...input, fillId,
+    replacement: input.replacement && {
+      ...input.replacement,
+      price: new Decimal(input.replacement.price).toString(),
+      quantity: new Decimal(input.replacement.quantity).toString(),
+    },
+  }, async (tx) => {
     const ledger = await loadForWrite(tx, userId, tradeId);
     let reversal: PlannedFill;
     try {
@@ -415,7 +441,7 @@ export async function correctFill(userId: string, tradeId: string, fillId: strin
     return finish(tx, userId, tradeId, ids);
   });
   await syncLifecycle(userId, tradeId);
-  return result;
+  return restoreResult(result);
 }
 
 // ── Read model ─────────────────────────────────────────────────────────────

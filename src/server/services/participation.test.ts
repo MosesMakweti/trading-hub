@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { prisma } from "@/server/db";
 import { saveParticipation } from "./participation";
 import { enrol } from "./prop-management";
-import { upsertPartialExit } from "./trade-partial-exit.service";
+import { savePartialExitCommand } from "./trade-partial-exit.service";
 import { archiveTrade } from "./trades.service";
 import { watch } from "./prop-watch";
 
@@ -40,12 +40,14 @@ it("settles independent results, rolls back conflicts, reverses and restores the
       },
     });
     const tradeId = trade.id;
-    await upsertPartialExit(userId, tradeId, {
+    const key = crypto.randomUUID();
+    const submit = () => savePartialExitCommand(userId, tradeId, {
       exitOrder: 1,
       exitPrice: 2010,
       percentClosed: 100,
       exitedAt: new Date("2025-02-01T12:00:00Z"),
-    });
+    }, key);
+    const original = await submit();
     const save = (rows: unknown) => saveParticipation(userId, tradeId, rows);
     const results = () =>
       Promise.all(
@@ -67,6 +69,8 @@ it("settles independent results, rolls back conflicts, reverses and restores the
       saveParticipation("other-user", tradeId, first),
     ).rejects.toThrow();
     await save(first);
+    expect(await submit()).toEqual(original);
+    expect(await prisma.tradeActualPartialExit.count({ where: { tradeId } })).toBe(1);
     expect(await results()).toEqual(["6150.00", "5950.00"]);
     const rows = await prisma.tradeAccountExecution.findMany({
       where: { tradeId },

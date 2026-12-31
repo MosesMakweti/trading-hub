@@ -1,4 +1,3 @@
-import { psychologyAnswersSchema } from "@/lib/validation/psychology";
 import { dashboardR } from "@/domain/performance/dashboard-r";
 import { prisma } from "@/server/db";
 import { dateKeyToUtcDate, utcDateToKey } from "@/lib/date";
@@ -299,7 +298,6 @@ export async function getAnalyticsData(
       (!filters?.accountId || t.allocations.some((a) => a.tradingAccountId === filters.accountId)) &&
       (!filters?.winLoss || (settled && (filters.winLoss === "win" ? pnl! > 0 : pnl! < 0)));
     if (!included) continue;
-    const assessed = t.psychology && psychologyAnswersSchema.safeParse(t.psychology.answers).success ? t.psychology : null;
     const snapshot = t.setupValidationSnapshot as unknown as
       import("@/domain/trades/setup-validation").SetupValidationSnapshot | null;
     catalog.push({
@@ -420,14 +418,14 @@ export async function getAnalyticsData(
         deviations,
         wouldTakeAgain: t.wouldTakeAgain,
         behaviorTag: t.tradeIntent,
-        psychologyPercent: assessed?.psychologyPercent ?? null,
+        psychologyPercent: t.psychology?.psychologyPercent ?? null,
         missingExecutionConfirmations: t.executionPercent != null && t.executionPercent < 100 ? 1 : 0,
         exceededDailyRisk: dailyRiskLimit != null && (dayRisk.get(dateKey) ?? 0) > dailyRiskLimit,
         overtrade: maxPerDay != null && (dayCount.get(dateKey) ?? 0) > maxPerDay,
       },
     });
 
-    if (assessed) {
+    if (t.psychology) {
       // The psychology record itself is kept for a pending trade too
       // (behavioural data can exist independent of settlement); actualRR is
       // null for it, and psychAnalytics' correlation functions
@@ -438,8 +436,8 @@ export async function getAnalyticsData(
       const otherAccount = t.allocations.find((a) => a.tradingAccount.kind !== "PERFORMANCE");
       psychologyPoints.push({
         dateKey,
-        percent: assessed.psychologyPercent,
-        rawScore: assessed.rawScore,
+        percent: t.psychology.psychologyPercent,
+        rawScore: t.psychology.rawScore,
         assetSymbol: t.assetSymbol,
         accountName: otherAccount?.tradingAccount.name ?? "Performance Account",
         sessionName: t.selectedSession ?? null,

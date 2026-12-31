@@ -73,12 +73,12 @@ export function TradeSummary({ trade }: { trade: TradeWorkspaceDTO }) {
       </Stat>
       <Stat label="Psychology">
         {trade.psychology ? (
-          <span className="flex flex-wrap items-center gap-1.5">
+          <span className="flex items-center gap-1.5">
             <Badge variant={GRADE_VARIANT[trade.psychology.grade]}>{trade.psychology.grade}</Badge>
-            {trade.psychology.percent}% · Raw {trade.psychology.rawScore} / 8 · Complete
+            {trade.psychology.percent.toFixed(0)}%
           </span>
         ) : (
-          <span className="text-muted-foreground">Not assessed · Open Review</span>
+          <span className="text-muted-foreground/40 italic">—</span>
         )}
       </Stat>
       <Stat label="Strategy adherence">

@@ -44,7 +44,7 @@ export async function loadPractice(userId: string) {
         psychLessonsLearned: true,
         psychWhatToWorkOn: true,
         psychPreTradeMindset: true,
-        psychology: { select: { psychologyPercent: true, grade: true } },
+        psychology: { select: { psychologyPercent: true } },
       },
     }),
     prisma.tradingDay.findMany({

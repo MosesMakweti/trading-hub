@@ -1,6 +1,8 @@
-import { prisma } from "@/server/db";
+import { financialCommand } from "./financial-command";
+import { lockPerformanceLedger } from "./ledger-settlement.service";
+import { prisma, type TransactionClient } from "@/server/db";
 import { computeNetPnl } from "@/domain/prop-firms/risk";
-import { settlePerformanceTrade } from "@/server/services/performance-account.service";
+import { settleLegacyTrade } from "@/server/services/performance-account.service";
 import { syncLiveTradeLifecycle } from "@/server/services/trade-lifecycle-sync.service";
 import type { PartialExitUpsertInput } from "@/lib/validation/trade-plan";
 
@@ -11,8 +13,8 @@ import type { PartialExitUpsertInput } from "@/lib/validation/trade-plan";
  * queried/aggregated later (PlannedTarget, TradeAccountExecution, …).
  */
 
-async function assertOwnsTrade(userId: string, tradeId: string) {
-  const trade = await prisma.trade.findFirst({ where: { id: tradeId, userId } });
+async function assertOwnsTrade(userId: string, tradeId: string, db: TransactionClient = prisma) {
+  const trade = await db.trade.findFirst({ where: { id: tradeId, userId } });
   if (!trade) throw new Error("Trade not found.");
   return trade;
 }
@@ -27,8 +29,8 @@ export class LedgerTradePartialExitError extends Error {
   }
 }
 
-async function assertLegacyExecution(userId: string, tradeId: string) {
-  const trade = await assertOwnsTrade(userId, tradeId);
+async function assertLegacyExecution(userId: string, tradeId: string, db: TransactionClient = prisma) {
+  const trade = await assertOwnsTrade(userId, tradeId, db);
   if (trade.executionModel === "QUANTITY_LEDGER") throw new LedgerTradePartialExitError();
   return trade;
 }
@@ -44,28 +46,29 @@ export async function listPartialExits(userId: string, tradeId: string) {
 
 /** Sum of every OTHER partial's percentClosed, for the ≤100% validation
  *  (spec §13: "total percentage closed does not exceed 100%"). */
-async function otherPartialsPercentTotal(tradeId: string, excludeId?: string): Promise<number> {
-  const rows = await prisma.tradeActualPartialExit.findMany({
+async function otherPartialsPercentTotal(tx: TransactionClient, tradeId: string, excludeId?: string): Promise<number> {
+  const rows = await tx.tradeActualPartialExit.findMany({
     where: { tradeId, ...(excludeId ? { id: { not: excludeId } } : {}) },
     select: { percentClosed: true },
   });
   return rows.reduce((sum, r) => sum + (r.percentClosed?.toNumber() ?? 0), 0);
 }
 
-export async function upsertPartialExit(userId: string, tradeId: string, input: PartialExitUpsertInput) {
-  await assertLegacyExecution(userId, tradeId);
+async function writePartial(tx: TransactionClient, userId: string, tradeId: string, input: PartialExitUpsertInput) {
+  await lockPerformanceLedger(tx, tradeId);
+  await assertLegacyExecution(userId, tradeId, tx);
 
   if (input.plannedTargetId) {
-    const target = await prisma.plannedTarget.findFirst({ where: { id: input.plannedTargetId, tradeId } });
+    const target = await tx.plannedTarget.findFirst({ where: { id: input.plannedTargetId, tradeId } });
     if (!target) throw new Error("Planned target not found on this trade.");
   }
   if (input.accountExecutionId) {
-    const execution = await prisma.tradeAccountExecution.findFirst({ where: { id: input.accountExecutionId, tradeId, userId } });
+    const execution = await tx.tradeAccountExecution.findFirst({ where: { id: input.accountExecutionId, tradeId, userId } });
     if (!execution) throw new Error("Account execution not found on this trade.");
   }
 
   if (input.percentClosed != null) {
-    const otherTotal = await otherPartialsPercentTotal(tradeId, input.id);
+    const otherTotal = await otherPartialsPercentTotal(tx, tradeId, input.id);
     if (otherTotal + input.percentClosed > 100.001) {
       throw new Error(`Total percentage closed would be ${(otherTotal + input.percentClosed).toFixed(1)}%, which exceeds 100%.`);
     }
@@ -92,27 +95,52 @@ export async function upsertPartialExit(userId: string, tradeId: string, input: 
 
   let result;
   if (input.id) {
-    const existing = await prisma.tradeActualPartialExit.findFirst({ where: { id: input.id, tradeId, userId } });
+    const existing = await tx.tradeActualPartialExit.findFirst({ where: { id: input.id, tradeId, userId } });
     if (!existing) throw new Error("Partial exit not found.");
-    result = await prisma.tradeActualPartialExit.update({ where: { id: input.id }, data });
+    result = await tx.tradeActualPartialExit.update({ where: { id: input.id }, data });
   } else {
-    const duplicateOrder = await prisma.tradeActualPartialExit.findFirst({ where: { tradeId, exitOrder: input.exitOrder } });
+    const duplicateOrder = await tx.tradeActualPartialExit.findFirst({ where: { tradeId, exitOrder: input.exitOrder } });
     if (duplicateOrder) throw new Error(`Exit #${input.exitOrder} already exists for this trade.`);
-    result = await prisma.tradeActualPartialExit.create({ data });
+    result = await tx.tradeActualPartialExit.create({ data });
   }
 
-  // Performance Account automatic benchmark (spec §9/§13): a partial exit is
-  // part of the canonical actual-execution result, so it must recompute
-  // realized R / settlement the same way changing actualExit does.
-  await settlePerformanceTrade(userId, tradeId);
+  await settleLegacyTrade(tx, userId, tradeId);
+  return result;
+}
+
+// Internal one-shot callers expect a complete row, including private notes.
+// Transport commands expose only the stable ID, never a stored copy of notes.
+export async function upsertPartialExit(userId: string, tradeId: string, input: PartialExitUpsertInput) {
+  const result = await prisma.$transaction((tx) => writePartial(tx, userId, tradeId, input));
   await syncLiveTradeLifecycle(userId, tradeId);
   return result;
 }
 
+export async function savePartialExitCommand(userId: string, tradeId: string, input: PartialExitUpsertInput, commandId: string) {
+  const result = await financialCommand(userId, tradeId, commandId, "partial-save", input, async (tx) => {
+    const { id } = await writePartial(tx, userId, tradeId, input);
+    return { id };
+  });
+  await syncLiveTradeLifecycle(userId, tradeId);
+  return result;
+}
+
+async function removePartial(tx: TransactionClient, userId: string, tradeId: string, partialExitId: string) {
+  await lockPerformanceLedger(tx, tradeId);
+  await assertLegacyExecution(userId, tradeId, tx);
+  await tx.tradeActualPartialExit.deleteMany({ where: { id: partialExitId, tradeId, userId } });
+  await settleLegacyTrade(tx, userId, tradeId);
+  return { id: partialExitId };
+}
+
 export async function deletePartialExit(userId: string, tradeId: string, partialExitId: string): Promise<void> {
-  await assertLegacyExecution(userId, tradeId);
-  await prisma.tradeActualPartialExit.deleteMany({ where: { id: partialExitId, tradeId, userId } });
-  await settlePerformanceTrade(userId, tradeId);
+  await prisma.$transaction((tx) => removePartial(tx, userId, tradeId, partialExitId));
+  await syncLiveTradeLifecycle(userId, tradeId);
+}
+
+export async function deletePartialExitCommand(userId: string, tradeId: string, partialExitId: string, commandId: string) {
+  await financialCommand(userId, tradeId, commandId, "partial-delete", { partialExitId },
+    (tx) => removePartial(tx, userId, tradeId, partialExitId));
   await syncLiveTradeLifecycle(userId, tradeId);
 }
 

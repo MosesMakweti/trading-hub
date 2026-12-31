@@ -1,4 +1,3 @@
-import { psychologyAnswersSchema } from "@/lib/validation/psychology";
 import { prisma } from "@/server/db";
 import { withLedgerProjection, withLedgerProjections } from "@/server/services/ledger-projection.service";
 import { isBacktestScope } from "@/server/workspace/scope";
@@ -100,11 +99,6 @@ export interface V3ReviewDTO {
   risk: EvidenceResult;
   exit: ExitEvidenceResult;
   psychology: {
-    assessedOn: string | null;
-    retrospective: boolean;
-    raw: number | null;
-    riskHint: string | null;
-    exitHint: string | null;
     sources: Record<string, PsychologyKeySource>;
     /** The stored canonical answers ({} when never scored). */
     stored: PsychologyAnswerMap;
@@ -361,23 +355,10 @@ export async function getV3ReviewData(userId: string, tradeId: string): Promise<
     risk,
     exit,
     psychology: {
-      assessedOn: trade.psychology ? utcDateToKey(trade.psychology.createdAt) : null,
-      retrospective: utcDateToKey(trade.psychology?.createdAt ?? new Date()) > utcDateToKey(trade.closedAt ?? trade.tradeDate),
-      raw: trade.psychology?.rawScore ?? null,
-      // The read-only evidence panels can describe partial information. Only
-      // suggest an answer when the recorded comparison is complete.
-      riskHint: initialStop != null && currentStop != null && riskPercent != null &&
-        defaultRiskPercent != null && !limitOverride &&
-        (dayRiskLimitPercent == null || riskPercent <= dayRiskLimitPercent)
-        ? risk.suggestion : null,
-      exitHint: f.closed && targets.length > 0 && targets.every(t => t.closePercent != null || targets.length === 1) &&
-        exits.every(e => e.percent != null && e.percent > 0) &&
-        Math.abs(exits.reduce((n,e) => n + (e.percent ?? 0), 0) - 100) < 1e-6
-        ? exit.suggestion : null,
       sources: psychologyKeySources(direction, trade.dailyBiasSnapshot),
       stored,
       derived: { fomo, alignedWithBias },
-      complete: psychologyAnswersSchema.safeParse(stored).success,
+      complete: trade.psychology != null,
       percent: trade.psychology?.psychologyPercent ?? null,
       grade: trade.psychology?.grade ?? null,
     },
@@ -453,23 +434,18 @@ async function persistPsychology(
   tradeId: string,
   trade: { tradeIntent: TradeIntentValue | null; direction: "LONG" | "SHORT"; dailyBiasSnapshot: string | null },
   traderAnswers: PsychologyAnswerMap,
-  confirmed = false,
 ): Promise<{ complete: boolean; missing: string[] }> {
   const payload = buildCanonicalPsychologyAnswers({
     tradeIntent: trade.tradeIntent,
     direction: trade.direction,
     dailyBiasSnapshot: trade.dailyBiasSnapshot,
     trader: traderAnswers,
-    confirmed,
   });
   if (!payload.complete) return { complete: false, missing: payload.missing };
   const { rawScore, percent, grade } = scorePsychology(
     Object.entries(payload.answers).map(([key, value]) => ({ key, value })),
   );
-  // Keep provenance outside the eight scored keys. Legacy responses still
-  // follow the motive until explicitly reviewed in the new editor.
-  const answers = confirmed ? { ...payload.answers, __source: "confirmed" } : payload.answers;
-  const data = { answers, rawScore, psychologyPercent: percent, grade };
+  const data = { answers: payload.answers, rawScore, psychologyPercent: percent, grade };
   await prisma.psychologyQuestionnaireResponse.upsert({
     where: { tradeId },
     create: { tradeId, ...data },
@@ -478,15 +454,16 @@ async function persistPsychology(
   return { complete: true, missing: [] };
 }
 
-export async function saveReviewPsychology(userId: string, tradeId: string, traderAnswers: PsychologyAnswerMap,
-  options: { confirmed?: boolean; closedOnly?: boolean } = {}) {
-  const trade = await loadReviewTrade(userId, tradeId);
+export async function saveReviewPsychology(userId: string, tradeId: string, traderAnswers: PsychologyAnswerMap) {
+  const trade = await prisma.trade.findFirst({
+    where: { id: tradeId, userId },
+    select: { tradeIntent: true, direction: true, dailyBiasSnapshot: true, actualEntry: true },
+  });
   if (!trade) throw new Error("Trade not found.");
-  const facts = computeFacts(trade);
-  if (facts.cancelled || (!facts.hasActualEntry && !facts.closed) || (options.closedOnly && !facts.closed))
-    throw new Error("This trade is not available for a psychology assessment.");
-  // Assessment-only saves must never stamp or reopen the execution/review.
-  return persistPsychology(tradeId, trade, traderAnswers, options.confirmed);
+  if (trade.actualEntry == null) throw new Error("Psychology is reviewed once the trade has been entered.");
+  const result = await persistPsychology(tradeId, trade, traderAnswers);
+  await syncLiveTradeLifecycle(userId, tradeId);
+  return result;
 }
 
 /** The canonical motive. FOMO is derived from it, so an existing scored
@@ -498,7 +475,8 @@ export async function setReviewTradeIntent(userId: string, tradeId: string, inte
   });
   if (!trade) throw new Error("Trade not found.");
   await updateTradeSections(userId, tradeId, { tradeIntent: intent }, { stampReviewedAtFromText: false });
-  if (trade.psychology && intent != null && (trade.psychology.answers as PsychologyAnswerMap).__source !== "confirmed") {
+  // Preserve explicit answers saved by the retired review editor.
+  if (trade.psychology && intent != null && (trade.psychology.answers as PsychologyAnswerMap)?.__source !== "confirmed") {
     await persistPsychology(
       tradeId,
       { tradeIntent: intent, direction: trade.direction, dailyBiasSnapshot: trade.dailyBiasSnapshot },

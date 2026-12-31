@@ -14,7 +14,7 @@ import { createQuickIdea, getTradeLifecycleFacts, recordFirstEntry } from "@/ser
 import { createTrade, getTrade, updateTrade, updateTradeSections } from "@/server/services/trades.service";
 import { tradeToFormValues } from "@/server/services/trade-input.mapper";
 import { upsertPartialExit } from "@/server/services/trade-partial-exit.service";
-import { settlePerformanceTrade, updatePerformanceConfig } from "@/server/services/performance-account.service";
+import { getPerformanceBalanceBefore, settlePerformanceTrade, updatePerformanceConfig } from "@/server/services/performance-account.service";
 import { upsertUserInstrumentSpec } from "@/server/services/instrument-spec.service";
 import { getV3ReviewData } from "@/server/services/trade-review-v3.service";
 import { getDayCloseSummary } from "@/server/services/close-day.service";
@@ -250,7 +250,7 @@ describe("fills and canonical settlement", () => {
     const user = await readyUser("ql-fills", [d]);
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
-      const first = await recordCloseFill(user.id, tradeId, { percentOfRemaining: 50, price: 2012, executedAt: at(d, 630) });
+      const first = await recordCloseFill(user.id, tradeId, { percentOfRemaining: 50, price: 2012, executedAt: at(d, 630) }, crypto.randomUUID());
       expect([first.remainingQuantity, first.fullyClosed, first.settlement.status]).toEqual(["0.42", false, "NOT_CALCULABLE"]);
       expect(await canonical(tradeId)).toEqual(SETTLED_NULL);
 
@@ -263,8 +263,8 @@ describe("fills and canonical settlement", () => {
       expect(open.totalRealizedRSoFar).toBeCloseTo(0.492, 6);
       expect((await getTradeLifecycleFacts(user.id, [tradeId]))[tradeId].exitedPercent).toBeCloseTo(49.3976, 4);
 
-      await recordCloseFill(user.id, tradeId, { percentOfRemaining: 50, price: 2024, executedAt: at(d, 660) });
-      const last = await recordCloseFill(user.id, tradeId, { percentOfRemaining: 100, price: 2006, executedAt: at(d, 700) });
+      await recordCloseFill(user.id, tradeId, { percentOfRemaining: 50, price: 2024, executedAt: at(d, 660) }, crypto.randomUUID());
+      const last = await recordCloseFill(user.id, tradeId, { percentOfRemaining: 100, price: 2006, executedAt: at(d, 700) }, crypto.randomUUID());
       expect([last.remainingQuantity, last.fullyClosed, last.settlement.status]).toEqual(["0", true, "SETTLED"]);
 
       const ledger = (await getPerformanceLedger(user.id, tradeId))!;
@@ -299,7 +299,7 @@ describe("fills and canonical settlement", () => {
     const user = await readyUser("ql-stopout", [d]);
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
-      await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 1988, executedAt: at(d, 640) });
+      await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 1988, executedAt: at(d, 640) }, crypto.randomUUID());
       expect(await canonical(tradeId)).toMatchObject({ realizedR: "-0.996", performancePnl: "-996", actualRR: "-1" });
     });
   });
@@ -309,10 +309,10 @@ describe("fills and canonical settlement", () => {
     const user = await readyUser("ql-reject", [d]);
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
-      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.84", price: 2010, executedAt: at(d, 610) })).rejects.toMatchObject({ code: "EXCEEDS_REMAINING" });
-      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.415", price: 2010, executedAt: at(d, 610) })).rejects.toMatchObject({ code: "INVALID_QUANTITY" });
-      await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 2010, executedAt: at(d, 610) });
-      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.01", price: 2010, executedAt: at(d, 611) })).rejects.toMatchObject({ code: "POSITION_CLOSED" });
+      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.84", price: 2010, executedAt: at(d, 610) }, crypto.randomUUID())).rejects.toMatchObject({ code: "EXCEEDS_REMAINING" });
+      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.415", price: 2010, executedAt: at(d, 610) }, crypto.randomUUID())).rejects.toMatchObject({ code: "INVALID_QUANTITY" });
+      await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 2010, executedAt: at(d, 610) }, crypto.randomUUID());
+      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.01", price: 2010, executedAt: at(d, 611) }, crypto.randomUUID())).rejects.toMatchObject({ code: "POSITION_CLOSED" });
       expect(await prisma.positionFill.count({ where: { tradeId } })).toBe(1);
     });
   });
@@ -323,7 +323,7 @@ describe("fills and canonical settlement", () => {
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
       const results = await Promise.allSettled(
-        [1, 2, 3].map((i) => recordCloseFill(user.id, tradeId, { quantity: "0.3", price: 2010 + i, executedAt: at(d, 620 + i) })),
+        [1, 2, 3].map((i) => recordCloseFill(user.id, tradeId, { quantity: "0.3", price: 2010 + i, executedAt: at(d, 620 + i) }, crypto.randomUUID())),
       );
       expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(2);
       const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
@@ -345,10 +345,10 @@ describe("reversals", () => {
     const user = await readyUser("ql-reverse", [d]);
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
-      const { fillIds } = await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 2012, executedAt: at(d, 640) });
+      const { fillIds } = await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 2012, executedAt: at(d, 640) }, crypto.randomUUID());
       expect(await canonical(tradeId)).toMatchObject({ realizedR: "0.996", actualRR: "1" });
 
-      const res = await correctFill(user.id, tradeId, fillIds[0], { note: "wrong price" });
+      const res = await correctFill(user.id, tradeId, fillIds[0], { note: "wrong price" }, crypto.randomUUID());
       expect([res.remainingQuantity, res.fullyClosed, res.settlement.status]).toEqual(["0.83", false, "NOT_CALCULABLE"]);
       expect(await canonical(tradeId)).toEqual(SETTLED_NULL);
       const t = await prisma.trade.findUniqueOrThrow({ where: { id: tradeId } });
@@ -368,10 +368,10 @@ describe("reversals", () => {
     const user = await readyUser("ql-replace", [d]);
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
-      const { fillIds } = await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 2012, executedAt: at(d, 640) });
+      const { fillIds } = await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 2012, executedAt: at(d, 640) }, crypto.randomUUID());
       const res = await correctFill(user.id, tradeId, fillIds[0], {
         replacement: { quantity: "0.83", price: 2006, executedAt: at(d, 640), note: "actual fill was 2006" },
-      });
+      }, crypto.randomUUID());
       expect([res.fullyClosed, res.settlement.status, res.fillIds.length]).toEqual([true, "SETTLED", 2]);
       expect(await canonical(tradeId)).toEqual({
         realizedR: "0.498",
@@ -392,20 +392,20 @@ describe("reversals", () => {
     await runLive(async () => {
       const a = await ledgerTrade(user.id, d, { minutes: 600 });
       const b = await ledgerTrade(user.id, d, { minutes: 610 });
-      const fa = (await recordCloseFill(user.id, a, { quantity: "0.5", price: 2010, executedAt: at(d, 620) })).fillIds[0];
-      const fb = (await recordCloseFill(user.id, b, { quantity: "0.5", price: 2010, executedAt: at(d, 620) })).fillIds[0];
+      const fa = (await recordCloseFill(user.id, a, { quantity: "0.5", price: 2010, executedAt: at(d, 620) }, crypto.randomUUID())).fillIds[0];
+      const fb = (await recordCloseFill(user.id, b, { quantity: "0.5", price: 2010, executedAt: at(d, 620) }, crypto.randomUUID())).fillIds[0];
 
       // 8. cross-trade: B's fill is not part of A's ledger.
-      await expect(correctFill(user.id, a, fb)).rejects.toMatchObject({ code: "REVERSAL_TARGET_NOT_FOUND" });
+      await expect(correctFill(user.id, a, fb, {}, crypto.randomUUID())).rejects.toMatchObject({ code: "REVERSAL_TARGET_NOT_FOUND" });
       // another user's trade is not even visible.
       const stranger = await createTestUser("ql-stranger");
       userIds.push(stranger.id);
-      await expect(correctFill(stranger.id, a, fa)).rejects.toMatchObject({ code: "TRADE_NOT_FOUND" });
+      await expect(correctFill(stranger.id, a, fa, {}, crypto.randomUUID())).rejects.toMatchObject({ code: "TRADE_NOT_FOUND" });
 
       // 10/11. double reversal and reversal-of-reversal.
-      const rev = (await correctFill(user.id, a, fa)).fillIds[0];
-      await expect(correctFill(user.id, a, fa)).rejects.toMatchObject({ code: "REVERSAL_ALREADY_REVERSED" });
-      await expect(correctFill(user.id, a, rev)).rejects.toMatchObject({ code: "REVERSAL_TARGET_NOT_CLOSE" });
+      const rev = (await correctFill(user.id, a, fa, {}, crypto.randomUUID())).fillIds[0];
+      await expect(correctFill(user.id, a, fa, {}, crypto.randomUUID())).rejects.toMatchObject({ code: "REVERSAL_ALREADY_REVERSED" });
+      await expect(correctFill(user.id, a, rev, {}, crypto.randomUUID())).rejects.toMatchObject({ code: "REVERSAL_TARGET_NOT_CLOSE" });
 
       // Database backstops for malformed direct inserts.
       const snapA = await prisma.performanceRiskSnapshot.findUniqueOrThrow({ where: { tradeId: a } });
@@ -457,7 +457,7 @@ describe("immutability and legacy isolation", () => {
     const user = await readyUser("ql-immutable", [d]);
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
-      const [fillId] = (await recordCloseFill(user.id, tradeId, { quantity: "0.5", price: 2010, executedAt: at(d, 620) })).fillIds;
+      const [fillId] = (await recordCloseFill(user.id, tradeId, { quantity: "0.5", price: 2010, executedAt: at(d, 620) }, crypto.randomUUID())).fillIds;
       await expect(prisma.positionFill.update({ where: { id: fillId }, data: { note: "edit" } })).rejects.toThrow(/LEDGER_IMMUTABLE/);
       await expect(prisma.positionFill.delete({ where: { id: fillId } })).rejects.toThrow(/LEDGER_IMMUTABLE/);
       await expect(
@@ -483,9 +483,9 @@ describe("immutability and legacy isolation", () => {
     await runLive(async () => {
       const a = await ledgerTrade(user.id, d, { minutes: 600 });
       const b = await ledgerTrade(user.id, d, { minutes: 610 });
-      const [fa] = (await recordCloseFill(user.id, a, { quantity: "0.5", price: 2010, executedAt: at(d, 620) })).fillIds;
-      await correctFill(user.id, a, fa);
-      await recordCloseFill(user.id, b, { quantity: "0.83", price: 2010, executedAt: at(d, 620) });
+      const [fa] = (await recordCloseFill(user.id, a, { quantity: "0.5", price: 2010, executedAt: at(d, 620) }, crypto.randomUUID())).fillIds;
+      await correctFill(user.id, a, fa, {}, crypto.randomUUID());
+      await recordCloseFill(user.id, b, { quantity: "0.83", price: 2010, executedAt: at(d, 620) }, crypto.randomUUID());
     });
     await deleteDataSection(user.id, "journal-trades");
     expect(await prisma.positionFill.count({ where: { userId: user.id } })).toBe(0);
@@ -499,7 +499,7 @@ describe("immutability and legacy isolation", () => {
       flagOff();
       const tradeId = await idea(user.id, d);
       await recordFirstEntry(user.id, d, tradeId, entry(2000, 1988));
-      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.5", price: 2010, executedAt: at(d, 620) })).rejects.toMatchObject({
+      await expect(recordCloseFill(user.id, tradeId, { quantity: "0.5", price: 2010, executedAt: at(d, 620) }, crypto.randomUUID())).rejects.toMatchObject({
         code: "NOT_A_LEDGER_TRADE",
       });
       const snap = await prisma.performanceRiskSnapshot.findUniqueOrThrow({ where: { tradeId } });
@@ -547,7 +547,7 @@ describe("immutability and legacy isolation", () => {
     await runLive(async () => {
       const tradeId = await ledgerTrade(user.id, d);
       flagOff();
-      await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 1994, executedAt: at(d, 640) });
+      await recordCloseFill(user.id, tradeId, { quantity: "0.83", price: 1994, executedAt: at(d, 640) }, crypto.randomUUID());
       expect(await canonical(tradeId)).toMatchObject({ realizedR: "-0.498", performancePnl: "-498", actualRR: "-0.5" });
       // A Journal full-form edit (rebuilds allocations, may post a form actualRR) re-settles through the ledger.
       const trade = await getTrade(user.id, tradeId);
@@ -574,7 +574,7 @@ describe("immutability and legacy isolation", () => {
       const ledger = await ledgerTrade(user.id, d, { minutes: 600 });
       const s = await prisma.performanceRiskSnapshot.findUniqueOrThrow({ where: { tradeId: ledger } });
       expect([s.balanceBefore.toString(), s.riskAmount.toString(), s.executableQuantity!.toString()]).toEqual(["101000", "1010", "0.84"]);
-      await recordCloseFill(user.id, ledger, { quantity: "0.84", price: 2012, executedAt: at(d, 610) });
+      await recordCloseFill(user.id, ledger, { quantity: "0.84", price: 2012, executedAt: at(d, 610) }, crypto.randomUUID());
       expect(await canonical(ledger)).toMatchObject({ performancePnl: "1008", realizedR: "0.998" });
 
       // 3) legacy again, later still: compounds over BOTH earlier results.
@@ -603,7 +603,7 @@ describe("frozen instrument economics and backtest isolation", () => {
       expect(s.specSnapshot).toMatchObject({ contractSize: "1", sources: { contractSize: "USER_OVERRIDE", quoteCurrency: "CATALOG" } });
 
       await upsertUserInstrumentSpec(user.id, "NAS100", { contractSize: "10", quantityUnit: "LOT", quantityStep: "1", minQuantity: "1" });
-      const res = await recordCloseFill(user.id, tradeId, { quantity: "20", price: 20025, executedAt: at(d, 640) });
+      const res = await recordCloseFill(user.id, tradeId, { quantity: "20", price: 20025, executedAt: at(d, 640) }, crypto.randomUUID());
       expect(res.settlement).toMatchObject({ status: "SETTLED" });
       expect(await canonical(tradeId)).toMatchObject({ performancePnl: "500", realizedR: "0.5" }); // 25 × 20 × 1, not × 10
     });
@@ -625,7 +625,7 @@ describe("frozen instrument economics and backtest isolation", () => {
       await expect(enterQuantityLedgerTrade(user.id, t.id, { actualEntry: 2000, actualStopLoss: 1988, entryMinutes: 600 })).rejects.toMatchObject({
         code: "BACKTEST_NOT_ALLOWED",
       });
-      await expect(recordCloseFill(user.id, t.id, { quantity: "1", price: 2010, executedAt: new Date() })).rejects.toMatchObject({
+      await expect(recordCloseFill(user.id, t.id, { quantity: "1", price: 2010, executedAt: new Date() }, crypto.randomUUID())).rejects.toMatchObject({
         code: "BACKTEST_NOT_ALLOWED",
       });
       await updateTradeSections(user.id, t.id, { actualEntry: 2000, actualStopLoss: 1988 });
@@ -649,5 +649,61 @@ describe("frozen instrument economics and backtest isolation", () => {
 
   it("errors are structured for callers", () => {
     expect(new QuantityLedgerError("NOT_A_LEDGER_TRADE", "x").code).toBe("NOT_A_LEDGER_TRADE");
+  });
+});
+
+describe("durable financial commands", () => {
+  it("serializes concurrent duplicates, rejects conflicts and preserves distinct instructions", async () => {
+    const d = "2026-11-16";
+    const { id } = await readyUser("duplicate-close", [d]);
+    await runLive(async () => {
+      const tradeId = await ledgerTrade(id, d, { stop: 1990 });
+      const input = { quantity: "0.25", price: 2010, executedAt: at(d, 630) };
+      const key = crypto.randomUUID();
+      const submit = () => recordCloseFill(id, tradeId, input, key);
+      const [first, retry] = await Promise.all([submit(), submit()]);
+      expect(retry).toEqual(first);
+      expect(first.remainingQuantity).toBe("0.75");
+      await expect(recordCloseFill(id, tradeId, { ...input, price: 2011 }, key)).rejects.toThrow(/different details/);
+      await expect(recordCloseFill(id, tradeId, { ...input, executedAt: at(d, 631) }, key)).rejects.toThrow(/different details/);
+      await expect(recordCloseFill(id, tradeId, input, "")).rejects.toThrow();
+      const second = await recordCloseFill(id, tradeId, input, crypto.randomUUID());
+      expect(second.remainingQuantity).toBe("0.5");
+      expect(await submit()).toEqual(first);
+      const ledger = (await getPerformanceLedger(id, tradeId))!;
+      expect(ledger.fills.map((f) => f.grossPnl)).toEqual(["250", "250"]);
+      expect(ledger.state.remainingQuantity.toString()).toBe("0.5");
+      expect(await prisma.financialCommand.count({ where: { tradeId } })).toBe(2);
+    });
+  });
+
+  it("rolls back a failed replacement and recovers original settlement after correction", async () => {
+    const d = "2026-11-16";
+    const { id } = await readyUser("retry-correction", [d]);
+    await updatePerformanceConfig(id, { compoundingEnabled: true });
+    await runLive(async () => {
+      const tradeId = await ledgerTrade(id, d, { stop: 1990 });
+      const key = crypto.randomUUID();
+      const executedAt = at(d, 660);
+      const close = () => recordCloseFill(id, tradeId, { percentOfRemaining: 100, price: 2010, executedAt }, key);
+      const first = await close();
+      const fixKey = crypto.randomUUID();
+      const fix = (quantity: string) => correctFill(id, tradeId, first.fillIds[0], {
+        replacement: { quantity, price: 2005, executedAt },
+      }, fixKey);
+      await expect(fix("2")).rejects.toMatchObject({ code: "EXCEEDS_REMAINING" });
+      expect((await getPerformanceLedger(id, tradeId))!.fills).toHaveLength(1);
+      expect((await canonical(tradeId)).performancePnl).toBe("1000");
+      const corrected = await fix("1");
+      expect(await fix("1")).toEqual(corrected);
+      expect(await close()).toEqual(first);
+      expect(await canonical(tradeId)).toMatchObject({ performancePnl: "500", closingPnlNet: "500" });
+      const balance = await getPerformanceBalanceBefore(id, { tradeDate: new Date("2026-11-17"), executionMinutes: 0, tradeNumber: null });
+      expect(balance.toString()).toBe("100500");
+      const rows = await prisma.positionFill.findMany({ where: { tradeId }, orderBy: { sequence: "asc" } });
+      expect(rows.map((r) => r.id)).toEqual([...first.fillIds, ...corrected.fillIds]);
+      expect(rows[1].reversesFillId).toBe(first.fillIds[0]);
+      expect(rows[2].replacesFillId).toBe(first.fillIds[0]);
+    });
   });
 });

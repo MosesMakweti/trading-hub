@@ -97,12 +97,11 @@ export async function saveReviewPsychologyAction(
     const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
     if (wrongDay) return wrongDay;
     const blocked = await reviewGuard(user.id, dateKey, tradeId);
-    if (blocked && isBacktestScope()) return blocked;
+    if (blocked) return blocked;
     const parsed = reviewPsychologySchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
     try {
-      const r = await review.saveReviewPsychology(user.id, tradeId, parsed.data.answers, { confirmed: true, closedOnly: !!blocked });
-      if (r.complete) revalidatePath("/mindset");
+      const r = await review.saveReviewPsychology(user.id, tradeId, parsed.data.answers);
       revalidateReview(dateKey, tradeId);
       return { success: true as const, ...r };
     } catch (error) {

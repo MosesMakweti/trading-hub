@@ -112,7 +112,7 @@ export async function listPartialExitsAction(tradeId: string): Promise<PartialEx
   }));
 }
 
-export async function upsertPartialExitAction(dateKey: string, tradeId: string, input: unknown): Promise<Result> {
+export async function upsertPartialExitAction(dateKey: string, tradeId: string, input: unknown, commandId: string): Promise<Result> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
     const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
@@ -122,7 +122,7 @@ export async function upsertPartialExitAction(dateKey: string, tradeId: string, 
       return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
     }
     try {
-      await partialExitService.upsertPartialExit(user.id, tradeId, parsed.data);
+      await partialExitService.savePartialExitCommand(user.id, tradeId, parsed.data, commandId);
     } catch (error) {
       return { success: false, error: errorMessage(error, "Failed to save the partial exit.") };
     }
@@ -132,13 +132,13 @@ export async function upsertPartialExitAction(dateKey: string, tradeId: string, 
   });
 }
 
-export async function deletePartialExitAction(dateKey: string, tradeId: string, partialExitId: string): Promise<Result> {
+export async function deletePartialExitAction(dateKey: string, tradeId: string, partialExitId: string, commandId: string): Promise<Result> {
   const user = await requireUser();
   return runInRecordScope(user.id, { trade: tradeId }, "write", async () => {
     const wrongDay = await tradeDayGuard(user.id, tradeId, dateKey);
     if (wrongDay) return wrongDay;
     try {
-      await partialExitService.deletePartialExit(user.id, tradeId, partialExitId);
+      await partialExitService.deletePartialExitCommand(user.id, tradeId, partialExitId, commandId);
     } catch (error) {
       return { success: false, error: errorMessage(error, "Failed to remove the partial exit.") };
     }

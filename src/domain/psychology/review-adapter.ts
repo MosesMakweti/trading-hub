@@ -5,10 +5,10 @@
 // comes from, so psychology % stays computed by the same formula for old and
 // new trades. Every key is classified as:
 //
-//  - DERIVED    — legacy auto-fill, editable suggestions in explicit review.
-//                 fomo            ← Trade.tradeIntent
+//  - DERIVED    — Traditorium already knows it; never asked.
+//                 fomo            ← Trade.tradeIntent (FOMO → yes, else no)
 //                 alignedWithBias ← direction vs Trade.dailyBiasSnapshot
-//                                   (no suggestion if the snapshot is
+//                                   (asked only when the snapshot is
 //                                   NEUTRAL/missing — then it is HUMAN)
 //  - EVIDENCE   — Traditorium shows evidence and may suggest an answer, but
 //                 the trader must confirm/correct it (riskManaged,
@@ -63,8 +63,8 @@ export interface CanonicalPsychologyInput {
   tradeIntent: TradeIntentValue | null;
   direction: "LONG" | "SHORT";
   dailyBiasSnapshot: string | null;
-  /** Explicit review requires eight answers, including any corrected suggestions. */
-  confirmed?: boolean;
+  /** Answers the trader gave (or confirmed). Values for DERIVED keys are
+   *  ignored whenever the derivation is available. */
   trader: PsychologyAnswerMap;
 }
 
@@ -107,9 +107,7 @@ export function buildCanonicalPsychologyAnswers(input: CanonicalPsychologyInput)
 
   for (const q of PSYCHOLOGY_QUESTIONS) {
     let value: PsychologyAnswerValue | undefined;
-    if (input.confirmed) {
-      value = input.trader[q.key];
-    } else if (q.key === FOMO_KEY) {
+    if (q.key === FOMO_KEY) {
       value = deriveFomoAnswer(input.tradeIntent) ?? undefined;
     } else if (q.key === BIAS_KEY && sources[q.key] === "DERIVED") {
       value = deriveBiasAlignment(input.direction, input.dailyBiasSnapshot) === "ALIGNED" ? "yes" : "no";

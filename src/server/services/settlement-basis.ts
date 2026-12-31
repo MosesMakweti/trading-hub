@@ -1,6 +1,6 @@
 import { resolveInitialStop } from "@/domain/performance/realized-r";
 import { computeTradeExecutionSummary } from "@/domain/trades/trade-execution-summary";
-import { prisma } from "@/server/db";
+import { prisma, type TransactionClient } from "@/server/db";
 import { isBacktestScope } from "@/server/workspace/scope";
 
 /**
@@ -109,8 +109,8 @@ export function settlementInputs(trade: SettlementTradeFields, basis: Settlement
  * Performance snapshot. Only ever called inside a BACKTEST scope, and refuses
  * to touch a live trade.
  */
-export async function settleBacktestTrade(userId: string, tradeId: string): Promise<number | null> {
-  const trade = await prisma.trade.findFirst({
+export async function settleBacktestTrade(userId: string, tradeId: string, db: TransactionClient = prisma): Promise<number | null> {
+  const trade = await db.trade.findFirst({
     where: { id: tradeId, userId },
     include: { actualPartialExits: { select: { exitPrice: true, percentClosed: true } }, ...settlementInclude },
   });
@@ -121,7 +121,7 @@ export async function settleBacktestTrade(userId: string, tradeId: string): Prom
   if (!settled || settledRealizedR == null) return null;
   const rounded = Math.round(settledRealizedR * 100) / 100;
   if (trade.actualRR?.toNumber() !== rounded) {
-    await prisma.trade.update({ where: { id: trade.id }, data: { actualRR: rounded } });
+    await db.trade.update({ where: { id: trade.id }, data: { actualRR: rounded } });
   }
   return rounded;
 }
