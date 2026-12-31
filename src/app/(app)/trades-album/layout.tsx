@@ -1,5 +1,6 @@
 import { MarketStatusCompact } from "@/components/brand/market-sessions";
 import { PrivacyModeProvider } from "@/components/dashboard/privacy-mode";
+import "@/components/journal/trade-surfaces.css";
 import "@/components/trades-album/album.css";
 
 export default function AlbumLayout({

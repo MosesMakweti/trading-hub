@@ -1,0 +1,190 @@
+/* Materials follow the width of the workspace between the optional rails. */
+.dark {
+  --workspace-floor: radial-gradient(ellipse 85% 540px at 24% 0, #35281e, transparent), var(--background);
+  --workspace-label: #d1c5ba;
+  --workspace-gap: clamp(12px, 1.25vw, 20px);
+}
+
+html.dark body :is(.suite-scroll,.analysis-scroll,.lab-studio,.research-scroll,.live-desk,
+  .growth-scroll,.mind-scroll,.bt-scroll,.bt-replay) {
+  background: var(--workspace-floor);
+  --suite-accent: var(--primary);
+  --suite-key: var(--highlight);
+  --base: var(--background);
+  --ink: var(--workspace-label);
+  --desk-accent: var(--primary);
+  --lab-blue: var(--primary);
+  --lab-muted: var(--workspace-label);
+  --bt-blue: var(--primary);
+  --bt-lime: var(--highlight);
+  --tdm-lime: var(--primary);
+  --muted-foreground: var(--workspace-label);
+  font-variant-numeric: tabular-nums;
+}
+.dark body .mind-work { --ink: var(--primary); --quiet: var(--workspace-label); }
+.dark body .growth { --accent-ink: var(--primary); }
+
+/* Rails and groups arrange cards. Only the individual cards have depth. */
+.dark body .brief-dock {
+  background: var(--background);
+  box-shadow: none;
+  backdrop-filter: none;
+  border-color: transparent;
+}
+.dark body .brief-stack > li[data-card]:not([data-lifting=true]) {
+  background: var(--glass-plane);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+.dark .brief-stack > li[data-card]::before { content: none; }
+.dark body .brief-sheet[data-slot=sheet-content] { background: var(--glass-overlay); }
+.dark body .brief-stack > li[data-card] :is(.glass,.glass-card),
+.dark body .growth-banner > :is(figure,.goal-guide) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+
+.dark body :is(.desk-banner,.growth-banner,.mind-hero,.lab-feature,.lab-curve,.bt-start,
+  .module-hero,.goal-live,.mind-card,.lab-sheet,.lab-rail,.pa-panel,.pf-panel,
+  .growth .portfolio-card[data-kind],.bt-active .bt-account:first-child > .panel,
+  .report-hero > .result-focus,.report-hero dl > div) {
+  background: var(--glass-plane);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--glass-shadow);
+  min-width: 0;
+}
+.dark .module-hero > [aria-hidden=true]:has(.hero-art),
+.dark .desk-banner > svg { display: none; }
+.dark .growth-banner::before, .dark .mind-hero::before { content: none; }
+.dark body :is(.desk-intro p,.desk-intro .desk-label,.lab-feature p,.lab-feature .lab-meta,
+  .growth-banner p,.mind-hero p,.lab-curve figcaption) { color: var(--workspace-label); }
+.dark body :is(.pa-btn.pa-blue,.pf-lib .pf-primary,.desk-action,.mind-start,.goal-invite button,.lab-index .lab-heading button,.lab-feature > .mt-auto a) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.dark body :is(.desk-steps,.lab-path,.pref-nav,.growth-head nav,.mind-heading nav,.bt-nav,
+  .reports .report-controls,.lab-tools,.pm-tools,.pf-tools) {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius-bar);
+}
+.dark body :is(.lab-tools,.pm-tools,.pf-tools,.bt-nav) { padding: 8px; }
+.dark body :is(.pm-nav [aria-current],.pm-tools [aria-pressed=true],.pf-line [aria-pressed=true],
+  .desk-steps button[aria-current],.lab-path button[aria-pressed=true],
+  .lab-rail button[aria-pressed=true],.lab-tools button[aria-pressed=true],
+  .mind-heading nav button[aria-pressed=true],.pref-nav a[aria-current],
+  .growth-head nav [aria-current],.growth .milestone-tabs [aria-pressed=true],
+  .bt-nav a[aria-current],.optic-tools button[aria-pressed=true],.amount-mode button[aria-pressed=true]) {
+  background: var(--highlight);
+  color: var(--primary-foreground);
+  box-shadow: none;
+  border-radius: var(--glass-radius-control);
+}
+.dark body .pref-nav a[aria-current] > .absolute { background: var(--highlight); }
+.dark body :is(.desk-steps button[aria-current],.lab-path button[aria-pressed=true]) :is(small,span,strong) {
+  color: inherit;
+  border-color: currentColor;
+}
+.dark .pref-profile > span { background: var(--highlight); color: var(--primary-foreground); }
+.dark body .suite-scroll[data-area=settings] .glass { background: var(--glass-plane); }
+.dark body .suite-scroll[data-area=settings] .glass:has(form) { background: var(--glass-solid); }
+
+/* A grid of panels never needs a second frame. Retain sticky surfaces,
+   dialogs, scroll behaviour and interactive hit areas. */
+.dark body .dash-root .dash-group .dash-metrics,
+.dark body .dash-root .dash-group,
+.dark body .dash-root [aria-label="Goal and achievements"],
+.dark body .growth [aria-label="Streaks"],
+.dark body .desk-main > .space-y-8:has(section),
+.dark body .mind-card:has(> .mind-grid),
+.dark body :is(.desk-content,.bt-scroll,.lab-studio,.reports,.growth,.live-desk,.suite-scroll)
+  :is(div,section,article).glass:not(.sticky,.fixed,.absolute,[role=dialog],[data-slot]):has(
+    > .glass, > :is(.grid,.flex,.space-y-3,.space-y-4,.space-y-5,.space-y-6,.space-y-8) > .glass
+  ) {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  backdrop-filter: none;
+  gap: var(--workspace-gap);
+}
+.dark body .dash-root .dash-group .dash-summary,
+.dark body .dash-root .dash-group .glass,
+.dark body .growth [aria-label="Streaks"] .glass {
+  background: var(--glass-plane);
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+.dark body .dash-root .dash-group .glass.glass-solid { background: var(--glass-solid); }
+.dark body .dash-root #performance .overview-net {
+  background: color-mix(in srgb, var(--primary) 12%, var(--glass-tint));
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.dark body .growth [aria-label="Streaks"] { overflow: visible; }
+.dark body :is(.reports,.growth,.live-desk,.bt-scroll,.lab-studio,.suite-scroll)
+  :is(.glass,.glass-card) :is(.glass,.glass-card) { backdrop-filter: none; }
+
+/* Reports separate the headline, charts and measures. */
+.dark body .reports {
+  --arc-win: var(--success);
+  --arc-loss: var(--danger);
+  --arc-flat: var(--workspace-label);
+}
+.reports .report-hero { container: summary / inline-size; }
+.reports .report-hero > .result-focus { margin-bottom: var(--workspace-gap); padding: 18px; }
+.reports .report-hero .result-focus strong.money { font-size: clamp(26px,4cqi,44px); }
+.reports .report-hero dl {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.reports .report-hero dl > div { display: grid; padding: 14px; gap: 4px; }
+.reports .report-hero dt { font-size: 13px; }
+.reports .report-hero dd { font-size: clamp(17px,2.2cqi,25px); overflow-wrap: anywhere; }
+@container summary (max-width: 660px) {
+  .reports .report-hero dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.dark body :is(.reports,.bt-scroll,.lab-studio,.growth,.pm,.pa,.pf-lib) table {
+  font-variant-numeric: tabular-nums;
+  background-color: var(--glass-solid);
+}
+.dark body :is(.reports,.bt-scroll,.growth,.pm,.pa,.pf-lib) tbody tr:hover { background: var(--glass-secondary); }
+.dark body .journal-book [data-slot=calendar] {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+.dark body .journal-book [data-slot=calendar] button { font-variant-numeric: tabular-nums; }
+@media (max-width: 740px) {
+  .dark body :is(.live-desk .desk-body,.analysis-scroll,.growth-scroll,.mind-scroll,.bt-scroll,.lab-studio) {
+    padding-inline: 12px;
+  }
+  .reports .report-hero dl { gap: 8px; }
+  .reports .report-hero dl > div { padding: 12px; }
+}
+
+/* The rails can leave less than a tablet's width on a wide monitor. */
+.live-desk .desk-body { container: trading-day / inline-size; }
+@container trading-day (min-width: 760px) and (max-width: 990px) {
+  .live-desk .desk-overview { grid-template-columns: 1fr .8fr minmax(305px, 1.25fr); }
+  .live-desk .desk-snapshot { grid-column: auto; grid-row: auto; }
+}
+@container trading-day (max-width: 759px) {
+  .live-desk .desk-overview { grid-template-columns: minmax(0, 1fr); }
+  .live-desk .desk-snapshot { grid-row: auto; }
+}
+.dark body .analysis-scroll .glass.panel:has(> .grid > .rounded-xl) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  backdrop-filter: none;
+}

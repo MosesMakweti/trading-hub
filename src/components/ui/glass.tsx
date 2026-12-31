@@ -1,12 +1,21 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+const materials = {
+  primary: "glass",
+  secondary: "glass glass-secondary",
+  solid: "glass glass-solid",
+  floating: "glass-strong",
+  interactive: "glass glass-interactive",
+} as const;
+
 export function GlassSurface({
   depth = "resting",
+  variant = depth === "raised" ? "floating" : "primary",
   className,
   ...props
-}: ComponentProps<"div"> & { depth?: "resting" | "raised" }) {
-  return <div className={cn(depth === "raised" ? "glass-strong" : "glass", className)} {...props} />;
+}: ComponentProps<"div"> & { depth?: "resting" | "raised"; variant?: keyof typeof materials }) {
+  return <div className={cn(materials[variant], className)} {...props} />;
 }
 
 // A labelled group retains natural Tab order for mixed search, filter and action controls.
@@ -20,7 +29,7 @@ export function InteractiveCard({ className, type = "button", ...props }: Compon
     <button
       type={type}
       className={cn(
-        "glass panel text-left transition-shadow enabled:hover:shadow-floating focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none",
+        "glass glass-interactive panel text-left transition-shadow enabled:hover:shadow-floating focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none",
         className,
       )}
       {...props}

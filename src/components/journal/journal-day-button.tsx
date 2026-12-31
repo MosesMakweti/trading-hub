@@ -92,7 +92,9 @@ export function JournalDayButton({
       <span className="text-sm tabular-nums">{day.date.getDate()}</span>
       {entry && entry.executedTradeCount > 0 && (
         <>
-          {/* Below `sm` the cell is too narrow for amounts — the fill carries the result. */}
+          <span aria-hidden="true" className="text-[10px] font-semibold leading-none sm:hidden">
+            {cls === "PROFIT" ? "+" : cls === "LOSS" ? "−" : cls === "BREAKEVEN" ? "BE" : cls === "PENDING" ? "Open" : null}
+          </span>
           <span className={cn("hidden max-w-full truncate px-0.5 text-[10px] font-semibold leading-none tabular-nums sm:block", DAY_TEXT[cls])}>
             {valueLabel}
           </span>

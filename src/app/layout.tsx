@@ -6,21 +6,14 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 import "./structure.css";
 
-const geistSans = localFont({
-  src: "./fonts/geist.woff2",
-  weight: "100 900",
-  variable: "--font-geist-sans",
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
 });
 
-// Type system (DESIGN.md §Typography): Space Grotesk for display headings and
-// hero figures, Geist for interface text, JetBrains Mono only for prices,
-// times and symbols (clear zero, tabular digits).
-const displayFont = localFont({
-  src: "./fonts/spacegrotesk.woff2",
-  weight: "300 700",
-  variable: "--font-space-grotesk",
-});
-
+// Preserve monospace alignment for code and technical readouts.
 const monoFont = localFont({
   src: "./fonts/jetbrainsmono.woff2",
   weight: "400 800",
@@ -45,7 +38,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${displayFont.variable} ${monoFont.variable} h-full antialiased`}
+      className={`${manrope.variable} ${monoFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>

@@ -73,7 +73,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
     window.history.replaceState(null, "", url);
   }
   const [filters, setFilters] = useState<Filters>({});
-  const [cards, setCards] = useState(true);
+  const [cards, setCards] = useState(false);
   const [sort, setSort] = useState("new");
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState(false);
@@ -192,7 +192,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
         </div>
       </div>
       <div hidden={!calendar}>{children}</div>
-      <div hidden={calendar}>
+      <div hidden={calendar} className="trade-history-stack">
         {!!results.length&&<TradePerformance rows={results} />}
         <div className="j-search-panel" role="search" aria-label="Trade history">
           <div className="j-query">
@@ -314,7 +314,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
             ))}
           </div>
         ) : (
-          <table className="j-table">
+          <table className="j-table" aria-label="Trade history">
             <thead>
               <tr>
                 {[
@@ -343,7 +343,7 @@ export function RecordBook({ rows, children, todayKey }: { rows: Row[]; children
             <button disabled={!page} onClick={() => move(page - 1)}>
               Previous
             </button>
-            {page + 1} / {Math.ceil(results.length / size)}
+            <span aria-live="polite">Page {page + 1} of {Math.ceil(results.length / size)}</span>
             <button disabled={start + size >= results.length} onClick={() => move(page + 1)}>
               Next
             </button>

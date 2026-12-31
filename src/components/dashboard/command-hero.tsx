@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/ui/glass";
 import { periodTotals, recentDailySeries, type DailyPnlLike } from "@/domain/performance/periods";
 import type { DailyPerformanceSummaryDTO } from "@/server/services/close-day.service";
 import { LedgerBars } from "./ledger-bars";
@@ -29,7 +30,7 @@ export function LedgerSummary({
     tradeCount: counts.get(d.dateKey) ?? 0,
   }));
   return (
-    <section className="glass p-5">
+    <GlassSurface variant="solid" className="daily-performance">
       <LedgerBars days={series} />
       <dl className="dash-periods" aria-label="All accounts, calendar periods">
         {(
@@ -44,16 +45,16 @@ export function LedgerSummary({
             <dd className={hasResult ? "money" : "text-xs"} data-loss={t.pnl < 0}>
               {hasResult ? usd(t.pnl) : t.trades ? "Pending" : "No trades"}
             </dd>
-            <small>
+            <dd className="period-count"><small>
               {t.trades} trade{t.trades === 1 ? "" : "s"}
               {t.activeDays > 0 && label !== "Today" ? " · " + t.activeDays + "d" : ""}
-            </small>
+            </small></dd>
           </div>
         ))}
       </dl>
       <p className="text-[11px] text-muted-foreground">
         Calendar totals across all accounts · Performance Account ledger
       </p>
-    </section>
+    </GlassSurface>
   );
 }

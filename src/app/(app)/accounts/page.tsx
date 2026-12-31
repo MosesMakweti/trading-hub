@@ -112,8 +112,8 @@ export default async function AccountsPage() {
         funding={funding}
       />
       <AccountsView accounts={accounts} linked={funding?.linked} />
-      <details className="glass panel performance-detail">
-        <summary>
+      <details className="performance-detail">
+        <summary className="glass panel cursor-pointer">
           Virtual Performance Account · {performanceTrackRecord.entries.length}{" "}
           trades
         </summary>

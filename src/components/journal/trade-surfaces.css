@@ -1,0 +1,239 @@
+/* Shared trade materials. Keep the shell and other modules outside this scope. */
+.dark :is(.journal-scroll, .archive-scroll, [data-trade-editor]) {
+  --j-floor: var(--background);
+  --j-wash: #382a20;
+  --j-note: #cfc3b8;
+  --j-accent: var(--primary);
+  --j-hover: #47392e;
+  --archive-floor: var(--background);
+  --archive-glow: var(--j-wash);
+  --tdm-lime: var(--primary);
+  --muted-foreground: var(--j-note);
+  --font-space-grotesk: var(--font-manrope);
+  --font-code: var(--font-manrope);
+  font-variant-numeric: tabular-nums;
+}
+.dark .archive-scroll .archive { --archive-ink: var(--primary); }
+.dark .journal-scroll .surface-grid {
+  background: var(--glass-plane);
+  border: 1px solid var(--glass-line);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+}
+.dark .journal-scroll .surface-grid::before { content: none; }
+.dark .journal-intro :is(dt,p,.j-label) { color: var(--j-note); }
+.dark .journal-intro :is(.j-activity,.j-heat) figure {
+  background: var(--glass-field);
+  backdrop-filter: none;
+}
+/* Layout groups carry spacing only. Each data surface owns its own edge. */
+.journal-scroll .journal-intro,
+.journal-scroll .journal-record section.j-brief[aria-label] {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.journal-scroll .journal-intro::before { content: none; }
+.journal-scroll .journal-intro { gap: 18px; color: var(--foreground); }
+.journal-scroll .journal-intro dl, .journal-record .j-brief dl,
+.journal-book .metric-band { gap: 12px; }
+.journal-scroll .journal-intro dl > div,
+.journal-scroll .journal-record .j-brief dl > div,
+.journal-book .metric-band article,
+.trade-history-stack .result-focus,
+.journal-scroll .trade-history-stack :is(.j-search-panel,.j-ticket,.j-table) {
+  background: var(--glass-plane);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-panel);
+  box-shadow: var(--glass-shadow);
+}
+.journal-scroll .trade-history-stack .j-table { background: var(--glass-solid, var(--card)); }
+.journal-scroll .trade-history-stack .j-search-panel { padding: 12px; margin-block: 18px; }
+.journal-book .trade-history-stack .result-focus { padding: 18px; margin-bottom: 14px; }
+.journal-scroll .j-ticket dl { background: transparent; padding: 0; }
+.journal-scroll .j-brief details { margin-top: 14px; }
+.journal-scroll .journal-record .j-sections .glass .glass,
+.journal-scroll .j-form[data-trade-editor] .glass .glass {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-inline: 0;
+}
+.journal-scroll :is(.j-tabs, .j-query .j-modes), .trade-direction {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: var(--glass-tint);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+}
+.journal-scroll :is(.j-tabs,.j-modes,.j-pager,.j-chips,.j-save nav,.j-sections nav) button,
+.journal-scroll .j-new a, .journal-scroll .j-query > button {
+  border-radius: 999px;
+  font-weight: 600;
+}
+.journal-scroll .j-tabs button {
+  font-size: 14px;
+  padding: 10px 18px;
+  border: none;
+}
+.dark .journal-scroll :is(.j-tabs,.j-modes,.j-sections nav) button[aria-pressed=true],
+.dark .journal-scroll .j-pager button:enabled:hover {
+  background: var(--highlight);
+  color: var(--primary-foreground);
+}
+.journal-scroll .j-sections nav button[aria-pressed=true] small { color: inherit; }
+.dark .journal-scroll .j-new a { color: var(--primary-foreground); background: var(--primary); box-shadow: none; }
+.journal-scroll .j-pager { font-size: 13px; margin-bottom: 0; }
+.journal-scroll .j-pager button:disabled { opacity: .55; cursor: default; }
+.journal-scroll .j-table th { font: 600 12px var(--font-manrope); letter-spacing: .015em; text-transform: none; }
+.journal-scroll .j-table :is(th,td):nth-child(4) { text-align: right; }
+.journal-scroll .j-table tbody tr:is(:hover,:focus-within) td { background: var(--j-hover); }
+@media (min-width: 960px) {
+  .journal-scroll .j-table td { padding-block: 18px; }
+}
+@media (max-width: 740px) {
+  .journal-scroll .j-table tbody tr {
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--glass-line);
+    border-radius: 0;
+    padding: 16px 0;
+    margin: 0;
+  }
+  .journal-scroll .j-query { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .journal-scroll .j-query .j-modes { grid-column: 1/-1; justify-self: end; }
+  .journal-scroll .j-query > * { min-width: 0; }
+  .journal-scroll .j-new label { min-width: 0; flex: 1; }
+  .journal-scroll .j-new a { padding-inline: 12px; }
+}
+
+/* The full-page editor and the in-context Add Trade dialog use the same fields. */
+.journal-scroll .max-w-4xl:has(> .j-form) {
+  max-width: 960px;
+}
+.dark :is(.journal-scroll .j-save,.journal-scroll .j-sections nav,.archive-scroll .archive-tools) {
+  background: var(--glass-solid);
+  backdrop-filter: var(--glass-filter);
+}
+.dark :is([data-trade-editor],.journal-record .j-sections,.journal-scroll) section.glass,
+.dark .journal-record .j-sections .glass, .dark .archive-scroll .archive-missing {
+  background: var(--glass-solid);
+  border-color: var(--glass-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.dark :is([data-trade-editor],.journal-record,.j-search-panel,.archive-tools)
+:is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select,[data-slot=select-trigger]) {
+  background-color: var(--glass-field);
+  border-color: var(--glass-line);
+}
+[data-trade-editor] [data-field]:has(.text-danger) input,
+[data-trade-editor] [aria-invalid=true] { outline: 1px solid var(--danger); }
+[data-trade-editor] #trade-form-errors { border-left: 4px solid var(--danger); line-height: 1.6; }
+.trade-direction { padding: 3px; }
+.trade-direction label {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: inherit;
+}
+.trade-direction label:has(:checked) { background: var(--highlight); color: var(--primary-foreground); }
+.trade-direction label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.dark .trade-idea-sheet[data-slot=sheet-content],
+.dark [data-slot=dialog-content]:has([data-trade-editor]),
+.dark body:has(.journal-scroll,.archive-scroll) :is(.archive-manager,[data-slot=dialog-content],[data-slot=sheet-content],[data-slot=alert-dialog-content]),
+.dark body:has(.journal-scroll,.archive-scroll,[data-trade-editor]) :is([data-slot=select-content],[data-slot=popover-content],[data-slot=dropdown-menu-content],[data-slot=context-menu-content]) {
+  background: color-mix(in srgb,var(--card) 97%, transparent);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow-raised);
+  backdrop-filter: var(--glass-filter);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trade-direction label, .journal-scroll :is(.j-tabs button,.j-table td,.j-pager button) {
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+.dark .archive-film button[aria-pressed=true] {
+  background: var(--highlight);
+  color: var(--primary-foreground);
+}
+.dark .trade-idea-sheet [data-slot=sheet-header] {
+  padding: 24px;
+  border-bottom: 1px solid var(--glass-line);
+}
+.dark .trade-idea-sheet .glass {
+  background: var(--glass-secondary);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Keep the trading figures quieter than the primary actions. */
+.dark .journal-book .rate-dial { stroke: var(--primary); }
+.dark .journal-book .rr-range i { background: var(--primary); }
+.dark .journal-book .outcome-bar i { background: rgb(52 211 153 / 20%); }
+.journal-book .result-focus strong { font-size: clamp(25px, 3vw, 44px); }
+.dark .journal-book .j-query input { background: transparent; }
+
+/* Side rails can make the journal much narrower than the viewport. */
+.journal-book { container: journal / inline-size; }
+@container journal (max-width: 1110px) {
+  .journal-book .journal-intro {
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 12px;
+  }
+  .journal-book .journal-intro nav {
+    display: flex;
+    grid-column: 1/-1;
+    gap: 16px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .journal-book .journal-intro nav a { white-space: nowrap; border: none; }
+  .journal-book .journal-intro dd { font-size: 20px; }
+  .journal-book .journal-intro .rate-dial { width: 30px; }
+}
+@container journal (max-width: 920px) {
+  .journal-book .journal-intro dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container journal (max-width: 640px) {
+  .journal-book .journal-intro { display: block; }
+  .journal-book .j-activity { display: none; }
+  .journal-book .j-heat { display: block; }
+  .journal-book .journal-intro dd { font-size: 17px; }
+}
+@media (min-width: 741px) {
+  .journal-book .j-table { table-layout: auto; }
+  .journal-book .j-table thead th { width: auto; }
+  .journal-book .j-table :is(td, th) { padding-inline: clamp(5px, .85cqi, 14px); }
+  .journal-book .j-table :is(td, th):is(:first-child,:nth-child(2),:nth-child(6),:nth-child(7)) {
+    white-space: nowrap;
+  }
+  .journal-book .j-table td:nth-child(3) { max-width: 14cqi; }
+}
+@media (max-width: 740px) {
+  .journal-book .j-table tr td:nth-child(4) { padding-right: 52px; }
+  .journal-book .j-table tr td:last-child { right: 0; }
+  .journal-book .j-query label { grid-column: 1/-1; }
+  .journal-book .j-query .j-modes { grid-row: 3; }
+}
+
+.dark .archive-scroll:has(.archive) {
+  --archive-floor: var(--background);
+  --archive-glow: var(--j-wash);
+}
+.journal-record { container: record / inline-size; }
+@container record (min-width: 540px) and (max-width: 1130px) {
+  .journal-record .j-brief dl { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+@container record (max-width: 539px) {
+  .journal-record .j-brief dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.dark .journal-record .surface-grid .text-success { color: var(--success); }

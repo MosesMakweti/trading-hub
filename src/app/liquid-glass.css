@@ -26,14 +26,37 @@
   --glass-plane: var(--glass-reflection), var(--glass-tint);
 }
 .dark {
-  --glass-tint: #1c2026e8;
-  --glass-overlay: #151a23f5;
-  --glass-line: #b6d2ff24;
-  --glass-edge: #ffffff17;
-  --glass-field: #ffffff0c;
-  --glass-focus: #8cbaff;
-  --glass-highlight: var(--tdm-lime);
-  --glass-control-light: linear-gradient(#ffffff14, #0001);
+  --glass-radius-panel: 24px;
+  --glass-radius-bar: 18px;
+  --glass-radius-control: 12px;
+  --glass-blur: 24px;
+  --glass-saturation: 140%;
+  --glass-tint: rgb(255 255 255 / 8%);
+  --glass-overlay: rgb(43 36 31 / 96%);
+  --glass-solid: rgb(36 28 24 / 90%);
+  --glass-secondary: rgb(255 255 255 / 5%);
+  --glass-line: rgb(255 255 255 / 18%);
+  --glass-edge: rgb(255 255 255 / 20%);
+  --glass-field: rgb(19 15 12 / 78%);
+  --glass-focus: var(--primary);
+  --glass-highlight: var(--highlight);
+  --glass-reflection: linear-gradient(145deg, #ffffff08, transparent 48%);
+  --glass-light: none;
+  --glass-control-light: linear-gradient(#ffffff0a, transparent);
+  --glass-shadow: inset 0 1px var(--glass-edge), 0 8px 24px #0002;
+  --glass-shadow-raised: inset 0 1px var(--glass-edge), 0 20px 50px #0005;
+}
+@media (max-width: 48rem) {
+  .dark {
+    --glass-blur: 14px;
+    --glass-radius-panel: 20px;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dark {
+    --glass-tint: rgb(36 28 24 / 94%);
+    --glass-secondary: var(--card);
+  }
 }
 @layer components {
   .glass,
@@ -50,13 +73,45 @@
     border: 1px solid var(--glass-line);
     box-shadow: var(--glass-shadow);
   }
-  /* Only floating layers sample the backdrop. Cards never create filter contexts. */
+  /* Only top-level primary panels and overlays sample the backdrop. */
+  .dark .glass:where(:not(.glass-secondary, .glass-solid, .glass-interactive)),
+  .glass-strong,
+  .glass-popup,
+  .glass-toolbar {
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+  .dark .glass:where(:not(.glass-secondary, .glass-solid, .glass-interactive)) {
+    box-shadow: var(--glass-shadow-raised);
+  }
+  .dark :is(.glass-secondary, .glass-interactive) {
+    background: var(--glass-secondary);
+    box-shadow: var(--glass-shadow-control);
+  }
+  .dark .glass-solid {
+    background: var(--glass-solid);
+    box-shadow: inset 0 1px var(--glass-edge);
+  }
+  .glass-interactive {
+    transition: translate var(--time-enter) var(--ease-control),
+      box-shadow var(--time-enter) var(--ease-control), border-color var(--time-control);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .dark button.glass-interactive:enabled:hover {
+      translate: 0 -5px;
+      border-color: var(--glass-focus);
+      box-shadow: var(--glass-shadow-raised);
+    }
+  }
+  .dark :is(.glass, .glass-strong, .glass-popup, .glass-toolbar, .glass-card)
+    :is(.glass, .glass-strong, .glass-popup, .glass-toolbar) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .glass-strong,
   .glass-popup,
   .glass-toolbar {
     background: var(--glass-light), var(--glass-reflection), var(--glass-overlay);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
   }
   .glass-strong {
     box-shadow: var(--glass-shadow-raised);
@@ -133,6 +188,8 @@
   :root,
   .dark {
     --glass-filter: none;
+    --glass-secondary: var(--card);
+    --glass-solid: var(--card);
     --glass-tint: var(--card);
     --glass-overlay: var(--popover);
     --glass-field: var(--background);

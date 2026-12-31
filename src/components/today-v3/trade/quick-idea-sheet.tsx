@@ -1,5 +1,6 @@
 "use client";
 
+import "@/components/journal/trade-surfaces.css";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { IdeaForm, type IdeaFormDefaults } from "@/components/today-v3/trade/idea-form";
 import type { DayUsage } from "@/domain/today/limit-state";
@@ -47,7 +48,7 @@ export function QuickIdeaSheet({
     <Sheet open={request != null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
-        className="w-full overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        className="trade-idea-sheet w-full overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
       >
         <SheetHeader>
           <SheetTitle>New trade idea</SheetTitle>

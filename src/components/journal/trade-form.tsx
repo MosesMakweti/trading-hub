@@ -1,4 +1,5 @@
 "use client";
+import "./trade-surfaces.css";
 import { InstrumentGlyph } from "@/components/brand/instrument-glyph";
 import { JournalDayPlan } from "./trade-setup-validation";
 import { inWindow } from "@/domain/strategies/strategy-evaluation";
@@ -535,7 +536,7 @@ export function TradeForm({
   }
 
   return (
-    <form onSubmit={event => handleSubmit(onSubmit, onInvalid)(event)} className={standalone?"space-y-8 j-form":"space-y-8"}>
+    <form data-trade-editor="" onSubmit={event => handleSubmit(onSubmit, onInvalid)(event)} className={standalone?"space-y-8 j-form":"space-y-8"}>
       {standalone&&<div className="j-save"><nav aria-label="Trade form">{["Idea",mode==="create"?"Plan":"", "Execution", mode==="edit"?"Review":""].filter(Boolean).map(name=><button key={name} type="button" onClick={()=>{const target=document.getElementById("j-"+name);target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"})}}>{name}</button>)}</nav>
       <small role="status">{isSubmitting?"Saving…":errorList.length?"Check fields":dirty?"Unsaved changes":"Manual save"}</small><Button type="submit" disabled={isSubmitting}>{isSubmitting?"Saving…":"Save trade"}</Button></div>}
       {/* Phase 1 — Trade Idea: what you're planning, before you take it. Mirrors
@@ -647,20 +648,28 @@ export function TradeForm({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Direction</Label>
             <Controller
               control={control}
               name="direction"
               render={({ field }) => (
-                <Select items={{ LONG: "Long", SHORT: "Short" }} value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger aria-label="Direction" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="LONG">Long</SelectItem>
-                    <SelectItem value="SHORT">Short</SelectItem>
-                  </SelectContent>
-                </Select>
+                <fieldset className="min-w-0">
+                  <legend className="mb-1.5 text-xs font-medium">Direction</legend>
+                  <div className="trade-direction">
+                    {(["LONG", "SHORT"] as const).map((side) => (
+                      <label key={side}>
+                        <input
+                          type="radio"
+                          className="sr-only"
+                          name={formId + "-direction"}
+                          value={side}
+                          checked={field.value === side}
+                          onChange={() => field.onChange(side)}
+                        />
+                        {side === "LONG" ? "Long" : "Short"}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               )}
             />
           </div>

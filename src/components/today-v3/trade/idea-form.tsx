@@ -275,7 +275,7 @@ export function IdeaForm({
                 value={field.value || NO_STRATEGY}
                 onValueChange={(v) => field.onChange(v === NO_STRATEGY ? "" : v)}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label="Strategy" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -329,7 +329,7 @@ export function IdeaForm({
                 value={field.value ?? NO_SESSION}
                 onValueChange={(v) => field.onChange(v === NO_SESSION ? null : v)}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label="Session" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -369,7 +369,7 @@ export function IdeaForm({
                         value={field.value ?? NO_ENTRY_MODEL}
                         onValueChange={(v) => field.onChange(v === NO_ENTRY_MODEL ? null : v)}
                       >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger aria-label="Entry model" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

@@ -49,3 +49,43 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep the keyboard indicator separate from field validity and hover. */
+.dark :is([data-slot="button"], .glass-field, .glass-interactive) {
+  transition-duration: var(--time-control);
+  transition-timing-function: var(--ease-control);
+}
+.dark .glass-field {
+  caret-color: var(--primary);
+}
+.dark .glass-field:enabled:hover {
+  border-color: var(--primary);
+}
+.dark .glass-field[aria-invalid="true"] {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--destructive) 20%, transparent);
+}
+:is([data-slot="button"], .glass-field, .glass-interactive):focus-visible {
+  outline: 2px solid var(--glass-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :is([data-slot="button"], .glass-field, .glass-interactive):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Legacy controls with an explicit white label need dark ink on amber. */
+.dark .bg-primary.text-white {
+  color: var(--primary-foreground);
+}
+.dark button.glass-interactive {
+  transition-property: translate, border-color, box-shadow, background-color;
+  transition-duration: var(--time-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-interactive {
+    transition: none !important;
+    translate: none !important;
+  }
+}

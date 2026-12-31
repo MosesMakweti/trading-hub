@@ -24,7 +24,8 @@ import { LIVE_WORKSPACE, WorkspaceProvider } from "@/components/workspace/worksp
 import "@/components/dashboard/dashboard.css";
 import { FadeIn } from "@/components/shared/motion";
 import { ProgressRow } from "@/components/dashboard/progress-row";
-import { LedgerSummary } from "@/components/dashboard/command-hero";
+import { PerformanceOverview } from "@/components/dashboard/performance-overview";
+import { GlassSurface } from "@/components/ui/glass";
 
 const VALID_PRESETS: Exclude<DateRangePreset, "custom">[] = ["week", "month", "3months", "year"];
 
@@ -85,23 +86,22 @@ export default async function DashboardPage({
         <FadeIn className="dash-frame">
           <header className="dash-header">
             <div>
-              <h1>Dashboard</h1>
+              <h1>{user.name ? "Welcome, " + user.name : "Welcome back"}</h1>
               <p>
-                {user.name ? "Welcome, " + user.name + " · " : ""}
                 {formatDateKeyLong(today)}
               </p>
             </div>
             <DayTools sessions={data.sessions} unreviewedTrades={unreviewedTrades} />
           </header>
-          <TodayPanel data={data} reviews={unreviewedTrades.length} reviewId={unreviewedTrades[0]?.id} />
           {!firstUse && (
             <div className="day-result glass">
               <span>Today · All accounts</span>
               {dayResult?.settledPnl != null && dayResult.settledCount > 0 ? (
-                <b className="money">{money(dayResult.settledPnl)}</b>
+                <b className="money">{dayResult.settledPnl > 0 ? "+" : ""}{money(dayResult.settledPnl)}</b>
               ) : (
                 <span>{data.todayTrades.length ? "No settlement" : "No trades"}</span>
               )}
+              <Link href="/today">Today →</Link>
             </div>
           )}
           {firstUse && (
@@ -117,28 +117,59 @@ export default async function DashboardPage({
           )}
           <section className="dash-group" id="performance" aria-label="Performance">
             <div className="dash-section section-row">
-              <h2>Performance</h2>
+              <div><h2>Performance</h2><small>{scope} · {formatDateRange(from, to)}</small></div>
               <CommandBar accounts={data.accounts} preset={preset} />
             </div>
+            <PerformanceOverview data={data} />
+          </section>
+          <GlassSurface variant="solid" role="region" aria-label="Recent trades" className="dash-recent space-y-3" hidden={firstUse}>
+            <div className="dash-section section-row">
+              <h3 className="flex gap-2 items-center">
+                <History size={16} />
+                Recent trades · All accounts
+              </h3>
+              <Link href="/trades-album">
+                Trades Album <ArrowUpRight className="inline" aria-hidden size={14} />
+              </Link>
+            </div>
+            {data.recentTrades.length ? (
+              <RecentTradesTable states={data.tradeStates} trades={data.recentTrades} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No trades logged yet.{" "}
+                <Link href="/today">
+                  Open Today <ArrowUpRight className="inline" aria-hidden size={14} />
+                </Link>
+              </p>
+            )}
+            <Link className="inline-block text-sm" href={`/journal/${today}/trades/new`}>
+              Log a trade for {today} <ArrowUpRight className="inline" aria-hidden size={14} />
+            </Link>
+          </GlassSurface>
+          <section className="dash-group" aria-label="Detailed performance">
+            <div className="dash-section section-row"><h2>Performance details</h2><span>{scope} · {formatDateRange(from, to)}</span></div>
             {!firstUse && (
               <div className="space-y-3" key={query.toString()}>
-                <LedgerFocus label={"Net P&L · " + scope + " · " + formatDateRange(from, to)} ledger={t}>
-                  {t.closedTrades > 0 && previous.closedTrades > 0 && (
-                    <small>
-                      <span className="money">{money(t.netPnl - previous.netPnl)}</span> vs previous period
-                    </small>
-                  )}
-                </LedgerFocus>
-                <PerformanceBand
-                  ledger={t}
-                  rate={t.winRate}
-                  wins={data.finalizedOverview.winningTrades}
-                  losses={data.finalizedOverview.losingTrades}
-                  flat={data.finalizedOverview.breakevenTrades}
-                  winner={data.finalizedOverview.averageWinnerR}
-                  loser={data.finalizedOverview.averageLoserR}
-                  factor={t.profitFactor}
-                />
+                <details className="space-y-3">
+                  <summary className="cursor-pointer text-sm font-semibold">Settlement breakdown</summary>
+                  <LedgerFocus label={"Net P&L · " + scope + " · " + formatDateRange(from, to)} ledger={t}>
+                    {t.closedTrades > 0 && previous.closedTrades > 0 && (
+                      <small>
+                        <span className="money">{money(t.netPnl - previous.netPnl)}</span> vs previous period
+                      </small>
+                    )}
+                  </LedgerFocus>
+                  <PerformanceBand
+                    ledger={t}
+                    rate={t.winRate}
+                    wins={data.finalizedOverview.winningTrades}
+                    losses={data.finalizedOverview.losingTrades}
+                    flat={data.finalizedOverview.breakevenTrades}
+                    winner={data.finalizedOverview.averageWinnerR}
+                    loser={data.finalizedOverview.averageLoserR}
+                    factor={t.profitFactor}
+                  />
+                </details>
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground [&>div]:grid [&>a]:grid [&_b]:text-foreground [&_b]:text-base">
                   <div>
                     <span>Return · {scope}</span>
@@ -191,7 +222,7 @@ export default async function DashboardPage({
             </div>
             <div className="dash-activity">
               <div className="space-y-4 min-w-0">
-                <LedgerSummary todayKey={today} dailyPnl={data.dailyPnl} days={data.dailyPerformance} />
+                <TodayPanel data={data} reviews={unreviewedTrades.length} reviewId={unreviewedTrades[0]?.id} />
                 {t.opportunity.hasData && (
                   <section className="glass space-y-2 p-4 text-sm">
                     <div className="dash-section section-row">
@@ -210,30 +241,6 @@ export default async function DashboardPage({
               </div>
               <MiniJournalCalendar days={data.dailyPerformance} />
             </div>
-          </section>
-          <section className="glass dash-recent p-4 space-y-3" hidden={firstUse}>
-            <div className="dash-section section-row">
-              <h3 className="flex gap-2 items-center">
-                <History size={16} />
-                Recent trades · All accounts
-              </h3>
-              <Link href="/trades-album">
-                Trades Album <ArrowUpRight className="inline" aria-hidden size={14} />
-              </Link>
-            </div>
-            {data.recentTrades.length ? (
-              <RecentTradesTable states={data.tradeStates} trades={data.recentTrades} />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No trades logged yet.{" "}
-                <Link href="/today">
-                  Open Today <ArrowUpRight className="inline" aria-hidden size={14} />
-                </Link>
-              </p>
-            )}
-            <Link className="inline-block text-sm" href={`/journal/${today}/trades/new`}>
-              Log a trade for {today} <ArrowUpRight className="inline" aria-hidden size={14} />
-            </Link>
           </section>
           <section id="notes" className="glass panel space-y-3  scroll-mt-20">
             <div className="dash-section section-row">

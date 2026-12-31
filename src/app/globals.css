@@ -270,56 +270,45 @@
   --sidebar-ring: color-mix(in oklch, var(--tdm-cobalt) 55%, transparent);
 }
 
-/* ------------------------------------------------------------------ *
- * DARK THEME — bold, premium midnight terminal.                        *
- * #030407 foundation, slightly elevated charcoal surfaces, cobalt      *
- * interaction, selective acid-lime highlights.                         *
- * ------------------------------------------------------------------ */
+/* Warm dark foundations. Keep brand artwork and categorical chart colours independent. */
 .dark {
-  --background: var(--tdm-midnight);
-  --foreground: #eef3f8;
-  --card: var(--tdm-charcoal-1);
-  --card-foreground: #eef3f8;
-  --popover: var(--tdm-charcoal-2);
-  --popover-foreground: #eef3f8;
-  /* Cobalt lifted just enough to read as ink on midnight AND carry white text. */
-  --primary: var(--tdm-cobalt-bright);
-  --primary-foreground: var(--tdm-white);
-  --secondary: #121826;
-  --secondary-foreground: #eef3f8;
-  --muted: #11151d;
-  --muted-foreground: #8fa3b5;
-  --accent: var(--tdm-charcoal-3);
-  --accent-foreground: #eef3f8;
-  --destructive: oklch(0.64 0.19 25);
-  --border: oklch(0.9 0.02 240 / 9%);
-  --input: oklch(0.9 0.02 240 / 13%);
-  --ring: color-mix(in oklch, var(--tdm-cobalt-bright) 60%, transparent);
-
-  --success: oklch(0.72 0.13 158);
-  --success-foreground: oklch(0.15 0.03 158);
-  --danger: oklch(0.66 0.19 25);
-  --danger-foreground: oklch(0.98 0.01 25);
-  --warning: oklch(0.78 0.13 80);
-  --warning-foreground: oklch(0.2 0.03 80);
-
-  --highlight: var(--tdm-lime);
-  --highlight-foreground: var(--tdm-midnight);
-  --highlight-ink: var(--tdm-lime);
-  --progress: var(--tdm-lime);
-
-  --brand: var(--tdm-cobalt);
-  --brand-from: var(--tdm-cobalt-bright);
-  --brand-to: var(--tdm-cobalt);
-
-  /* Hero surfaces: a midnight-to-cobalt night sky. */
-  --hero-from: #0a1630;
-  --hero-to: var(--tdm-midnight);
-  --hero-foreground: #eef3f8;
-
+  --background: #17120f;
+  --foreground: #fff;
+  --card: #29231f;
+  --card-foreground: var(--foreground);
+  --popover: #302923;
+  --popover-foreground: var(--foreground);
+  --primary: #f0a45b;
+  --primary-foreground: #281b12;
+  --secondary: #40362e;
+  --secondary-foreground: var(--foreground);
+  --muted: #2e2722;
+  --muted-foreground: rgb(255 255 255 / 70%);
+  --accent: #493b30;
+  --accent-foreground: var(--foreground);
+  --border: var(--glass-line);
+  --input: #a4978c;
+  --ring: var(--primary);
+  --success: #34d399;
+  --success-foreground: #08271c;
+  --danger: #fb7185;
+  --danger-foreground: #300d16;
+  --destructive: #ff9eac;
+  --warning: #ffcc80;
+  --warning-foreground: var(--primary-foreground);
+  --highlight: #f5e7d6;
+  --highlight-foreground: var(--primary-foreground);
+  --highlight-ink: var(--primary);
+  --progress: var(--primary);
+  --brand: #924407;
+  --brand-from: #945020;
+  --brand-to: #623113;
+  --hero-from: #39291e;
+  --hero-to: var(--background);
+  --hero-foreground: var(--foreground);
   --glass: var(--glass-tint);
   --glass-border: var(--glass-line);
-  --shadow-color: 225 60% 1%;
+  --shadow-color: 24 35% 2%;
 
   --chart-1: #3987e5;
   --chart-2: #d95926;
@@ -355,8 +344,7 @@
   --sidebar-border: oklch(0.9 0.02 240 / 8%);
   --sidebar-ring: color-mix(in oklch, var(--tdm-cobalt-bright) 60%, transparent);
 
-  /* A faint cobalt top light for depth on the midnight canvas. */
-  --app-canvas-glow: color-mix(in oklch, var(--tdm-cobalt) 14%, transparent);
+  --app-canvas-glow: transparent;
 }
 
 @layer base {
@@ -366,7 +354,7 @@
   body {
     @apply bg-background text-foreground;
     font-variant-numeric: tabular-nums;
-    /* Canvas light: a soft sky wash (light) / faint cobalt top light (dark). */
+    /* Only light mode uses the sky wash. */
     background-image: radial-gradient(
       ellipse 100% 56% at 50% -16%,
       var(--app-canvas-glow),
@@ -378,15 +366,15 @@
   }
   html {
     @apply font-sans;
-    font-feature-settings: "cv11", "ss01";
+    --font-geist-sans: var(--font-manrope);
+    --font-space-grotesk: var(--font-manrope);
   }
 
-  /* Headings carry the display face: Space Grotesk, tight, medium weight —
-     character without shouting (DESIGN.md §Typography). */
   h1,
   h2,
   h3 {
     font-family: var(--font-heading);
+    line-height: 1.25;
     letter-spacing: -0.02em;
     font-weight: 600;
   }
