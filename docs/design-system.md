@@ -122,7 +122,7 @@ themes. Everything else consumes the semantic tokens below.
 | `hero-from` / `hero-to` / `hero-foreground` | `.bg-hero` overview surfaces | sky → secondary sky / deep blue | `#0A1630` → midnight / `#EEF3F8` |
 | `sidebar*` | navigation rail; active item = **solid cobalt pill** | white rail | midnight rail |
 | `success` / `danger` / `warning` | **profit / loss / caution** (unchanged financial language) | desaturated green/red/amber | lifted for dark |
-| `chart-1…5` | legacy series (being replaced by `viz-*`) | cobalt, soft blue, grey, loss, profit | same, dark steps |
+| `chart-1…5` | legacy series (being replaced by `viz-*`) | blue, orange, aqua, yellow, magenta | same, dark steps |
 | `viz-*` | data-visualization roles (marks only) | see §10 | see §10 |
 
 > **Colour distribution rule.** Midnight = dark foundation, nav, premium cards. **Cobalt = the only

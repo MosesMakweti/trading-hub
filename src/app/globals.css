@@ -221,12 +221,12 @@
   --glass-border: var(--glass-line);
   --shadow-color: 207 45% 40%;
 
-  /* Legacy chart-1…5 (prefer viz-*): cobalt primary, soft blue, grey, loss, profit. */
-  --chart-1: var(--tdm-cobalt);
-  --chart-2: #3a8bd0;
-  --chart-3: #8a9aab;
-  --chart-4: oklch(0.55 0.2 25);
-  --chart-5: oklch(0.52 0.12 158);
+  /* Legacy chart-1…5 (prefer viz-*): blue, orange, aqua, yellow, magenta. Use semantic tokens for P&L. */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
   /* Analytics colour language — chart MARKS only (lines, bars, fills, swatches),
      never text or UI chrome. Categorical order (validated with the dataviz
      validator, both modes — see docs/ANALYTICS_VISUALIZATION.md §2):
@@ -321,11 +321,11 @@
   --glass-border: var(--glass-line);
   --shadow-color: 225 60% 1%;
 
-  --chart-1: #3d7bea;
-  --chart-2: #8ec5ee;
-  --chart-3: #6b7a8a;
-  --chart-4: oklch(0.66 0.19 25);
-  --chart-5: oklch(0.72 0.13 158);
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
   /* Same order, stepped for the charcoal card (band ceiling L 0.70, so the
      categorical lime/sky are deeper; pure acid lime is --viz-highlight). */
   --viz-1: #3d7bea;
