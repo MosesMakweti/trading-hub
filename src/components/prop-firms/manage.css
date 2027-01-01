@@ -90,7 +90,7 @@
 .pa-panel a:hover,
 .pa-btn:hover {
   filter: brightness(1.18);
-  text-decoration: underline;
+  text-decoration: none;
 }
 .pa-line {
   height: 6px;

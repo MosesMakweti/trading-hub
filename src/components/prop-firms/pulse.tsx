@@ -54,7 +54,7 @@ export function Pulse({ rail = false }: { rail?: boolean }) {
             {alerts.length > 1 ? " +" + (alerts.length - 1) : ""}
           </summary>
           {alerts.map((a) => (
-            <Link className="block py-2 underline" key={a.href} href={a.href}>
+            <Link className="block py-2 workspace-action" key={a.href} href={a.href}>
               {a.text}
             </Link>
           ))}

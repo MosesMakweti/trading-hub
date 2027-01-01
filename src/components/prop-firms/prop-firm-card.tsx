@@ -231,7 +231,7 @@ export function PropFirmCard({ firm }: { firm: UserPropFirmDTO }) {
             ))}
           </div>
           {firm.accounts.length > 3 && (
-            <Link href={`/prop-firms/${firm.id}`} className="text-xs text-primary hover:underline">
+            <Link href={`/prop-firms/${firm.id}`} className="text-xs text-primary workspace-action">
               +{firm.accounts.length - 3} more account{firm.accounts.length - 3 === 1 ? "" : "s"}
             </Link>
           )}

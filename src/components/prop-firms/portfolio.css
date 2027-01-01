@@ -46,7 +46,7 @@
 .pm-list .pm-node>*{min-width:0}
 .pm-docs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 .pm-docs article{display:grid;gap:8px;overflow-wrap:anywhere}
-.pm-docs a,.pm-empty a{text-decoration:underline;text-underline-offset:3px}
+
 @media(prefers-reduced-motion:no-preference){
   .pm-node{transition:box-shadow .15s,border-color .15s}
   .pm-node:hover{border-color:#8dbeff;box-shadow:0 8px 24px #1558c92e}

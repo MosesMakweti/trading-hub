@@ -79,7 +79,7 @@ export function Accounts({ data }: { data: DeskBrief }) {
         </Link>
       ))}
       {data.accounts.length > 3 && (
-        <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
+        <Button variant="outline" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `All ${data.accounts.length} accounts`}
         </Button>
       )}

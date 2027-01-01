@@ -158,7 +158,7 @@ export function Journey({
             : practice
               ? reminders.practice
               : reminders.pass}{" "}
-          <Link className="underline" href="/today">
+          <Link className="workspace-action" href="/today">
             Review today’s plan
           </Link>
         </aside>

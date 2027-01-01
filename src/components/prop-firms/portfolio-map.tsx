@@ -185,7 +185,7 @@ export function PortfolioMap({nodes,owner}:{nodes:PortfolioNode[];owner:string})
                 <PropFirmLogo name={first.company} logoUrl={first.logo} accentColor={first.accent}/>
                 <strong>{first.company}</strong><span>{folded?"+":"−"}</span>
               </button>
-              <Link className="text-xs underline" href={first.firmHref??first.href}>Open firm ↗</Link><small>{items.length} accounts · {stages.flatMap(s=>{
+              <Link className="text-xs workspace-action" href={first.firmHref??first.href}>Open firm ↗</Link><small>{items.length} accounts · {stages.flatMap(s=>{
                 const count=items.filter(n=>n.stage===s).length;return count?[count+" "+s]:[]
               }).join(" · ")}</small>
               {totals(items).map(t=><dl key={t.currency}>

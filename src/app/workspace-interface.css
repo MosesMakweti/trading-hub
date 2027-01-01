@@ -59,25 +59,11 @@ html.dark .desk-nav {
   .desk-nav > button[data-slot=button], .desk-nav .desk-search { height: 40px; }
   .desk-nav .desk-profile { padding: 0; border: 0; }
 }
-html.dark body:has(.office-backdrop) .brief-dock {
-  background: transparent;
-  border-color: var(--hairline);
-}
 .dark .brief-heading .rail-title {
   font-weight: 650;
   font-size: 15px;
   letter-spacing: -.025em;
 }
-.dark .brief-heading { border-bottom: 1px solid var(--hairline); }
-.dark body :is(.brief-sheet,.brief-dock) .brief-stack > li[data-card] {
-  background: var(--row-light);
-  border-color: var(--hairline);
-  border-radius: var(--inset-radius);
-  box-shadow: none;
-  backdrop-filter: none;
-}
-.dark .brief-stack :is(a,summary):hover { color: var(--primary); }
-.dark .brief-stack [aria-expanded=false] { color: var(--muted-foreground); }
 .dark body :is([data-slot=dialog-content],[data-slot=sheet-content],[data-slot=alert-dialog-content],
  [data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=context-menu-content],
  [data-slot=popover-content],[data-slot=tooltip-content],[data-slot=dropdown-menu-sub-content],[data-slot=context-menu-sub-content]) {
@@ -406,3 +392,51 @@ html.dark body :is(a,button,input,textarea,select,summary,[tabindex]):focus-visi
 .dark .desk-content .pm-node:is(:focus-within,:has([data-match=true])) { border-color: var(--primary); }
 .dark .desk-content .pm-node :is(small,dt,.pm-account > span) { color: var(--muted-foreground); }
 .dark .desk-content .pm-node progress, .dark .pa-form input[type=checkbox] { accent-color: var(--primary); }
+
+/* Action surfaces sit on top of glass without adding another blur layer. */
+body :is(.workspace-action, .pm-docs a, .pm-empty a, .pf-lib footer a,
+  .pf-brief details a, .brief-stack a, .brief-stack summary,
+  .brief-heading button, .brief-tools button, .brief-sheet [data-slot="sheet-close"],
+  .brief-stack button:is([aria-controls], [aria-keyshortcuts])) {
+  max-width: 100%;
+  min-height: 34px;
+  border-radius: 10px;
+  color: var(--foreground);
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px #ffffff14, 0 2px 4px #0001;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--foreground);
+    background-color: color-mix(in srgb, var(--primary) 18%, var(--card));
+    border-color: color-mix(in srgb, var(--primary) 64%, transparent);
+    text-decoration: none;
+  }
+  &:active:not(:disabled) { box-shadow: inset 0 2px 4px #0003; }
+  &:focus-visible { outline: 2px solid var(--glass-focus); outline-offset: 2px; }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+  @media (pointer: coarse) { min-height: 44px; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+}
+
+body :is(.workspace-action, .pm-docs a, .pm-empty a, .pf-lib footer a,
+  .pf-brief details a, .brief-stack a:not(.brief-row), .brief-tools button:first-of-type) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  font-size: .8125rem;
+  line-height: 1.35;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--card));
+  border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+}
+body .brief-stack a.brief-row { padding-inline: 8px; }
+body .brief-stack a:not(.brief-row) { width: 100%; }
+body .pf-lib footer a { margin-top: 6px; }

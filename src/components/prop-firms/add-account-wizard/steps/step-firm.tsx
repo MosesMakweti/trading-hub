@@ -33,7 +33,7 @@ export function StepFirm({
         <p className="text-sm text-muted-foreground">
           You don&apos;t have any prop firms yet — add one first, then come back to create an account for it.
         </p>
-        <Link href="/prop-firms" className="text-sm font-medium text-primary hover:underline">
+        <Link href="/prop-firms" className="text-sm font-medium text-primary workspace-action">
           Go to Prop Firms
         </Link>
       </div>

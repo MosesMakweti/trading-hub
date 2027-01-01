@@ -237,7 +237,7 @@ export function AddPropFirmDialog({
                   ))
                 )}
               </div>
-              <button type="button" onClick={goCustom} className="text-xs text-primary hover:underline">
+              <button type="button" onClick={goCustom} className="text-xs text-primary workspace-action">
                 Can&apos;t find your firm? Add a custom one.
               </button>
               {errors.directoryEntryId && <p className="text-xs text-danger">{errors.directoryEntryId.message}</p>}

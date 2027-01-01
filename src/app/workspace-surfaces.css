@@ -25,21 +25,6 @@ html.dark body :is(.suite-scroll,.analysis-scroll,.lab-studio,.research-scroll,.
 .dark body .growth { --accent-ink: var(--primary); }
 
 /* Rails and groups arrange cards. Only the individual cards have depth. */
-.dark body .brief-dock {
-  background: var(--background);
-  box-shadow: none;
-  backdrop-filter: none;
-  border-color: transparent;
-}
-.dark body .brief-stack > li[data-card]:not([data-lifting=true]) {
-  background: var(--glass-plane);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  border: 1px solid var(--glass-line);
-  box-shadow: var(--glass-shadow);
-}
-.dark .brief-stack > li[data-card]::before { content: none; }
-.dark body .brief-sheet[data-slot=sheet-content] { background: var(--glass-overlay); }
 .dark body .brief-stack > li[data-card] :is(.glass,.glass-card),
 .dark body .growth-banner > :is(figure,.goal-guide) {
   background: transparent;
