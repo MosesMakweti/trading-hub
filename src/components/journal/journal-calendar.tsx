@@ -114,7 +114,7 @@ export function JournalCalendar({
           today={today}
           onMonthChange={setMonth}
           onDayClick={goToDay}
-          className="glass w-full max-w-none rounded-2xl p-2 [--cell-size:2.75rem] sm:p-4 sm:[--cell-size:3.5rem] lg:[--cell-size:4.5rem]"
+          className="journal-month glass glass-solid w-full max-w-none rounded-2xl p-2 [--cell-size:2.75rem] sm:p-4 sm:[--cell-size:3.5rem] lg:[--cell-size:4.5rem]"
           classNames={{ months: run ? "w-full" : "relative w-full", month: "w-full", month_grid: "w-full" }}
           components={{
             DayButton: (props) => (

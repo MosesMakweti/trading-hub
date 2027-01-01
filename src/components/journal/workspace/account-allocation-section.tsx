@@ -123,7 +123,7 @@ function LiveAccountAllocationSection({
                 if (id) set({ ...draft, [id]: "" });
               }}
             >
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger aria-label="Add Account" className="h-9 text-xs">
                 <Plus className="size-4" />
                 Add Account
               </SelectTrigger>

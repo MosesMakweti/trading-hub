@@ -72,7 +72,7 @@ export function JournalDayButton({
       variant="ghost"
       size="icon"
       className={cn(
-        "relative flex aspect-square size-auto w-full flex-col items-center justify-center gap-0.5 border border-foreground/10 font-normal transition-colors hover:border-foreground/25",
+        "journal-date relative flex aspect-square size-auto w-full flex-col items-center justify-center gap-0.5 border border-foreground/10 font-normal transition-colors hover:border-foreground/25",
         modifiers.today && "ring-1 ring-inset ring-primary/50",
         modifiers.outside && "text-muted-foreground opacity-40",
         !inRange && "pointer-events-none border-transparent text-muted-foreground/40",

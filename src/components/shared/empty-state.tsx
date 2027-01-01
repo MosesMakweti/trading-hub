@@ -41,7 +41,7 @@ export function EmptyState({
     );
   }
   return (
-    <div className={cn("glass relative isolate flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl px-6 py-8 sm:py-12 text-center", className)}>
+    <div className={cn("empty-invitation glass relative isolate flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl px-6 py-8 sm:py-12 text-center", className)}>
       <EmptyMotif />
       <div className="relative mb-1 flex size-16 items-center justify-center">
         <div aria-hidden className="absolute inset-0 rounded-2xl bg-primary/12 ring-1 ring-primary/25" />

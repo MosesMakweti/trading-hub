@@ -283,7 +283,7 @@
   --secondary: #40362e;
   --secondary-foreground: var(--foreground);
   --muted: #2e2722;
-  --muted-foreground: rgb(255 255 255 / 70%);
+  --muted-foreground: #d0c3b8;
   --accent: #493b30;
   --accent-foreground: var(--foreground);
   --border: var(--glass-line);

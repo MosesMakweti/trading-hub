@@ -109,7 +109,7 @@ export function Topbar({
         className="desk-search group flex h-9 min-w-0 items-center gap-2 rounded-lg border border-border bg-background/50 px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:border-ring/40 hover:text-foreground"
       >
         <Search className="size-4" />
-        <span className="flex-1 text-left">Search…</span>
+        <span className="flex-1 text-left">Search workspace</span>
         <kbd className="pointer-events-none hidden items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
           ⌘K
         </kbd>
@@ -121,7 +121,7 @@ export function Topbar({
       <ThemeToggle />
 
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button aria-label="Account menu" variant="ghost" className="gap-2 px-2" />}>
+        <DropdownMenuTrigger render={<Button aria-label="Account menu" variant="ghost" className="desk-profile gap-2 px-2" />}>
           <Avatar className="size-7">
             <AvatarFallback className="text-xs">{initialsFrom(user.name, user.email)}</AvatarFallback>
           </Avatar>

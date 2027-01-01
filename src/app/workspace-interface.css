@@ -1,0 +1,400 @@
+/* Shared shell and portal surfaces. Keep the top-bar height in sync with
+   the scrollports, and never put a second blur on a rail's children. */
+.dark {
+  --hairline: rgb(255 241 222 / 12%);
+  --row-light: rgb(255 228 202 / 7%);
+  --control-edge: rgb(255 237 221 / 26%);
+  --menu-depth: 0 16px 44px #100a0870, inset 0 1px var(--glass-edge);
+}
+html.dark .desk-nav {
+  background: var(--glass-navigation);
+  box-shadow: inset 0 -1px var(--hairline), 0 5px 24px #100b0829;
+  border-bottom: 0;
+}
+.dark :is(.desk-nav,.entry-story,.entry-studio) .brand-chip {
+  background: var(--highlight);
+  color: var(--primary-foreground);
+  box-shadow: inset 0 1px #fff8, 0 3px 10px #0002;
+  border-radius: 10px;
+}
+.dark .desk-nav > a { letter-spacing: -.035em; }
+.dark .desk-nav .desk-links {
+  border-radius: 99px;
+  background: rgb(12 9 7 / 56%);
+  border-color: var(--hairline);
+}
+.dark .desk-nav .desk-links a {
+  border-radius: inherit;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.dark .desk-links a:hover { color: var(--foreground); }
+.dark .desk-nav .desk-links a[aria-current] {
+  background: var(--highlight);
+  color: var(--primary-foreground);
+  box-shadow: inset 0 1px white, 0 2px 8px #0004;
+}
+.dark .desk-nav button[data-rail-trigger][aria-expanded=true] {
+  color: var(--primary);
+  background: color-mix(in srgb,var(--primary) 13%,transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--primary) 25%,transparent);
+}
+.dark .desk-nav :is(.desk-search,.desk-profile) {
+  border-radius: 99px;
+  background: var(--glass-field);
+  border: 1px solid var(--glass-line);
+  font-size: 13px;
+}
+.desk-search span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dark .desk-profile [data-slot=avatar-fallback] { background: var(--highlight); color: var(--primary-foreground); }
+.dark .desk-nav :is(.desk-search,.desk-profile):hover { border-color: var(--primary); }
+@media (min-width: 1500px) {
+  .desk-links a { padding-inline: 13px; }
+}
+@media (max-width: 915px) {
+  .desk-nav .desk-links a { min-height: 38px; }
+  .desk-nav .desk-links svg { width: 18px; height: 18px; }
+}
+@media (max-width: 630px) {
+  .desk-nav > button[data-slot=button], .desk-nav .desk-search { height: 40px; }
+  .desk-nav .desk-profile { padding: 0; border: 0; }
+}
+html.dark body:has(.office-backdrop) .brief-dock {
+  background: rgb(24 18 14 / 65%);
+  border-color: var(--hairline);
+}
+.dark .brief-heading .rail-title {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -.025em;
+}
+.dark .brief-heading { border-bottom: 1px solid var(--hairline); }
+.dark body :is(.brief-sheet,.brief-dock) .brief-stack > li[data-card] {
+  background: var(--row-light);
+  border-color: var(--hairline);
+  border-radius: var(--inset-radius);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.dark .brief-stack :is(a,summary):hover { color: var(--primary); }
+.dark .brief-stack [aria-expanded=false] { color: var(--muted-foreground); }
+.dark body :is([data-slot=dialog-content],[data-slot=sheet-content],[data-slot=alert-dialog-content],
+ [data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=context-menu-content],
+ [data-slot=popover-content],[data-slot=tooltip-content],[data-slot=dropdown-menu-sub-content],[data-slot=context-menu-sub-content]) {
+  background: var(--glass-overlay);
+  border: 1px solid var(--glass-line);
+  color: var(--foreground);
+  box-shadow: var(--menu-depth);
+}
+.dark [data-slot=tooltip-content] { font-size: .8125rem; line-height: 1.4; }
+.dark :is([data-slot=dialog-title],[data-slot=sheet-title],[data-slot=alert-dialog-title]) {
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.28;
+}
+.dark :is([role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=option]):not([data-variant=destructive]) {
+  border-radius: 8px;
+  min-height: 34px;
+}
+.dark :is([role=menuitem],[role=option]):not([data-variant=destructive])[data-highlighted] {
+  background: var(--highlight);
+  color: var(--primary-foreground);
+}
+.dark [data-sonner-toaster] [data-sonner-toast][data-styled=true] {
+  background: var(--glass-overlay);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--menu-depth);
+  color: var(--foreground);
+  border-radius: var(--inset-radius);
+}
+.dark [data-sonner-toast][data-type=error] [data-icon] { color: var(--danger); }
+.dark [data-sonner-toast][data-type=success] [data-icon] { color: var(--success); }
+
+/* Input boundaries and states apply to both Base UI and native trade forms. */
+.dark :is([data-slot=input],[data-slot=textarea],[data-slot=select-trigger],.j-form select,.pref-nav select):not([aria-invalid=true]) {
+  border-color: var(--control-edge);
+  background-color: var(--glass-field);
+  box-shadow: inset 0 2px 4px #0002;
+}
+.dark :is(input,textarea,select,[role=combobox])[aria-invalid=true] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb,var(--danger) 20%,transparent);
+}
+.dark :is(input[type=checkbox],input[type=radio]) { accent-color: var(--primary); }
+.dark :is([data-slot=checkbox],[data-slot=switch]):not([data-checked]) { border-color: var(--control-edge); }
+.dark [data-slot=button] { font-weight: 600; letter-spacing: -.012em; }
+.dark [data-slot=button]:disabled { cursor: not-allowed; }
+.dark [data-slot=tabs-list] { background: var(--glass-field); box-shadow: inset 0 0 0 1px var(--hairline); }
+.dark [data-slot=tabs-trigger][data-active] { background: var(--highlight); color: var(--primary-foreground); }
+.dark [data-slot=progress] { background-color: var(--row-light); }
+.dark [data-slot=badge] { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.dark [data-slot=skeleton] { background: var(--row-light); }
+.dark .empty-invitation { background: var(--glass-secondary); }
+.dark .empty-invitation p { line-height: 1.6; }
+html.dark body :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+.dark :where(.desk-content,[role=dialog]) table {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.dark .desk-content table:not([role=grid]) thead th {
+  background-color: var(--glass-solid);
+  color: var(--muted-foreground);
+  letter-spacing: .02em;
+  font-weight: 600;
+}
+.dark .desk-content tbody tr:focus-within { background-color: var(--row-light); }
+@media (hover:hover) {
+  .dark .desk-content table:not([role=grid]) tbody tr:hover { background-color: var(--row-light); }
+}
+@media (max-width: 640px) {
+  :is(form,[role=dialog],.desk-content) :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+    font-size: 16px;
+  }
+  .dark :is([role=menuitem],[role=option],[role=menuitemcheckbox],[role=menuitemradio]) { min-height: 42px; }
+  [data-slot=dialog-footer] [data-slot=button] { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.desk-nav,.desk-content,.entry-studio,[role=dialog],[role=menu],[data-sonner-toaster]) * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Entry uses the built-in study without looking up any user preference. */
+.dark .entry-studio {
+  background: linear-gradient(#17120fa6,#17120fdb), url("/art/office-walnut-960.webp") center / cover;
+}
+.dark .entry-story > div:first-child {
+  background: linear-gradient(90deg,#130e0ae8,#18110b78), url("/art/office-walnut-1600.webp") 17% center / cover;
+}
+.dark .entry-story .aurora-orb { display: none; }
+.dark .entry-story > svg { opacity: .14; }
+.dark .entry-story .text-white\/70, .dark .entry-story .text-white\/60 { color: #f1e7dd; }
+.dark .entry-studio .glass-elevated { box-shadow: var(--menu-depth); }
+@media (min-width:1024px) {
+  .dark .entry-studio { background: var(--background); grid-template-columns: 1.08fr 1fr; }
+}
+
+/* Headings stay on the workspace floor. Only important readings get a panel. */
+.workspace-kicker, .dark body :is(.j-label,.lab-kicker,.bt-kicker,.desk-label,.suite-label,.suite-title > span:first-child) {
+  color: var(--primary);
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: .135em;
+  text-transform: uppercase;
+}
+.workspace-kicker { display: block; margin-bottom: 5px; }
+.dark body :is(.dash-header,.suite-title,.archive-head,.desk-intro,.lab-heading,.growth-head,
+ .journal-intro,.bt-heading,.mind-heading,.analysis-status,.reports header) h1 {
+  font-family: var(--font-manrope),sans-serif;
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.dark body :is(.dash-section,.section-row,.desk-heading,.lab-heading,.archive-section,.office-panel) h2 {
+  font-weight: 650;
+  letter-spacing: -.028em;
+  line-height: 1.28;
+}
+.dark body :is(.analysis-scroll,.journal-scroll,.live-desk,.lab-studio,.suite-scroll,.bt-scroll,.growth-scroll,.archive-scroll,.mind-scroll,.dash-root) {
+  --workspace-label: var(--muted-foreground, #d0c3b8);
+  --muted-foreground: #d0c3b8;
+  --quiet: var(--muted-foreground);
+}
+.dark body :is(.suite-status,.journal-status,.bt-status,.desk-status,.research-status,.growth-status,.analysis-status,.mind-status,.archive-status) {
+  border-color: var(--hairline);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Performance overview and detailed statement */
+.dark .dash-root .dash-header h1 { font-size: clamp(1.6rem,3.1cqi,2.15rem); }
+.dark .dash-frame .day-result {
+  background: var(--glass-navigation);
+  border-color: var(--hairline);
+  padding-block: 12px;
+}
+.dark .dash-root #performance .overview-figures > .glass {
+  background: var(--glass-elevated);
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.dark .dash-root #performance .overview-figures > .overview-net {
+  background: color-mix(in srgb, var(--primary) 11%,var(--glass-navigation));
+  border-color: color-mix(in srgb,var(--primary) 45%,transparent);
+}
+.dark #performance .overview-figures h3 { justify-content: space-between; flex-direction: row-reverse; }
+.dark #performance .overview-figures strong { margin-block: 5px 0; font-weight: 650; }
+.dark #performance .overview-figures small { margin-top: auto; line-height: 1.4; }
+.dark .dash-root .dash-section h2 { font-size: 1.14rem; }
+.dark .dash-root .dash-section h3, .dark .dash-ledger figcaption { font-weight: 650; }
+.dark .dash-ledger .ledger-axis, .dark .dash-ledger .ledger-dates { color: var(--muted-foreground); }
+.dark .dash-frame .dash-recent tbody td { padding-block: 13px; border-color: var(--hairline); }
+.dark .dash-root .dash-group details > summary { padding-block: 9px; color: var(--highlight); }
+@container desk (min-width: 855px) {
+  #performance .overview-figures { grid-template-columns: 1.24fr repeat(3,minmax(0,1fr)); }
+  #performance .overview-charts { grid-template-columns: minmax(0,1.9fr) minmax(302px,1fr); }
+}
+@container desk (max-width: 530px) {
+  .dash-header .workspace-kicker { font-size: 10px; }
+  .dark #performance .overview-figures h3 svg { width: 14px; }
+  .dark #performance .overview-figures h3 { flex-wrap: wrap-reverse; }
+}
+
+/* Archive, month grid, trade entry, detail and media review */
+.dark .journal-scroll .journal-intro dl > div,
+.dark .journal-scroll .journal-record .j-brief dl > div {
+  background: var(--glass-elevated);
+  border-color: var(--hairline);
+  font-variant-numeric: tabular-nums;
+}
+.dark .journal-intro dl dd { font-weight: 650; letter-spacing: -.025em; }
+.dark .journal-scroll .trade-history-stack .j-search-panel {
+  background: var(--glass-navigation);
+  border-radius: var(--panel-radius);
+}
+.dark .journal-scroll .j-table :is(th,td) { border-color: var(--hairline); padding-block: 14px; }
+.dark .j-table :is(.money,.tabular-nums), .dark .j-ticket dd { font-weight: 620; }
+.dark .journal-book .j-tabs, .dark .journal-scroll .j-modes, .dark .trade-direction {
+  background: var(--glass-field);
+  border-radius: 99px;
+}
+.dark .journal-scroll .j-tabs button, .dark .trade-direction label { border-radius: 99px; }
+.dark .journal-scroll :is(.j-tabs,.j-pager,.j-sections nav) button { min-height: 38px; }
+.dark .journal-scroll .j-sections nav, .dark .j-save {
+  background-color: var(--glass-navigation);
+  border-color: var(--glass-line);
+}
+.dark .j-form[data-trade-editor] :is(legend,h2,h3) { letter-spacing: -.018em; font-weight: 650; }
+.dark .j-form[data-trade-editor] .trade-direction label { padding-block: 9px; }
+.dark .j-form :is(input,select,textarea):not([type=radio],[type=checkbox],[type=range]) { min-height: 40px; }
+.dark .journal-month { font-variant-numeric: tabular-nums; }
+.dark .journal-month .journal-date { border-radius: 10px; }
+.dark .journal-month .journal-date:hover { box-shadow: inset 0 0 0 1px var(--primary); }
+.dark .journal-month [data-today=true] { outline: 2px solid var(--primary); outline-offset: -2px; }
+.dark .archive-view :is(.archive-toolbar,.archive-strip) { border-color: var(--glass-line); }
+.dark .archive-card { background-color: var(--glass-solid); box-shadow: var(--glass-shadow); }
+.dark .archive-card img { border-radius: inherit; }
+
+/* Analysis and research. Keep chart colours tied to their series. */
+.dark body :is(.reports,.bt-inspect,.lab-studio,.growth) .recharts-cartesian-axis-tick-value {
+  fill: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.dark body .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: var(--glass-overlay) !important;
+  border: 1px solid var(--glass-line) !important;
+  border-radius: var(--inset-radius);
+  box-shadow: var(--menu-depth);
+}
+.dark body :is(.reports,.trade-history-stack) .result-focus {
+  background: var(--glass-navigation);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+.dark body :is(.reports,.trade-history-stack) .metric-band article {
+  border-color: var(--hairline);
+  background: var(--glass-elevated);
+}
+.dark body .reports .report-controls { padding: 7px; gap: 8px; }
+.dark .reports .report-chip { border-radius: 99px; }
+.dark .reports .report-stack > section + section { margin-top: var(--section-gap); }
+.dark .lab-studio .lab-tools, .dark .bt-scroll .bt-nav { gap: 8px; }
+.dark .lab-studio .lab-sort, .dark .lab-studio .lab-row { border-color: var(--hairline); }
+.dark body .lab-studio :is(.lab-feature,.lab-card), .dark body .bt-scroll .bt-start {
+  background: var(--glass-elevated);
+  border-inline-start: 3px solid var(--primary);
+}
+.dark .lab-studio details.lab-sheet > summary { color: var(--highlight); padding-block: 5px; }
+.dark .lab-studio .lab-card[data-archived=true] { border-inline-start-color: var(--muted-foreground); }
+.dark .bt-inspect :is(th,td), .dark .bt-replay :is(input,select) { font-variant-numeric: tabular-nums; }
+.dark .bt-scroll .bt-tools { row-gap: 10px; }
+.dark .bt-scroll .bt-heading h1 { letter-spacing: -.04em; }
+
+/* Trading day, account progression, firms and personal workspaces */
+.dark body .live-desk .desk-banner, .dark body .growth .growth-banner,
+.dark body .mind-work .mind-hero { background: var(--glass-elevated); }
+.dark .desk-body .desk-steps { padding: 6px; gap: 5px; }
+.dark .desk-body .desk-steps button { min-height: 48px; }
+.dark .desk-body .desk-steps button:not([aria-current])[data-done=true] > span {
+  color: var(--success);
+  border-color: currentColor;
+  background: transparent;
+}
+.dark .desk-layout .desk-brief { border-color: var(--hairline); background: var(--glass-solid); }
+.dark .desk-body .desk-heading { border-top: 1px solid var(--hairline); padding-top: 18px; }
+.dark .desk-body .desk-label { font-weight: 700; }
+.dark .desk-body .desk-main fieldset { min-inline-size: 0; }
+.dark .growth :is(.account-metrics,.funding-record,.capital-hero,.milestone-feature) {
+  font-variant-numeric: tabular-nums;
+  border-color: var(--hairline);
+}
+.dark .growth .portfolio-card summary, .dark .performance-detail summary { min-height: 40px; }
+.dark :is(.pm-node,.pa-row,.pf-panel,.pm-totals,.pf-tools,.pm-list) { border-color: var(--hairline); }
+.dark .mind-work .mind-card { display: flex; flex-direction: column; gap: 10px; }
+.dark .mind-work .mind-card > :last-child { margin-top: auto; }
+.dark .mindset-session .session-stage { color: var(--foreground); }
+.dark .suite-scroll .pref-nav { padding: 6px; }
+.dark .suite-scroll .pref-nav select { min-height: 44px; }
+.dark .suite-scroll .pref-profile > span { border-radius: 50%; box-shadow: 0 0 0 4px var(--row-light); }
+.dark .suite-scroll .pref-grid > div > a { border-color: var(--hairline); }
+.dark .suite-scroll .office-panel .office-choice { border-radius: 12px; }
+.dark .suite-scroll .office-panel .office-choice[aria-pressed=true] { outline-offset: 3px; }
+@media (min-width: 900px) {
+  .dark .suite-scroll .office-panel { padding: 22px; }
+}
+@media (max-width: 640px) {
+  .dark .desk-body .desk-steps { scroll-padding-inline: 8px; }
+  .dark .desk-body .desk-steps button { scroll-snap-align: start; }
+  .dark .journal-scroll .j-ticket dl { row-gap: 10px; }
+  .dark .journal-scroll .j-ticket { background: var(--glass-solid); }
+  .dark .journal-month .journal-date { border-radius: 6px; }
+  .dark .lab-studio .lab-tools { flex-wrap: wrap; }
+  .dark .suite-scroll .pref-grid { row-gap: 22px; }
+}
+
+/* Carry the semantic palette through the older fixed-colour illustrations.
+   Status-specific prices, risk indicators and exposure colours stay intact. */
+.dark .growth .growth-banner small,
+.dark .growth .growth-banner a:not([aria-current]),
+.dark .mind-work .mind-hero small { color: var(--highlight); }
+.dark .growth .cabinet-summary circle:last-child { stroke: var(--primary); }
+.dark .mind-work .mind-start:hover { box-shadow: var(--glass-shadow); }
+.dark .lab-card .lab-contours path { stroke: var(--primary); }
+.dark .lab-card .lab-contours path[stroke-width="2"] { stroke: var(--highlight); }
+.dark .desk-content .rr-range i { background: var(--primary); }
+.dark .desk-content .rate-dial { stroke: var(--primary); }
+.dark .desk-content .result-focus > strong.money { text-shadow: none; }
+.dark .live-desk .desk-body > .result-focus {
+  margin-block: 14px;
+  padding: clamp(16px,2vw,24px);
+  border-block: 1px solid var(--hairline);
+  background: var(--glass-navigation);
+  border-radius: var(--panel-radius);
+}
+.dark .live-desk .desk-body > .result-focus strong.money { font-size: clamp(1.9rem,3.3vw,3.4rem); }
+.dark .desk-content :is(.pm-viewport,.pm-list) {
+  background: var(--glass-field);
+  border-color: var(--glass-line);
+  color: var(--foreground);
+}
+.dark .pm-world { background: radial-gradient(var(--glass-line) .85px, transparent 1px) 0 0/18px 18px; }
+.dark .pm-world > svg { stroke: var(--muted-foreground); }
+.dark .pm-world > svg path:last-child { stroke: var(--primary); }
+.dark .desk-content .pm-node {
+  background: var(--glass-solid);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+.dark .desk-content .pm-node:is(:focus-within,:has([data-match=true])) { border-color: var(--primary); }
+.dark .desk-content .pm-node :is(small,dt,.pm-account > span) { color: var(--muted-foreground); }
+.dark .desk-content .pm-node progress, .dark .pa-form input[type=checkbox] { accent-color: var(--primary); }

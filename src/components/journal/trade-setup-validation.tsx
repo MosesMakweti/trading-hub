@@ -179,7 +179,7 @@ export function TradeSetupValidationSection({
             value={field.value ?? NO_SETUP_TYPE}
             onValueChange={(v) => field.onChange(v === NO_SETUP_TYPE ? null : v)}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger aria-label="Setup type" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -408,7 +408,7 @@ function OverridePanel({ control, onCancel }: { control: Control<TradeFormValues
         name="setupOverrideReason"
         render={({ field }) => (
           <Select items={OVERRIDE_REASONS} value={field.value ?? ""} onValueChange={(v) => field.onChange(v || null)}>
-            <SelectTrigger className="h-8 w-full text-xs">
+            <SelectTrigger aria-label="Setup override reason" className="h-8 w-full text-xs">
               <SelectValue placeholder="Select a reason…" />
             </SelectTrigger>
             <SelectContent>

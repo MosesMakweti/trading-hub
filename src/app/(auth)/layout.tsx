@@ -4,7 +4,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen w-full lg:grid-cols-2">
+    <div className="entry-studio grid min-h-screen w-full lg:grid-cols-2">
       <AuthBrandPanel />
 
       <div className="relative isolate flex flex-col items-center justify-center overflow-hidden px-4 py-20 sm:px-10">
@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </span>
         </div>
 
-        <div className="glass w-full max-w-md rounded-3xl p-6 sm:p-9">{children}</div>
+        <div className="glass glass-elevated w-full max-w-md rounded-3xl p-6 sm:p-9">{children}</div>
       </div>
     </div>
   );

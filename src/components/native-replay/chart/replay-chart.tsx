@@ -277,7 +277,7 @@ const ReplayChartInner = forwardRef<ReplayChartHandle, Props>(function ReplayCha
     series: () => seriesRef.current,
   }));
 
-  return <div ref={containerRef} className="absolute inset-0" role="img" aria-label="Replay price chart (candlesticks); the latest values are summarised above the chart." />;
+  return <div ref={containerRef} className="absolute inset-0" role="group" aria-label="Replay price chart (candlesticks); the latest values are summarised above the chart." />;
 });
 
 /** Memoised: parent re-renders (legend, clock text) never touch the chart. */

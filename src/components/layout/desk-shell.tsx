@@ -136,7 +136,7 @@ export function DeskShell({ user }: { user: { id: string; name?: string | null; 
               aria-label={title}
             >
               <div className="brief-heading">
-                <h2>{title}</h2>
+                <h2 className="rail-title">{title}</h2>
                 {density}
                 <Button
                   size="icon"

@@ -86,6 +86,7 @@ export default async function DashboardPage({
         <FadeIn className="dash-frame">
           <header className="dash-header">
             <div>
+              <span className="workspace-kicker">Dashboard</span>
               <h1>{user.name ? "Welcome, " + user.name : "Welcome back"}</h1>
               <p>
                 {formatDateKeyLong(today)}

@@ -1,3 +1,5 @@
+import { BackgroundPicker } from "@/components/settings/background-picker";
+import { getBackground } from "@/server/services/workspace-background";
 import Link from "next/link";
 import {
   ChevronRight,
@@ -68,7 +70,8 @@ const AREAS: {
 
 export default async function PreferencesPage() {
   const user = await requireUser();
-  const [timezone, psychologyReset, celebrations] = await Promise.all([
+  const [background, timezone, psychologyReset, celebrations] = await Promise.all([
+    getBackground(user.id),
     getTraderTimezoneState(user.id),
     getPsychologyResetPreference(user.id),
     getCelebrationPreferences(user.id),
@@ -79,6 +82,7 @@ export default async function PreferencesPage() {
         <span>Preferences</span>
         <h1>Your workspace</h1>
       </header>
+      <BackgroundPicker key={background.revision} initial={background} />
       <div className="pref-grid">
         <div className="space-y-4">
           <section className="pref-profile glass panel">

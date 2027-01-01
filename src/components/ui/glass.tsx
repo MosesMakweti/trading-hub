@@ -3,6 +3,8 @@ import { cn } from "@/lib/utils";
 
 const materials = {
   primary: "glass",
+  elevated: "glass glass-elevated",
+  navigation: "glass glass-navigation",
   secondary: "glass glass-secondary",
   solid: "glass glass-solid",
   floating: "glass-strong",

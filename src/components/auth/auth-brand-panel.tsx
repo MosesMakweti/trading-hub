@@ -45,7 +45,7 @@ export function AuthBrandPanel() {
   };
 
   return (
-    <div className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+    <div className="entry-story relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
       {/* The illustration stays dark in both themes. */}
       <div aria-hidden className="absolute inset-0 -z-30 bg-brand-midnight dark:bg-background" />
 

@@ -1,3 +1,4 @@
+import { getBackground } from "@/server/services/workspace-background";
 import { requireUser } from "@/server/guards";
 import { AppBackdrop } from "@/components/layout/app-backdrop";
 import { DeskShell } from "@/components/layout/desk-shell";
@@ -11,7 +12,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   // Optional Trading Psychology Reset: OFF (the default) → nothing renders.
   // A failure here never takes the app down.
-  const [psychologyReset, celebrationPrefs] = await Promise.all([
+  const [background, psychologyReset, celebrationPrefs] = await Promise.all([
+    getBackground(user.id),
     getPsychologyResetState(user.id).catch((e) => {
       console.error("[psychology-reset] state load failed", e);
       return { enabled: false, session: null };
@@ -22,8 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      {/* Decorative studio-spotlight layer behind the whole app (see AppBackdrop). */}
-      <AppBackdrop />
+      <AppBackdrop selection={background.selection} customUrl={background.customUrl ?? undefined} />
       <DeskShell key={user.id} user={{ id: user.id, name: user.name, email: user.email }} />
       <main className="desk-content min-w-0 flex-1 pt-14">
         <div className="flex-1 p-6">{children}</div>

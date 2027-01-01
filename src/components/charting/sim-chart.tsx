@@ -425,7 +425,7 @@ const SimChartInner = forwardRef<SimChartHandle, Props>(function SimChart(props,
     element: () => containerRef.current,
   }));
 
-  return <div ref={containerRef} className="absolute inset-0" role="img" aria-label="Price chart; values for the bar under the pointer are shown in the legend above the chart." />;
+  return <div ref={containerRef} className="absolute inset-0" role="group" aria-label="Price chart; values for the bar under the pointer are shown in the legend above the chart." />;
 });
 
 /** Memoised: legend/clock re-renders in the parent never touch the chart. */

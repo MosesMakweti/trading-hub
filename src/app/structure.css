@@ -1,4 +1,5 @@
 @import "./workspace-surfaces.css";
+@import "./workspace-interface.css";
 /* Shared geometry. Theme scopes supply the surface and ink colours. */
 :root {
   --panel-radius: var(--glass-radius-panel);

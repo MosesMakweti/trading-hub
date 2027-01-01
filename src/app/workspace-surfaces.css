@@ -92,7 +92,7 @@ html.dark body :is(.suite-scroll,.analysis-scroll,.lab-studio,.research-scroll,.
   border-color: currentColor;
 }
 .dark .pref-profile > span { background: var(--highlight); color: var(--primary-foreground); }
-.dark body .suite-scroll[data-area=settings] .glass { background: var(--glass-plane); }
+.dark body .suite-scroll[data-area=settings] .glass:where(:not(.glass-elevated)) { background: var(--glass-plane); }
 .dark body .suite-scroll[data-area=settings] .glass:has(form) { background: var(--glass-solid); }
 
 /* A grid of panels never needs a second frame. Retain sticky surfaces,
@@ -224,3 +224,91 @@ html.dark body :is(.suite-scroll,.analysis-scroll,.lab-studio,.research-scroll,.
   background: var(--highlight);
 }
 .dark .reports .visual-row article { background: var(--glass-plane); }
+
+/* Single fixed photo behind the authenticated shell. Keep chart canvases,
+   sticky headers and trading controls on their existing opaque surfaces. */
+body:has(.office-backdrop) { isolation: isolate; }
+.office-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--background);
+}
+.office-backdrop img {
+  object-fit: cover;
+  object-position: center;
+}
+.office-shade {
+  position: absolute;
+  inset: 0;
+  background: #100b08;
+}
+html body:has(.office-backdrop) :is(.suite-scroll, .dash-root, .analysis-scroll,
+  .lab-studio, .research-scroll, .live-desk, .growth-scroll, .mind-scroll,
+  .bt-scroll, .bt-replay, .journal-scroll, .archive-scroll) {
+  background: transparent;
+}
+html.dark body:has(.office-backdrop) .brief-dock {
+  background: rgb(23 18 15 / 32%);
+}
+html.dark .office-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #17120f8a, #17120f99 32% 68%, #17120f8a);
+}
+html:not(.dark) .office-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(250 246 240 / 85%);
+}
+@media (max-width: 700px) {
+  html.dark .office-backdrop::after { background: #17120f8a; }
+}
+
+.office-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  gap: 8px;
+  overflow: hidden;
+  min-height: 108px;
+  aspect-ratio: 1.72;
+  width: 100%;
+  background: var(--glass-field);
+  border: 1px dashed var(--input);
+  border-radius: var(--inset-radius);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--time-control);
+}
+.office-choice:disabled { cursor: default; }
+.office-choice[aria-pressed] { border: 1px solid var(--glass-line); }
+.office-choice img { object-fit: cover; z-index: -1; }
+.office-choice span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: left;
+  color: white;
+  padding: 32px 12px 10px;
+  background: linear-gradient(transparent, #110c09dc 65%);
+}
+.office-choice[aria-pressed=true] { outline: 2px solid var(--primary); outline-offset: 1px; }
+.office-choice[aria-pressed=true] svg {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  padding: 4px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 50%;
+}
+.office-choice:enabled:hover { border-color: var(--primary); }
+html body .desk-content .office-choice:focus-visible { outline: 3px solid var(--foreground); outline-offset: 4px; }
