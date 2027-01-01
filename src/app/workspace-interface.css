@@ -60,7 +60,7 @@ html.dark .desk-nav {
   .desk-nav .desk-profile { padding: 0; border: 0; }
 }
 html.dark body:has(.office-backdrop) .brief-dock {
-  background: rgb(24 18 14 / 65%);
+  background: transparent;
   border-color: var(--hairline);
 }
 .dark .brief-heading .rail-title {
@@ -167,17 +167,25 @@ html.dark body :is(a,button,input,textarea,select,summary,[tabindex]):focus-visi
 
 /* Entry uses the built-in study without looking up any user preference. */
 .dark .entry-studio {
-  background: linear-gradient(#17120fa6,#17120fdb), url("/art/office-walnut-960.webp") center / cover;
+  background: url("/art/office-walnut-960.webp") center / cover;
 }
 .dark .entry-story > div:first-child {
-  background: linear-gradient(90deg,#130e0ae8,#18110b78), url("/art/office-walnut-1600.webp") 17% center / cover;
+  display: none;
 }
-.dark .entry-story .aurora-orb { display: none; }
+.dark .entry-story .aurora-orb, .dark .entry-studio > div:last-child > [aria-hidden] { display: none; }
 .dark .entry-story > svg { opacity: .14; }
 .dark .entry-story .text-white\/70, .dark .entry-story .text-white\/60 { color: #f1e7dd; }
 .dark .entry-studio .glass-elevated { box-shadow: var(--menu-depth); }
 @media (min-width:1024px) {
-  .dark .entry-studio { background: var(--background); grid-template-columns: 1.08fr 1fr; }
+  .dark .entry-studio { background-image: url("/art/office-walnut-1600.webp"); grid-template-columns: 1.08fr 1fr; }
+  .dark .entry-story {
+    margin: clamp(20px, 4vw, 72px);
+    background: var(--glass-plane);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--glass-radius-panel);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
 }
 
 /* Headings stay on the workspace floor. Only important readings get a panel. */

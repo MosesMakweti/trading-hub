@@ -1,7 +1,7 @@
 export const offices = [
-  { id: "walnut", name: "Walnut Study", shade: 0.46 },
-  { id: "oak", name: "Oak Workspace", shade: 0.55 },
-  { id: "evening", name: "Evening Office", shade: 0.44 },
+  { id: "walnut", name: "Walnut Study" },
+  { id: "oak", name: "Oak Workspace" },
+  { id: "evening", name: "Evening Office" },
 ] as const;
 
 export type Office = (typeof offices)[number]["id"];

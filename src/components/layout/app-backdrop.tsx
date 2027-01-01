@@ -21,7 +21,6 @@ export function AppBackdrop({ selection = "walnut", customUrl }: {
           <Image unoptimized fill loading="eager" src={officeImage(office.id, 1600)} alt="" />
         </picture>
       )}
-      <div className="office-shade" style={{ opacity: personal ? 0.55 : office.shade }} />
     </div>
   );
 }

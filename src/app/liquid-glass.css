@@ -31,7 +31,7 @@
   --glass-radius-control: 12px;
   --glass-blur: 16px;
   --glass-saturation: 120%;
-  --glass-tint: rgb(40 28 20 / 52%);
+  --glass-tint: rgb(32 23 17 / 74%);
   --glass-overlay: rgb(43 36 31 / 96%);
   --glass-solid: rgb(36 28 24 / 90%);
   --glass-navigation: rgb(31 24 19 / 86%);
@@ -77,6 +77,7 @@
   }
   /* Only top-level primary panels and overlays sample the backdrop. */
   .dark .glass:where(:not(.glass-secondary, .glass-solid, .glass-interactive)),
+  .glass-card,
   .glass-strong,
   .glass-popup,
   .glass-toolbar {
@@ -106,7 +107,7 @@
     }
   }
   .dark :is(.glass, .glass-strong, .glass-popup, .glass-toolbar, .glass-card)
-    :is(.glass, .glass-strong, .glass-popup, .glass-toolbar) {
+    :is(.glass, .glass-strong, .glass-popup, .glass-toolbar, .glass-card) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
