@@ -188,3 +188,39 @@ html.dark body :is(.suite-scroll,.analysis-scroll,.lab-studio,.research-scroll,.
   padding: 0;
   backdrop-filter: none;
 }
+
+/* Keep selection, performance and risk visually distinct across workspaces. */
+.dark body .desk-records button[aria-current="true"] {
+  box-shadow: inset 3px 0 var(--primary);
+  border-color: var(--primary);
+  background: var(--glass-plane);
+}
+.dark body .mind-hero small,
+.dark body .lab-heading sup { color: var(--primary); }
+.dark body .lab-heading sup { background: var(--glass-secondary); }
+.dark body .mind-start:hover { box-shadow: var(--glass-shadow-control); }
+.dark body .outcome-bar i { background: var(--glass-secondary); }
+.dark body .rr-range i { background: var(--primary); }
+.dark body .rate-dial { stroke: var(--success); }
+.dark body .pa-form input[type=checkbox] { accent-color: var(--primary); }
+
+@media (forced-colors: none) {
+  .dark :is(.desk-content,.brief-stack,[role=dialog]) :is(a,button,summary,select,[role=tab]):focus-visible {
+    outline: 2px solid var(--glass-focus);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.desk-content,.desk-nav,.brief-stack,[role=dialog]) *,
+  :is(.desk-content,.desk-nav,.brief-stack,[role=dialog]) {
+    scroll-behavior: auto;
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.dark .rail-badge:not([data-critical="true"]) {
+  color: var(--primary-foreground);
+  background: var(--highlight);
+}
+.dark .reports .visual-row article { background: var(--glass-plane); }

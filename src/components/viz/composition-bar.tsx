@@ -34,7 +34,7 @@ export function CompositionBar({
   const visible = parts.filter((p) => p.value > 0);
   return (
     <div className={cn("space-y-2", className)}>
-      <div className="flex w-full gap-[2px] overflow-hidden rounded-[5px]" style={{ height }} role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
+      <div className="flex w-full gap-[2px] overflow-hidden rounded-[5px]" style={{ height }} role="group" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
         {total === 0 ? (
           <div className="h-full w-full rounded-[5px] bg-muted" />
         ) : (
