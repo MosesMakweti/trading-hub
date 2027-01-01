@@ -13,7 +13,7 @@ type Size=Firm["products"][number]["sizes"][number];
 function amount(v:Size,price=false){
   const n=price?v.spec.price:v.spec.size;
   return n==null?"Price unverified":n.toLocaleString("en-US",{
-    style:"currency",currency:v.spec.currency,minimumFractionDigits:price?2:0,
+    style:"currency",currency:price ? (v.spec.priceCurrency ?? v.spec.currency) : v.spec.currency,minimumFractionDigits:price?2:0,
   });
 }
 function phases(v:Size){
@@ -54,7 +54,7 @@ export function Briefing({firm,initial}:{
           <span>Max loss <b>{v.spec.maximum??"—"}</b></span>
         </button>)}
       </div>
-      <p>List prices in {s.currency}. Confirm checkout terms, regional availability and fees. A dash indicates unverified information.</p>
+      <p>List prices in {s.priceCurrency ?? s.currency}. Confirm checkout terms, regional availability and fees. A dash indicates unverified information.</p>
       <a className="pf-jump" href="#brief">Read {amount(size)} briefing ↓</a>
     </div>
     <motion.article id="brief" className="pf-panel pf-brief" key={size.id}

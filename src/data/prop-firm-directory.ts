@@ -27,7 +27,9 @@ export interface PropFirmDirectorySeedEntry {
 
 export const PROP_FIRM_DIRECTORY_SEED: PropFirmDirectorySeedEntry[] = [
   // ── CFD / Forex ──────────────────────────────────────────────────────────
-  { companyName: "FTMO", slug: "ftmo", markets: ["CFD"], website: "https://ftmo.com", logoUrl: "/prop-firm-logos/ftmo.png", sortOrder: 0 },
+  { companyName: "FTMO", slug: "ftmo", markets: ["CFD", "FUTURES"], website: "https://ftmo.com", logoUrl: "/prop-firm-logos/ftmo.png", sortOrder: 0 },
+  { companyName: "Equity Edge", slug: "equity-edge", markets: ["CFD"], website: "https://equityedge.io/", logoUrl: "/prop-firm-logos/library/equity-edge.png", sortOrder: 112 },
+  { companyName: "BrightFunded", slug: "brightfunded", markets: ["CFD", "FUTURES"], website: "https://brightfunded.com/", logoUrl: "/prop-firm-logos/library/brightfunded.png", sortOrder: 115 },
   { companyName: "The5%ers", slug: "the5ers", markets: ["CFD"], website: "https://the5ers.com", logoUrl: "/prop-firm-logos/the5ers.svg", sortOrder: 1 },
   { companyName: "FundedNext", slug: "fundednext", markets: ["CFD", "FUTURES"], website: "https://fundednext.com", logoUrl: "/prop-firm-logos/fundednext.png", sortOrder: 2 },
   { companyName: "E8 Markets", slug: "e8-markets", markets: ["CFD"], website: "https://e8markets.com", logoUrl: "/prop-firm-logos/e8-markets.png", sortOrder: 3 },

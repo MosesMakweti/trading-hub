@@ -41,7 +41,7 @@ export const terms = z.strictObject({
   monitoring:z.array(z.object({phase:z.number().int().positive(),funded:z.boolean(),policy:policySchema})).optional(),
   name: z.string(), market: z.enum(["CFD","FUTURES"]), size: z.number().int().positive(),
   currency: z.string().regex(/^[A-Z]{3}$/), kind: z.enum(["One-step","Two-step","Instant","Evaluation","Funded"]),
-  price: z.number().nonnegative().optional(), billing: term, purchase: url.optional(),
+  price: z.number().nonnegative().optional(), priceCurrency: z.enum(["USD","EUR"]).optional(), billing: term, purchase: url.optional(),
   sources: z.array(url).min(1), note: term,
   phases: z.array(z.object({name:z.string(),target:z.string().nullable()})),
   minimum: term, period: term, daily: term, maximum: term, method: term, basis: term,
