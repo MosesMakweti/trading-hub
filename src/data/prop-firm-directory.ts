@@ -64,7 +64,7 @@ export const PROP_FIRM_DIRECTORY_SEED: PropFirmDirectorySeedEntry[] = [
   { companyName: "Elite Trader Funding", slug: "elite-trader-funding", markets: ["FUTURES"], website: "https://elitetraderfunding.app", logoUrl: "/prop-firm-logos/elite-trader-funding.svg", sortOrder: 28 },
   { companyName: "Alpha Futures", slug: "alpha-futures", markets: ["FUTURES"], website: "https://alpha-futures.com", logoUrl: "/prop-firm-logos/alpha-futures.jpg", sortOrder: 29 },
   { companyName: "OneUp Trader", slug: "oneup-trader", markets: ["FUTURES"], website: "https://oneuptrader.com", logoUrl: "/prop-firm-logos/oneup-trader.png", sortOrder: 30 },
-  { companyName: "Top One Trader", slug: "top-one-trader", markets: ["FUTURES"], website: "https://toponetrader.com", logoUrl: "/prop-firm-logos/top-one-trader.png", sortOrder: 31 },
+  { companyName: "Top One Trader", slug: "top-one-trader", markets: ["CFD", "FUTURES"], website: "https://toponetrader.com", logoUrl: "/prop-firm-logos/top-one-trader.png", sortOrder: 31 },
   { companyName: "Blue Guardian Futures", slug: "blue-guardian-futures", markets: ["FUTURES"], website: "https://blueguardianfutures.com", logoUrl: "/prop-firm-logos/blue-guardian-futures.jpg", sortOrder: 32 },
   { companyName: "UProfit Trader", slug: "uprofit-trader", markets: ["FUTURES"], website: "https://uprofittrader.com", logoUrl: "/prop-firm-logos/uprofit-trader.png", sortOrder: 33 },
   { companyName: "TradeDay", slug: "tradeday", markets: ["FUTURES"], website: "https://tradeday.com", logoUrl: "/prop-firm-logos/tradeday.png", sortOrder: 34 },

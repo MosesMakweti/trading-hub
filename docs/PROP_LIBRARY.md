@@ -45,3 +45,40 @@ No affiliate relationship is asserted. A programme information page is not a pur
 - Bulenox — Qualification · Trailing Drawdown (4)
 - Earn2Trade — pending research
 - TickTickTrader — pending research
+
+## Catalogue expansion · 1 January 2027
+
+The data-only migration `20270101180000_prop_library_expansion` uses the existing library tables. On the original seed, 15 additional firms supply 66 models and 311 size options. FXIFY gains seven additional One Phase sizes and eight Three Phase sizes. Eighteen previously unpriced sizes receive revision 2. That makes 423 priced options out of 449 across 35 documented firms. Counts describe the repository snapshot only. Curator changes, disabled entries and retired variants can change the deployed totals.
+
+| New profile | Models | Size options | Source used |
+|---|---:|---:|---|
+| ThinkCapital | 4 | 20 | Programme size buttons for Lightning, Nexus and both Dual Step styles |
+| City Traders Imperium | 3 | 17 | One-time payments on the 1-Step, 2-Step and Direct Funding cards |
+| Finotive Funding | 6 | 32 | Challenge, Instant and Pro configuration tables by size |
+| Instant Funding | 8 | 47 | In-stock, purchasable variations using regular price |
+| For Traders | 3 | 15 | USD Forex offers embedded in the challenges page |
+| AquaFunded | 1 | 1 | Pro Instant 100K single-account quote before promotion |
+| Lark Funding | 2 | 2 | Public Beta and Instant examples |
+| Blueberry Funded | 12 | 70 | Evaluation, instant and synthetic indices price maps plus Blueberry Futures tables |
+| Top One Trader | 5 | 27 | Standard fees before codes. Add CFD to existing directory markets, preserving Futures |
+| OneUp Trader | 2 | 10 | Evaluation and Pro monthly subscriptions |
+| UProfit Trader | 2 | 8 | Day Soft and Day Flex monthly subscriptions |
+| DayTraders | 11 | 37 | Single-account tier by platform with a corresponding checkout option |
+| FunderPro Futures | 1 | 3 | Monthly challenge rows. Conflicting activation and consistency text flagged |
+| The Trading Pit | 2 | 5 | Futures Prime and Futures Instant only |
+| Blue Guardian Futures | 4 | 17 | Tradovate reference configurations, original prices before discounts |
+
+Read each snapshot's sources and notes before relying on it. Reset costs, optional add-ons and activation fees are separate from initial prices. Topstep shows Standard with the alternative path in the note. FundedNext Rapid Daily uses the advertised shared Rapid Pro & Daily offer, which may expire. Goat Funded Trader's quoted $99 applies only to its named promo. No coupons or affiliate destinations were added. No missing limit implies permission. In particular a missing phase target stays unknown. The library uses the directory marks as legacy assets. The palettes are editorial.
+
+### Withheld from publication
+
+- Apex Trader Funding and Earn2Trade returned access restrictions. FundingPips listed programme names but its pricing pages were unavailable. DNA Funded did not resolve to usable documentation. TickTickTrader's public site returned a missing page. Keep all five pending.
+- Leeloo Trading displayed a relaunch notice without an account price list. SurgeTrader returned a landing redirect. Smart Prop Trader redirected to a different brand. Legends Trading identifies itself as an independent guide to Legend Capital on its [about page](https://www.legendstrading.com/about). Do not assign those offers to the old directory identities.
+- [Trade The Pool](https://tradethepool.com/the-program/) advertises stock and ETF buying power. The directory says CFD and the catalogue supports CFD and futures only. Do not equate buying power with starting balance.
+- FTMO's 10 USD account sizes have a separate fee currency concern. Lucid's 15 options include a legacy Black programme and lack confirmed per-size checkout prices. Alpha One needs the exact plan configuration. No estimated exchange rates, inferred prices or guessed availability are used.
+
+### Review and verification
+
+Before release, independently check the linked issuer terms and compare against any existing curator edits. The import skips existing profile slugs, inactive or renamed identities, newer revisions and retired price targets. No user accounts or historical snapshots are rewritten. Enrolment requires the latest effective revision. Existing accounts remain linked to their original IDs.
+
+Use the full migration chain on a disposable trading_hub_test database. Run the prop-firm Vitest suites, including prop-catalogue-expansion.test.ts, prop-management.test.ts and prop-journey.test.ts. These validate database and application compatibility. They cannot confirm future checkout availability.

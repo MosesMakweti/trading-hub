@@ -8,7 +8,7 @@ import { readiness } from "@/domain/prop-firms/journey";
 import { terms } from "@/domain/prop-firms/catalogue";
 it.each([
   ["fundednext:CFD:Stellar 2-Step:6000:USD:1", 6000, 2],
-  ["topstep:FUTURES:Trading Combine:100000:USD:1", 100000, 1],
+  ["topstep:FUTURES:Trading Combine:100000:USD:2", 100000, 1],
 ] as const)(
   "replays %s to payout without auto-promotion",
   async (spec, start, count) => {

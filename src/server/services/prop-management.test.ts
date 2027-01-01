@@ -22,13 +22,18 @@ it("pins catalogue accounts, isolates owners, preserves adjustments and canonica
     const a = await enrol(u, { ...f, price: 0, accountSize: 123 });
     const b = await enrol(u, { ...f, name: "Purchased", mode: "PURCHASED" });
     expect(a.userPropFirmId).toBe(b.userPropFirmId);
-    const other = await enrol(u, {
+    const combine = {
       ...f,
       name: "Combine",
-      spec: "topstep:FUTURES:Trading Combine:100000:USD:1",
+      spec: "topstep:FUTURES:Trading Combine:100000:USD:2",
       start: 100000,
       balance: 100000,
-    });
+    };
+    await expect(enrol(u, {
+      ...combine, spec: "topstep:FUTURES:Trading Combine:100000:USD:1",
+    })).rejects.toThrow("Programme changed. Refresh the briefing.");
+    const other = await enrol(u, combine);
+    expect(other.specificationId).toBe(combine.spec);
     expect(other.userPropFirmId).not.toBe(a.userPropFirmId);
     await manage(u, other.id, { op: "rename", name: "Combine 2" });
     expect(
