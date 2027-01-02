@@ -105,3 +105,22 @@ it("reports failed cleanup and allows safe retry", async () => {
   expect(await change("retry", second.revision)).toMatchObject({ cleanupPending: false, customUrl: second.customUrl });
   expect(store.size).toBe(2);
 });
+
+it("keeps colour isolated, protects stale writes and preserves the selected office", async () => {
+  const { changeColour } = await import("./workspace-background");
+  const { defaultColour, palette } = await import("@/lib/workspace-colour");
+  const form = new FormData();
+  form.set("action", "oak");
+  form.set("revision", "initial");
+  const old = await changeBackground("old", form);
+  expect(old.colour).toBe(defaultColour);
+  await changeColour("old", defaultColour, palette.Blue);
+  await changeColour("new", defaultColour, "#ff11aa");
+  expect(await getBackground("old")).toEqual({ ...old, colour: palette.Blue });
+  expect((await getBackground("new")).colour).toBe("#FF11AA");
+  await expect(changeColour("old", defaultColour, palette.Pink)).rejects.toThrow(StalePreference);
+  await expect(changeColour("old", palette.Blue, "#fff;}")).rejects.toThrow();
+  form.set("revision", old.revision);
+  form.set("action", "evening");
+  expect((await changeBackground("old", form)).colour).toBe(palette.Blue);
+});

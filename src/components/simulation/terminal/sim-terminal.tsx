@@ -2,7 +2,6 @@
 
 import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { ArrowLeft, LineChart, Loader2, Minimize2, Star } from "lucide-react";
 
@@ -80,7 +79,6 @@ const STATUS_TONE: Record<string, string> = {
  * collapsible panels; focus mode; presets. None of it affects trading.
  */
 export function SimTerminal({ initialState, initialWorkspace, backHref, studies, resultsHref }: { initialState: SimAccountStateDTO; initialWorkspace: Workspace; backHref: string; studies?: StudyOption[]; resultsHref?: string }) {
-  const { resolvedTheme } = useTheme();
   const [state, setState] = useState(initialState);
   const stateRef = useRef(initialState);
   useEffect(() => {
@@ -866,7 +864,7 @@ export function SimTerminal({ initialState, initialWorkspace, backHref, studies,
             defaultSymbol={state.assets[0]}
             digitsFor={digitsFor}
             priceLinesFor={priceLinesFor}
-            theme={resolvedTheme}
+            theme="dark"
             refreshKey={refreshKey}
             asOf={review}
             sessionOverlay={sessionOverlay}

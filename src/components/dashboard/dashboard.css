@@ -1356,7 +1356,7 @@
   white-space: normal;
 }
 #performance small { color: var(--quiet); font-size: 12px; }
-.overview-net strong, .overview-net svg { color: var(--primary); }
+.overview-figures > :nth-child(2) strong, .overview-net svg { color: var(--primary); }
 .overview-averages > :first-child { color: var(--success); }
 .overview-averages > :last-child { color: var(--danger); }
 #performance .overview-side strong { font-size: 26px; }

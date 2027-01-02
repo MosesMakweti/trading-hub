@@ -4,7 +4,6 @@ import { InstrumentGlyph, InstrumentLabel } from "@/components/brand/instrument-
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -112,7 +111,6 @@ export interface ReplayWorkspaceProps {
 }
 
 export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, dayIndex, totalTradingDays, initialState, sessionPanel, tradeForm }: ReplayWorkspaceProps) {
-  const { resolvedTheme } = useTheme();
   const prefsKey = `native-replay:view:${run.id}`;
 
   // ── Replay state (server truth) ──────────────────────────────────────────
@@ -447,7 +445,7 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
   }, [magnet, drawingsCtl]);
 
   // Drawing context follows the view.
-  const dark = resolvedTheme !== "light";
+  const dark = true;
   useEffect(() => {
     drawingsCtl.setContext({ assetSymbol: asset, priceScale, pipSize, tfMinutes: nominalMinutes(timeframe), dark, readOnly });
   }, [drawingsCtl, asset, priceScale, pipSize, timeframe, dark, readOnly]);
@@ -625,7 +623,7 @@ export function ReplayWorkspace({ run, dateKey, previousDateKey, nextDateKey, da
             </div>
           )}
 
-          <ReplayChart ref={chartRef} theme={resolvedTheme} priceScale={priceScale} showVolume={volume} onCrosshair={onCrosshair} onNearLeftEdge={onNearLeftEdge} onFollowChange={onFollowChange} drawings={drawingsCtl} />
+          <ReplayChart ref={chartRef} theme="dark" priceScale={priceScale} showVolume={volume} onCrosshair={onCrosshair} onNearLeftEdge={onNearLeftEdge} onFollowChange={onFollowChange} drawings={drawingsCtl} />
 
           {selected && !selected.hidden && (
             <SelectionToolbar

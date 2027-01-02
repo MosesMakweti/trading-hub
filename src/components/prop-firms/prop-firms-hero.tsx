@@ -40,7 +40,7 @@ export function PropFirmsHero({ metrics, passRatePercent, subtitle, actions }: {
 function Pipeline({ challenges, funded, atRisk, breached, passRate }: { challenges: number; funded: number; atRisk: number; breached: number; passRate: number | null }) {
   const stages = [
     { label: "In challenge", n: challenges, color: "#b9ddf7" },
-    { label: "Funded", n: funded, color: "var(--tdm-lime)" },
+    { label: "Funded", n: funded, color: "var(--success)" },
     { label: "Below start", n: atRisk, color: "#ffd38a" },
     { label: "Breached", n: breached, color: "#ff9a94" },
   ];

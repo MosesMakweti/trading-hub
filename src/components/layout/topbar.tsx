@@ -11,7 +11,6 @@ import { Settings, Database, ListChecks, LogOut, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -118,7 +117,6 @@ export function Topbar({
       <div className="flex-1" />
 
       {railTrigger}
-      <ThemeToggle />
 
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button aria-label="Account menu" variant="ghost" className="desk-profile gap-2 px-2" />}>

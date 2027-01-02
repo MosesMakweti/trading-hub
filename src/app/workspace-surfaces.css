@@ -1,6 +1,6 @@
 /* Materials follow the width of the workspace between the optional rails. */
-.dark {
-  --workspace-floor: radial-gradient(ellipse 85% 540px at 24% 0, #35281e, transparent), var(--background);
+html.dark {
+  --workspace-floor: var(--glass-light), var(--background);
   --workspace-label: #d1c5ba;
   --workspace-gap: clamp(12px, 1.25vw, 20px);
 }

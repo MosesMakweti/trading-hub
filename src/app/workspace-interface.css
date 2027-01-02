@@ -1,6 +1,6 @@
 /* Shared shell and portal surfaces. Keep the top-bar height in sync with
    the scrollports, and never put a second blur on a rail's children. */
-.dark {
+html.dark {
   --hairline: rgb(255 241 222 / 12%);
   --row-light: rgb(255 228 202 / 7%);
   --control-edge: rgb(255 237 221 / 26%);

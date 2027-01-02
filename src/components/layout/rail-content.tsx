@@ -5,7 +5,6 @@ import { InstrumentLabel } from "@/components/brand/instrument-glyph";
 import { limitReached } from "./rail-preferences";
 import Link from "next/link";
 import { useState } from "react";
-import { useTheme } from "next-themes";
 import { ArrowUpRight, CheckCircle2, Circle } from "lucide-react";
 import type { DeskBrief } from "@/app/api/desk-brief/route";
 import { minutesToTimeString } from "@/lib/date";
@@ -20,12 +19,11 @@ const feeds = {
 };
 export function Intelligence({ feed, choose }: { feed: Feed; choose: (feed: Feed) => void }) {
   const [enabled, setEnabled] = useState(false);
-  const { resolvedTheme } = useTheme();
   const source = feeds[feed];
   const config = {
     width: "100%",
     height: "100%",
-    colorTheme: resolvedTheme === "light" ? "light" : "dark",
+    colorTheme: "dark",
     locale: "en",
     isTransparent: false,
     ...(feed === "timeline" ? { feedMode: "all_symbols", displayMode: "compact" } : {}),

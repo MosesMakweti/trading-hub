@@ -271,14 +271,14 @@
 }
 
 /* Warm dark foundations. Keep brand artwork and categorical chart colours independent. */
-.dark {
+html.dark {
   --background: #17120f;
   --foreground: #fff;
   --card: #29231f;
   --card-foreground: var(--foreground);
   --popover: #302923;
   --popover-foreground: var(--foreground);
-  --primary: #f0a45b;
+  --primary: var(--emphasis);
   --primary-foreground: #281b12;
   --secondary: #40362e;
   --secondary-foreground: var(--foreground);
@@ -296,13 +296,13 @@
   --destructive: #ff9eac;
   --warning: #ffcc80;
   --warning-foreground: var(--primary-foreground);
-  --highlight: #f5e7d6;
+  --highlight: var(--emphasis);
   --highlight-foreground: var(--primary-foreground);
   --highlight-ink: var(--primary);
   --progress: var(--primary);
-  --brand: #924407;
-  --brand-from: #945020;
-  --brand-to: #623113;
+  --brand: var(--emphasis);
+  --brand-from: var(--emphasis);
+  --brand-to: var(--emphasis);
   --hero-from: #39291e;
   --hero-to: var(--background);
   --hero-foreground: var(--foreground);

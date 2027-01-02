@@ -82,7 +82,7 @@ export function StrategyCard({ strategy, featured = false }: { strategy: LabStra
               <path
                 key={i}
                 d={`M -10 ${275 + i * 2} C 190 ${375 - i * 7}, 188 ${-44 + i * 12}, 330 ${121 + i * 4} S 502 ${180 - i * 6}, 580 ${-10 + i * 6}`}
-                stroke={i === 15 ? "var(--tdm-lime)" : "#4786ff"}
+                stroke={i === 15 ? "var(--highlight)" : "var(--primary)"}
                 strokeWidth={i === 15 ? 2 : 1}
                 opacity={i === 15 ? 1 : 0.42 + i * 0.012}
               />

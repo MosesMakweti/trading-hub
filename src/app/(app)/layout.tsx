@@ -1,3 +1,4 @@
+import { WorkspaceColour } from "@/components/layout/workspace-colour";
 import { getBackground } from "@/server/services/workspace-background";
 import { requireUser } from "@/server/guards";
 import { AppBackdrop } from "@/components/layout/app-backdrop";
@@ -23,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ]);
 
   return (
-    <>
+    <WorkspaceColour key={user.id} owner={user.id} saved={background.colour}>
       <AppBackdrop selection={background.selection} customUrl={background.customUrl ?? undefined} />
       <DeskShell key={user.id} user={{ id: user.id, name: user.name, email: user.email }} />
       <main className="desk-content min-w-0 flex-1 pt-14">
@@ -32,6 +33,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <CommandCenter />
       <PsychologyResetHost initial={psychologyReset} />
       <CelebrationHost preferences={celebrationPrefs} />
-    </>
+    </WorkspaceColour>
   );
 }

@@ -1,5 +1,6 @@
 import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { randomUUID } from "node:crypto";
+import { defaultColour, hexColour } from "@/lib/workspace-colour";
 import { cache } from "react";
 import { z } from "zod";
 import { getR2, isR2Configured } from "@/lib/r2";
@@ -10,6 +11,7 @@ import { prepareBackground } from "./background-image";
 // Only generation IDs go in the private preference file. Never accept a user
 // or a storage key from the browser, including during cleanup.
 const manifest = z.object({
+  colour: z.string().regex(/^#[0-9A-F]{6}$/).optional(),
   selection: z.enum(["walnut", "oak", "evening", "custom"]),
   image: z.string().uuid().nullable(),
   retired: z.string().uuid().nullable(),
@@ -22,6 +24,7 @@ const imageKey = (uid: string, id: string) => `${uid}/${id}.webp`;
 
 function view(state: State, available = true): BackgroundPreference {
   return {
+    colour: state.colour ?? defaultColour,
     selection: state.selection,
     customUrl: state.image ? "/api/workspace-background/" + state.image : null,
     revision: state.revision,
@@ -135,4 +138,16 @@ export async function changeBackground(uid: string, form: FormData): Promise<Bac
     throw err;
   }
   return view(await cleanup(uid, next, etag));
+}
+
+// ETag guards the whole object. Keep the image revision stable for the
+// background picker. Background mutations always spread the latest state.
+export async function changeColour(uid: string, previous: string, input: string) {
+  const colour = hexColour(input);
+  if (!colour) throw new Error("Invalid colour");
+  const { state, tag } = await read(uid);
+  if (state.colour === colour) return;
+  if ((state.colour ?? defaultColour) !== previous) throw new StalePreference();
+  const revision = state.revision === "initial" ? randomUUID() : state.revision;
+  await publish(uid, { ...state, revision, colour }, tag);
 }

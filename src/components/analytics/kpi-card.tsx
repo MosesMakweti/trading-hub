@@ -81,7 +81,8 @@ export function KpiCard({
           className={cn(
             "figure metric-value",
             size === "lg" ? "text-[clamp(1.25rem,16cqi,2.1rem)]" : "text-[clamp(1.125rem,15cqi,1.7rem)]",
-            tone === "success" && (featured ? "text-highlight-ink" : "text-success"),
+            tone === "success" && "text-success",
+            tone === "neutral" && /[0-9]/u.test(value) && "text-primary",
             tone === "danger" && "text-danger",
           )}
         >

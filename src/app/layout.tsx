@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 
 import "./globals.css";
 import "./structure.css";
+import "./adaptive.css";
 
 const manrope = localFont({
   src: "./fonts/manrope.woff2",
@@ -38,7 +39,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${manrope.variable} ${monoFont.variable} h-full antialiased`}
+      className={`${manrope.variable} ${monoFont.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>

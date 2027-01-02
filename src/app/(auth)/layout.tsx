@@ -1,6 +1,5 @@
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { TraditoriumMark } from "@/components/brand/traditorium-mark";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,9 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               "radial-gradient(circle, color-mix(in oklch, var(--brand) 16%, transparent), transparent 60%)",
           }}
         />
-        <div className="absolute top-5 right-5">
-          <ThemeToggle />
-        </div>
+
 
         {/* Compact brand mark for the mobile / narrow layout */}
         <div className="mb-8 flex items-center gap-2.5 lg:hidden">

@@ -1,0 +1,118 @@
+/* Unified dark workspace. Semantic status, direction and P&L roles are independent. */
+html.dark {
+  color-scheme: dark;
+  --chosen: #d2cec8;
+  --emphasis: var(--chosen);
+  --primary: var(--emphasis);
+  --primary-foreground: #141319;
+  --primary-hover: color-mix(in srgb, var(--primary), white 15%);
+  --primary-active: color-mix(in srgb, var(--primary), black 9%);
+  --primary-muted: color-mix(in srgb, var(--primary), #bcbcc4 42%);
+  --primary-subtle: color-mix(in srgb, var(--primary) 12%, transparent);
+  --primary-border: color-mix(in srgb, var(--primary) 48%, transparent);
+  --primary-gradient: linear-gradient(120deg,var(--primary-hover),var(--primary-active));
+  --ring: var(--primary);
+  --highlight: color-mix(in srgb, var(--primary), white 32%);
+  --brand: color-mix(in srgb, var(--chosen) 43%, #121118);
+  --brand-from: var(--brand);
+  --brand-to: color-mix(in srgb,var(--chosen) 21%, #100f14);
+  --hero-from: var(--brand-to);
+  --card: color-mix(in srgb,var(--chosen) 7%, #1d1c20);
+  --popover: color-mix(in srgb,var(--chosen) 8%, #222126);
+  --secondary: color-mix(in srgb,var(--chosen) 12%, #29282c);
+  --muted: var(--card);
+  --muted-foreground: #d4d2d5;
+  --accent: color-mix(in srgb,var(--chosen) 18%, #232229);
+  --warning-foreground: #281b12;
+  --glass-line: color-mix(in srgb, var(--highlight) 23%, transparent);
+  --glass-edge: color-mix(in srgb, var(--highlight) 19%, transparent);
+  --glass-hover: color-mix(in srgb,var(--primary) 8%, transparent);
+  --glass-selected: color-mix(in srgb,var(--primary) 16%, transparent);
+  --ambient: color-mix(in srgb, var(--chosen) 13%, transparent);
+  --glass-reflection: linear-gradient(135deg, var(--glass-hover), transparent 46%);
+  --glass-light: radial-gradient(ellipse at top left, var(--ambient), transparent 72%);
+  --glass-shadow: inset 0 1px var(--glass-edge), 0 8px 24px #0002, 0 8px 36px color-mix(in srgb,var(--chosen) 5%,transparent);
+  --glass-shadow-raised: inset 0 1px var(--glass-edge), 0 12px 34px #0005, 0 4px 32px var(--glass-hover);
+  --glass-plane: var(--glass-reflection),var(--glass-tint);
+  --row-light: var(--glass-hover);
+  --hairline: var(--glass-edge);
+  --control-edge: var(--primary-border);
+  --workspace-floor: var(--glass-light),var(--background);
+}
+.colour-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px 2px;
+}
+.colour-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 0;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.colour-choice span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #121215;
+  box-shadow: inset 0 1px 2px #fff6, 0 2px 5px #0003;
+}
+.colour-choice[aria-pressed=true] { color: white; background: var(--glass-selected); }
+.colour-choice[aria-pressed=true] span { outline: 2px solid var(--primary); outline-offset: 3px; }
+.colour-choice:focus-visible, #appearance input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .colour-choice span { transition: transform .16s ease; }
+  .colour-choice:hover span { transform: translateY(-2px); }
+}
+
+html.dark {
+  --chart-1: var(--primary);
+  --viz-highlight: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-ring: var(--ring);
+  --workspace-label: #d4d2d5;
+  --menu-depth: var(--glass-shadow-raised);
+  --glass-control-light: linear-gradient(var(--glass-hover),transparent);
+}
+html.dark .bg-primary:is(button:enabled,a):hover { background-color: var(--primary-hover); filter: none; }
+html.dark button.bg-primary:enabled:active { background-color: var(--primary-active); }
+html.dark .desk-nav .desk-links a[aria-current] { background: var(--primary-gradient); }
+html.dark .desk-nav .desk-links a:not([aria-current]):hover { background: var(--glass-hover); }
+html.dark .desk-nav { box-shadow: inset 0 -1px var(--glass-edge), 0 5px 28px var(--ambient); }
+html.dark .capital-hero :is(.growth-banner h2,.virtual-line strong,.funding-summary strong) {
+  color: var(--emphasis);
+}
+html.dark .suite-scroll[data-area=settings] .glass.panel {
+  background: var(--glass-plane);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+}
+.colour-choice:last-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  min-height: 44px;
+  gap: 12px;
+  border: 1px solid var(--hairline);
+}
+.colour-choice:last-child span { width: 22px; height: 22px; }
+#appearance input[type=color] {
+  appearance: none;
+  padding: 4px;
+  background: var(--glass-field);
+  border: 1px solid var(--control-edge);
+  border-radius: 12px;
+}
+#appearance input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+#appearance input[type=color]::-webkit-color-swatch { border: none; border-radius: 8px; }
+#appearance input[type=color]::-moz-color-swatch { border: none; border-radius: 8px; }
+#appearance button[data-slot=button] { min-height: 44px; }

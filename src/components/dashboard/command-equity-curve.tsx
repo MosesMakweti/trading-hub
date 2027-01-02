@@ -183,6 +183,7 @@ export function CommandEquityCurve({
       }
     >
       <EquityInstrument
+        balanceLine={mode === "dollar"}
         animate={false}
         points={points}
         unit={unit}

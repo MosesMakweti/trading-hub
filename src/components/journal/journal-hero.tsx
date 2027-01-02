@@ -136,9 +136,9 @@ function ActivityGrid({ days, todayKey }: { days: DaySummary[]; todayKey: string
                         r == null
                           ? "rgb(255 255 255 / 0.12)"
                           : r > 0
-                            ? `color-mix(in oklch, var(--tdm-lime) ${Math.round(a * 100)}%, transparent)`
+                            ? `color-mix(in oklch, var(--success) ${Math.round(a * 100)}%, transparent)`
                             : r < 0
-                              ? `rgb(255 154 148 / ${a})`
+                              ? `color-mix(in oklch, var(--danger) ${Math.round(a * 100)}%, transparent)`
                               : "rgb(255 255 255 / 0.45)",
                     }
               }
@@ -148,10 +148,10 @@ function ActivityGrid({ days, todayKey }: { days: DaySummary[]; todayKey: string
       </div>
       <div className="mt-2 flex items-center gap-3 text-[10px] text-white/60">
         <span className="flex items-center gap-1">
-          <span className="size-2 rounded-[2px] bg-brand-lime" /> +R
+          <span className="size-2 rounded-[2px] bg-success" /> +R
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-2 rounded-[2px] bg-[#ff9a94]" /> −R
+          <span className="size-2 rounded-[2px] bg-danger" /> −R
         </span>
         <span className="flex items-center gap-1">
           <span className="size-2 rounded-[2px] bg-white/15" /> no trades

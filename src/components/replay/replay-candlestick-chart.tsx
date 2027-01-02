@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 import {
   CandlestickSeries,
   createChart,
@@ -135,11 +134,8 @@ export function ReplayCandlestickChart({
   // dynamically-resolved CSS color — see `replay-chart-colors.ts`'s own
   // doc comment for why runtime CSS-variable/canvas-serialization
   // resolution proved unreliable across browsers, specifically Safari).
-  // Starts at the dark palette (the app's `defaultTheme`) so a value
-  // always exists for the very first synchronous paint frame; the mount
-  // effect below replaces it with the theme-correct palette immediately.
+  // Candles retain the fixed financial palette.
   const colorsRef = useRef<ReplayChartColors>(REPLAY_CHART_COLORS_DARK);
-  const { resolvedTheme } = useTheme();
 
   // Keep refs in sync with the latest props — read by imperative
   // chart-event callbacks below, never during render (refs must only be
@@ -181,7 +177,7 @@ export function ReplayCandlestickChart({
     const container = containerRef.current;
     if (!container) return;
 
-    const colors = getReplayChartColors(resolvedTheme);
+    const colors = getReplayChartColors("dark");
     assertLightweightChartSafeColors(colors);
     colorsRef.current = colors;
 
@@ -274,27 +270,6 @@ export function ReplayCandlestickChart({
     // updates flow through the dedicated effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Theme reactivity (dark <-> light) — re-resolves colors and applies them
-  // to the EXISTING chart/series via `applyOptions` rather than recreating
-  // the chart. Runs on mount too (harmless — re-applies the same colors the
-  // creation effect above already set) and on every subsequent theme change.
-  useEffect(() => {
-    const chart = chartRef.current;
-    const series = seriesRef.current;
-    if (!chart || !series) return;
-    const colors = getReplayChartColors(resolvedTheme);
-    assertLightweightChartSafeColors(colors);
-    colorsRef.current = colors;
-    chart.applyOptions({
-      layout: { textColor: colors.textColor },
-      grid: { vertLines: { color: colors.gridColor }, horzLines: { color: colors.gridColor } },
-      timeScale: { borderColor: colors.borderColor },
-      rightPriceScale: { borderColor: colors.borderColor },
-    });
-    series.applyOptions({ upColor: colors.upColor, downColor: colors.downColor, wickUpColor: colors.upColor, wickDownColor: colors.downColor });
-    drawAnnotationShapes(canvasRef.current, chart, series, shapesRef.current, colors);
-  }, [resolvedTheme]);
 
   // Price precision — applied via `applyOptions`, never by recreating the
   // series, so switching assets never causes a flash/reset beyond the

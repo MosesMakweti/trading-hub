@@ -74,6 +74,7 @@ export function EquityInstrument({
   drawdownHeight = 88,
   stepLabel = "Step",
   valueLabel = "Equity",
+  balanceLine = false,
   origin = true,
   xMode = "time",
 }: {
@@ -90,6 +91,7 @@ export function EquityInstrument({
   stepLabel?: string;
   /** Tooltip label for the plotted level (e.g. "Cumulative R", "Balance"). */
   valueLabel?: string;
+  balanceLine?: boolean;
   /** Draw an opening point at the baseline so the first step is visible
    *  (display only — it adds no value to the series or its summary). */
   origin?: boolean;
@@ -279,7 +281,7 @@ export function EquityInstrument({
             type="linear"
             dataKey="value"
             baseValue={baseline}
-            stroke={`url(#${uid}-stroke)`}
+            stroke={balanceLine ? "var(--primary)" : `url(#${uid}-stroke)`}
             strokeWidth={CHART.lineWidth}
             fill={`url(#${uid}-fill)`}
             dot={false}

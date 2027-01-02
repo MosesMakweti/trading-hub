@@ -153,6 +153,7 @@ export function EquityCurveChart({
       }
     >
       <EquityInstrument
+        balanceLine={axis === "dollar"}
         points={points}
         unit={unit}
         baseline={baseline}

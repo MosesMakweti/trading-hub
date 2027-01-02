@@ -22,7 +22,7 @@ export function LabSnapshot({ strategy: s }: { strategy: LabStrategy }) {
       </div>
       <h3 className="truncate text-sm text-muted-foreground">{s.name}</h3>
       <div className="flex items-center gap-4 my-5">
-        <div className="lab-dial" style={{ background: "conic-gradient(var(--tdm-lime) " + (p.winRate ?? 0) + "%, #272d39 0)" }}>
+        <div className="lab-dial" style={{ background: "conic-gradient(var(--primary) " + (p.winRate ?? 0) + "%, #272d39 0)" }}>
           <div>
             <strong>{metric(p.winRate, "%")}</strong>Win rate
           </div>

@@ -18,6 +18,7 @@ export function officeImage(id: Office, width: 480 | 960 | 1600) {
 }
 
 export type BackgroundPreference = {
+  colour: string;
   selection: Background;
   customUrl: string | null;
   revision: string;

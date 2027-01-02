@@ -7,7 +7,10 @@ import { LedgerSummary } from "./command-hero";
 
 type Dashboard = Awaited<ReturnType<typeof getDashboardData>>;
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", signDisplay: "exceptZero" });
-const palette = ["var(--primary)", "var(--highlight)", "var(--viz-3)", "var(--viz-4)", "var(--viz-6)", "var(--viz-neutral)"];
+function polarity(value: number) {
+  return value > 0 ? "var(--success)" : value < 0 ? "var(--danger)" : "var(--foreground)";
+}
+const palette = ["var(--viz-1)", "var(--viz-2)", "var(--viz-3)", "var(--viz-4)", "var(--viz-6)", "var(--viz-neutral)"];
 
 export function PerformanceOverview({ data }: { data: Dashboard }) {
   const t = data.analytics.trading;
@@ -22,9 +25,9 @@ export function PerformanceOverview({ data }: { data: Dashboard }) {
       <div className="overview-figures">
         <GlassSurface className="overview-net">
           <h3><Wallet />Net P&amp;L</h3>
-          <strong className="money">{t.closedTrades ? usd.format(t.netPnl) : "—"}</strong>
+          <strong className="money" style={{ color: polarity(t.netPnl) }}>{t.closedTrades ? usd.format(t.netPnl) : "—"}</strong>
           {t.closedTrades && previous.closedTrades ? (
-            <small><span className="money">{usd.format(t.netPnl - previous.netPnl)}</span> vs previous period</small>
+            <small><span className="money" style={{ color: polarity(t.netPnl - previous.netPnl) }}>{usd.format(t.netPnl - previous.netPnl)}</span> vs previous period</small>
           ) : <small>{t.closedTrades ? "Settled · USD" : t.totalTrades ? "Awaiting settlement" : "No trades in range"}</small>}
         </GlassSurface>
         <GlassSurface>
@@ -34,12 +37,12 @@ export function PerformanceOverview({ data }: { data: Dashboard }) {
         </GlassSurface>
         <GlassSurface>
           <h3><Target />Win rate</h3>
-          <strong>{t.winRate == null ? "—" : t.winRate.toFixed(1) + "%"}</strong>
+          <strong className={t.winRate == null ? undefined : "text-primary"}>{t.winRate == null ? "—" : t.winRate.toFixed(1) + "%"}</strong>
           <small>{r.winningTrades}W · {r.losingTrades}L · {r.breakevenTrades} BE</small>
         </GlassSurface>
         <GlassSurface>
           <h3><ChartNoAxesColumn />Profit factor</h3>
-          <strong>{t.profitFactor?.toFixed(2) ?? "—"}</strong>
+          <strong className={t.profitFactor == null ? undefined : "text-primary"}>{t.profitFactor?.toFixed(2) ?? "—"}</strong>
           <small>{t.profitFactor == null ? "No ratio available" : "R gains / losses"}</small>
         </GlassSurface>
       </div>
