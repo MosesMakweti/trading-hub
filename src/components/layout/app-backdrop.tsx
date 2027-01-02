@@ -14,7 +14,7 @@ export function AppBackdrop({ selection = "walnut", customUrl }: {
   return (
     <div aria-hidden className="office-backdrop">
       {personal ? (
-        <Image unoptimized fill src={personal} alt="" onError={() => setFailed(personal)} />
+        <Image unoptimized fill loading="eager" src={personal} alt="" onError={() => setFailed(personal)} />
       ) : (
         <picture>
           <source media="(max-width: 700px)" srcSet={officeImage(office.id, 960)} />

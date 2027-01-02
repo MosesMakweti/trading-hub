@@ -125,9 +125,9 @@ export interface AnalyticsFilterOptions {
 /** Distinct values the Analytics filter bar offers — from the user's own data. */
 export async function getAnalyticsFilterOptions(userId: string): Promise<AnalyticsFilterOptions> {
   const [trades, strategies, accounts] = await Promise.all([
-    prisma.trade.findMany({
-      where: { userId },
-      select: { assetSymbol: true, selectedSession: true, selectedEntryModel: true },
+    prisma.trade.groupBy({
+      where: { userId, deletedAt: null },
+      by: ["assetSymbol", "selectedSession", "selectedEntryModel"],
     }),
     prisma.strategy.findMany({ where: { userId, isExperiment: false }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     prisma.tradingAccount.findMany({
@@ -153,42 +153,78 @@ export async function getAnalyticsData(
   to: string,
   filters?: AnalyticsFilters,
 ) {
+  const history = await readHistory(userId, dateKeyToUtcDate(from), dateKeyToUtcDate(to));
+  return summarizePeriod(userId, from, to, filters, history);
+}
+
+type Period = { from: string; to: string };
+
+export async function compareAnalyticsPeriods(userId: string, current: Period, previous: Period, filters?: AnalyticsFilters) {
+  const history = await readHistory(userId, dateKeyToUtcDate(previous.from), dateKeyToUtcDate(current.to));
+  return Promise.all([current, previous].map(({ from, to }) => summarizePeriod(userId, from, to, filters, history)));
+}
+
+async function readHistory(userId: string, start: Date, end: Date) {
   const performanceAccount = await getOrCreatePerformanceAccount(userId);
 
-  const allPerformanceAllocations = await prisma.tradeAccountAllocation.findMany({
-    where: { tradingAccountId: performanceAccount.id, trade: { deletedAt: null } },
-    include: {
-      trade: {
-        include: {
-          psychology: true,
-          allocations: { include: { tradingAccount: true } },
-          // The strategy's live benchmark (proven edge) + risk budget + counterfactual
-          // day-limits → Discrepancy Gap.
-          strategy: {
-            select: {
-              tradeManagement: {
-                select: {
-                  expectedExpectancy: true,
-                  maxRiskPercent: true,
-                  maxDailyRiskPercent: true,
-                  maxTradesPerDay: true,
+  const orderBy = [{ trade: { tradeDate: "asc" as const } }, { trade: { executionMinutes: "asc" as const } }];
+  // Keep opening P&L and both windows on one snapshot if a trade settles during the read.
+  const [opening, rows] = await prisma.$transaction([
+    prisma.tradeAccountAllocation.findMany({
+      where: { tradingAccountId: performanceAccount.id, trade: { deletedAt: null, tradeDate: { lt: start } } },
+      select: { closingPnlNet: true },
+      orderBy,
+    }),
+    prisma.tradeAccountAllocation.findMany({
+      where: { tradingAccountId: performanceAccount.id, trade: { deletedAt: null, tradeDate: { gte: start, lte: end } } },
+      select: {
+        closingPnlNet: true, riskInputType: true, riskValue: true,
+        trade: {
+          select: {
+            id: true, tradeDate: true, executionMinutes: true, direction: true, assetSymbol: true,
+            selectedSession: true, selectedEntryModel: true, strategyId: true, strategyVersionSnapshot: true,
+            strategyNameSnapshot: true, status: true, actualRR: true, expectedRR: true, actualEntry: true,
+            actualExit: true, plannedEntry: true, plannedStopLoss: true, plannedTarget: true,
+            confluencePercent: true, executionPercent: true, tradeQualityPercent: true,
+            missingConfluences: true, selectedConfluences: true, setupScore: true, setupValid: true,
+            setupValidationSnapshot: true, setupRating: true, tradeIntent: true, wouldTakeAgain: true,
+            psychology: { select: { psychologyPercent: true, rawScore: true } },
+            allocations: { select: { tradingAccountId: true, tradingAccount: { select: { kind: true, name: true } } } },
+            // The strategy's live benchmark (proven edge) + risk budget + counterfactual
+            // day-limits → Discrepancy Gap.
+            strategy: {
+              select: {
+                tradeManagement: {
+                  select: {
+                    expectedExpectancy: true,
+                    maxRiskPercent: true,
+                    maxDailyRiskPercent: true,
+                    maxTradesPerDay: true,
+                  },
                 },
               },
             },
           },
         },
       },
-    },
-    orderBy: [{ trade: { tradeDate: "asc" } }, { trade: { executionMinutes: "asc" } }],
-  });
+      orderBy,
+    }),
+  ], { isolationLevel: "RepeatableRead" });
+  const balance = opening.reduce((sum, row) => sum + (row.closingPnlNet?.toNumber() ?? 0), PERFORMANCE_ACCOUNT_STARTING_BALANCE);
+  return { balance, rows };
+}
 
+async function summarizePeriod(
+  userId: string, from: string, to: string, filters: AnalyticsFilters | undefined,
+  { balance, rows: allPerformanceAllocations }: Awaited<ReturnType<typeof readHistory>>,
+) {
   const fromDate = dateKeyToUtcDate(from);
   const toDate = dateKeyToUtcDate(to);
 
   // Balance carries forward from all-time history so a filtered range (e.g.
   // "This Month") still reflects the account's true balance at that point,
   // not a naive reset to the $100k baseline.
-  let balanceBeforeRange = PERFORMANCE_ACCOUNT_STARTING_BALANCE;
+  let balanceBeforeRange = balance;
   const inRange: typeof allPerformanceAllocations = [];
   for (const alloc of allPerformanceAllocations) {
     const tradeDate = alloc.trade.tradeDate;

@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { toast } from "sonner";
 
 import { loginSchema, type LoginInput } from "@/lib/validation/auth";
@@ -40,12 +39,7 @@ export function LoginForm() {
   };
 
   return (
-    <StaggerList className="space-y-8">
-      <StaggerItem className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="text-muted-foreground">Log in to your Traditorium desk.</p>
-      </StaggerItem>
-
+    <StaggerList>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <StaggerItem className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -71,15 +65,6 @@ export function LoginForm() {
           </Button>
         </StaggerItem>
       </form>
-
-      <StaggerItem>
-        <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
-            Create one
-          </Link>
-        </p>
-      </StaggerItem>
     </StaggerList>
   );
 }

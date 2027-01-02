@@ -214,7 +214,7 @@ export async function getCanonicalFilterOptions(userId: string): Promise<Canonic
   const [setupTypes, behaviourLabels, moodRows] = await Promise.all([
     prisma.strategySetupType.findMany({ where: { userId, deletedAt: null }, select: { name: true }, distinct: ["name"] }),
     prisma.behaviourLabel.findMany({ where: { userId, deletedAt: null }, select: { name: true }, orderBy: { name: "asc" } }),
-    prisma.trade.findMany({ where: { userId }, select: { preTradeMoodTags: true } }),
+    prisma.trade.findMany({ where: { userId, preTradeMoodTags: { isEmpty: false } }, select: { preTradeMoodTags: true } }),
   ]);
   const moodTags = [...new Set(moodRows.flatMap((r) => r.preTradeMoodTags))].sort();
   return {

@@ -1,6 +1,6 @@
 import { requireUser } from "@/server/guards";
 import {
-  getAccountTrackRecord,
+  accountTrackRecords,
   getOrCreatePerformanceAccount,
   listTradingAccounts,
   PERFORMANCE_ACCOUNT_STARTING_BALANCE,
@@ -41,12 +41,9 @@ export default async function AccountsPage() {
     }),
   ]);
 
-  const [performanceTrackRecord, otherTrackRecords] = await Promise.all([
-    getAccountTrackRecord(user.id, performanceAccount.id),
-    Promise.all(
-      accountRows.map((row) => getAccountTrackRecord(user.id, row.id)),
-    ),
-  ]);
+  const [performanceTrackRecord, ...otherTrackRecords] = await accountTrackRecords(
+    user.id, [performanceAccount, ...accountRows],
+  );
 
   // Performance Account: equity curve + lightweight core stats. A pending
   // (Stage C: null) trade contributes 0 to the day's realized PnL — same

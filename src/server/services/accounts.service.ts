@@ -83,6 +83,22 @@ export async function getAccountBalance(userId: string, accountId: string, exclu
   return accountBaseline(account) + pnlSum;
 }
 
+/** Reuse the owner-scoped account list. Preserve the single-account numeric reduction. */
+export async function dashboardBalances(userId: string, accounts: Awaited<ReturnType<typeof listTradingAccounts>>) {
+  const owned = accounts.filter(a => a.userId === userId && a.kind === "PERSONAL_BROKERAGE");
+  const totals = new Map<string, number>();
+  if (owned.length) {
+    const allocations = await prisma.tradeAccountAllocation.findMany({
+      where: { tradingAccountId: { in: owned.map(a => a.id) }, tradingAccount: { userId, deletedAt: null }, trade: { deletedAt: null } },
+      select: { tradingAccountId: true, closingPnlNet: true },
+    });
+    for (const a of allocations) {
+      totals.set(a.tradingAccountId, (totals.get(a.tradingAccountId) ?? 0) + (a.closingPnlNet?.toNumber() ?? 0));
+    }
+  }
+  return new Map(owned.map(a => [a.id, accountBaseline(a) + (totals.get(a.id) ?? 0)]));
+}
+
 export interface AccountTrackRecordEntry {
   tradeId: string;
   dateKey: string;
@@ -104,12 +120,29 @@ export async function getAccountTrackRecord(userId: string, accountId: string): 
   entries: AccountTrackRecordEntry[];
 }> {
   const account = await findOwnedAccount(userId, accountId);
-  const allocations = await prisma.tradeAccountAllocation.findMany({
-    where: { tradingAccountId: accountId, trade: { deletedAt: null } },
-    include: { trade: true },
+  return buildTrackRecord(account, await readAllocations(userId, [accountId]));
+}
+
+async function readAllocations(userId: string, ids: string[]) {
+  return prisma.tradeAccountAllocation.findMany({
+    where: { tradingAccountId: { in: ids }, tradingAccount: { userId, deletedAt: null }, trade: { deletedAt: null } },
+    select: { tradingAccountId: true, tradeId: true, closingPnlNet: true, riskInputType: true, riskValue: true,
+      trade: { select: { tradeDate: true, assetSymbol: true, direction: true } } },
     orderBy: [{ trade: { tradeDate: "asc" } }, { trade: { executionMinutes: "asc" } }],
   });
+}
 
+/** Fetch all histories once. Grouping preserves the query's chronological order. */
+export async function accountTrackRecords(userId: string, accounts: Awaited<ReturnType<typeof listTradingAccounts>>) {
+  if (accounts.some(a => a.userId !== userId || a.deletedAt)) throw new Error("Account not found.");
+  const byAccount = Map.groupBy(await readAllocations(userId, accounts.map(a => a.id)), a => a.tradingAccountId);
+  return accounts.map(a => buildTrackRecord(a, byAccount.get(a.id) ?? []));
+}
+
+function buildTrackRecord(
+  account: Parameters<typeof accountBaseline>[0],
+  allocations: Awaited<ReturnType<typeof readAllocations>>,
+) {
   let running = accountBaseline(account);
   const entries: AccountTrackRecordEntry[] = allocations.map((a) => {
     const pnl = a.closingPnlNet?.toNumber() ?? null;

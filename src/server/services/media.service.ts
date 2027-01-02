@@ -395,7 +395,7 @@ export async function listTradePreviewImages(
   if (tradeIds.length === 0) return new Map();
   const rows = await prisma.mediaAttachment.findMany({
     where: { ownerType: "TRADE", ownerId: { in: tradeIds }, media: { userId } },
-    include: { media: { select: { url: true } } },
+    select: { ownerId: true, category: true, media: { select: { url: true } } },
     orderBy: { sortOrder: "asc" },
   });
   const byTrade = new Map<string, { category: string | null; url: string }[]>();

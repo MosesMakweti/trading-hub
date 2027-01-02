@@ -26,22 +26,53 @@ async function loadAccountForHealth(userId: string, accountId: string) {
 /** Live rule-health for every configured rule on one stage (spec §7) — the
  *  data source for rules-tab.tsx's badges and the "Target reached" banner. */
 export async function getStageRuleHealth(userId: string, stageId: string): Promise<RuleEvaluationResult[]> {
-  const stage = await prisma.accountStage.findFirst({
-    where: { id: stageId, account: { userId } },
-    include: { rules: true, account: true },
-  });
+  const [stage] = await loadRuleStages(userId, { id: stageId });
   if (!stage) throw new Error("Stage not found.");
+  return evaluateStage(stage);
+}
 
-  const [ledgerEntries, executions, latestLedgerEntry] = await Promise.all([
-    prisma.accountLedgerEntry.findMany({ where: { stageId }, orderBy: { occurredAt: "asc" } }),
-    prisma.tradeAccountExecution.findMany({ where: { accountStageId: stageId } }),
-    prisma.accountLedgerEntry.findFirst({
-      where: { accountId: stage.accountId },
-      orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
-      select: { balanceAfter: true },
-    }),
-  ]);
+async function loadRuleStages(userId: string, filter: { id: string } | { accountId: { in: string[] }; status: "ACTIVE" }) {
+  return prisma.accountStage.findMany({
+    where: { ...filter, account: { userId } },
+    orderBy: { order: "desc" },
+    include: {
+      rules: true,
+      account: { select: {
+        startingBalance: true, dailyResetHour: true, dailyResetTimezone: true,
+        ledgerEntries: {
+          orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
+          take: 1, select: { balanceAfter: true },
+        },
+      } },
+      ledgerEntries: {
+        orderBy: { occurredAt: "asc" },
+        select: { amount: true, balanceAfter: true, eventType: true, occurredAt: true },
+      },
+      // Nested relations do not pass through the top-level soft-delete extension.
+      executions: {
+        where: { deletedAt: null },
+        select: {
+          netPnl: true, plannedRiskAmount: true, riskBaseSnapshot: true, actualLotSize: true,
+          actualContractQty: true, status: true, closedAt: true, plannedAt: true,
+        },
+      },
+    },
+  });
+}
 
+export async function currentRuleHealthByAccount(userId: string, ids: string[]) {
+  const results = new Map<string, RuleEvaluationResult[]>();
+  if (!ids.length) return results;
+  const stages = await loadRuleStages(userId, { accountId: { in: ids }, status: "ACTIVE" });
+  for (const stage of stages) {
+    if (!results.has(stage.accountId)) results.set(stage.accountId, evaluateStage(stage));
+  }
+  return results;
+}
+
+function evaluateStage(stage: Awaited<ReturnType<typeof loadRuleStages>>[number]): RuleEvaluationResult[] {
+  const { ledgerEntries, executions } = stage;
+  const latestLedgerEntry = stage.account.ledgerEntries[0];
   const currentBalance = latestLedgerEntry ? new Decimal(latestLedgerEntry.balanceAfter.toString()) : new Decimal(stage.account.startingBalance.toString());
 
   const ledgerCtx = ledgerEntries.map((e) => ({ amount: e.amount.toString(), balanceAfter: e.balanceAfter.toString(), eventType: e.eventType, occurredAt: e.occurredAt }));

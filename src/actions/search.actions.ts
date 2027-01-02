@@ -20,6 +20,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
     prisma.trade.findMany({
       where: { userId: user.id, assetSymbol: { contains: q, mode: "insensitive" } },
       orderBy: { tradeDate: "desc" },
+      select: { id: true, tradeDate: true, assetSymbol: true, direction: true },
       take: 8,
     }),
     prisma.tradingAccount.findMany({
@@ -28,6 +29,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
         kind: { in: ["PROP_FIRM", "PERSONAL_BROKERAGE"] },
         name: { contains: q, mode: "insensitive" },
       },
+      select: { name: true },
       take: 5,
     }),
     prisma.strategyEntryModel.findMany({

@@ -6,15 +6,14 @@ import { Images } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StaggerList, StaggerItem } from "@/components/shared/motion";
-import { TradeGalleryCard } from "@/components/journal/trade-gallery-card";
+
+import { TradeGalleryCard, type GalleryTrade } from "@/components/journal/trade-gallery-card";
 import { TradeFilterBar } from "@/components/journal/trade-filter-bar";
 import { EMPTY_TRADE_FILTERS, filterTrades, type TradeFilters } from "@/domain/trades/filter";
-import type { TradeWorkspaceDTO } from "@/types/trades";
 import { CollectionHeading } from "@/components/shared/collection-heading";
 
 /** The Trade Gallery: every trade as a card, newest first, with live filters (P8/P9). */
-export function TradeGallery({ trades }: { trades: TradeWorkspaceDTO[] }) {
+export function TradeGallery({ trades }: { trades: GalleryTrade[] }) {
   const [filters, setFilters] = useState<TradeFilters>(EMPTY_TRADE_FILTERS);
 
   const assets = useMemo(() => [...new Set(trades.map((t) => t.assetSymbol))].sort(), [trades]);
@@ -67,13 +66,13 @@ export function TradeGallery({ trades }: { trades: TradeWorkspaceDTO[] }) {
               </button>
             </p>
           ) : (
-            <StaggerList className="panel-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="panel-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((trade) => (
-                <StaggerItem key={trade.id}>
+                <div key={trade.id} className="[content-visibility:auto] [contain-intrinsic-block-size:auto_240px]">
                   <TradeGalleryCard trade={trade} />
-                </StaggerItem>
+                </div>
               ))}
-            </StaggerList>
+            </div>
           )}
         </>
       )}

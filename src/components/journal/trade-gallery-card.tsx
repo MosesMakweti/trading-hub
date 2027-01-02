@@ -10,14 +10,22 @@ import {
   formatRR,
   formatPerformancePnl,
 } from "@/components/journal/workspace/workspace-ui";
-import type { TradeWorkspaceDTO } from "@/types/trades";
+import type { FilterableTrade } from "@/domain/trades/filter";
+
+export type GalleryTrade = FilterableTrade & {
+  id: string;
+  dateKey: string;
+  tradeNumber: number;
+  performancePnlNet: number | null;
+  previewImageUrl: string | null;
+};
 
 /**
  * One trade in the gallery: an analysis-image thumbnail when present, otherwise a
  * compact stat card (asset · direction · R · PnL · psychology · status). The whole
- * card links to the trade's workspace. Reuses the workspace DTO + shared badges.
+ * card links to the trade's workspace. Only the filter and card fields cross the client boundary.
  */
-export function TradeGalleryCard({ trade }: { trade: TradeWorkspaceDTO }) {
+export function TradeGalleryCard({ trade }: { trade: GalleryTrade }) {
   const image = trade.previewImageUrl ?? null;
   const rrTone =
     trade.actualRR == null ? "text-muted-foreground" : trade.actualRR >= 0 ? "text-success" : "text-danger";

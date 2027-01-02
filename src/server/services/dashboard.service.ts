@@ -6,8 +6,7 @@ import { getDailyNote } from "@/server/services/journal.service";
 import { listDailyPnl, listRecentTrades, listTradesForDay } from "@/server/services/trades.service";
 import { listDailyPerformanceSummaries } from "@/server/services/close-day.service";
 import {
-  getAnalyticsData,
-  getAnalyticsFilterOptions,
+  compareAnalyticsPeriods,
   type AnalyticsFilters,
 } from "@/server/services/analytics.service";
 import {
@@ -15,12 +14,12 @@ import {
   summarizeCanonicalAnalytics,
 } from "@/server/services/analytics-canonical.service";
 import { cumulativeWinRateSeries } from "@/domain/analytics/canonical-aggregations";
-import { getAccountBalance, listTradingAccounts } from "@/server/services/accounts.service";
+import { dashboardBalances, listTradingAccounts } from "@/server/services/accounts.service";
 import { listStrategySessionWindows } from "@/server/services/strategy-sot.service";
 import { getTradingDay } from "@/server/services/trading-day.service";
 import { listUserPropFirms } from "@/server/services/prop-firms.service";
 import { getLedgerDerivedBalances } from "@/server/services/account-ledger.service";
-import { getCurrentStageRuleHealth } from "@/server/services/prop-firms-health.service";
+import { currentRuleHealthByAccount } from "@/server/services/prop-firms-health.service";
 import { toUserPropFirmDTO, toRuleHealthDTO, collectAccountIds } from "@/server/services/prop-firms.mapper";
 import { computeBrokerageMetrics, computePropFirmRoi } from "@/domain/accounts/derived";
 import { daysBetweenInclusive } from "@/lib/date-ranges";
@@ -82,7 +81,7 @@ const DRAWDOWN_FAMILY_KEYS = new Set([
 /** Compact per-account health for the Dashboard's Prop-Firm cards — reuses
  *  the exact same fetch/map pipeline as the Prop Firms list page (`listUserPropFirms`
  *  + ledger-derived balances + `toUserPropFirmDTO`), then layers the real,
- *  already-built rule-health engine (`getCurrentStageRuleHealth`) on top for
+ *  already-built rule-health engine (`currentRuleHealthByAccount`) on top for
  *  target progress / breach risk — no new balance or rule-evaluation logic. */
 async function getPropFirmHealthSummaries(userId: string): Promise<PropFirmHealthSummary[]> {
   const firms = await listUserPropFirms(userId);
@@ -96,57 +95,56 @@ async function getPropFirmHealthSummaries(userId: string): Promise<PropFirmHealt
     }
   }
 
-  return Promise.all(
-    activeAccounts.map(async ({ firm, account }) => {
-      const activeStage = account.stages.find((s) => s.status === "ACTIVE") ?? null;
-      const ruleResults = await getCurrentStageRuleHealth(userId, account.id);
-      const ruleById = new Map((activeStage?.rules ?? []).map((r) => [r.id, r] as const));
+  const health = await currentRuleHealthByAccount(userId, activeAccounts.map(({ account }) => account.id));
+  return activeAccounts.map(({ firm, account }) => {
+    const activeStage = account.stages.find((s) => s.status === "ACTIVE") ?? null;
+    const ruleResults = health.get(account.id) ?? [];
+    const ruleById = new Map((activeStage?.rules ?? []).map((r) => [r.id, r] as const));
 
-      let targetRule: RuleHealthDTO | null = null;
-      let drawdownRule: RuleHealthDTO | null = null;
+    let targetRule: RuleHealthDTO | null = null;
+    let drawdownRule: RuleHealthDTO | null = null;
 
-      for (const result of ruleResults) {
-        const rule = ruleById.get(result.ruleId);
-        if (!rule) continue;
-        const dto = toRuleHealthDTO(result, rule.name, rule.ruleKey);
-        if (rule.ruleKey === "PROFIT_TARGET") {
-          targetRule = dto;
-        } else if (DRAWDOWN_FAMILY_KEYS.has(rule.ruleKey)) {
-          if (!drawdownRule || (dto.percentConsumed ?? 0) > (drawdownRule.percentConsumed ?? 0)) {
-            drawdownRule = dto;
-          }
+    for (const result of ruleResults) {
+      const rule = ruleById.get(result.ruleId);
+      if (!rule) continue;
+      const dto = toRuleHealthDTO(result, rule.name, rule.ruleKey);
+      if (rule.ruleKey === "PROFIT_TARGET") {
+        targetRule = dto;
+      } else if (DRAWDOWN_FAMILY_KEYS.has(rule.ruleKey)) {
+        if (!drawdownRule || (dto.percentConsumed ?? 0) > (drawdownRule.percentConsumed ?? 0)) {
+          drawdownRule = dto;
         }
       }
+    }
 
-      const totalCosts =
-        Math.max(0, (account.purchasePrice ?? 0) - (account.discount ?? 0)) +
-        (account.resetFees ?? 0) +
-        (account.activationFees ?? 0) +
-        (account.otherCosts ?? 0);
-      const payoutsTotal = account.payouts
-        .filter((p) => p.status === "PAID")
-        .reduce((s, p) => s + (p.netReceived ?? p.grossPayout), 0);
+    const totalCosts =
+      Math.max(0, (account.purchasePrice ?? 0) - (account.discount ?? 0)) +
+      (account.resetFees ?? 0) +
+      (account.activationFees ?? 0) +
+      (account.otherCosts ?? 0);
+    const payoutsTotal = account.payouts
+      .filter((p) => p.status === "PAID")
+      .reduce((s, p) => s + (p.netReceived ?? p.grossPayout), 0);
 
-      return {
-        accountId: account.id,
-        displayName: account.displayName,
-        firmName: firm.companyName,
-        logoUrl: firm.logoUrl,
-        accentColor: firm.accentColor,
-        marketCategory: account.marketCategory,
-        stageName: activeStage?.name ?? null,
-        stageType: activeStage?.type ?? null,
-        startingBalance: account.startingBalance,
-        currentBalance: account.currentBalance,
-        currentEquity: account.currentEquity,
-        targetRule,
-        drawdownRule,
-        payoutsTotal,
-        totalCosts,
-        roiPercent: computePropFirmRoi(account.purchasePrice, payoutsTotal),
-      };
-    }),
-  );
+    return {
+      accountId: account.id,
+      displayName: account.displayName,
+      firmName: firm.companyName,
+      logoUrl: firm.logoUrl,
+      accentColor: firm.accentColor,
+      marketCategory: account.marketCategory,
+      stageName: activeStage?.name ?? null,
+      stageType: activeStage?.type ?? null,
+      startingBalance: account.startingBalance,
+      currentBalance: account.currentBalance,
+      currentEquity: account.currentEquity,
+      targetRule,
+      drawdownRule,
+      payoutsTotal,
+      totalCosts,
+      roiPercent: computePropFirmRoi(account.purchasePrice, payoutsTotal),
+    };
+  });
 }
 
 export interface TodayRiskSummary {
@@ -202,14 +200,12 @@ export async function getDashboardData(userId: string, params: { from: string; t
     sessions,
     otherAccounts,
     tradingDay,
-    filterOptions,
-    analytics,
-    previousAnalytics,
+    accountOptions,
+    [analytics, previousAnalytics],
     propFirmHealth,
     dailyPnl,
     dailyPerformance,
-    canonicalRows,
-    previousCanonicalRows,
+    periodRows,
   ] = await Promise.all([
     getDailyNote(userId, todayKey),
     listTradesForDay(userId, todayKey),
@@ -217,9 +213,12 @@ export async function getDashboardData(userId: string, params: { from: string; t
     listStrategySessionWindows(userId),
     listTradingAccounts(userId),
     getTradingDay(userId, todayKey),
-    getAnalyticsFilterOptions(userId),
-    getAnalyticsData(userId, params.from, params.to, filters),
-    getAnalyticsData(userId, prevRange.from, prevRange.to, filters),
+    prisma.tradingAccount.findMany({
+      where: { userId, kind: { not: "PERFORMANCE" } },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    compareAnalyticsPeriods(userId, params, prevRange, filters),
     getPropFirmHealthSummaries(userId),
     listDailyPnl(userId),
     // Mini calendar — the Journal's own per-day summary, so both surfaces
@@ -232,16 +231,16 @@ export async function getDashboardData(userId: string, params: { from: string; t
     // %-of-account-equity numbers `getAnalyticsData` still computes (that
     // function's own $ fields — netPnl, drawdown, balances — stay the
     // authority for dollar/accounting metrics; see its doc comment).
-    getCanonicalAnalyticsDataset(userId, { from: params.from, to: params.to, accountId: params.accountId }),
-    getCanonicalAnalyticsDataset(userId, { from: prevRange.from, to: prevRange.to, accountId: params.accountId }),
+    getCanonicalAnalyticsDataset(userId, { from: prevRange.from, to: params.to, accountId: params.accountId }),
   ]);
 
   // Resolve final vs interim reviews with the same lifecycle facts as Today.
   const visible = [...new Map([...todayTrades, ...recentTrades].map((t) => [t.id, t])).values()];
-  const facts = await getTradeLifecycleFacts(
-    userId,
-    visible.map((t) => t.id),
-  );
+  const [facts, todayRisk, balances] = await Promise.all([
+    getTradeLifecycleFacts(userId, visible.map((t) => t.id)),
+    getTodayRiskSummary(userId, todayKey, tradingDay?.riskBudgetPercent?.toNumber() ?? null),
+    dashboardBalances(userId, otherAccounts),
+  ]);
   const tradeStates = Object.fromEntries(
     visible.map((trade) => {
       const t = toTradeWorkspaceDTO(trade);
@@ -271,6 +270,8 @@ export async function getDashboardData(userId: string, params: { from: string; t
       return [t.id, lifecycle.state] as const;
     }),
   );
+  const canonicalRows = periodRows.filter(row => row.dateKey >= params.from);
+  const previousCanonicalRows = periodRows.filter(row => row.dateKey <= prevRange.to);
   const canonical = summarizeCanonicalAnalytics(canonicalRows);
   const previousCanonical = summarizeCanonicalAnalytics(previousCanonicalRows);
   const withCanonicalR = <T extends typeof analytics>(
@@ -290,11 +291,6 @@ export async function getDashboardData(userId: string, params: { from: string; t
   const dashboardAnalytics = withCanonicalR(analytics, canonical, canonicalRows);
   const dashboardPreviousAnalytics = withCanonicalR(previousAnalytics, previousCanonical, previousCanonicalRows);
 
-  const todayRisk = await getTodayRiskSummary(
-    userId,
-    todayKey,
-    tradingDay?.riskBudgetPercent ? tradingDay.riskBudgetPercent.toNumber() : null,
-  );
 
   let bestAccount: BestAccountSummary | null = null;
   for (const account of otherAccounts) {
@@ -305,7 +301,7 @@ export async function getDashboardData(userId: string, params: { from: string; t
         account.totalPayouts?.toNumber() ?? null,
       );
     } else {
-      const currentBalance = await getAccountBalance(userId, account.id);
+      const currentBalance = balances.get(account.id)!;
       returnPercent = computeBrokerageMetrics({
         startingBalance: account.startingBalance?.toNumber() ?? null,
         currentBalance,
@@ -333,7 +329,7 @@ export async function getDashboardData(userId: string, params: { from: string; t
     sessions,
     bestAccount,
     bestAsset,
-    accounts: filterOptions.accounts,
+    accounts: accountOptions,
     tradingDay,
     todayRisk,
     propFirmHealth,
